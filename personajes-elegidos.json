@@ -1,0 +1,3855 @@
+{
+  "generatedAt": "2026-12-08T19:48:44.553Z",
+  "totalReviewed": 1960,
+  "totalCharacters": 1960,
+  "kept": [
+    {
+      "rank": 1,
+      "id": 417,
+      "name": "Lelouch Lamperouge",
+      "anime": "Code Geass",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/406163.jpg?s=f7458f76a00a9832f436506610b9e0dc",
+      "favorites": 182144
+    },
+    {
+      "rank": 2,
+      "id": 40,
+      "name": "Luffy Monkey D.",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/310307.jpg?s=9b822e2121baa4ba1b7b908532a0a36d",
+      "favorites": 150492
+    },
+    {
+      "rank": 3,
+      "id": 45627,
+      "name": "Levi",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/241413.jpg?s=6c06f3392bfc3a1d3bc7cf72e7f73d77",
+      "favorites": 147501
+    },
+    {
+      "rank": 4,
+      "id": 71,
+      "name": "L Lawliet",
+      "anime": "Death Note",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/249647.jpg?s=92b8234d30c8c259b70ce2373ede2eee",
+      "favorites": 132456
+    },
+    {
+      "rank": 5,
+      "id": 62,
+      "name": "Zoro Roronoa",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/100534.jpg?s=5e3801f81e234e40d8f10d9b5ea167a7",
+      "favorites": 116774
+    },
+    {
+      "rank": 6,
+      "id": 27,
+      "name": "Killua Zoldyck",
+      "anime": "Hunter x Hunter",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/327920.jpg?s=56f57306b55e901c97242aad9cff6626",
+      "favorites": 102138
+    },
+    {
+      "rank": 7,
+      "id": 35252,
+      "name": "Rintarou Okabe",
+      "anime": "Steins;Gate",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/122643.jpg?s=282847623603b489091b4bcf977570d4",
+      "favorites": 101424
+    },
+    {
+      "rank": 8,
+      "id": 80,
+      "name": "Light Yagami",
+      "anime": "Death Note",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/63870.jpg?s=46079413ddc7d5095416e0df5c50786c",
+      "favorites": 100423
+    },
+    {
+      "rank": 9,
+      "id": 11,
+      "name": "Edward Elric",
+      "anime": "Fullmetal Alchemist",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/72533.jpg?s=0ef8738ba7e04d8d58c8b60033fbec91",
+      "favorites": 92301
+    },
+    {
+      "rank": 10,
+      "id": 17,
+      "name": "Naruto Uzumaki",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/284121.jpg?s=06cf6fc179bf4edc568264c381039c72",
+      "favorites": 88579
+    },
+    {
+      "rank": 11,
+      "id": 422,
+      "name": "Guts",
+      "anime": "Kenpuu Denki Berserk",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/284125.jpg?s=2842f54b802d409e8f086df2d1ab9682",
+      "favorites": 86634
+    },
+    {
+      "rank": 12,
+      "id": 672,
+      "name": "Gintoki Sakata",
+      "anime": "Gintama",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/241479.jpg?s=f85ef32c06391016f1490b0f88dd86cd",
+      "favorites": 77222
+    },
+    {
+      "rank": 13,
+      "id": 40882,
+      "name": "Eren Yeager",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/216895.jpg?s=288256925aaaffeefe6a232111df0c37",
+      "favorites": 75662
+    },
+    {
+      "rank": 14,
+      "id": 34470,
+      "name": "Kurisu Makise",
+      "anime": "Steins;Gate",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/310993.jpg?s=58fba2253445b5077f8b4ed83f0ecb1b",
+      "favorites": 69977
+    },
+    {
+      "rank": 15,
+      "id": 14,
+      "name": "Itachi Uchiha",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/284122.jpg?s=46fe1acbc1aec92f973ea91c3bc6d0bb",
+      "favorites": 68099
+    },
+    {
+      "rank": 16,
+      "id": 164471,
+      "name": "Satoru Gojou",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/422168.jpg?s=90ad0e6c1307d7184ecc6dcafbc8517a",
+      "favorites": 64459
+    },
+    {
+      "rank": 17,
+      "id": 40881,
+      "name": "Mikasa Ackerman",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/215563.jpg?s=6fc7c584f54b60fe5e8601b657354300",
+      "favorites": 57500
+    },
+    {
+      "rank": 18,
+      "id": 87275,
+      "name": "Ken Kaneki",
+      "anime": "Tokyo Ghoul",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/307255.jpg?s=4712c64a29147ac67db6b766a7f80b55",
+      "favorites": 56093
+    },
+    {
+      "rank": 20,
+      "id": 1,
+      "name": "Spike Spiegel",
+      "anime": "Cowboy Bebop",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/516853.jpg?s=c68168f95d8dff96617464aacef290ff",
+      "favorites": 49559
+    },
+    {
+      "rank": 21,
+      "id": 85,
+      "name": "Kakashi Hatake",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/284129.jpg?s=fcd633ec462ca0a3efbb12f11cec0827",
+      "favorites": 49395
+    },
+    {
+      "rank": 22,
+      "id": 118763,
+      "name": "Rem",
+      "anime": "Re:Zero",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/311327.jpg?s=99ae3d28d3933ff6ec4c4ae8219d2ca5",
+      "favorites": 48687
+    },
+    {
+      "rank": 23,
+      "id": 73935,
+      "name": "Saitama",
+      "anime": "One Punch Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/294388.jpg?s=2c890ba078a290affdf15213003994e5",
+      "favorites": 48015
+    },
+    {
+      "rank": 24,
+      "id": 6356,
+      "name": "Joseph Joestar",
+      "anime": "JoJo no Kimyou na Bouken",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/316615.jpg?s=eb0f83b4d6ec9428d69ede4b1f38891c",
+      "favorites": 44848
+    },
+    {
+      "rank": 25,
+      "id": 109931,
+      "name": "Arataka Reigen",
+      "anime": "Mob Psycho 100",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/308364.jpg?s=cb2e0e6c76924c005e7304f506145291",
+      "favorites": 43104
+    },
+    {
+      "rank": 26,
+      "id": 117225,
+      "name": "Megumin",
+      "anime": "KonoSuba",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/349249.jpg?s=4c56758466750915ca30bc9bac7c2205",
+      "favorites": 42567
+    },
+    {
+      "rank": 29,
+      "id": 118739,
+      "name": "Mai Sakurajima",
+      "anime": "Seishun Buta Yarou wa Bunny Girl Senpai no Yume wo Minai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/366639.jpg?s=f0fd6a580109ab74d25bd43466723f61",
+      "favorites": 40718
+    },
+    {
+      "rank": 30,
+      "id": 141354,
+      "name": "Violet Evergarden",
+      "anime": "Violet Evergarden",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/345616.jpg?s=7e1e0ba3145bc10ccce0102c197b46bc",
+      "favorites": 40275
+    },
+    {
+      "rank": 31,
+      "id": 68,
+      "name": "Roy Mustang",
+      "anime": "Fullmetal Alchemist",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/510227.jpg?s=6313f97a43640bfc272348e5d1dd7e77",
+      "favorites": 40035
+    },
+    {
+      "rank": 33,
+      "id": 155679,
+      "name": "Zero Two",
+      "anime": "Darling in the FranXX",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/559013.jpg?s=11b3130e9fb03ec7466bb2ca4794981e",
+      "favorites": 38082
+    },
+    {
+      "rank": 34,
+      "id": 5,
+      "name": "Ichigo Kurosaki",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/512788.jpg?s=72e5770a29813dac04857d99f97d69ba",
+      "favorites": 37881
+    },
+    {
+      "rank": 35,
+      "id": 125056,
+      "name": "Osamu Dazai",
+      "anime": "Bungou Stray Dogs",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/302824.jpg?s=d7f88a26a3d29a5a85e97f0ba850244e",
+      "favorites": 36516
+    },
+    {
+      "rank": 36,
+      "id": 10138,
+      "name": "Thorfinn",
+      "anime": "Vinland Saga",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/309871.jpg?s=f4ea27f6aa5a10dd6c8ce96e12841b7f",
+      "favorites": 36506
+    },
+    {
+      "rank": 37,
+      "id": 128909,
+      "name": "Kiyotaka Ayanokouji",
+      "anime": "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e PV",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/539058.jpg?s=04931bd1a1f73c14091daefefb48c0c1",
+      "favorites": 36490
+    },
+    {
+      "rank": 38,
+      "id": 31,
+      "name": "Hisoka Morow",
+      "anime": "Hunter x Hunter",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/174561.jpg?s=0c3ac7be9726465fbe98b7a26a8435e7",
+      "favorites": 35563
+    },
+    {
+      "rank": 40,
+      "id": 434,
+      "name": "Eikichi Onizuka",
+      "anime": "Great Teacher Onizuka",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/241475.jpg?s=c8659725cce01ff5cbb076b74e537795",
+      "favorites": 34218
+    },
+    {
+      "rank": 41,
+      "id": 305,
+      "name": "Sanji",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/136769.jpg?s=e646187f05bae3d805334c0483aa5160",
+      "favorites": 33835
+    },
+    {
+      "rank": 42,
+      "id": 497,
+      "name": "Saber",
+      "anime": "Fate/stay night",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/275276.jpg?s=2b70b1daac8eebff46fffa2944f09610",
+      "favorites": 33749
+    },
+    {
+      "rank": 43,
+      "id": 184947,
+      "name": "Frieren",
+      "anime": "Frieren",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/525105.jpg?s=29a9e3d8648875d922dd63eae4681d0e",
+      "favorites": 33630
+    },
+    {
+      "rank": 45,
+      "id": 12064,
+      "name": "Taiga Aisaka",
+      "anime": "Toradora!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/514086.jpg?s=663c11e6b014484744e13fa0ed2501f2",
+      "favorites": 32005
+    },
+    {
+      "rank": 46,
+      "id": 94,
+      "name": "Asuka Langley Souryuu",
+      "anime": "Shinseiki Evangelion",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/79465.jpg?s=a7a8faeef9259e7156b33c53c8b3be19",
+      "favorites": 31599
+    },
+    {
+      "rank": 48,
+      "id": 246,
+      "name": "Gokuu Son",
+      "anime": "Dragon Ball",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/72546.jpg?s=636dc2792c8ed2a71c86b123a8f690ab",
+      "favorites": 31021
+    },
+    {
+      "rank": 49,
+      "id": 13020,
+      "name": "Askeladd",
+      "anime": "Vinland Saga",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/401940.jpg?s=dbe25933d450ffb4833ca4987ae94d37",
+      "favorites": 30869
+    },
+    {
+      "rank": 50,
+      "id": 118735,
+      "name": "Subaru Natsuki",
+      "anime": "Re:Zero",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/315153.jpg?s=1629b04f71c96f709735b90de9b88abc",
+      "favorites": 30828
+    },
+    {
+      "rank": 51,
+      "id": 13,
+      "name": "Sasuke Uchiha",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/131317.jpg?s=11b539fc40b9f692268c06f207477a70",
+      "favorites": 30587
+    },
+    {
+      "rank": 52,
+      "id": 36828,
+      "name": "Asuna Yuuki",
+      "anime": "Sword Art Online",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/262053.jpg?s=e9716c741c51ebe888fd73223105f27c",
+      "favorites": 30019
+    },
+    {
+      "rank": 53,
+      "id": 601,
+      "name": "Alucard",
+      "anime": "Hellsing",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/74607.jpg?s=d5ab078ce112c2e545cb44d48c972372",
+      "favorites": 29541
+    },
+    {
+      "rank": 56,
+      "id": 46496,
+      "name": "Erwin Smith",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/559023.jpg?s=37d61add4070f1297a2ae40c5aadfbad",
+      "favorites": 29265
+    },
+    {
+      "rank": 57,
+      "id": 1111,
+      "name": "C.C.",
+      "anime": "Code Geass",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/33815.jpg?s=105f0037fbfd352070d12f343b55832b",
+      "favorites": 28748
+    },
+    {
+      "rank": 58,
+      "id": 109929,
+      "name": "Shigeo Kageyama",
+      "anime": "Mob Psycho 100",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/343344.jpg?s=39d68b147f1f1e0216632ba341500e7e",
+      "favorites": 28320
+    },
+    {
+      "rank": 60,
+      "id": 719,
+      "name": "Johan Liebert",
+      "anime": "Monster",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/316522.jpg?s=6b659461ade3834b5fe898d9f32bfeeb",
+      "favorites": 27982
+    },
+    {
+      "rank": 61,
+      "id": 155904,
+      "name": "Maomao",
+      "anime": "Kusuriya no Hitorigoto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/371204.jpg?s=2990cd57c1b05d988702bfcd63963592",
+      "favorites": 27448
+    },
+    {
+      "rank": 62,
+      "id": 4003,
+      "name": "Joutarou Kuujou",
+      "anime": "JoJo no Kimyou na Bouken",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/312302.jpg?s=db6609e95d62f5e8d4c4b4d4117df259",
+      "favorites": 27421
+    },
+    {
+      "rank": 63,
+      "id": 28,
+      "name": "Kurapika",
+      "anime": "Hunter x Hunter",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/549312.jpg?s=78cc0d6c383dc886a5c562f132f15ede",
+      "favorites": 27023
+    },
+    {
+      "rank": 64,
+      "id": 166439,
+      "name": "Marin Kitagawa",
+      "anime": "Sono Bisque Doll wa Koi wo Suru",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/459773.jpg?s=8c6ccdd4fc89181f7f3c675e73a2d374",
+      "favorites": 26999
+    },
+    {
+      "rank": 65,
+      "id": 136359,
+      "name": "Kaguya Shinomiya",
+      "anime": "Kaguya-sama wa Kokurasetai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/504723.jpg?s=33f1f468dd5c80e3e1bcc25d8ad74142",
+      "favorites": 26926
+    },
+    {
+      "rank": 66,
+      "id": 117909,
+      "name": "Izuku Midoriya",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/299404.jpg?s=e3b0740664be19945cc87ff80d2f9242",
+      "favorites": 26644
+    },
+    {
+      "rank": 67,
+      "id": 69411,
+      "name": "Kaori Miyazono",
+      "anime": "Shigatsu wa Kimi no Uso",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/269375.jpg?s=39222428e52f4cb5e8916476ed42185b",
+      "favorites": 25622
+    },
+    {
+      "rank": 69,
+      "id": 118737,
+      "name": "Emilia",
+      "anime": "Re:Zero",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/551926.jpg?s=94e33a856046d710d26868adf2ace17d",
+      "favorites": 25490
+    },
+    {
+      "rank": 70,
+      "id": 146156,
+      "name": "Tanjirou Kamado",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/386735.jpg?s=37a8846ef819c0396f0013d9b10b9fcf",
+      "favorites": 25487
+    },
+    {
+      "rank": 71,
+      "id": 118489,
+      "name": "Shouto Todoroki",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/332527.jpg?s=74ae44458ae6760d7834b8b4e533d34e",
+      "favorites": 25424
+    },
+    {
+      "rank": 72,
+      "id": 90291,
+      "name": "Kusuo Saiki",
+      "anime": "Saiki Kusuo no Ψ-nan (ONA)",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/337932.jpg?s=1afb9aaae5330733ed1da5a6be792aab",
+      "favorites": 25242
+    },
+    {
+      "rank": 73,
+      "id": 117911,
+      "name": "Katsuki Bakugou",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/299406.jpg?s=a76379e2d755dd42421845c5876a72dd",
+      "favorites": 24781
+    },
+    {
+      "rank": 74,
+      "id": 131549,
+      "name": "Rimuru Tempest",
+      "anime": "Tensei shitara Slime Datta Ken",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/495795.jpg?s=44f6b96ccda3f19d54da27d2c5cf59cd",
+      "favorites": 24727
+    },
+    {
+      "rank": 75,
+      "id": 148984,
+      "name": "Senkuu Ishigami",
+      "anime": "Dr. Stone",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/478454.jpg?s=24d638a3095dbdf9e3e0b2f7ac587788",
+      "favorites": 24584
+    },
+    {
+      "rank": 76,
+      "id": 61,
+      "name": "Robin Nico",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/363700.jpg?s=0d64c83635c09b53db5f5504ca794958",
+      "favorites": 24416
+    },
+    {
+      "rank": 77,
+      "id": 67067,
+      "name": "Yukino Yukinoshita",
+      "anime": "Yahari Ore no Seishun Love Comedy wa Machigatteiru.",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/202721.jpg?s=cba41a0291e739f5bd3652233c68f700",
+      "favorites": 23758
+    },
+    {
+      "rank": 78,
+      "id": 170732,
+      "name": "Denji",
+      "anime": "Chainsaw Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/492407.jpg?s=e238770e065a3d1d1b4da5cbbf20cecd",
+      "favorites": 23695
+    },
+    {
+      "rank": 79,
+      "id": 170733,
+      "name": "Power",
+      "anime": "Chainsaw Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/494969.jpg?s=2970e38b464ca02f7b9408faf7c10880",
+      "favorites": 23554
+    },
+    {
+      "rank": 80,
+      "id": 70069,
+      "name": "Kurumi Tokisaki",
+      "anime": "Date A Live II",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/310255.jpg?s=92ce90a2ecfee3eeb01f9e9df166c9f7",
+      "favorites": 23501
+    },
+    {
+      "rank": 82,
+      "id": 30,
+      "name": "Gon Freecss",
+      "anime": "Hunter x Hunter",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/174517.jpg?s=1f3db77c8f4cb662e4e080ff5da0b985",
+      "favorites": 23141
+    },
+    {
+      "rank": 86,
+      "id": 86,
+      "name": "Rei Ayanami",
+      "anime": "Shinseiki Evangelion",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/314932.jpg?s=e9960e11d0b99d43d6e5063c652683d5",
+      "favorites": 22701
+    },
+    {
+      "rank": 87,
+      "id": 5187,
+      "name": "Natsu Dragneel",
+      "anime": "Fairy Tail",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/594274.jpg?s=7102549b27986031647b77d5e354dacf",
+      "favorites": 22535
+    },
+    {
+      "rank": 89,
+      "id": 13767,
+      "name": "Law Trafalgar",
+      "anime": "Tokyo One Piece Tower",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/258757.jpg?s=52929c6cb04f2a3d446edaa42fb9c617",
+      "favorites": 22080
+    },
+    {
+      "rank": 90,
+      "id": 46494,
+      "name": "Armin Arlert",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/220267.jpg?s=cb7e0fddb313d06bb5a3675ac67224b1",
+      "favorites": 22019
+    },
+    {
+      "rank": 91,
+      "id": 143185,
+      "name": "Yuu Ishigami",
+      "anime": "Kaguya-sama wa Kokurasetai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/372840.jpg?s=22adaffe46ed604314d7cadbacf5ed47",
+      "favorites": 22007
+    },
+    {
+      "rank": 92,
+      "id": 89,
+      "name": "Shinji Ikari",
+      "anime": "Shinseiki Evangelion",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/225177.jpg?s=9e612b763d9b363ffe32f499bb72bdf9",
+      "favorites": 21793
+    },
+    {
+      "rank": 93,
+      "id": 913,
+      "name": "Vegeta",
+      "anime": "Dragon Ball Z",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/86185.jpg?s=35d99b4c950b36d9f4ab6641b01e71b5",
+      "favorites": 21748
+    },
+    {
+      "rank": 94,
+      "id": 117221,
+      "name": "Kazuma Satou",
+      "anime": "KonoSuba",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/301302.jpg?s=7924fdc465a00e192256935d953f0f5b",
+      "favorites": 21564
+    },
+    {
+      "rank": 95,
+      "id": 71121,
+      "name": "Hange Zoë",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/208637.jpg?s=789d7c5d3ccabdbab82278ddeb047f24",
+      "favorites": 21427
+    },
+    {
+      "rank": 97,
+      "id": 65643,
+      "name": "Koro-sensei",
+      "anime": "Ansatsu Kyoushitsu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/277325.jpg?s=e7f284c89a2e0ca96ad5b1032f523823",
+      "favorites": 20260
+    },
+    {
+      "rank": 98,
+      "id": 50389,
+      "name": "Rias Gremory",
+      "anime": "High School DxD",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/150011.jpg?s=1acfb87b81ae9c4353c765db44ce8368",
+      "favorites": 20219
+    },
+    {
+      "rank": 101,
+      "id": 64769,
+      "name": "Shouyou Hinata",
+      "anime": "Haikyuu!!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/243919.jpg?s=ff290b59b28a9b61a55596b7055032e1",
+      "favorites": 19754
+    },
+    {
+      "rank": 102,
+      "id": 5189,
+      "name": "Erza Scarlet",
+      "anime": "Fairy Tail",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/492254.jpg?s=829ba2ef6409e79b0af5f1bcd65063f2",
+      "favorites": 19515
+    },
+    {
+      "rank": 103,
+      "id": 174185,
+      "name": "Jin-woo Sung",
+      "anime": "Solo Leveling",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/540692.jpg?s=0a76fd02873904732f97ccc47610d66d",
+      "favorites": 19075
+    },
+    {
+      "rank": 104,
+      "id": 2007,
+      "name": "Shikamaru Nara",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/131315.jpg?s=db7112e49c74fa24bb89a4ad2d9956b6",
+      "favorites": 19036
+    },
+    {
+      "rank": 106,
+      "id": 1259,
+      "name": "Misato Katsuragi",
+      "anime": "Shinseiki Evangelion",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/515181.jpg?s=882cf3cad1e4896c65763dd7c008a951",
+      "favorites": 18642
+    },
+    {
+      "rank": 107,
+      "id": 23277,
+      "name": "Meruem",
+      "anime": "Hunter x Hunter (2011)",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/243861.jpg?s=dacad5c28124c7ad81749305e8a292ec",
+      "favorites": 18450
+    },
+    {
+      "rank": 109,
+      "id": 206276,
+      "name": "Hitori Gotou",
+      "anime": "Bocchi the Rock!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/509913.jpg?s=873f759ecbd3136ceb71301d1343dde2",
+      "favorites": 18179
+    },
+    {
+      "rank": 110,
+      "id": 163847,
+      "name": "Yuuji Itadori",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/467646.jpg?s=36c5c95b10f2402b3a6742624db61969",
+      "favorites": 18074
+    },
+    {
+      "rank": 111,
+      "id": 170734,
+      "name": "Makima",
+      "anime": "Chainsaw Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/489561.jpg?s=1357427821ab6df009b27b1e27099e1f",
+      "favorites": 17987
+    },
+    {
+      "rank": 115,
+      "id": 309,
+      "name": "Chopper Tony Tony",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/100536.jpg?s=21181c4842f3d6d4615ba5e509ebc37c",
+      "favorites": 17167
+    },
+    {
+      "rank": 118,
+      "id": 75216,
+      "name": "Souma Yukihira",
+      "anime": "Shokugeki no Souma",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/277503.jpg?s=d06a04bab62f57b9f9fa9a07c852eac8",
+      "favorites": 16928
+    },
+    {
+      "rank": 119,
+      "id": 146158,
+      "name": "Zenitsu Agatsuma",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/459689.jpg?s=b543d52cc25671ee7b01e7eb5a31b1a3",
+      "favorites": 16828
+    },
+    {
+      "rank": 120,
+      "id": 723,
+      "name": "Nami",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/59914.jpg?s=3c92bc4a409ca393831d64f9afc21c74",
+      "favorites": 16794
+    },
+    {
+      "rank": 125,
+      "id": 4004,
+      "name": "Dio Brando",
+      "anime": "JoJo no Kimyou na Bouken",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/330539.jpg?s=0a5ede1d5311f742b04d5647750bfc33",
+      "favorites": 16589
+    },
+    {
+      "rank": 126,
+      "id": 2219,
+      "name": "Lain Iwakura",
+      "anime": "Serial Experiments Lain",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/78358.jpg?s=007316d3429408e98c632cc8b99b7245",
+      "favorites": 16538
+    },
+    {
+      "rank": 127,
+      "id": 71933,
+      "name": "Karma Akabane",
+      "anime": "Ansatsu Kyoushitsu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/274913.jpg?s=6911afc795b08110601ddb229fc1f553",
+      "favorites": 16527
+    },
+    {
+      "rank": 128,
+      "id": 424,
+      "name": "Griffith",
+      "anime": "Kenpuu Denki Berserk",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/326322.jpg?s=8ca0715e9f56a285265735fb591670bb",
+      "favorites": 16467
+    },
+    {
+      "rank": 133,
+      "id": 4606,
+      "name": "Tomoya Okazaki",
+      "anime": "Clannad Movie",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/508343.jpg?s=457df4c497b55970f1710425312fd014",
+      "favorites": 16199
+    },
+    {
+      "rank": 134,
+      "id": 127764,
+      "name": "Yami Sukehiro",
+      "anime": "Black Clover",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/599705.jpg?s=03775b4e22d8f94d0246ac1c8af7f060",
+      "favorites": 16135
+    },
+    {
+      "rank": 137,
+      "id": 210,
+      "name": "Kisuke Urahara",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/149491.jpg?s=fbf85a996de53d25868089d33b538864",
+      "favorites": 15864
+    },
+    {
+      "rank": 138,
+      "id": 140810,
+      "name": "Chika Fujiwara",
+      "anime": "Kaguya-sama wa Kokurasetai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/559031.jpg?s=9a95e1e4eb5fc1b204c6228b6e66fc5a",
+      "favorites": 15757
+    },
+    {
+      "rank": 139,
+      "id": 12,
+      "name": "Alphonse Elric",
+      "anime": "Fullmetal Alchemist",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/54265.jpg?s=3c14213d7dacfd8b35ed08f0e038021b",
+      "favorites": 15697
+    },
+    {
+      "rank": 140,
+      "id": 161472,
+      "name": "Nino Nakano",
+      "anime": "5-toubun no Hanayome",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/437011.jpg?s=e4f420a5d6b1bddddda20932ec49d216",
+      "favorites": 15645
+    },
+    {
+      "rank": 141,
+      "id": 909,
+      "name": "Kenpachi Zaraki",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/150265.jpg?s=8fee14e47402996a5dfc754aa4f260f8",
+      "favorites": 15601
+    },
+    {
+      "rank": 142,
+      "id": 124731,
+      "name": "Asta",
+      "anime": "Black Clover",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/312836.jpg?s=7be560a56ebcb1262ebc6371a7886885",
+      "favorites": 15596
+    },
+    {
+      "rank": 143,
+      "id": 1086,
+      "name": "Sousuke Aizen",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/73909.jpg?s=0ccda50b8c19991c9b6f6345095be5a9",
+      "favorites": 15563
+    },
+    {
+      "rank": 144,
+      "id": 170256,
+      "name": "Anya Forger",
+      "anime": "Spy x Family",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/457933.jpg?s=3fed77671f0f1d5b90a453a058d25449",
+      "favorites": 15492
+    },
+    {
+      "rank": 145,
+      "id": 146159,
+      "name": "Inosuke Hashibira",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/329560.jpg?s=4c14e2c7b381a4b19b61a8cbfaa7ad9d",
+      "favorites": 15461
+    },
+    {
+      "rank": 146,
+      "id": 2423,
+      "name": "Jiraiya",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/68618.jpg?s=765982c55930b42649684ff50b2e6533",
+      "favorites": 15266
+    },
+    {
+      "rank": 148,
+      "id": 82523,
+      "name": "Sora",
+      "anime": "No Game No Life",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/274345.jpg?s=144fac95f5eea5fb88449e207f11abda",
+      "favorites": 15065
+    },
+    {
+      "rank": 149,
+      "id": 151143,
+      "name": "Kyoujurou Rengoku",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/423443.jpg?s=285b61494cbc20d9bddfb04e8096ae80",
+      "favorites": 14811
+    },
+    {
+      "rank": 151,
+      "id": 724,
+      "name": "Usopp",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/188076.jpg?s=40345a0b31403d39edea78ac4d1f3815",
+      "favorites": 14761
+    },
+    {
+      "rank": 152,
+      "id": 64771,
+      "name": "Tobio Kageyama",
+      "anime": "Haikyuu!!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/417874.jpg?s=b586ac4687aabf5eca0d3396b5951f73",
+      "favorites": 14754
+    },
+    {
+      "rank": 153,
+      "id": 146157,
+      "name": "Nezuko Kamado",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/378254.jpg?s=d43be23921daf2f40c6e15f2e8df53c9",
+      "favorites": 14729
+    },
+    {
+      "rank": 155,
+      "id": 82525,
+      "name": "Shiro",
+      "anime": "No Game No Life",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/246723.jpg?s=4ab7ee6caa4424c82d9a704c7df5393b",
+      "favorites": 14560
+    },
+    {
+      "rank": 162,
+      "id": 164473,
+      "name": "Kento Nanami",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/581424.jpg?s=090e50e241ee443959eb324fa6a2bc3d",
+      "favorites": 14147
+    },
+    {
+      "rank": 163,
+      "id": 116281,
+      "name": "Momonga",
+      "anime": "Overlord",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/508402.jpg?s=c8f2ce6282fe74317779c2103214fb8c",
+      "favorites": 14136
+    },
+    {
+      "rank": 167,
+      "id": 1662,
+      "name": "Gaara",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/293375.jpg?s=9066441794dca9e0de806605c3fde8a9",
+      "favorites": 13749
+    },
+    {
+      "rank": 168,
+      "id": 164470,
+      "name": "Megumi Fushiguro",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/621887.jpg?s=d6d6198ed722222c9ec2598adc683971",
+      "favorites": 13722
+    },
+    {
+      "rank": 169,
+      "id": 53901,
+      "name": "Madara Uchiha",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/450359.jpg?s=7f2b27e761df2e9f9061505d5c137f6c",
+      "favorites": 13717
+    },
+    {
+      "rank": 170,
+      "id": 738,
+      "name": "Lucy",
+      "anime": "Elfen Lied",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/44100.jpg?s=c5440af3cbfdca56b51c99c892a306b1",
+      "favorites": 13643
+    },
+    {
+      "rank": 171,
+      "id": 175198,
+      "name": "Sukuna Ryoumen",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/431152.jpg?s=909739e4fb9ed5d44f556752cbdc16b3",
+      "favorites": 13501
+    },
+    {
+      "rank": 172,
+      "id": 24482,
+      "name": "Rin Okumura",
+      "anime": "Ao no Exorcist",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/114367.jpg?s=04f420e4e598cb4539d8e9f145990639",
+      "favorites": 13456
+    },
+    {
+      "rank": 173,
+      "id": 71611,
+      "name": "Tooru Oikawa",
+      "anime": "Haikyuu!! Quest Picture Drama",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/245977.jpg?s=2b0fca80e9cf488c9163a5bfdf687186",
+      "favorites": 13439
+    },
+    {
+      "rank": 174,
+      "id": 53641,
+      "name": "Deishuu Kaiki",
+      "anime": "Monogatari Series",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/155489.jpg?s=dc492354cfd7cccfd0cb4a01de1a4e65",
+      "favorites": 13371
+    },
+    {
+      "rank": 176,
+      "id": 147,
+      "name": "Kenshin Himura",
+      "anime": "Rurouni Kenshin",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/73810.jpg?s=ff5ee9bcd00895261751fbe6b06484ba",
+      "favorites": 13131
+    },
+    {
+      "rank": 177,
+      "id": 1555,
+      "name": "Hinata Hyuuga",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/278736.jpg?s=e7194232d4fa970f9735f4aa801a69b8",
+      "favorites": 13100
+    },
+    {
+      "rank": 178,
+      "id": 51347,
+      "name": "Akeno Himejima",
+      "anime": "High School DxD",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/150013.jpg?s=da10741c6b8d2ee339b98da22ffbac1f",
+      "favorites": 13093
+    },
+    {
+      "rank": 179,
+      "id": 674,
+      "name": "Kagura",
+      "anime": "Gintama",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/505912.jpg?s=c958ff9e4d38c3b61502f5abde959fc4",
+      "favorites": 13042
+    },
+    {
+      "rank": 181,
+      "id": 143196,
+      "name": "Ai Hayasaka",
+      "anime": "Kaguya-sama wa Kokurasetai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/504012.jpg?s=1cd271f732d8985cba70e1deb7e1d68a",
+      "favorites": 13010
+    },
+    {
+      "rank": 182,
+      "id": 35253,
+      "name": "Mayuri Shiina",
+      "anime": "Steins;Gate",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/131329.jpg?s=305c70ac8546da64e4202cbacbd35b39",
+      "favorites": 13004
+    },
+    {
+      "rank": 183,
+      "id": 75,
+      "name": "Ryuk",
+      "anime": "Death Note",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/59125.jpg?s=dfa770c224bdf9cca20a2f40537d3621",
+      "favorites": 12986
+    },
+    {
+      "rank": 185,
+      "id": 67327,
+      "name": "Yuu Nishinoya",
+      "anime": "Haikyuu!!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/238027.jpg?s=1a44a7d060ab4c7e2d640f02a2394e87",
+      "favorites": 12756
+    },
+    {
+      "rank": 186,
+      "id": 63351,
+      "name": "Akame",
+      "anime": "Akame ga Kill!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/253095.jpg?s=dd1c1855397682ee5c8d5d15588f31fe",
+      "favorites": 12742
+    },
+    {
+      "rank": 187,
+      "id": 146736,
+      "name": "Shinobu Kochou",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/386591.jpg?s=4a1685bc629c327ab1ce8cc808e2d316",
+      "favorites": 12581
+    },
+    {
+      "rank": 188,
+      "id": 146735,
+      "name": "Giyuu Tomioka",
+      "anime": "Chuukou Ikkan!! Kimetsu Gakuen Monogatari",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/423445.jpg?s=e30c07004da00bf377249e00801d44b4",
+      "favorites": 12558
+    },
+    {
+      "rank": 189,
+      "id": 65239,
+      "name": "Esdeath",
+      "anime": "Akame ga Kill!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/265641.jpg?s=64e7c0fe42c3f70dc649854363b88c14",
+      "favorites": 12540
+    },
+    {
+      "rank": 194,
+      "id": 170329,
+      "name": "Yor Forger",
+      "anime": "Spy x Family",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/457934.jpg?s=4e5d64c7a4bfb488c2ee830ecd4bde45",
+      "favorites": 12044
+    },
+    {
+      "rank": 195,
+      "id": 87277,
+      "name": "Touka Kirishima",
+      "anime": "Tokyo Ghoul",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/234699.jpg?s=8719eca9624f9b11d07563aad0dde71f",
+      "favorites": 12022
+    },
+    {
+      "rank": 197,
+      "id": 174751,
+      "name": "Reze",
+      "anime": "Chainsaw Man Movie",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/618421.jpg?s=456b9f1de42ad35d65ad38d43a9a759a",
+      "favorites": 11967
+    },
+    {
+      "rank": 198,
+      "id": 119413,
+      "name": "Yumeko Jabami",
+      "anime": "Kakegurui",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/467162.jpg?s=3ab1a7cc5a7cb93e227c65f0095ec48b",
+      "favorites": 11858
+    },
+    {
+      "rank": 200,
+      "id": 2072,
+      "name": "Ace Portgas D.",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/72220.jpg?s=33a857d68f446084e58f00f836df1b3a",
+      "favorites": 11780
+    },
+    {
+      "rank": 201,
+      "id": 111245,
+      "name": "Rudeus Greyrat",
+      "anime": "Mushoku Tensei",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/423667.jpg?s=27e8f9040d35ce83061451212de974ce",
+      "favorites": 11763
+    },
+    {
+      "rank": 206,
+      "id": 2535,
+      "name": "Minato Namikaze",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/128074.jpg?s=72444ea1dde7a68366b5c91df7c51ba1",
+      "favorites": 11476
+    },
+    {
+      "rank": 207,
+      "id": 117223,
+      "name": "Aqua",
+      "anime": "KonoSuba",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/299443.jpg?s=94c2f0df383650c04edad504a9e174c5",
+      "favorites": 11368
+    },
+    {
+      "rank": 209,
+      "id": 5627,
+      "name": "Brook",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/161005.jpg?s=5fd7f684ee2c4da4c56ed998638738da",
+      "favorites": 11290
+    },
+    {
+      "rank": 210,
+      "id": 71267,
+      "name": "Kenma Kozume",
+      "anime": "Haikyuu!! Lev Genzan!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/417885.jpg?s=55a8c90db9d6b7712e32d3c7ce402322",
+      "favorites": 11271
+    },
+    {
+      "rank": 213,
+      "id": 58,
+      "name": "Chrollo Lucilfer",
+      "anime": "Hunter x Hunter",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/182387.jpg?s=33fca344094a606354a255b2bf7edf15",
+      "favorites": 11250
+    },
+    {
+      "rank": 215,
+      "id": 117921,
+      "name": "All Might",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/310613.jpg?s=97c06f209e6e31fb769284b87057f347",
+      "favorites": 11025
+    },
+    {
+      "rank": 216,
+      "id": 161286,
+      "name": "Chizuru Ichinose",
+      "anime": "Kanojo, Okarishimasu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/484261.jpg?s=ead836d0d8e69891e65477582a6b75be",
+      "favorites": 11017
+    },
+    {
+      "rank": 217,
+      "id": 45887,
+      "name": "Sasha Blouse",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/251937.jpg?s=faeb0b17f46bb4db7149c26a566f0568",
+      "favorites": 11005
+    },
+    {
+      "rank": 218,
+      "id": 170735,
+      "name": "Aki Hayakawa",
+      "anime": "Chainsaw Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/395003.jpg?s=3ff2a4eab8ff1e5fe180b6fea0991a24",
+      "favorites": 10948
+    },
+    {
+      "rank": 222,
+      "id": 6,
+      "name": "Rukia Kuchiki",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/78215.jpg?s=719eea6481b4f1960581b2425a282547",
+      "favorites": 10665
+    },
+    {
+      "rank": 223,
+      "id": 175294,
+      "name": "Manjirou Sano",
+      "anime": "Tokyo Revengers",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/514406.jpg?s=348d9a6b937bc7b1c06ca3a92656e36b",
+      "favorites": 10615
+    },
+    {
+      "rank": 225,
+      "id": 164472,
+      "name": "Nobara Kugisaki",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/422313.jpg?s=c522cda19f9c4c503c38b180a26531b3",
+      "favorites": 10517
+    },
+    {
+      "rank": 226,
+      "id": 111341,
+      "name": "Roxy Migurdia",
+      "anime": "Mushoku Tensei",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/552605.jpg?s=dbcf99e61a2076be3d68a5b48bd0570f",
+      "favorites": 10513
+    },
+    {
+      "rank": 233,
+      "id": 67329,
+      "name": "Kei Tsukishima",
+      "anime": "Haikyuu!!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/273847.jpg?s=486601ff168695ae8c1734802a5ab4d6",
+      "favorites": 10344
+    },
+    {
+      "rank": 235,
+      "id": 1081,
+      "name": "Ulquiorra Cifer",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/529323.jpg?s=2328c92866b327b3205a6bd132a40da0",
+      "favorites": 10309
+    },
+    {
+      "rank": 237,
+      "id": 46484,
+      "name": "Reiner Braun",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/206489.jpg?s=632f003dac270cc4476a977898a10689",
+      "favorites": 10282
+    },
+    {
+      "rank": 239,
+      "id": 171572,
+      "name": "Cid Kagenou",
+      "anime": "Kage no Jitsuryokusha ni Naritakute!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/461218.jpg?s=903737fd919f0e12824d1d6d158724ae",
+      "favorites": 10258
+    },
+    {
+      "rank": 240,
+      "id": 112893,
+      "name": "Raphtalia",
+      "anime": "Tate no Yuusha no Nariagari",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/374252.jpg?s=d931ee10dfbef1f0638cfcd796c179c0",
+      "favorites": 10229
+    },
+    {
+      "rank": 243,
+      "id": 164482,
+      "name": "Maki Zenin",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/423949.jpg?s=419b52af10cec1f95856018d6638733e",
+      "favorites": 9846
+    },
+    {
+      "rank": 244,
+      "id": 18769,
+      "name": "Tetsuya Kuroko",
+      "anime": "Kuroko no Basket",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/258381.jpg?s=fb6235c4a6dd30c98535c8e6ef1681a4",
+      "favorites": 9758
+    },
+    {
+      "rank": 248,
+      "id": 245,
+      "name": "Toushirou Hitsugaya",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/36579.jpg?s=efc4c3fc604768d8735b792f8a0567b8",
+      "favorites": 9693
+    },
+    {
+      "rank": 250,
+      "id": 72921,
+      "name": "Meliodas",
+      "anime": "Nanatsu no Taizai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/255447.jpg?s=e9d84a8199d457873d9c04475fd3235f",
+      "favorites": 9642
+    },
+    {
+      "rank": 251,
+      "id": 36820,
+      "name": "Daiki Aomine",
+      "anime": "Kuroko no Basket",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/246745.jpg?s=e4fda714df614d6d836a0680fe94b12f",
+      "favorites": 9615
+    },
+    {
+      "rank": 252,
+      "id": 3180,
+      "name": "Pain",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/73473.jpg?s=1eae5cb69ec89c63ef7c73ce45dcb50b",
+      "favorites": 9586
+    },
+    {
+      "rank": 263,
+      "id": 37832,
+      "name": "Madoka Kaname",
+      "anime": "Mahou Shoujo Madoka☆Magica",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/139487.jpg?s=dd9ca212a3793c089af1965486fca2ae",
+      "favorites": 9351
+    },
+    {
+      "rank": 265,
+      "id": 2910,
+      "name": "Obito Uchiha",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/70596.jpg?s=e9e0d1fb63197573923af92b2f63b6fb",
+      "favorites": 9186
+    },
+    {
+      "rank": 266,
+      "id": 15,
+      "name": "Ippo Makunouchi",
+      "anime": "Hajime no Ippo",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/74142.jpg?s=7002f1176c96ca6f7ddec9c599aaed56",
+      "favorites": 9171
+    },
+    {
+      "rank": 269,
+      "id": 310,
+      "name": "Hanamichi Sakuragi",
+      "anime": "Slam Dunk",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/314546.jpg?s=5d11bc34c3f2efc0cc08b0888bb95412",
+      "favorites": 8938
+    },
+    {
+      "rank": 270,
+      "id": 43814,
+      "name": "Yona",
+      "anime": "Akatsuki no Yona",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/325018.jpg?s=63cf408fac084d7a037504eac7a8659f",
+      "favorites": 8874
+    },
+    {
+      "rank": 273,
+      "id": 168067,
+      "name": "Yuuta Okkotsu",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/461503.jpg?s=92e8a72f1e523c653f746fe6fdc97ecb",
+      "favorites": 8722
+    },
+    {
+      "rank": 274,
+      "id": 69407,
+      "name": "Kousei Arima",
+      "anime": "Shigatsu wa Kimi no Uso",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/273755.jpg?s=9e002d970d8437504df822db1d58e3d0",
+      "favorites": 8705
+    },
+    {
+      "rank": 276,
+      "id": 729,
+      "name": "Yuusuke Urameshi",
+      "anime": "Yuu☆Yuu☆Hakusho",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/130535.jpg?s=fea1850dde952a9a8ca992c681399450",
+      "favorites": 8547
+    },
+    {
+      "rank": 278,
+      "id": 213159,
+      "name": "Lucy",
+      "anime": "Cyberpunk",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/486620.jpg?s=a5655cb7c7cbe50c6fb8bd72b8d84588",
+      "favorites": 8529
+    },
+    {
+      "rank": 282,
+      "id": 136685,
+      "name": "Miyuki Shirogane",
+      "anime": "Kaguya-sama wa Kokurasetai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/371541.jpg?s=dd163356a67b321404eb9acd2d3c2d04",
+      "favorites": 8469
+    },
+    {
+      "rank": 283,
+      "id": 204621,
+      "name": "Chisato Nishikigi",
+      "anime": "Lycoris Recoil",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/486674.jpg?s=1b4464ab329977e8882976a43d79e219",
+      "favorites": 8427
+    },
+    {
+      "rank": 284,
+      "id": 5186,
+      "name": "Lucy Heartfilia",
+      "anime": "Fairy Tail",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/67774.jpg?s=ca72b25d05fdbea1a213977beecd1de5",
+      "favorites": 8392
+    },
+    {
+      "rank": 286,
+      "id": 151138,
+      "name": "Legoshi",
+      "anime": "Beastars",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/402912.jpg?s=3087c0a89b5e3819acdb878e6f574ca0",
+      "favorites": 8291
+    },
+    {
+      "rank": 287,
+      "id": 175543,
+      "name": "Touji Fushiguro",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/517123.jpg?s=6ce2896687bccdf3ba01c10583e9605d",
+      "favorites": 8290
+    },
+    {
+      "rank": 288,
+      "id": 95985,
+      "name": "Escanor",
+      "anime": "Nanatsu no Taizai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/372194.jpg?s=a1e98986665155f37c3e32c08a31cc4e",
+      "favorites": 8270
+    },
+    {
+      "rank": 289,
+      "id": 65645,
+      "name": "Nagisa Shiota",
+      "anime": "Ansatsu Kyoushitsu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/303282.jpg?s=21176f59812cc0e02b1e2b2cdc8fbace",
+      "favorites": 8184
+    },
+    {
+      "rank": 292,
+      "id": 117915,
+      "name": "Shouta Aizawa",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/301855.jpg?s=62d403eeec8ac9d479b7ef42e78f343d",
+      "favorites": 8158
+    },
+    {
+      "rank": 293,
+      "id": 10529,
+      "name": "Giorno Giovanna",
+      "anime": "JoJo no Kimyou na Bouken",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/571466.jpg?s=626725a8087e47bec9c0b22bdaf91727",
+      "favorites": 8146
+    },
+    {
+      "rank": 294,
+      "id": 164478,
+      "name": "Toge Inumaki",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/521636.jpg?s=d72ef2d59402a73d4818c28eac5bff86",
+      "favorites": 8141
+    },
+    {
+      "rank": 295,
+      "id": 188037,
+      "name": "Ai Hoshino",
+      "anime": "[Oshi no Ko]",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/496453.jpg?s=e79516072756e45492bbc0ad84403401",
+      "favorites": 8135
+    },
+    {
+      "rank": 298,
+      "id": 112889,
+      "name": "Garou",
+      "anime": "One Punch Man 2ndSpecials",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/381817.jpg?s=1024f81bea74e76f5dca2b5b885fae18",
+      "favorites": 7976
+    },
+    {
+      "rank": 303,
+      "id": 1742,
+      "name": "Conan Edogawa",
+      "anime": "Meitantei Conan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/308347.jpg?s=7b41119a818d392045d68c1c16518517",
+      "favorites": 7857
+    },
+    {
+      "rank": 306,
+      "id": 2093,
+      "name": "Gohan Son",
+      "anime": "Dragon Ball Z",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/72715.jpg?s=e60c40373d883ffae03a02c4e1ccab7b",
+      "favorites": 7802
+    },
+    {
+      "rank": 307,
+      "id": 29,
+      "name": "Leorio Paladiknight",
+      "anime": "Hunter x Hunter",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/549311.jpg?s=2cde9da037ffd2fba403843e1b8729e6",
+      "favorites": 7793
+    },
+    {
+      "rank": 315,
+      "id": 101165,
+      "name": "Koutarou Bokuto",
+      "anime": "Haikyuu!! Bakemono-tachi no Iku Tokoro",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/417878.jpg?s=5e425adcf8912086d0f90ec79bcc454e",
+      "favorites": 7628
+    },
+    {
+      "rank": 316,
+      "id": 46498,
+      "name": "Jean Kirstein",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/216893.jpg?s=9d4cbf8e0e668aabdb46c1e201ea7f57",
+      "favorites": 7564
+    },
+    {
+      "rank": 317,
+      "id": 835,
+      "name": "Misa Amane",
+      "anime": "Death Note",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/30971.jpg?s=eff07df7c8b5a04e60f5a8e2621a0961",
+      "favorites": 7549
+    },
+    {
+      "rank": 318,
+      "id": 1353,
+      "name": "Inuyasha",
+      "anime": "InuYasha",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/89606.jpg?s=83633fee04898e73fa11ae66e2b8e3af",
+      "favorites": 7535
+    },
+    {
+      "rank": 323,
+      "id": 111335,
+      "name": "Eris Boreas Greyrat",
+      "anime": "Mushoku Tensei",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/648869.jpg?s=cb159a784254f31e73a56b69eb7f1fd6",
+      "favorites": 7476
+    },
+    {
+      "rank": 327,
+      "id": 907,
+      "name": "Byakuya Kuchiki",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/100098.jpg?s=6a4ee5c1f55a54798cc91bcf24b142f8",
+      "favorites": 7136
+    },
+    {
+      "rank": 329,
+      "id": 908,
+      "name": "Yoruichi Shihouin",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/536084.jpg?s=254a7064aeddb1744ea0d938a71659d0",
+      "favorites": 7109
+    },
+    {
+      "rank": 330,
+      "id": 71269,
+      "name": "Tetsurou Kuroo",
+      "anime": "Haikyuu!! Riku vs. Kuu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/417887.jpg?s=5e354d60173bc6e3cde36b24a248d31f",
+      "favorites": 7095
+    },
+    {
+      "rank": 335,
+      "id": 1080,
+      "name": "Grimmjow Jaegerjaquez",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/529461.jpg?s=5cfa0503e8b446d12047d9d36b7384a1",
+      "favorites": 6939
+    },
+    {
+      "rank": 336,
+      "id": 64,
+      "name": "Franky",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/210053.jpg?s=357d5e80155dd0ac455ae37cb8a2008e",
+      "favorites": 6861
+    },
+    {
+      "rank": 337,
+      "id": 11804,
+      "name": "Joe Yabuki",
+      "anime": "Ashita no Joe",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/328207.jpg?s=7f4d36511fa8a94d61960a10e83215d0",
+      "favorites": 6845
+    },
+    {
+      "rank": 338,
+      "id": 150775,
+      "name": "Katakuri Charlotte",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/342776.jpg?s=434e53b1038495895e623fa9d78b17e2",
+      "favorites": 6841
+    },
+    {
+      "rank": 341,
+      "id": 727,
+      "name": "Shanks",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/307639.jpg?s=114fcc564ca560549ae1452cfa084360",
+      "favorites": 6791
+    },
+    {
+      "rank": 348,
+      "id": 117285,
+      "name": "Darkness",
+      "anime": "KonoSuba",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/266229.jpg?s=006c7f20b01a84a7a950e87580704dba",
+      "favorites": 6676
+    },
+    {
+      "rank": 349,
+      "id": 42038,
+      "name": "Seijuurou Akashi",
+      "anime": "Kuroko no Basket",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/275813.jpg?s=a4dba6ac75a3d96238bfa5c8b4d09b84",
+      "favorites": 6675
+    },
+    {
+      "rank": 350,
+      "id": 175542,
+      "name": "Suguru Getou",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/619361.jpg?s=8934a18bdf12d49790888da99f37d481",
+      "favorites": 6673
+    },
+    {
+      "rank": 355,
+      "id": 170258,
+      "name": "Loid Forger",
+      "anime": "Spy x Family",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/580250.jpg?s=225307cd563609f3b23ab40cc65676e5",
+      "favorites": 6599
+    },
+    {
+      "rank": 356,
+      "id": 69,
+      "name": "Maes Hughes",
+      "anime": "Fullmetal Alchemist",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/73469.jpg?s=dedb088be393702d129a918aadbd49d3",
+      "favorites": 6587
+    },
+    {
+      "rank": 357,
+      "id": 306,
+      "name": "Rock Lee",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/433353.jpg?s=fed35b9569304994a01a95956545aed5",
+      "favorites": 6551
+    },
+    {
+      "rank": 358,
+      "id": 2819,
+      "name": "Takumi Fujiwara",
+      "anime": "Initial D Fourth Stage",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/296425.jpg?s=566632f4fe1c0e53dc7780aa6975379c",
+      "favorites": 6516
+    },
+    {
+      "rank": 364,
+      "id": 81853,
+      "name": "Decim",
+      "anime": "Death Billiards",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/273283.jpg?s=bfa55598d21e99d84c39de457bf1986d",
+      "favorites": 6396
+    },
+    {
+      "rank": 365,
+      "id": 3066,
+      "name": "Reinhard von Lohengramm",
+      "anime": "Ginga Eiyuu Densetsu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/507882.jpg?s=a068bd1f555a31d500fbc2dc03afd326",
+      "favorites": 6334
+    },
+    {
+      "rank": 372,
+      "id": 46490,
+      "name": "Annie Leonhart",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/206357.jpg?s=fe710865b6f546ab4f85423f00c0d118",
+      "favorites": 6234
+    },
+    {
+      "rank": 375,
+      "id": 118487,
+      "name": "Eijirou Kirishima",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/329529.jpg?s=d6b8c9aae73f97c9957d8c8ca596da90",
+      "favorites": 6184
+    },
+    {
+      "rank": 376,
+      "id": 558,
+      "name": "Kallen Stadtfeld",
+      "anime": "Code Geass",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/603839.jpg?s=7a0bf0a4f32eeb77d25c9f4985d044cd",
+      "favorites": 6179
+    },
+    {
+      "rank": 377,
+      "id": 151144,
+      "name": "Tengen Uzui",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/387706.jpg?s=389e653b642887ccacb6b7455af34610",
+      "favorites": 6173
+    },
+    {
+      "rank": 378,
+      "id": 2671,
+      "name": "Sakura Kinomoto",
+      "anime": "Cardcaptor Sakura",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/86417.jpg?s=28ada918cf69a342b0c05fc8e2430886",
+      "favorites": 6170
+    },
+    {
+      "rank": 380,
+      "id": 188176,
+      "name": "Fern",
+      "anime": "Frieren",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/619183.jpg?s=058bde91fc47d23a3816f9bd97a9ae37",
+      "favorites": 6135
+    },
+    {
+      "rank": 383,
+      "id": 135879,
+      "name": "Himiko Toga",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/485281.jpg?s=5adcf934e5b676c02596864be0f1b683",
+      "favorites": 6032
+    },
+    {
+      "rank": 386,
+      "id": 73979,
+      "name": "Genos",
+      "anime": "One Punch Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/297329.jpg?s=fef55640059bff6371cbec010bb35dea",
+      "favorites": 5985
+    },
+    {
+      "rank": 390,
+      "id": 2030,
+      "name": "Usagi Tsukino",
+      "anime": "Bishoujo Senshi Sailor Moon",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/312776.jpg?s=a55e85320be4b274dbe9b1667d3b6369",
+      "favorites": 5924
+    },
+    {
+      "rank": 397,
+      "id": 117917,
+      "name": "Ochako Uraraka",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/299421.jpg?s=78719deab5f5da44620accc4cd65b4d1",
+      "favorites": 5816
+    },
+    {
+      "rank": 400,
+      "id": 145,
+      "name": "Sakura Haruno",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/69275.jpg?s=065b387125468614dd79091980a578f4",
+      "favorites": 5771
+    },
+    {
+      "rank": 406,
+      "id": 67321,
+      "name": "Koushi Sugawara",
+      "anime": "Haikyuu!!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/285904.jpg?s=689ddc51de4bbf210981ec7753b8bea4",
+      "favorites": 5634
+    },
+    {
+      "rank": 412,
+      "id": 206278,
+      "name": "Ryou Yamada",
+      "anime": "Bocchi the Rock!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/491303.jpg?s=62c9d27e39d628d87863f1ea634eb4e5",
+      "favorites": 5553
+    },
+    {
+      "rank": 414,
+      "id": 164484,
+      "name": "Aoi Toudou",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/427604.jpg?s=68e6f6c084776b969f56a3aba58aac6e",
+      "favorites": 5480
+    },
+    {
+      "rank": 420,
+      "id": 732,
+      "name": "Hiei",
+      "anime": "Yuu☆Yuu☆Hakusho",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/76077.jpg?s=42274a94f9472daec7d56ce1e19715fb",
+      "favorites": 5392
+    },
+    {
+      "rank": 426,
+      "id": 195339,
+      "name": "Bojji",
+      "anime": "Ousama Ranking",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/534710.jpg?s=b3d523ba441ed3cc3e4a8a5f5c60fe1b",
+      "favorites": 5345
+    },
+    {
+      "rank": 431,
+      "id": 75284,
+      "name": "Erina Nakiri",
+      "anime": "Shokugeki no Souma",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/563981.jpg?s=c9ea929276d8c73510de67d4c3fc6d22",
+      "favorites": 5233
+    },
+    {
+      "rank": 432,
+      "id": 13784,
+      "name": "Madara",
+      "anime": "Natsume Yuujinchou",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/83359.jpg?s=7e785c497408d3f5676dcf544ad69a16",
+      "favorites": 5224
+    },
+    {
+      "rank": 435,
+      "id": 139262,
+      "name": "Dabi",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/454749.jpg?s=5e77a269f14266e27fec3b273c56b42c",
+      "favorites": 5203
+    },
+    {
+      "rank": 436,
+      "id": 97761,
+      "name": "Jibril",
+      "anime": "No Game No Life",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/248121.jpg?s=fd377e3a9bb31a6df3f2473b128e793f",
+      "favorites": 5203
+    },
+    {
+      "rank": 438,
+      "id": 186854,
+      "name": "Himmel",
+      "anime": "Frieren",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/621925.jpg?s=9190e61790e4512694757462c06473bc",
+      "favorites": 5194
+    },
+    {
+      "rank": 440,
+      "id": 148622,
+      "name": "Goblin Slayer",
+      "anime": "Goblin Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/523995.jpg?s=0ae570a0fc185c7d830c76e1066d4032",
+      "favorites": 5175
+    },
+    {
+      "rank": 444,
+      "id": 914,
+      "name": "Piccolo",
+      "anime": "Dragon Ball Z",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/45628.jpg?s=7d7a51e5d65f117763890eaa09e6b862",
+      "favorites": 5089
+    },
+    {
+      "rank": 447,
+      "id": 118767,
+      "name": "Beatrice",
+      "anime": "Re:Zero",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/591066.jpg?s=adad0b0804610242f781e9a96e696564",
+      "favorites": 5023
+    },
+    {
+      "rank": 454,
+      "id": 196898,
+      "name": "Momo Ayase",
+      "anime": "Dandadan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/562295.jpg?s=73119969abc10d0980b15af0d4e6c4bb",
+      "favorites": 4927
+    },
+    {
+      "rank": 463,
+      "id": 188060,
+      "name": "Reki Kyan",
+      "anime": "SK∞",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/564144.jpg?s=9ee56893b0cfd6c41b493e497bb24af5",
+      "favorites": 4867
+    },
+    {
+      "rank": 464,
+      "id": 173221,
+      "name": "Ken Ryuuguuji",
+      "anime": "Tokyo Revengers",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/388001.jpg?s=2b2761072e26d65f156ef0fb7bc9b9c0",
+      "favorites": 4854
+    },
+    {
+      "rank": 469,
+      "id": 2751,
+      "name": "Newgate Edward",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/100236.jpg?s=4c18c605b37f5d55d1c60469f7493f20",
+      "favorites": 4812
+    },
+    {
+      "rank": 474,
+      "id": 137914,
+      "name": "Mafuyu Satou",
+      "anime": "Given",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/390597.jpg?s=6a6e1ee523bd5b28a6594fa7ec612a34",
+      "favorites": 4729
+    },
+    {
+      "rank": 476,
+      "id": 119209,
+      "name": "Tsuyu Asui",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/299409.jpg?s=abc42d6240a192404e9116685e810c13",
+      "favorites": 4723
+    },
+    {
+      "rank": 478,
+      "id": 14489,
+      "name": "Isaac Netero",
+      "anime": "Hunter x Hunter Movie 2",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/257355.jpg?s=c80cf27994658f20132a3764716a03bd",
+      "favorites": 4698
+    },
+    {
+      "rank": 483,
+      "id": 2754,
+      "name": "Doflamingo Donquixote",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/349513.jpg?s=7b2b4a55a976b8a02966013b0cc0bfb0",
+      "favorites": 4628
+    },
+    {
+      "rank": 484,
+      "id": 143844,
+      "name": "Future Trunks",
+      "anime": "Dragon Ball Z Movie 07",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/375125.jpg?s=a151dc55e73cddf982bbdb940454dbc7",
+      "favorites": 4626
+    },
+    {
+      "rank": 494,
+      "id": 151145,
+      "name": "Mitsuri Kanroji",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/514229.jpg?s=d584ee1b25a3159ce399ac295a1f0d8e",
+      "favorites": 4519
+    },
+    {
+      "rank": 495,
+      "id": 153843,
+      "name": "Gen Asagiri",
+      "anime": "Dr. Stone",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/398561.jpg?s=ffea82eef25d2e8622937caed09fba13",
+      "favorites": 4505
+    },
+    {
+      "rank": 498,
+      "id": 1087,
+      "name": "Gin Ichimaru",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/98077.jpg?s=fafa4fe4a6b098cc81b36a10ed96314d",
+      "favorites": 4467
+    },
+    {
+      "rank": 502,
+      "id": 213390,
+      "name": "David Martinez",
+      "anime": "Cyberpunk",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/483437.jpg?s=9c255513052dff5d2641a3ee70c5e695",
+      "favorites": 4418
+    },
+    {
+      "rank": 503,
+      "id": 178716,
+      "name": "Meguru Bachira",
+      "anime": "Blue Lock",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/491180.jpg?s=d2de286c3d63b9c392cbaa8662a551a1",
+      "favorites": 4409
+    },
+    {
+      "rank": 508,
+      "id": 177491,
+      "name": "Yoichi Isagi",
+      "anime": "Blue Lock",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/558080.jpg?s=6c7b46fccc156f235cbea4bca6359e68",
+      "favorites": 4369
+    },
+    {
+      "rank": 513,
+      "id": 18938,
+      "name": "Jinbe",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/307148.jpg?s=4a42e2420b2a80e359e823adfeb5993c",
+      "favorites": 4315
+    },
+    {
+      "rank": 520,
+      "id": 559,
+      "name": "Suzaku Kururugi",
+      "anime": "Code Geass",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/31564.jpg?s=cb092c5ca0b77600c044c7c5f603f18f",
+      "favorites": 4216
+    },
+    {
+      "rank": 523,
+      "id": 81929,
+      "name": "Tatsumaki",
+      "anime": "One Punch Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/543830.jpg?s=19438904d895adb357f7ff36b128ad53",
+      "favorites": 4190
+    },
+    {
+      "rank": 524,
+      "id": 63,
+      "name": "Winry Rockbell",
+      "anime": "Fullmetal Alchemist",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/84336.jpg?s=4aaeb05a9275e62344b96c58d5a9b1d9",
+      "favorites": 4158
+    },
+    {
+      "rank": 525,
+      "id": 2079,
+      "name": "Alex Louis Armstrong",
+      "anime": "Fullmetal Alchemist",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/71066.jpg?s=d93088962ec32c9daeed2c742dd125da",
+      "favorites": 4153
+    },
+    {
+      "rank": 526,
+      "id": 144581,
+      "name": "Iori Kitahara",
+      "anime": "Grand Blue",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/546353.jpg?s=820cd4a6e0bde6040413aa44aeaa1ba0",
+      "favorites": 4149
+    },
+    {
+      "rank": 530,
+      "id": 127141,
+      "name": "Noelle Silva",
+      "anime": "Black Clover",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/338844.jpg?s=a3dd16c9f550c50e83b84a87d7eb2dd3",
+      "favorites": 4095
+    },
+    {
+      "rank": 531,
+      "id": 193421,
+      "name": "Vivy",
+      "anime": "Vivy",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/442126.jpg?s=9e4bbaa9cd762972963e62f624f28266",
+      "favorites": 4094
+    },
+    {
+      "rank": 533,
+      "id": 21332,
+      "name": "Ryouta Kise",
+      "anime": "Kuroko no Basket",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/246753.jpg?s=e1ca101eb305f047b122a3067769640b",
+      "favorites": 4073
+    },
+    {
+      "rank": 541,
+      "id": 7,
+      "name": "Orihime Inoue",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/505076.jpg?s=76030d3b8351ae495c9614874e03d149",
+      "favorites": 4005
+    },
+    {
+      "rank": 542,
+      "id": 1088,
+      "name": "Shunsui Jirou Sakuranosuke Kyouraku",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/91747.jpg?s=174a494272d90b5037007ffa4420493f",
+      "favorites": 3998
+    },
+    {
+      "rank": 544,
+      "id": 12300,
+      "name": "Neferpitou",
+      "anime": "Hunter x Hunter (2011)",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/253673.jpg?s=06241ca0376312aede20ba633d138006",
+      "favorites": 3989
+    },
+    {
+      "rank": 545,
+      "id": 188177,
+      "name": "Stark",
+      "anime": "Frieren",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/621924.jpg?s=bcca010814cbe05a9aa81b0e79941271",
+      "favorites": 3982
+    },
+    {
+      "rank": 548,
+      "id": 161470,
+      "name": "Ichika Nakano",
+      "anime": "5-toubun no Hanayome",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/436646.jpg?s=c110393b3f352b554e12e5c2a95cde60",
+      "favorites": 3971
+    },
+    {
+      "rank": 553,
+      "id": 178722,
+      "name": "Seishirou Nagi",
+      "anime": "Blue Lock",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/509663.jpg?s=7f87de668eef9451a34565d166877339",
+      "favorites": 3930
+    },
+    {
+      "rank": 554,
+      "id": 16342,
+      "name": "Hancock Boa",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/146013.jpg?s=1365f8d6f0fb73f7d4c077288a0e13c3",
+      "favorites": 3930
+    },
+    {
+      "rank": 558,
+      "id": 174750,
+      "name": "Pochita",
+      "anime": "Chainsaw Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/391655.jpg?s=92b30d29f8638b73d07d25c9b9f170a2",
+      "favorites": 3889
+    },
+    {
+      "rank": 560,
+      "id": 464,
+      "name": "Nate River",
+      "anime": "Death Note",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/77339.jpg?s=cdbd7b1a54b3ac576bf07c6ae5fc89f1",
+      "favorites": 3883
+    },
+    {
+      "rank": 564,
+      "id": 111337,
+      "name": "Sylphiette",
+      "anime": "Mushoku Tensei",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/423669.jpg?s=85afe15103e582d84699359abb41216b",
+      "favorites": 3863
+    },
+    {
+      "rank": 566,
+      "id": 1694,
+      "name": "Neji Hyuuga",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/105538.jpg?s=6a2291f8662385e787035378e8035a83",
+      "favorites": 3851
+    },
+    {
+      "rank": 569,
+      "id": 122103,
+      "name": "Tomura Shigaraki",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/272139.jpg?s=9b4b2c61f8dccbb3d7c521b6b6baf987",
+      "favorites": 3829
+    },
+    {
+      "rank": 577,
+      "id": 4601,
+      "name": "Fuuko Ibuki",
+      "anime": "Clannad",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/79593.jpg?s=19046a5de277a26cd2f59e9c1e5a6402",
+      "favorites": 3779
+    },
+    {
+      "rank": 578,
+      "id": 180764,
+      "name": "Chousou",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/524177.jpg?s=a4a7f9a73d8104fb3b57e50009765203",
+      "favorites": 3770
+    },
+    {
+      "rank": 580,
+      "id": 93273,
+      "name": "Hestia",
+      "anime": "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/285883.jpg?s=7f898943e704e4139948b2bce62f3ee1",
+      "favorites": 3761
+    },
+    {
+      "rank": 584,
+      "id": 8087,
+      "name": "Jonathan Joestar",
+      "anime": "JoJo no Kimyou na Bouken",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/182715.jpg?s=05a273c4491b667a2b6266cb0b5258a0",
+      "favorites": 3720
+    },
+    {
+      "rank": 586,
+      "id": 722,
+      "name": "Nicholas D. Wolfwood",
+      "anime": "Trigun",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/89610.jpg?s=f1c80794f53413140fabb8c8fb376e9c",
+      "favorites": 3695
+    },
+    {
+      "rank": 589,
+      "id": 269,
+      "name": "Totoro",
+      "anime": "Tonari no Totoro",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/81225.jpg?s=d1e62a7977ccc20ff7f6c90be990e1bf",
+      "favorites": 3657
+    },
+    {
+      "rank": 590,
+      "id": 1902,
+      "name": "Deidara",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/131319.jpg?s=cf7865071b32563ba5cde2bcc5d14b7e",
+      "favorites": 3638
+    },
+    {
+      "rank": 595,
+      "id": 173979,
+      "name": "Hae-in Cha",
+      "anime": "Solo Leveling",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/536361.jpg?s=61ce24286a2c9e41151975ac934fe922",
+      "favorites": 3603
+    },
+    {
+      "rank": 600,
+      "id": 113609,
+      "name": "Rosinante Donquixote",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/288038.jpg?s=9cd6697067eeef99215002a70c5c2cde",
+      "favorites": 3581
+    },
+    {
+      "rank": 605,
+      "id": 81935,
+      "name": "Mumen Rider",
+      "anime": "One Punch Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/344059.jpg?s=f17ec78851a8bc775efb28752ecd03cb",
+      "favorites": 3543
+    },
+    {
+      "rank": 607,
+      "id": 1375,
+      "name": "Yami Yuugi",
+      "anime": "Yu☆Gi☆Oh! Duel Monsters",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/78304.jpg?s=9a0b07694da62e59c1a89400017c630b",
+      "favorites": 3536
+    },
+    {
+      "rank": 608,
+      "id": 128910,
+      "name": "Suzune Horikita",
+      "anime": "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e PV",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/433767.jpg?s=2708d5dff192b56e4353e1f88c82309d",
+      "favorites": 3518
+    },
+    {
+      "rank": 610,
+      "id": 145329,
+      "name": "Chisa Kotegawa",
+      "anime": "Grand Blue",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/632895.jpg?s=d0014ff7e6ec18fa038b0fd2238d0165",
+      "favorites": 3514
+    },
+    {
+      "rank": 614,
+      "id": 463,
+      "name": "Mihael Keehl",
+      "anime": "Death Note",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/31498.jpg?s=6ef398ef34ab9a6a70802e5df105ed8a",
+      "favorites": 3493
+    },
+    {
+      "rank": 616,
+      "id": 93343,
+      "name": "Uta",
+      "anime": "Tokyo Ghoul",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/259327.jpg?s=6137200503615bec3dc79dd2e587680b",
+      "favorites": 3480
+    },
+    {
+      "rank": 625,
+      "id": 156096,
+      "name": "Jinshi",
+      "anime": "Kusuriya no Hitorigoto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/511065.jpg?s=d105c9664c4254c8f16639c06a2dc342",
+      "favorites": 3426
+    },
+    {
+      "rank": 628,
+      "id": 3195,
+      "name": "Feitan Portor",
+      "anime": "Hunter x Hunter",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/174721.jpg?s=7b22cf646f665ac7e03901a3cc219b57",
+      "favorites": 3404
+    },
+    {
+      "rank": 632,
+      "id": 1378,
+      "name": "Seto Kaiba",
+      "anime": "Yu☆Gi☆Oh! Duel Monsters",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/125445.jpg?s=4aba438c792bd6e1628d36c447698767",
+      "favorites": 3358
+    },
+    {
+      "rank": 652,
+      "id": 118765,
+      "name": "Ram",
+      "anime": "Re:Zero",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/306390.jpg?s=2a6f24b44aeab39766f3c8fc2dd8615a",
+      "favorites": 3236
+    },
+    {
+      "rank": 653,
+      "id": 206277,
+      "name": "Nijika Ijichi",
+      "anime": "Bocchi the Rock!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/491305.jpg?s=9bc89aa5da683d06404457df45728fb3",
+      "favorites": 3226
+    },
+    {
+      "rank": 658,
+      "id": 651,
+      "name": "Envy",
+      "anime": "Fullmetal Alchemist",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/79027.jpg?s=7be7eca911afcc8894bff84d2df84803",
+      "favorites": 3208
+    },
+    {
+      "rank": 664,
+      "id": 170765,
+      "name": "Himeno",
+      "anime": "Chainsaw Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/386392.jpg?s=8aea75b004bd202d2eba87a62aeccca2",
+      "favorites": 3193
+    },
+    {
+      "rank": 672,
+      "id": 174744,
+      "name": "Angel Devil",
+      "anime": "Chainsaw Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/586726.jpg?s=e5a2e3bb6b5d936c528f5b676cfd963d",
+      "favorites": 3160
+    },
+    {
+      "rank": 684,
+      "id": 906,
+      "name": "Renji Abarai",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/171877.jpg?s=fd4f60e4278654f0a831f1d9802e1f5d",
+      "favorites": 3100
+    },
+    {
+      "rank": 688,
+      "id": 142314,
+      "name": "Zeke",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/489878.jpg?s=a36cc073864bc3466deddf9cad75178f",
+      "favorites": 3077
+    },
+    {
+      "rank": 692,
+      "id": 206279,
+      "name": "Ikuyo Kita",
+      "anime": "Bocchi the Rock!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/509914.jpg?s=d12cdc4e539d72362d129b25962dd8cb",
+      "favorites": 3071
+    },
+    {
+      "rank": 697,
+      "id": 186921,
+      "name": "Ruby Hoshino",
+      "anime": "[Oshi no Ko]",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/496454.jpg?s=14a89dd91e82a39f36835318d1fcf1f8",
+      "favorites": 3043
+    },
+    {
+      "rank": 700,
+      "id": 18770,
+      "name": "Taiga Kagami",
+      "anime": "Kuroko no Basket",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/169361.jpg?s=ab67da5a29f5684cf906545b386d6e0f",
+      "favorites": 3032
+    },
+    {
+      "rank": 705,
+      "id": 152052,
+      "name": "Miko Iino",
+      "anime": "Kaguya-sama wa Kokurasetai? Tensai-tachi no Renai Zunousen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/376603.jpg?s=b11b39811dd24d03efb568f507712113",
+      "favorites": 3008
+    },
+    {
+      "rank": 710,
+      "id": 81931,
+      "name": "Fubuki",
+      "anime": "One Punch Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/473637.jpg?s=93da24f16cd4a37b0dda7e6cde8d2bcc",
+      "favorites": 2973
+    },
+    {
+      "rank": 712,
+      "id": 152098,
+      "name": "Kei Karuizawa",
+      "anime": "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/539083.jpg?s=5498db386236ed7e40ce57415748bc25",
+      "favorites": 2970
+    },
+    {
+      "rank": 731,
+      "id": 174147,
+      "name": "Akaza",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/464775.jpg?s=fe18e7a668f10a980846fcf6808d3ed1",
+      "favorites": 2846
+    },
+    {
+      "rank": 735,
+      "id": 17440,
+      "name": "Thorkell",
+      "anime": "Vinland Saga",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/437129.jpg?s=a642e593dd000f334ebf28893468da5e",
+      "favorites": 2834
+    },
+    {
+      "rank": 742,
+      "id": 10498,
+      "name": "Baki Hanma",
+      "anime": "Grappler Baki (TV)",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/522460.jpg?s=10cdc42d0505c2ab944231fc4429b424",
+      "favorites": 2807
+    },
+    {
+      "rank": 744,
+      "id": 151142,
+      "name": "Kanao Tsuyuri",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/384712.jpg?s=a88f2d640cc630bff7dc4d2e09b4aa0e",
+      "favorites": 2795
+    },
+    {
+      "rank": 746,
+      "id": 108343,
+      "name": "Keiji Akaashi",
+      "anime": "Haikyuu!! Bakemono-tachi no Iku Tokoro",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/417876.jpg?s=e7eabb3956ff5048696f559e6af6e837",
+      "favorites": 2783
+    },
+    {
+      "rank": 753,
+      "id": 118657,
+      "name": "Denki Kaminari",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/329527.jpg?s=e6079ce051738d9dc8dba6c1ed8e3e39",
+      "favorites": 2744
+    },
+    {
+      "rank": 761,
+      "id": 138312,
+      "name": "Ritsuka Uenoyama",
+      "anime": "Given",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/484146.jpg?s=a5e360f9f7a5a2ee519cd7a9cf108a50",
+      "favorites": 2704
+    },
+    {
+      "rank": 779,
+      "id": 64847,
+      "name": "Hana Midorikawa",
+      "anime": "Prison School",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/490562.jpg?s=27401307c16efba6b8a2d083c5ec878e",
+      "favorites": 2636
+    },
+    {
+      "rank": 782,
+      "id": 103415,
+      "name": "Hideyoshi Nagachika",
+      "anime": "Tokyo Ghoul",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/290838.jpg?s=aaf3b6ba56568afbe366311d0de18fad",
+      "favorites": 2631
+    },
+    {
+      "rank": 783,
+      "id": 9792,
+      "name": "Van Hohenheim",
+      "anime": "Fullmetal Alchemist",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/80676.jpg?s=b32bac30ef2b5f30b016f9af670d2a18",
+      "favorites": 2630
+    },
+    {
+      "rank": 787,
+      "id": 2455,
+      "name": "Orochimaru",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/162089.jpg?s=0e7bd3f20d3152da48947261efd17cf4",
+      "favorites": 2615
+    },
+    {
+      "rank": 800,
+      "id": 64851,
+      "name": "Takehito Morokuzu",
+      "anime": "Prison School",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/288430.jpg?s=af0be4d93465568bbe73fe666700e068",
+      "favorites": 2573
+    },
+    {
+      "rank": 823,
+      "id": 62481,
+      "name": "Krista Lenz",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/216967.jpg?s=d461ce7d6c93893f5bc0128c70f2ad3d",
+      "favorites": 2487
+    },
+    {
+      "rank": 824,
+      "id": 153798,
+      "name": "YoRHa 2-gou B-gata",
+      "anime": "NieR",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/489088.jpg?s=2286327303dedb53b1b40bb7b57fa1c0",
+      "favorites": 2479
+    },
+    {
+      "rank": 828,
+      "id": 67325,
+      "name": "Ryuunosuke Tanaka",
+      "anime": "Haikyuu!!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/417860.jpg?s=d211eff4c4df9a44e55def656e90a008",
+      "favorites": 2466
+    },
+    {
+      "rank": 829,
+      "id": 1892,
+      "name": "Pen Pen",
+      "anime": "Shinseiki Evangelion",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/346982.jpg?s=ea2dccf0fae82abf74cfc04e521fcc6b",
+      "favorites": 2466
+    },
+    {
+      "rank": 836,
+      "id": 196899,
+      "name": "Ken Takakura",
+      "anime": "Dandadan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/531081.jpg?s=b39e2c85ae89e7f110e86c17555b0399",
+      "favorites": 2438
+    },
+    {
+      "rank": 843,
+      "id": 307,
+      "name": "Guy Might",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/103576.jpg?s=2b32c971ec37bb8ec50419444951bca7",
+      "favorites": 2424
+    },
+    {
+      "rank": 848,
+      "id": 71479,
+      "name": "Ymir",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/206385.jpg?s=fe3253600e079f49b7ad5628e0258c89",
+      "favorites": 2414
+    },
+    {
+      "rank": 859,
+      "id": 20594,
+      "name": "Kite",
+      "anime": "Hunter x Hunter",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/203429.jpg?s=636a0270cc077391f44e5ef60fecef2b",
+      "favorites": 2343
+    },
+    {
+      "rank": 866,
+      "id": 129826,
+      "name": "Fumikage Tokoyami",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/299402.jpg?s=7e0958406ce5ae8fac69c0f27be26117",
+      "favorites": 2314
+    },
+    {
+      "rank": 867,
+      "id": 124732,
+      "name": "Yuno",
+      "anime": "Black Clover",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/318765.jpg?s=bbbd19f1d574734baf7bb893f67125d2",
+      "favorites": 2313
+    },
+    {
+      "rank": 871,
+      "id": 668,
+      "name": "Ranma Saotome",
+      "anime": "Ranma ½",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/77009.jpg?s=ff2a5d9e3240ed97156dceff40753a3a",
+      "favorites": 2297
+    },
+    {
+      "rank": 872,
+      "id": 1084,
+      "name": "Shinji Hirako",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/72979.jpg?s=1ea7c223ae87ff3b0295406631f23ae7",
+      "favorites": 2296
+    },
+    {
+      "rank": 873,
+      "id": 140046,
+      "name": "Reg",
+      "anime": "Made in Abyss",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/326001.jpg?s=f16ed16fd053c29f1f8665c13b5fde73",
+      "favorites": 2294
+    },
+    {
+      "rank": 883,
+      "id": 150596,
+      "name": "Pieck Finger",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/425880.jpg?s=83ada2892940dc3a7c3b266c0f2315f9",
+      "favorites": 2253
+    },
+    {
+      "rank": 889,
+      "id": 3149,
+      "name": "Tobi",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/73577.jpg?s=07dd3dba70d2a6d0e164541012e46eec",
+      "favorites": 2230
+    },
+    {
+      "rank": 892,
+      "id": 5103,
+      "name": "King Bradley",
+      "anime": "Fullmetal Alchemist",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/62053.jpg?s=2399cfc90ee96449b67aed76ae88f98c",
+      "favorites": 2224
+    },
+    {
+      "rank": 899,
+      "id": 83801,
+      "name": "King",
+      "anime": "Nanatsu no Taizai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/277006.jpg?s=e8b8b92570a20a90d56c6f3a7be62e8f",
+      "favorites": 2205
+    },
+    {
+      "rank": 900,
+      "id": 2473,
+      "name": "Ash Ketchum",
+      "anime": "Pokemon",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/100701.jpg?s=7971c33ca745c235b2b7ee2d3ba7080d",
+      "favorites": 2201
+    },
+    {
+      "rank": 904,
+      "id": 22253,
+      "name": "Shintarou Midorima",
+      "anime": "Kuroko no Basket",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/165835.jpg?s=93e16c12ea45a8b73ad679250115decf",
+      "favorites": 2194
+    },
+    {
+      "rank": 906,
+      "id": 2767,
+      "name": "Tsunade",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/523646.jpg?s=d73750ac4b2b38c9691009d49b223033",
+      "favorites": 2184
+    },
+    {
+      "rank": 908,
+      "id": 171969,
+      "name": "Takemichi Hanagaki",
+      "anime": "Tokyo Revengers",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/448782.jpg?s=9101a89508740ac292719b7c3d067e59",
+      "favorites": 2178
+    },
+    {
+      "rank": 915,
+      "id": 184114,
+      "name": "Yamato",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/490104.jpg?s=d8e4ae9632b7941e652f366f653a0d0b",
+      "favorites": 2145
+    },
+    {
+      "rank": 917,
+      "id": 66,
+      "name": "Scar",
+      "anime": "Fullmetal Alchemist",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/31591.jpg?s=0e752435cae99dc6a3c98b32bb71fa0f",
+      "favorites": 2143
+    },
+    {
+      "rank": 927,
+      "id": 1900,
+      "name": "Sasori",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/128070.jpg?s=2385a0bcadcd9e929123b7c09fbfc28b",
+      "favorites": 2098
+    },
+    {
+      "rank": 934,
+      "id": 117517,
+      "name": "Boruto Uzumaki",
+      "anime": "Boruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/292447.jpg?s=35d09415b3f312729a4b97d155d903b3",
+      "favorites": 2072
+    },
+    {
+      "rank": 940,
+      "id": 2820,
+      "name": "Bunta Fujiwara",
+      "anime": "Initial D Fourth Stage",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/496975.jpg?s=7d9e6f5167b5cb811211541051ff5dfb",
+      "favorites": 2032
+    },
+    {
+      "rank": 947,
+      "id": 384,
+      "name": "Chihiro Ogino",
+      "anime": "Sen to Chihiro no Kamikakushi",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/434512.jpg?s=720443aed550f3fe7126a63ffa63dd61",
+      "favorites": 2004
+    },
+    {
+      "rank": 949,
+      "id": 57,
+      "name": "Illumi Zoldyck",
+      "anime": "Hunter x Hunter",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/174521.jpg?s=8ef7a789a28867dafc78c0e45249775b",
+      "favorites": 2001
+    },
+    {
+      "rank": 954,
+      "id": 178609,
+      "name": "Mash Burnedead",
+      "anime": "Mashle",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/410288.jpg?s=74ebe12bf459f6b5479eaf13048cdb3b",
+      "favorites": 1986
+    },
+    {
+      "rank": 962,
+      "id": 4875,
+      "name": "Bentham",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/146037.jpg?s=f7f6069219f62a571cd3da694b787a1b",
+      "favorites": 1966
+    },
+    {
+      "rank": 965,
+      "id": 564,
+      "name": "Uryuu Ishida",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/139189.jpg?s=20492d0071601ee720ca381a5f6a4fef",
+      "favorites": 1963
+    },
+    {
+      "rank": 975,
+      "id": 147022,
+      "name": "Atsumu Miya",
+      "anime": "Haikyuu!! To the Top",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/417868.jpg?s=92a92dba04d6ea9e39ee2a195f8b9e96",
+      "favorites": 1941
+    },
+    {
+      "rank": 983,
+      "id": 2821,
+      "name": "Ryousuke Takahashi",
+      "anime": "Initial D Fourth Stage",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/296426.jpg?s=965137f3d85c4374ed8b52c84f5de19e",
+      "favorites": 1924
+    },
+    {
+      "rank": 986,
+      "id": 8298,
+      "name": "Kaonashi",
+      "anime": "Sen to Chihiro no Kamikakushi",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/64987.jpg?s=dc0a2802a5138d81964816c3f6de8fa7",
+      "favorites": 1920
+    },
+    {
+      "rank": 996,
+      "id": 22893,
+      "name": "Shisui Uchiha",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/292332.jpg?s=261ffe0869e8af34401478555dc571b7",
+      "favorites": 1894
+    },
+    {
+      "rank": 997,
+      "id": 128987,
+      "name": "Satori Tendou",
+      "anime": "Haikyuu!! Karasuno Koukou vs. Shiratorizawa Gakuen Koukou",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/417888.jpg?s=dc33268eebe4940e8fd5a8cd293f8730",
+      "favorites": 1893
+    },
+    {
+      "rank": 1003,
+      "id": 149205,
+      "name": "Gabi Braun",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/431018.jpg?s=d5beb18c20fcace2fb6214bcefc3828f",
+      "favorites": 1880
+    },
+    {
+      "rank": 1008,
+      "id": 673,
+      "name": "Shinpachi Shimura",
+      "anime": "Gintama",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/114081.jpg?s=e6abf5202123bcd17c69ad90dfd532fe",
+      "favorites": 1872
+    },
+    {
+      "rank": 1009,
+      "id": 2064,
+      "name": "Mihawk Dracule",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/69747.jpg?s=2a651d4a55772ce9d13e3421b02915e9",
+      "favorites": 1869
+    },
+    {
+      "rank": 1011,
+      "id": 3891,
+      "name": "Pikachu",
+      "anime": "Pokemon",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/289627.jpg?s=e68cd5501b67d72aee38d42ae6786cae",
+      "favorites": 1859
+    },
+    {
+      "rank": 1030,
+      "id": 10499,
+      "name": "Yuujirou Hanma",
+      "anime": "Grappler Baki",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/602975.jpg?s=ed9ae2bdd1a4456b5c36a1d15a166548",
+      "favorites": 1812
+    },
+    {
+      "rank": 1032,
+      "id": 4945,
+      "name": "Broly",
+      "anime": "Dragon Ball Z Movie 08",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/275050.jpg?s=af2503514a10cf755a752a4f8c5c1284",
+      "favorites": 1806
+    },
+    {
+      "rank": 1033,
+      "id": 166438,
+      "name": "Wakana Gojou",
+      "anime": "Sono Bisque Doll wa Koi wo Suru",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/472608.jpg?s=542463e642639b218c7dee372feaeffe",
+      "favorites": 1804
+    },
+    {
+      "rank": 1034,
+      "id": 164481,
+      "name": "Mahito",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/446508.jpg?s=f6b010fc12a4f0d8b43e4e634b976a28",
+      "favorites": 1800
+    },
+    {
+      "rank": 1038,
+      "id": 32893,
+      "name": "Sabo",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/131855.jpg?s=e4d7fbf56331b7b90352fca411280772",
+      "favorites": 1794
+    },
+    {
+      "rank": 1039,
+      "id": 3694,
+      "name": "Freeza",
+      "anime": "Dragon Ball Z Special 1",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/359258.jpg?s=906cfd7053d581ad75475de56191191e",
+      "favorites": 1791
+    },
+    {
+      "rank": 1052,
+      "id": 141729,
+      "name": "Gokuu Black",
+      "anime": "Dragon Ball Super",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/306940.jpg?s=58c74fe6fcb2906c1b9c1c62ed8b5d00",
+      "favorites": 1768
+    },
+    {
+      "rank": 1064,
+      "id": 1257,
+      "name": "Gendou Ikari",
+      "anime": "Schick x Evangelion",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/53131.jpg?s=7c0235a1f0be6aa39719193c3da8fae4",
+      "favorites": 1744
+    },
+    {
+      "rank": 1070,
+      "id": 206725,
+      "name": "Übel",
+      "anime": "Frieren",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/543072.jpg?s=0f54b6e7147bfedc2f541687e0e53195",
+      "favorites": 1727
+    },
+    {
+      "rank": 1085,
+      "id": 198942,
+      "name": "Aira Shiratori",
+      "anime": "Dandadan 2nd",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/554080.jpg?s=4d4c64bb2626cbee90bcfc26e46473b2",
+      "favorites": 1707
+    },
+    {
+      "rank": 1098,
+      "id": 17438,
+      "name": "Canute",
+      "anime": "Vinland Saga",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/395761.jpg?s=d45f90404ebfb8f31b614ee277b89b6d",
+      "favorites": 1682
+    },
+    {
+      "rank": 1101,
+      "id": 174748,
+      "name": "Kishibe",
+      "anime": "Chainsaw Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/488553.jpg?s=9a40ce7823ec123c997e2ef87982af3f",
+      "favorites": 1678
+    },
+    {
+      "rank": 1103,
+      "id": 144582,
+      "name": "Kouhei Imamura",
+      "anime": "Grand Blue",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/640986.jpg?s=13890dd775766e672b6a0ef866d1c511",
+      "favorites": 1671
+    },
+    {
+      "rank": 1124,
+      "id": 123868,
+      "name": "Wiz",
+      "anime": "KonoSuba",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/339607.jpg?s=bcb2631cfe792a11544858782b98fba4",
+      "favorites": 1636
+    },
+    {
+      "rank": 1130,
+      "id": 155273,
+      "name": "Pingu",
+      "anime": "Pingu in the City",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/341111.jpg?s=c5696a24210368f9f8f93dd5462a6db5",
+      "favorites": 1627
+    },
+    {
+      "rank": 1134,
+      "id": 138197,
+      "name": "Haruki Nakayama",
+      "anime": "Given",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/390599.jpg?s=5746a6b41f4b68b1ecc7860ba6539d6c",
+      "favorites": 1621
+    },
+    {
+      "rank": 1150,
+      "id": 1168,
+      "name": "Mayuri Kurotsuchi",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/73295.jpg?s=2cf854113ea926134839597e41cd8fbd",
+      "favorites": 1586
+    },
+    {
+      "rank": 1152,
+      "id": 13021,
+      "name": "Thors",
+      "anime": "Vinland Saga",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/437128.jpg?s=422a52a1c7bb66e476d1ae6ffde13fd0",
+      "favorites": 1581
+    },
+    {
+      "rank": 1153,
+      "id": 86683,
+      "name": "Hawk",
+      "anime": "Nanatsu no Taizai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/551814.jpg?s=39f9365859ede7127f1d88414ccfb396",
+      "favorites": 1580
+    },
+    {
+      "rank": 1157,
+      "id": 36976,
+      "name": "Atsushi Murasakibara",
+      "anime": "Kuroko no Basket",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/246755.jpg?s=39f4aa5573ef5d317f1b2610c1ffc9b1",
+      "favorites": 1574
+    },
+    {
+      "rank": 1159,
+      "id": 103409,
+      "name": "Rize Kamishiro",
+      "anime": "Tokyo Ghoul",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/645320.jpg?s=0df23ae594118339733f8de93ba0d81a",
+      "favorites": 1563
+    },
+    {
+      "rank": 1162,
+      "id": 152154,
+      "name": "Arisu Sakayanagi",
+      "anime": "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/539103.jpg?s=5be06cf5ec6d954ef848937f27ea98fc",
+      "favorites": 1558
+    },
+    {
+      "rank": 1170,
+      "id": 7467,
+      "name": "Perona",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/136777.jpg?s=1a06ef77aa4965d6503da12704958cf0",
+      "favorites": 1545
+    },
+    {
+      "rank": 1175,
+      "id": 119321,
+      "name": "Momo Yaoyorozu",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/562316.jpg?s=6d79d72fb85567bf016573dad4b0fd03",
+      "favorites": 1537
+    },
+    {
+      "rank": 1181,
+      "id": 140169,
+      "name": "Carrot",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/323766.jpg?s=afc09ffb2e34f603d0935ff3cbe8d562",
+      "favorites": 1521
+    },
+    {
+      "rank": 1187,
+      "id": 2792,
+      "name": "Hidan",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/103578.jpg?s=9a3afcc5bf12e69845e685a52b216371",
+      "favorites": 1517
+    },
+    {
+      "rank": 1205,
+      "id": 725,
+      "name": "Buggy",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/69112.jpg?s=b693646d87df4fa346781cc4146769ad",
+      "favorites": 1471
+    },
+    {
+      "rank": 1226,
+      "id": 226939,
+      "name": "Yamada",
+      "anime": "Super no Ura de Yani Suu Futari",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/623970.jpg?s=8a6ce15eeb7d3be5cdcf443d25dbdf29",
+      "favorites": 1439
+    },
+    {
+      "rank": 1231,
+      "id": 149624,
+      "name": "Floch Forster",
+      "anime": "Attack on Titan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/434567.jpg?s=9498d5900e27c2dd9f6d851999ea7a0d",
+      "favorites": 1432
+    },
+    {
+      "rank": 1236,
+      "id": 191215,
+      "name": "Hiroshi Odokawa",
+      "anime": "Odd Taxi",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/429765.jpg?s=c5b277afada0f95871d2ba8129345b76",
+      "favorites": 1426
+    },
+    {
+      "rank": 1245,
+      "id": 52425,
+      "name": "Alluka Zoldyck",
+      "anime": "Hunter x Hunter (2011)",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/294552.jpg?s=427f6a84be59f589b560cb5d3d6b5906",
+      "favorites": 1416
+    },
+    {
+      "rank": 1251,
+      "id": 1260,
+      "name": "Ryouji Kaji",
+      "anime": "Shinseiki Evangelion",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/60206.jpg?s=1aadc629912cb503428256f8635599c6",
+      "favorites": 1410
+    },
+    {
+      "rank": 1262,
+      "id": 94239,
+      "name": "King",
+      "anime": "One Punch Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/295005.jpg?s=91bf3269ede2936b9140a0dfbf13401a",
+      "favorites": 1400
+    },
+    {
+      "rank": 1296,
+      "id": 2749,
+      "name": "Crocodile",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/100535.jpg?s=14440b5b6f18a76b4e82e37e38dfd399",
+      "favorites": 1345
+    },
+    {
+      "rank": 1301,
+      "id": 678,
+      "name": "Bulma",
+      "anime": "Dragon Ball",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/280893.jpg?s=f250d5c3b00ea5956d6da92fea927cd0",
+      "favorites": 1342
+    },
+    {
+      "rank": 1304,
+      "id": 4201,
+      "name": "Link",
+      "anime": "Hikari no Megami",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/345935.jpg?s=cb5fe83ed0e8816636de44abad806dc9",
+      "favorites": 1333
+    },
+    {
+      "rank": 1307,
+      "id": 117913,
+      "name": "Tenya Iida",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/299417.jpg?s=62d981529a3b0e95c96a45a3fd00d73f",
+      "favorites": 1327
+    },
+    {
+      "rank": 1310,
+      "id": 14313,
+      "name": "Komugi",
+      "anime": "Hunter x Hunter (2011)",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/243865.jpg?s=ee204690c6d684e5609348c6051598dc",
+      "favorites": 1322
+    },
+    {
+      "rank": 1312,
+      "id": 155435,
+      "name": "Suika",
+      "anime": "Dr. Stone",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/617386.jpg?s=8476463d43ac3f7dfda29449a02eb3ed",
+      "favorites": 1319
+    },
+    {
+      "rank": 1324,
+      "id": 2174,
+      "name": "Temari",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/292452.jpg?s=028420f2b7eb5d614769a2e3b71cab6d",
+      "favorites": 1310
+    },
+    {
+      "rank": 1330,
+      "id": 4304,
+      "name": "Doraemon",
+      "anime": "Doraemon",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/279905.jpg?s=a46f2438a2cca11e920e6b10a6b7111c",
+      "favorites": 1299
+    },
+    {
+      "rank": 1333,
+      "id": 141624,
+      "name": "Enji Todoroki",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/414269.jpg?s=b1b22ae77c7ad6c380ed9263aab0838a",
+      "favorites": 1284
+    },
+    {
+      "rank": 1341,
+      "id": 187499,
+      "name": "Soushirou Hoshina",
+      "anime": "Kaijuu 8-gou",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/549658.jpg?s=fbd4bebb2e5e99180e2804a251307a34",
+      "favorites": 1274
+    },
+    {
+      "rank": 1343,
+      "id": 7453,
+      "name": "Kuma Bartholomew",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/54820.jpg?s=2999f34511e5b400cc3aec6f7d2a6053",
+      "favorites": 1274
+    },
+    {
+      "rank": 1357,
+      "id": 2882,
+      "name": "Sonic the Hedgehog",
+      "anime": "Sonic X",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/90752.jpg?s=853347762a180ffdbe27e5d97897f6e6",
+      "favorites": 1259
+    },
+    {
+      "rank": 1373,
+      "id": 208263,
+      "name": "Takopii",
+      "anime": "Takopii no Genzai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/573207.jpg?s=251fd2e971e44e58e89537cfc72d0aa7",
+      "favorites": 1239
+    },
+    {
+      "rank": 1376,
+      "id": 117791,
+      "name": "Sarada Uchiha",
+      "anime": "Boruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/292448.jpg?s=aa55435b81d6502637a6c437d15670fe",
+      "favorites": 1238
+    },
+    {
+      "rank": 1382,
+      "id": 124753,
+      "name": "Yunyun",
+      "anime": "KonoSuba",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/594265.jpg?s=750234ac1fe4a43411d7df5f732c0f35",
+      "favorites": 1233
+    },
+    {
+      "rank": 1389,
+      "id": 26,
+      "name": "Ging Freecss",
+      "anime": "Hunter x Hunter",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/231795.jpg?s=cdec8fb4882a805d94dddd0aa2877fc4",
+      "favorites": 1225
+    },
+    {
+      "rank": 1408,
+      "id": 67333,
+      "name": "Asahi Azumane",
+      "anime": "Haikyuu!!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/250885.jpg?s=01293e922b7b555b32a1f7e37a684b51",
+      "favorites": 1204
+    },
+    {
+      "rank": 1410,
+      "id": 143981,
+      "name": "Coco",
+      "anime": "Tongari Boushi no Atelier",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/611697.jpg?s=9adb6c1ca42db007c4e4296b84e243fc",
+      "favorites": 1202
+    },
+    {
+      "rank": 1423,
+      "id": 6167,
+      "name": "Muten-Roushi",
+      "anime": "Dragon Ball",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/359001.jpg?s=7c6b91edee5f5143fcd18bf59a0b1781",
+      "favorites": 1192
+    },
+    {
+      "rank": 1428,
+      "id": 166944,
+      "name": "Oden Kozuki",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/433930.jpg?s=d0d735a7b14ca5b698df4eb8e3f52140",
+      "favorites": 1189
+    },
+    {
+      "rank": 1435,
+      "id": 904,
+      "name": "Rangiku Matsumoto",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/520193.jpg?s=33052ee4d9885727c6d5b4f40b13a120",
+      "favorites": 1183
+    },
+    {
+      "rank": 1437,
+      "id": 2951,
+      "name": "Shinnosuke Nohara",
+      "anime": "Crayon Shin-chan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/137089.jpg?s=8e5e9f3abaf72b6443733c867d1e8fe5",
+      "favorites": 1182
+    },
+    {
+      "rank": 1445,
+      "id": 145327,
+      "name": "Azusa Hamaoka",
+      "anime": "Grand Blue",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/385552.jpg?s=d9e85c5b7614873cdccc18f398086654",
+      "favorites": 1175
+    },
+    {
+      "rank": 1447,
+      "id": 203871,
+      "name": "Bond Forger",
+      "anime": "Ayataka Spy x Family Movie Campaign Ayataka de Hotto Hitoiki",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/490843.jpg?s=72ca2a8a980ea3347d9cbf94012e62c8",
+      "favorites": 1173
+    },
+    {
+      "rank": 1451,
+      "id": 153528,
+      "name": "Chrome",
+      "anime": "Dr. Stone",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/387866.jpg?s=516c6bca6e5c4e65a1b1468d3234682e",
+      "favorites": 1171
+    },
+    {
+      "rank": 1462,
+      "id": 905,
+      "name": "Soi Fon",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/76136.jpg?s=f18524d61070547d494999ca8c14a605",
+      "favorites": 1164
+    },
+    {
+      "rank": 1468,
+      "id": 203810,
+      "name": "Hiromi Higuruma",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/624189.jpg?s=9af9ed93ab51ed3c2c8a66d22454642a",
+      "favorites": 1155
+    },
+    {
+      "rank": 1470,
+      "id": 87201,
+      "name": "Jesus Christ",
+      "anime": "Steel Ball Run",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/317501.jpg?s=f6d27a3a6799551d08256752c8460a3a",
+      "favorites": 1155
+    },
+    {
+      "rank": 1474,
+      "id": 3179,
+      "name": "Konan",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/158755.jpg?s=0c08a66bf3ee2edef41d6a17a06aee3f",
+      "favorites": 1149
+    },
+    {
+      "rank": 1476,
+      "id": 128917,
+      "name": "Honami Ichinose",
+      "anime": "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/539075.jpg?s=0536e836bed8975f6060cabc16e89a52",
+      "favorites": 1146
+    },
+    {
+      "rank": 1496,
+      "id": 16412,
+      "name": "Mamoru Endou",
+      "anime": "Inazuma Eleven",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/119336.jpg?s=937cb6ca9d2553ae674771cf34b61862",
+      "favorites": 1117
+    },
+    {
+      "rank": 1500,
+      "id": 3845,
+      "name": "Retsu Unohana",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/33252.jpg?s=d15b2e39f0c99c8126976124315fbec9",
+      "favorites": 1114
+    },
+    {
+      "rank": 1507,
+      "id": 2159,
+      "name": "Kuririn",
+      "anime": "Dragon Ball",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/48517.jpg?s=d63a1a329308308a7c45518f7fe4e4db",
+      "favorites": 1101
+    },
+    {
+      "rank": 1510,
+      "id": 137915,
+      "name": "Akihiko Kaji",
+      "anime": "Given",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/390600.jpg?s=fdef83aba7615b979883b78619988af9",
+      "favorites": 1098
+    },
+    {
+      "rank": 1512,
+      "id": 1089,
+      "name": "Kon",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/102740.jpg?s=b79f6804663cbca076b7ce5a5bb15515",
+      "favorites": 1098
+    },
+    {
+      "rank": 1522,
+      "id": 137239,
+      "name": "Riko",
+      "anime": "Made in Abyss",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/326000.jpg?s=e5adf60961fdf03dee1510cfd4c17e23",
+      "favorites": 1090
+    },
+    {
+      "rank": 1526,
+      "id": 161287,
+      "name": "Kei Shirogane",
+      "anime": "Kaguya-sama wa Kokurasetai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/395331.jpg?s=6bbe34e756585dd558b24dbee8be6b90",
+      "favorites": 1086
+    },
+    {
+      "rank": 1529,
+      "id": 5833,
+      "name": "Shizuku Murasaki",
+      "anime": "Hunter x Hunter",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/178469.jpg?s=56615c881e41fcc5a497d16e9d716bd6",
+      "favorites": 1085
+    },
+    {
+      "rank": 1536,
+      "id": 6122,
+      "name": "Bardock",
+      "anime": "Dragon Ball Z Special 1",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/103847.jpg?s=1611e9d4934ca237aaa037c86ee97857",
+      "favorites": 1078
+    },
+    {
+      "rank": 1537,
+      "id": 728,
+      "name": "Zabuza Momochi",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/103706.jpg?s=360f6bd71345d47a7bffb0032b36f4e4",
+      "favorites": 1076
+    },
+    {
+      "rank": 1546,
+      "id": 575,
+      "name": "Yasutora Sado",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/102739.jpg?s=ad2a599a3521ddd0a695d4a58d95a801",
+      "favorites": 1068
+    },
+    {
+      "rank": 1555,
+      "id": 76348,
+      "name": "Beerus",
+      "anime": "Dragon Ball Z Movie 14",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/348954.jpg?s=608140702e0db699eb8c8835faff2448",
+      "favorites": 1057
+    },
+    {
+      "rank": 1563,
+      "id": 213429,
+      "name": "Rakurou Hizutome",
+      "anime": "Shangri-La Frontier",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/479858.jpg?s=869e939537c2131f81a597cbd4a2493d",
+      "favorites": 1048
+    },
+    {
+      "rank": 1583,
+      "id": 3495,
+      "name": "Kiba Inuzuka",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/131217.jpg?s=06eb919b320a292c4bac23d6ed9be756",
+      "favorites": 1031
+    },
+    {
+      "rank": 1593,
+      "id": 76816,
+      "name": "Wakatoshi Ushijima",
+      "anime": "Haikyuu!!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/417889.jpg?s=7702642befb8de2ccd01536aee736b2c",
+      "favorites": 1020
+    },
+    {
+      "rank": 1606,
+      "id": 7302,
+      "name": "Kushina Uzumaki",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/158761.jpg?s=b6fe0dc1ad2705be250a79ab7fd23b67",
+      "favorites": 1010
+    },
+    {
+      "rank": 1609,
+      "id": 164476,
+      "name": "Panda",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/521637.jpg?s=55155e96a4b9136709da43c5991b3631",
+      "favorites": 1007
+    },
+    {
+      "rank": 1613,
+      "id": 67323,
+      "name": "Daichi Sawamura",
+      "anime": "Haikyuu!!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/417864.jpg?s=6627849068ab148d2adbb5e7a506d953",
+      "favorites": 1001
+    },
+    {
+      "rank": 1614,
+      "id": 137541,
+      "name": "Pack",
+      "anime": "Re:Zero",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/300489.jpg?s=81a3e60b60752da3f67f80e9858c5fe9",
+      "favorites": 1000
+    },
+    {
+      "rank": 1636,
+      "id": 1901,
+      "name": "Sai",
+      "anime": "The Last",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/36032.jpg?s=a12021def9fc45e6e6112e91e2d61470",
+      "favorites": 985
+    },
+    {
+      "rank": 1638,
+      "id": 3908,
+      "name": "Cell",
+      "anime": "Dragon Ball GT",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/108594.jpg?s=a2dc1a313e52e01ceb33b784ac8b9b9b",
+      "favorites": 984
+    },
+    {
+      "rank": 1639,
+      "id": 174145,
+      "name": "Kokushibou",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/406156.jpg?s=6fe0c03bebe499eb4a6707407e3c3f05",
+      "favorites": 983
+    },
+    {
+      "rank": 1660,
+      "id": 3936,
+      "name": "Kojirou",
+      "anime": "Pokemon",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/502950.jpg?s=0df33417301da8893e8c06d370fb3a15",
+      "favorites": 967
+    },
+    {
+      "rank": 1661,
+      "id": 118741,
+      "name": "Reinhard van Astrea",
+      "anime": "Re:Zero",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/312722.jpg?s=552a2305cfab32ff0c92988e6c198361",
+      "favorites": 966
+    },
+    {
+      "rank": 1675,
+      "id": 7407,
+      "name": "Kurama",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/232183.jpg?s=59f12cfec61be95eea7c2baa716b7b6d",
+      "favorites": 955
+    },
+    {
+      "rank": 1678,
+      "id": 153846,
+      "name": "Kohaku",
+      "anime": "Dr. Stone",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/385325.jpg?s=9546422f5acf1e1dc84caa46a2a33f23",
+      "favorites": 951
+    },
+    {
+      "rank": 1697,
+      "id": 174038,
+      "name": "Igris",
+      "anime": "Solo Leveling",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/583246.jpg?s=77c3a73d82b5daf2763779dcd479431f",
+      "favorites": 941
+    },
+    {
+      "rank": 1706,
+      "id": 115175,
+      "name": "Orsted",
+      "anime": "Mushoku Tensei",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/457289.jpg?s=cdb3d7dbcbfec00e00d9e860326d9692",
+      "favorites": 934
+    },
+    {
+      "rank": 1707,
+      "id": 4318,
+      "name": "Jinzouningen 18-gou",
+      "anime": "Dragon Ball Z Movie 11",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/357828.jpg?s=0d0fea7d1dad3b0c58b22578aea4fc96",
+      "favorites": 934
+    },
+    {
+      "rank": 1712,
+      "id": 12465,
+      "name": "Tobirama Senju",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/293367.jpg?s=3de3d6a10473ee1b064db3b9cd34cc00",
+      "favorites": 927
+    },
+    {
+      "rank": 1726,
+      "id": 125318,
+      "name": "Mina Ashido",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/329525.jpg?s=c8023bf9590a9cdebb8131da7490569c",
+      "favorites": 918
+    },
+    {
+      "rank": 1730,
+      "id": 29809,
+      "name": "Knuckle Bine",
+      "anime": "Hunter x Hunter (2011)",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/572043.jpg?s=c67af27bf54a5ab0b360cc40b1bcebbb",
+      "favorites": 918
+    },
+    {
+      "rank": 1732,
+      "id": 1095,
+      "name": "Shuuhei Hisagi",
+      "anime": "Bleach",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/76390.jpg?s=f2fd5b0d721558b5c6efaff3860bf07f",
+      "favorites": 916
+    },
+    {
+      "rank": 1734,
+      "id": 8064,
+      "name": "Garp Monkey D.",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/509073.jpg?s=be2d1134febc6c42f6586758652b3428",
+      "favorites": 911
+    },
+    {
+      "rank": 1755,
+      "id": 111739,
+      "name": "Ruijerd Superdia",
+      "anime": "Mushoku Tensei",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/490046.jpg?s=1704065da725c88ef04bcf7387bc8da1",
+      "favorites": 897
+    },
+    {
+      "rank": 1780,
+      "id": 13898,
+      "name": "Biscuit Krueger",
+      "anime": "Hunter x Hunter",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/194667.jpg?s=81089e46cf7ce50594f749ae99288f31",
+      "favorites": 881
+    },
+    {
+      "rank": 1781,
+      "id": 12464,
+      "name": "Hashirama Senju",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/34809.jpg?s=00333de517a72d16aa51aee957daa9c9",
+      "favorites": 881
+    },
+    {
+      "rank": 1796,
+      "id": 3331,
+      "name": "Teach Marshall D.",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/109536.jpg?s=caf27857b780739b695d5a42e0807bf5",
+      "favorites": 873
+    },
+    {
+      "rank": 1811,
+      "id": 17142,
+      "name": "Rayleigh Silvers",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/141861.jpg?s=6a9e7e203f7e8a8c747559b13ac0f388",
+      "favorites": 865
+    },
+    {
+      "rank": 1834,
+      "id": 187463,
+      "name": "Kafka Hibino",
+      "anime": "Kaijuu 8-gou",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/556696.jpg?s=cdd2f2c6746c77408861e91c19fbfb55",
+      "favorites": 848
+    },
+    {
+      "rank": 1858,
+      "id": 9323,
+      "name": "Marco",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/100226.jpg?s=93ee28d785aeb0344cd46f1bc1c62603",
+      "favorites": 832
+    },
+    {
+      "rank": 1862,
+      "id": 2672,
+      "name": "Kisame Hoshigaki",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/433351.jpg?s=24c96d3d7b3d5106b369bcf3358eef09",
+      "favorites": 828
+    },
+    {
+      "rank": 1871,
+      "id": 170070,
+      "name": "Genya Shinazugawa",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/390152.jpg?s=8012d1cb2e1fb36ca4ebf05adc335017",
+      "favorites": 822
+    },
+    {
+      "rank": 1873,
+      "id": 164485,
+      "name": "Kasumi Miwa",
+      "anime": "Jujutsu Kaisen",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/431905.jpg?s=b7ba8beb2ccd9dc925a039080b569aa7",
+      "favorites": 821
+    },
+    {
+      "rank": 1878,
+      "id": 91975,
+      "name": "Serena",
+      "anime": "Pokemon XY",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/469818.jpg?s=cb9d69cd1267fea0498e71ce980d02c9",
+      "favorites": 819
+    },
+    {
+      "rank": 1883,
+      "id": 1251,
+      "name": "Ritsuko Akagi",
+      "anime": "Shinseiki Evangelion",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/108139.jpg?s=67a5f15ef2ad4491f031b702714dee03",
+      "favorites": 817
+    },
+    {
+      "rank": 1893,
+      "id": 161283,
+      "name": "Kazuya Kinoshita",
+      "anime": "Kanojo, Okarishimasu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/396701.jpg?s=e3f626661a8cbf24055d538ef04ba64a",
+      "favorites": 811
+    },
+    {
+      "rank": 1903,
+      "id": 1907,
+      "name": "Taichi Yagami",
+      "anime": "Digimon Adventure",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/116622.jpg?s=74f1bd38d704ef6813f612730ac56712",
+      "favorites": 807
+    },
+    {
+      "rank": 1920,
+      "id": 18473,
+      "name": "Killer Bee",
+      "anime": "Naruto",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/128072.jpg?s=4b7e69f9c55cd1773ca9938933032729",
+      "favorites": 795
+    },
+    {
+      "rank": 1924,
+      "id": 5471,
+      "name": "Kirby",
+      "anime": "Hoshi no Kirby",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/208875.jpg?s=b163f1e5153831af77f23087a883a9f6",
+      "favorites": 792
+    },
+    {
+      "rank": 1930,
+      "id": 73881,
+      "name": "Tadaomi Karasuma",
+      "anime": "Ansatsu Kyoushitsu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/274437.jpg?s=120d87c0284141b0a3ca850b66459a0a",
+      "favorites": 785
+    },
+    {
+      "rank": 1933,
+      "id": 151156,
+      "name": "Muzan Kibutsuji",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/384669.jpg?s=970bc4a844c39994b711eb16712812dc",
+      "favorites": 784
+    },
+    {
+      "rank": 1979,
+      "id": 168650,
+      "name": "Kourai Hoshiumi",
+      "anime": "Haikyuu!! To the Top",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/417852.jpg?s=78da6de8d92a5d6689a83d461fdb1e43",
+      "favorites": 756
+    },
+    {
+      "rank": 1982,
+      "id": 2752,
+      "name": "Kuzan",
+      "anime": "One Piece",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/96167.jpg?s=23c4dafc3da30c56fa2a230ed1cfcefa",
+      "favorites": 755
+    },
+    {
+      "rank": 1983,
+      "id": 196900,
+      "name": "Seiko Ayase",
+      "anime": "Dandadan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/525875.jpg?s=70647543a1243211b5b4abfee7f1aac9",
+      "favorites": 754
+    },
+    {
+      "rank": 1984,
+      "id": 6379,
+      "name": "Shadow the Hedgehog",
+      "anime": "Sonic X",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/90898.jpg?s=59af7d857c98ff15944e0cce73e160e2",
+      "favorites": 754
+    },
+    {
+      "rank": 1988,
+      "id": 151146,
+      "name": "Gyoumei Himejima",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/550017.jpg?s=fbe5f24169c63f75286beaecf1a59131",
+      "favorites": 751
+    },
+    {
+      "rank": 1989,
+      "id": 144561,
+      "name": "Ririka Momobami",
+      "anime": "Kakegurui",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/401074.jpg?s=52dea4c7daf1ec25d1ce7fa5bee9a73e",
+      "favorites": 751
+    },
+    {
+      "rank": 1992,
+      "id": 169779,
+      "name": "Sabito",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/599194.jpg?s=8b492a6832c8e87a7d94f3fb287c565c",
+      "favorites": 750
+    },
+    {
+      "rank": 1996,
+      "id": 1374,
+      "name": "Yuugi Mutou",
+      "anime": "Yu☆Gi☆Oh! Duel Monsters",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/84631.jpg?s=a74a5449a455975612c338049ac2d319",
+      "favorites": 749
+    },
+    {
+      "rank": 2001,
+      "id": 148495,
+      "name": "Aina Yoshiwara",
+      "anime": "Grand Blue",
+      "image": "https://cdn.myanimelist.net/images/characters/12/640981.jpg",
+      "favorites": 0
+    }
+  ]
+}

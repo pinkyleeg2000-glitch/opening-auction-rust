@@ -1,0 +1,1199 @@
+{
+  "generatedAt": "2026-12-08T22:00:44.730Z",
+  "totalReviewed": 1479,
+  "totalCharacters": 1479,
+  "kept": [
+    {
+      "rank": 19,
+      "id": 67065,
+      "name": "Hachiman Hikigaya",
+      "anime": "Yahari Ore no Seishun Love Comedy wa Machigatteiru.",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/203555.jpg?s=6e4eb30f411d31343b42ff41e6207137",
+      "favorites": 54059
+    },
+    {
+      "rank": 27,
+      "id": 22037,
+      "name": "Hitagi Senjougahara",
+      "anime": "Bakemonogatari",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/287902.jpg?s=c912f921f5d094a5730926c05b62d90a",
+      "favorites": 41683
+    },
+    {
+      "rank": 28,
+      "id": 36765,
+      "name": "Kazuto Kirigaya",
+      "anime": "Sword Art Online",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/204821.jpg?s=b447fc13193775be86f6e55c8e423b37",
+      "favorites": 40900
+    },
+    {
+      "rank": 32,
+      "id": 84677,
+      "name": "Yato",
+      "anime": "Noragami",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/328158.jpg?s=530a9b11b6306b182bb8ca7f22505973",
+      "favorites": 39638
+    },
+    {
+      "rank": 44,
+      "id": 23602,
+      "name": "Shinobu Oshino",
+      "anime": "Kizumonogatari I",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/234167.jpg?s=dc65847ee85cec0364b07f06d6aa7d23",
+      "favorites": 33600
+    },
+    {
+      "rank": 47,
+      "id": 22036,
+      "name": "Koyomi Araragi",
+      "anime": "Bakemonogatari",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/559456.jpg?s=483c44d2ba27f966ea17a77cb4cf2ace",
+      "favorites": 31113
+    },
+    {
+      "rank": 54,
+      "id": 4963,
+      "name": "Yuno Gasai",
+      "anime": "Mirai Nikki",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/280576.jpg?s=4783548642e344ce6d704cb3861ddd75",
+      "favorites": 29498
+    },
+    {
+      "rank": 55,
+      "id": 7373,
+      "name": "Holo",
+      "anime": "Ookami to Koushinryou",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/319492.jpg?s=abf3c81b49cd5a0f105329304047bc8d",
+      "favorites": 29369
+    },
+    {
+      "rank": 59,
+      "id": 38005,
+      "name": "Homura Akemi",
+      "anime": "Mahou Shoujo Madoka☆Magica",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/526748.jpg?s=f3c3fd1b36c06f2314be82df632d1999",
+      "favorites": 28121
+    },
+    {
+      "rank": 81,
+      "id": 458,
+      "name": "Revy",
+      "anime": "Black Lagoon",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/78871.jpg?s=f9c20b7be42f048901f5435e1a7280d4",
+      "favorites": 23451
+    },
+    {
+      "rank": 83,
+      "id": 55131,
+      "name": "Houtarou Oreki",
+      "anime": "Hyouka",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/308148.jpg?s=3e4044fa1acdf361c6507b37e0ab3c21",
+      "favorites": 22957
+    },
+    {
+      "rank": 88,
+      "id": 160603,
+      "name": "Miku Nakano",
+      "anime": "5-toubun no Hanayome",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/507743.jpg?s=076fee3341720bc16a7b2c8492edd0aa",
+      "favorites": 22516
+    },
+    {
+      "rank": 100,
+      "id": 65865,
+      "name": "Rikka Takanashi",
+      "anime": "Chuunibyou demo Koi ga Shitai!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/257273.jpg?s=b2fbcefb045e8ab48e25f158c2ce3951",
+      "favorites": 19865
+    },
+    {
+      "rank": 113,
+      "id": 13701,
+      "name": "Mikoto Misaka",
+      "anime": "Toaru Majutsu no Index-tan",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/569611.jpg?s=32f65b54344932b6da633376b9c70981",
+      "favorites": 17710
+    },
+    {
+      "rank": 116,
+      "id": 83797,
+      "name": "Ryuuko Matoi",
+      "anime": "Kill la Kill",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/454530.jpg?s=a831dde0bb58a3e0a8014b03f894be96",
+      "favorites": 17038
+    },
+    {
+      "rank": 117,
+      "id": 118733,
+      "name": "Sakuta Azusagawa",
+      "anime": "Seishun Buta Yarou wa Bunny Girl Senpai no Yume wo Minai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/398261.jpg?s=bc7316045df0760e37023ca8897962ce",
+      "favorites": 16943
+    },
+    {
+      "rank": 123,
+      "id": 80243,
+      "name": "Shouko Nishimiya",
+      "anime": "Koe no Katachi",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/302315.jpg?s=c14ca8cde9c91896fb5a9b00852ae2e4",
+      "favorites": 16666
+    },
+    {
+      "rank": 124,
+      "id": 66173,
+      "name": "Izumi Miyamura",
+      "anime": "Hori-san to Miyamura-kun",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/507110.jpg?s=000748c5cdd6cdcc40cf29ddca839b71",
+      "favorites": 16618
+    },
+    {
+      "rank": 129,
+      "id": 251,
+      "name": "Haruhi Suzumiya",
+      "anime": "Suzumiya Haruhi no Yuuutsu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/284136.jpg?s=ac103106416e1188b505c08573a5287f",
+      "favorites": 16347
+    },
+    {
+      "rank": 132,
+      "id": 61371,
+      "name": "Mashiro Shiina",
+      "anime": "Sakura-sou no Pet na Kanojo",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/183449.jpg?s=65bc33f360a54111aa01e46e91e239ae",
+      "favorites": 16205
+    },
+    {
+      "rank": 147,
+      "id": 390,
+      "name": "Mugen",
+      "anime": "Samurai Champloo",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/51569.jpg?s=f5636d723346ab141fef2a431b0e1a8e",
+      "favorites": 15221
+    },
+    {
+      "rank": 150,
+      "id": 19565,
+      "name": "Yui Hirasawa",
+      "anime": "K-On!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/326131.jpg?s=1f512ea7eeb50b86892e6229aeb13313",
+      "favorites": 14770
+    },
+    {
+      "rank": 154,
+      "id": 137825,
+      "name": "Tanya von Degurechaff",
+      "anime": "Youjo Senki",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/512958.jpg?s=d76fc09d1863f4fbde162beb3c539912",
+      "favorites": 14616
+    },
+    {
+      "rank": 156,
+      "id": 150824,
+      "name": "Vladilena Milizé",
+      "anime": "86",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/428175.jpg?s=1b714d8bd8b990d675373360e7043569",
+      "favorites": 14454
+    },
+    {
+      "rank": 158,
+      "id": 22369,
+      "name": "Kanade Tachibana",
+      "anime": "Angel Beats!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/289337.jpg?s=16dae9d915305204bc02b9437a648b40",
+      "favorites": 14349
+    },
+    {
+      "rank": 164,
+      "id": 19566,
+      "name": "Mio Akiyama",
+      "anime": "K-On!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/48547.jpg?s=edbd7a206565e749e68d3885ece91d50",
+      "favorites": 13897
+    },
+    {
+      "rank": 180,
+      "id": 66171,
+      "name": "Kyouko Hori",
+      "anime": "Hori-san to Miyamura-kun",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/318188.jpg?s=f98bba66477498e76263930b59ca9653",
+      "favorites": 13017
+    },
+    {
+      "rank": 190,
+      "id": 80491,
+      "name": "Shouya Ishida",
+      "anime": "Koe no Katachi",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/302316.jpg?s=5e8f4ed0067809426bf639e8dd492a97",
+      "favorites": 12531
+    },
+    {
+      "rank": 192,
+      "id": 207,
+      "name": "Tooru Honda",
+      "anime": "Fruits Basket",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/384113.jpg?s=a0490bcccce68250223abff8d0931fb0",
+      "favorites": 12084
+    },
+    {
+      "rank": 199,
+      "id": 77605,
+      "name": "Ban",
+      "anime": "Nanatsu no Taizai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/267813.jpg?s=806df5ce5f87fb7c22f9d888dead6157",
+      "favorites": 11791
+    },
+    {
+      "rank": 205,
+      "id": 22055,
+      "name": "Tsubasa Hanekawa",
+      "anime": "Bakemonogatari",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/288080.jpg?s=ba62748f761ee6baeb849776ce16ec8e",
+      "favorites": 11571
+    },
+    {
+      "rank": 208,
+      "id": 48391,
+      "name": "Chitoge Kirisaki",
+      "anime": "Nisekoi",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/241651.jpg?s=3f24e167fba0b70504cfa05467a2d188",
+      "favorites": 11338
+    },
+    {
+      "rank": 214,
+      "id": 90181,
+      "name": "Megumi Katou",
+      "anime": "Saenai Heroine no Sodatekata",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/326632.jpg?s=d2b9e1df0701593f82fa677f9108afb9",
+      "favorites": 11055
+    },
+    {
+      "rank": 220,
+      "id": 140060,
+      "name": "Nanachi",
+      "anime": "Made in Abyss Movie 3",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/350283.jpg?s=46bbfbfae0b17ff91219735cd9208d1e",
+      "favorites": 10747
+    },
+    {
+      "rank": 229,
+      "id": 136728,
+      "name": "Kanna Kamui",
+      "anime": "Kobayashi-san Chi no Maid Dragon",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/322173.jpg?s=f573011b600fac11670081b79c132534",
+      "favorites": 10441
+    },
+    {
+      "rank": 231,
+      "id": 40197,
+      "name": "Himeko Inaba",
+      "anime": "Kokoro Connect",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/172239.jpg?s=92c55fd83af45f0320a0c5d3ef619cb3",
+      "favorites": 10414
+    },
+    {
+      "rank": 232,
+      "id": 122211,
+      "name": "Nao Tomori",
+      "anime": "Charlotte",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/288020.jpg?s=91ae92da2ca11501b0b61f8df3499b53",
+      "favorites": 10361
+    },
+    {
+      "rank": 242,
+      "id": 150823,
+      "name": "Shinei Nouzen",
+      "anime": "86",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/510122.jpg?s=6fc724dd9b50fa7ea2fc99f5ea4c27f4",
+      "favorites": 9977
+    },
+    {
+      "rank": 245,
+      "id": 2,
+      "name": "Faye Valentine",
+      "anime": "Cowboy Bebop",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/264961.jpg?s=1b810ba26aba90b4e2b20dee92546be4",
+      "favorites": 9754
+    },
+    {
+      "rank": 247,
+      "id": 1261,
+      "name": "Kaworu Nagisa",
+      "anime": "Evangelion Movie 3",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/175413.jpg?s=308e229a497d26e568e078d7ae6b6cad",
+      "favorites": 9716
+    },
+    {
+      "rank": 249,
+      "id": 160102,
+      "name": "Hanako-kun",
+      "anime": "Jibaku Shounen Hanako-kun",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/353619.jpg?s=ecac6a14d5800a5e8114ece70efc1d31",
+      "favorites": 9686
+    },
+    {
+      "rank": 256,
+      "id": 55147,
+      "name": "Shino Asada",
+      "anime": "Sword Art Online",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/235939.jpg?s=6368b5f7c9ed0dbbc3da491a22c473ed",
+      "favorites": 9502
+    },
+    {
+      "rank": 257,
+      "id": 188038,
+      "name": "Kana Arima",
+      "anime": "[Oshi no Ko]",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/503733.jpg?s=8de30877fb46ca90257f40cd30f300c6",
+      "favorites": 9492
+    },
+    {
+      "rank": 260,
+      "id": 112891,
+      "name": "Naofumi Iwatani",
+      "anime": "Tate no Yuusha no Nariagari",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/266009.jpg?s=c28b4c78399191698ffd83e939b86e02",
+      "favorites": 9430
+    },
+    {
+      "rank": 261,
+      "id": 141790,
+      "name": "Shouko Komi",
+      "anime": "Komi-san wa, Comyushou desu.",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/354941.jpg?s=9afccdf1bb7802176bbfe2912f5b47dc",
+      "favorites": 9427
+    },
+    {
+      "rank": 264,
+      "id": 67069,
+      "name": "Yui Yuigahama",
+      "anime": "Yahari Ore no Seishun Love Comedy wa Machigatteiru.",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/332632.jpg?s=151a6938f6535818230b9e8d071b2254",
+      "favorites": 9250
+    },
+    {
+      "rank": 268,
+      "id": 55133,
+      "name": "Eru Chitanda",
+      "anime": "Hyouka",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/514101.jpg?s=657e796d2059e32a726b9b6764d1d8e6",
+      "favorites": 9019
+    },
+    {
+      "rank": 271,
+      "id": 116275,
+      "name": "Albedo",
+      "anime": "Overlord",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/578183.jpg?s=42ea3438b6bb8aa4afe2bb2d875cef68",
+      "favorites": 8845
+    },
+    {
+      "rank": 275,
+      "id": 81751,
+      "name": "Mirai Kuriyama",
+      "anime": "Kyoto Animation",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/222699.jpg?s=5ff213c0e561a2ef9645049929279667",
+      "favorites": 8691
+    },
+    {
+      "rank": 290,
+      "id": 144919,
+      "name": "Ray",
+      "anime": "Yakusoku no Neverland",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/360042.jpg?s=8cbc2427630807432e7f1266a5ea7a73",
+      "favorites": 8177
+    },
+    {
+      "rank": 291,
+      "id": 161471,
+      "name": "Itsuki Nakano",
+      "anime": "5-toubun no Hanayome",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/437010.jpg?s=b448a2493c6d4a6467703ba5d11dff5f",
+      "favorites": 8176
+    },
+    {
+      "rank": 301,
+      "id": 50387,
+      "name": "Issei Hyoudou",
+      "anime": "High School DxD",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/211641.jpg?s=6cebea0d30aad1f328f5bd3589c6f245",
+      "favorites": 7915
+    },
+    {
+      "rank": 302,
+      "id": 41402,
+      "name": "Mei Misaki",
+      "anime": "Another",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/237389.jpg?s=6f7c1a8268d498e2ea7222aba1663a63",
+      "favorites": 7899
+    },
+    {
+      "rank": 308,
+      "id": 137467,
+      "name": "Mitsuha Miyamizu",
+      "anime": "Kimi no Na wa.",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/336342.jpg?s=f065af3edfd2a248808af035f7b1754d",
+      "favorites": 7785
+    },
+    {
+      "rank": 310,
+      "id": 83017,
+      "name": "Shinoa Hiiragi",
+      "anime": "Owari no Seraph",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/285968.jpg?s=114d9e190290d9d20aee199019b9db72",
+      "favorites": 7750
+    },
+    {
+      "rank": 311,
+      "id": 4839,
+      "name": "Gray Fullbuster",
+      "anime": "Fairy Tail",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/278602.jpg?s=5a6cbc6dc75145473685f490020bbde6",
+      "favorites": 7722
+    },
+    {
+      "rank": 313,
+      "id": 52723,
+      "name": "Kosaki Onodera",
+      "anime": "Nisekoi",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/241653.jpg?s=e4f65a4ca0da6e1e9752658c1bde1c5a",
+      "favorites": 7717
+    },
+    {
+      "rank": 319,
+      "id": 22052,
+      "name": "Mayoi Hachikuji",
+      "anime": "Bakemonogatari",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/222381.jpg?s=cd3557904a6ee13775f71acd476c7787",
+      "favorites": 7521
+    },
+    {
+      "rank": 322,
+      "id": 73227,
+      "name": "Nagito Komaeda",
+      "anime": "Danganronpa 3",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/309480.jpg?s=856313e2b09fc50097035425964bbf76",
+      "favorites": 7487
+    },
+    {
+      "rank": 324,
+      "id": 1358,
+      "name": "Sesshoumaru",
+      "anime": "InuYasha Movie 3",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/41081.jpg?s=d288ddda10d044c059436a6d0edab841",
+      "favorites": 7417
+    },
+    {
+      "rank": 328,
+      "id": 21173,
+      "name": "Azusa Nakano",
+      "anime": "K-On!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/86736.jpg?s=79edfc25ef57455da15d81f0fcf1308c",
+      "favorites": 7121
+    },
+    {
+      "rank": 334,
+      "id": 157797,
+      "name": "Hayase Nagatoro",
+      "anime": "Ijiranaide, Nagatoro-san",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/522251.jpg?s=b1ec0055e0cffe11bd4d5d5bc9ddebb9",
+      "favorites": 6975
+    },
+    {
+      "rank": 342,
+      "id": 124049,
+      "name": "Isla",
+      "anime": "Plastic Memories",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/517401.jpg?s=969653393db2d99247a6154560a31148",
+      "favorites": 6781
+    },
+    {
+      "rank": 345,
+      "id": 19568,
+      "name": "Tsumugi Kotobuki",
+      "anime": "K-On!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/51210.jpg?s=95a2e95121d5c991f1895d9da3fd100e",
+      "favorites": 6761
+    },
+    {
+      "rank": 352,
+      "id": 28331,
+      "name": "Celty Sturluson",
+      "anime": "Durarara!!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/85308.jpg?s=9b7cd2058d9b016f959fbcb3e6e6b82a",
+      "favorites": 6643
+    },
+    {
+      "rank": 354,
+      "id": 195178,
+      "name": "Akane Kurokawa",
+      "anime": "[Oshi no Ko] 2nd",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/592737.jpg?s=76050467d4e1360f7c0dd3392f26c191",
+      "favorites": 6610
+    },
+    {
+      "rank": 360,
+      "id": 177826,
+      "name": "Nazuna Nanakusa",
+      "anime": "Yofukashi no Uta",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/480353.jpg?s=a8fbfed6b270addc62bc3d5310ba6973",
+      "favorites": 6456
+    },
+    {
+      "rank": 363,
+      "id": 123699,
+      "name": "Takagi",
+      "anime": "Karakai Jouzu no Takagi-san",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/348969.jpg?s=2cdf8b16d51a17f81a20f0608cac6be8",
+      "favorites": 6423
+    },
+    {
+      "rank": 371,
+      "id": 2063,
+      "name": "Yoko Littner",
+      "anime": "Tengen Toppa Gurren Lagann",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/603817.jpg?s=7ba8d116339ed5e21856660f6661a4a5",
+      "favorites": 6239
+    },
+    {
+      "rank": 373,
+      "id": 8439,
+      "name": "Maka Albarn",
+      "anime": "Soul Eater",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/74151.jpg?s=07d6eb561a78830c36ca6ea1b8cdd271",
+      "favorites": 6206
+    },
+    {
+      "rank": 374,
+      "id": 144916,
+      "name": "Norman",
+      "anime": "Yakusoku no Neverland",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/323859.jpg?s=c4f428fdf3c787bdd224b55472b0be93",
+      "favorites": 6195
+    },
+    {
+      "rank": 379,
+      "id": 161469,
+      "name": "Yotsuba Nakano",
+      "anime": "5-toubun no Hanayome",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/437009.jpg?s=5ba279a5b8cc61081ac76c570569cbb2",
+      "favorites": 6153
+    },
+    {
+      "rank": 389,
+      "id": 136727,
+      "name": "Tooru",
+      "anime": "Kobayashi-san Chi no Maid Dragon",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/322676.jpg?s=cfe4abb1e6f0f23c0f9035e5f77996ac",
+      "favorites": 5956
+    },
+    {
+      "rank": 391,
+      "id": 70,
+      "name": "Riza Hawkeye",
+      "anime": "Fullmetal Alchemist",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/83615.jpg?s=4944c76cf31f8f854bb073651118c8f0",
+      "favorites": 5916
+    },
+    {
+      "rank": 392,
+      "id": 8456,
+      "name": "Soul Evans",
+      "anime": "Soul Eater",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/75175.jpg?s=95e8f610f1c8cf12494c3673d5b3c3c5",
+      "favorites": 5893
+    },
+    {
+      "rank": 396,
+      "id": 63845,
+      "name": "Kyouko Kirigiri",
+      "anime": "Danganronpa 3",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/214781.jpg?s=085f03cb6a8aa0079d8614d1cea1bfd9",
+      "favorites": 5834
+    },
+    {
+      "rank": 398,
+      "id": 6043,
+      "name": "Saeko Busujima",
+      "anime": "Highschool of the Dead",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/75685.jpg?s=c614b6394a54517c2bf9bd4da99ce8ac",
+      "favorites": 5802
+    },
+    {
+      "rank": 399,
+      "id": 145877,
+      "name": "Echidna",
+      "anime": "Re:Zero",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/599368.jpg?s=ca53755979382c5f35124d6bff0a6969",
+      "favorites": 5778
+    },
+    {
+      "rank": 403,
+      "id": 163271,
+      "name": "Tsukasa Yuzaki",
+      "anime": "Tonikaku Kawaii",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/378069.jpg?s=4b9deffac120142d05c86e7b896f0bdb",
+      "favorites": 5696
+    },
+    {
+      "rank": 407,
+      "id": 8631,
+      "name": "Shiro",
+      "anime": "Deadman Wonderland",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/114507.jpg?s=dd19de3afe6a0d7a5cddd6bd33e61f4e",
+      "favorites": 5630
+    },
+    {
+      "rank": 409,
+      "id": 19567,
+      "name": "Ritsu Tainaka",
+      "anime": "K-On!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/51212.jpg?s=77d0f6ec2ccce65ce1994e3697b04f82",
+      "favorites": 5619
+    },
+    {
+      "rank": 411,
+      "id": 96643,
+      "name": "Bell Cranel",
+      "anime": "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/508889.jpg?s=87ede000407744623efbcb2dc521369d",
+      "favorites": 5571
+    },
+    {
+      "rank": 419,
+      "id": 12323,
+      "name": "Shinichi Izumi",
+      "anime": "Parasyte",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/269013.jpg?s=a899d7d6a67003c69002375347f24826",
+      "favorites": 5396
+    },
+    {
+      "rank": 421,
+      "id": 215035,
+      "name": "Rebecca",
+      "anime": "Cyberpunk",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/547499.jpg?s=81fc3f92ba20dcd995e7584d784fb5f2",
+      "favorites": 5372
+    },
+    {
+      "rank": 423,
+      "id": 185313,
+      "name": "Aquamarine Hoshino",
+      "anime": "[Oshi no Ko]",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/512509.jpg?s=7b206e9a40a6fe0b44455822a166209d",
+      "favorites": 5366
+    },
+    {
+      "rank": 446,
+      "id": 211945,
+      "name": "Kaoruko Waguri",
+      "anime": "Kaoru Hana wa Rin to Saku",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/586472.jpg?s=42e7feb55b2bfb966225862e7f3b46d1",
+      "favorites": 5046
+    },
+    {
+      "rank": 449,
+      "id": 73205,
+      "name": "Chiaki Nanami",
+      "anime": "Danganronpa 3",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/310999.jpg?s=1929a643c02673f393eb6ba47b7b27e9",
+      "favorites": 4988
+    },
+    {
+      "rank": 462,
+      "id": 155680,
+      "name": "Ichigo",
+      "anime": "Darling in the FranXX",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/473102.jpg?s=ad5ede44754b1dcf63a17d8e5e116500",
+      "favorites": 4887
+    },
+    {
+      "rank": 466,
+      "id": 122365,
+      "name": "Rui Tachibana",
+      "anime": "Domestic na Kanojo",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/382489.jpg?s=b4cbb491ba7530ad6f4803ca4543cd57",
+      "favorites": 4831
+    },
+    {
+      "rank": 467,
+      "id": 174749,
+      "name": "Kobeni Higashiyama",
+      "anime": "Chainsaw Man",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/467961.jpg?s=6c43009a0849e7f9afb258eb39bb38af",
+      "favorites": 4823
+    },
+    {
+      "rank": 471,
+      "id": 163452,
+      "name": "Rio Futaba",
+      "anime": "Seishun Buta Yarou wa Bunny Girl Senpai no Yume wo Minai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/598439.jpg?s=570bde2d8f9f3bc7876cd22c53ef83ad",
+      "favorites": 4790
+    },
+    {
+      "rank": 485,
+      "id": 110743,
+      "name": "Iroha Isshiki",
+      "anime": "Yahari Ore no Seishun Love Comedy wa Machigatteiru. Zoku OVA",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/320273.jpg?s=afa1617d1c258426cdfd5604cb44e1f5",
+      "favorites": 4625
+    },
+    {
+      "rank": 491,
+      "id": 144337,
+      "name": "Emma",
+      "anime": "Yakusoku no Neverland",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/455009.jpg?s=43977484738335f1fdd37f62414d90f3",
+      "favorites": 4554
+    },
+    {
+      "rank": 501,
+      "id": 43669,
+      "name": "Kouko Kaga",
+      "anime": "Golden Time",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/221317.jpg?s=0f4dc7098d8d596aaca91b9267bcb20f",
+      "favorites": 4420
+    },
+    {
+      "rank": 506,
+      "id": 122209,
+      "name": "Yuu Otosaka",
+      "anime": "Charlotte",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/510430.jpg?s=bac31cae4ba005e7af28f7003d270be2",
+      "favorites": 4391
+    },
+    {
+      "rank": 518,
+      "id": 151147,
+      "name": "Muichirou Tokitou",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/464903.jpg?s=bb435df064abc8863af8e373ac730393",
+      "favorites": 4241
+    },
+    {
+      "rank": 529,
+      "id": 65229,
+      "name": "Mine",
+      "anime": "Akame ga Kill!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/253097.jpg?s=31c6e98a375c518bb388d8b03c682b98",
+      "favorites": 4096
+    },
+    {
+      "rank": 563,
+      "id": 149296,
+      "name": "Mirio Toogata",
+      "anime": "My Hero Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/349440.jpg?s=5ad679007c8fdf8b592ddbe1a47dd254",
+      "favorites": 3874
+    },
+    {
+      "rank": 587,
+      "id": 75450,
+      "name": "Alice Zuberg",
+      "anime": "Sword Art Online",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/453263.jpg?s=829715d96221bd46b10901ce0e30ac06",
+      "favorites": 3668
+    },
+    {
+      "rank": 592,
+      "id": 127643,
+      "name": "Chizuru Hishiro",
+      "anime": "ReLIFE",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/493288.jpg?s=ea6835275e8d9a75897a2617adbf694d",
+      "favorites": 3624
+    },
+    {
+      "rank": 596,
+      "id": 81645,
+      "name": "Atsuko Kagari",
+      "anime": "Little Witch Academia",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/288756.jpg?s=468a8b34d1574b74bcd5fc47cd94df83",
+      "favorites": 3598
+    },
+    {
+      "rank": 606,
+      "id": 195230,
+      "name": "Alisa Mikhailovna Kujou",
+      "anime": "Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/536830.jpg?s=3f39bda8788cfab6a586665f348cb2a8",
+      "favorites": 3539
+    },
+    {
+      "rank": 618,
+      "id": 171851,
+      "name": "Sumi Sakurasawa",
+      "anime": "Kanojo, Okarishimasu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/484263.jpg?s=c55fac9afe3c5d5133b4bb648a3aedb0",
+      "favorites": 3475
+    },
+    {
+      "rank": 620,
+      "id": 175269,
+      "name": "Ruka Sarashina",
+      "anime": "Kanojo, Okarishimasu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/409385.jpg?s=c6b1e650cb26562254f7013bf614033d",
+      "favorites": 3460
+    },
+    {
+      "rank": 630,
+      "id": 171437,
+      "name": "Gabimaru",
+      "anime": "Jigokuraku",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/497163.jpg?s=9208c7e258a71cf6ae040805b812c963",
+      "favorites": 3390
+    },
+    {
+      "rank": 634,
+      "id": 136805,
+      "name": "Taki Tachibana",
+      "anime": "Kimi no Na wa.",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/311593.jpg?s=44df9fc807b1c28ea6e6a4c9438989f3",
+      "favorites": 3338
+    },
+    {
+      "rank": 636,
+      "id": 22370,
+      "name": "Yuri Nakamura",
+      "anime": "Angel Beats!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/119951.jpg?s=90414df231199f172d33ae0d4fd3ff79",
+      "favorites": 3335
+    },
+    {
+      "rank": 643,
+      "id": 134463,
+      "name": "Hirotaka Nifuji",
+      "anime": "Wotaku ni Koi wa Muzukashii",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/348857.jpg?s=4633fb02d9c0a77ed9ee82f59ef14768",
+      "favorites": 3307
+    },
+    {
+      "rank": 647,
+      "id": 131941,
+      "name": "Diablo",
+      "anime": "Tensei shitara Slime Datta Ken 3rd",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/476920.jpg?s=de0ffd659a2d510e616c708160ad5ea3",
+      "favorites": 3284
+    },
+    {
+      "rank": 654,
+      "id": 65523,
+      "name": "Junko Enoshima",
+      "anime": "Danganronpa 3",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/554960.jpg?s=61fd6336e14ab9c25b0e2bcce40d8afe",
+      "favorites": 3221
+    },
+    {
+      "rank": 660,
+      "id": 133767,
+      "name": "Shinra Kusakabe",
+      "anime": "Enen no Shouboutai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/627776.jpg?s=95893f70a9f4168582a72c573470f0fc",
+      "favorites": 3206
+    },
+    {
+      "rank": 661,
+      "id": 182379,
+      "name": "Anna Yamada",
+      "anime": "Boku no Kokoro no Yabai Yatsu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/485465.jpg?s=95bd257cf73b8ea5695661328464ecac",
+      "favorites": 3205
+    },
+    {
+      "rank": 670,
+      "id": 182080,
+      "name": "Miyako Shikimori",
+      "anime": "Kawaii dake ja Nai Shikimori-san",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/458966.jpg?s=d70d458bb41e161cd5d338f0491b05b7",
+      "favorites": 3173
+    },
+    {
+      "rank": 673,
+      "id": 197750,
+      "name": "Hina Chouno",
+      "anime": "Ao no Hako",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/574759.jpg?s=900b3b4ba0e882ffd51e4ffcdbaa87b5",
+      "favorites": 3155
+    },
+    {
+      "rank": 675,
+      "id": 190157,
+      "name": "Ai Ooto",
+      "anime": "Wonder Egg Priority",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/431621.jpg?s=11841e7f15662607b276fe5b9cda6f85",
+      "favorites": 3151
+    },
+    {
+      "rank": 676,
+      "id": 136726,
+      "name": "Kobayashi",
+      "anime": "Kobayashi-san Chi no Maid Dragon",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/456442.jpg?s=7e36cec6bea4bb13ac39a1100da04e4a",
+      "favorites": 3147
+    },
+    {
+      "rank": 683,
+      "id": 84679,
+      "name": "Hiyori Iki",
+      "anime": "Noragami",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/228607.jpg?s=ac751dd920dfb71c33ccd22a176b4d7d",
+      "favorites": 3104
+    },
+    {
+      "rank": 685,
+      "id": 92227,
+      "name": "Ais Wallenstein",
+      "anime": "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka Gaiden",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/14/328382.jpg?s=3bdfaaf84f546c1fa166060e2c7be171",
+      "favorites": 3098
+    },
+    {
+      "rank": 686,
+      "id": 131936,
+      "name": "Milim Nava",
+      "anime": "Tensei shitara Slime Datta Ken",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/6/447552.jpg?s=6fca2acccb327be8d60a101a10442b24",
+      "favorites": 3095
+    },
+    {
+      "rank": 690,
+      "id": 204620,
+      "name": "Takina Inoue",
+      "anime": "Lycoris Recoil",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/486673.jpg?s=46495ee55169e0ec45ca4580e4cb7aa8",
+      "favorites": 3072
+    },
+    {
+      "rank": 704,
+      "id": 121595,
+      "name": "Mary Saotome",
+      "anime": "Kakegurui",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/586168.jpg?s=17c3c5930b1692df4d0b3cca3e691653",
+      "favorites": 3014
+    },
+    {
+      "rank": 711,
+      "id": 180599,
+      "name": "Akari Watanabe",
+      "anime": "Fuufu Ijou, Koibito Miman.",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/499736.jpg?s=5f963d920b255d948f9744daead90efa",
+      "favorites": 2970
+    },
+    {
+      "rank": 723,
+      "id": 1354,
+      "name": "Kagome Higurashi",
+      "anime": "InuYasha",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/41189.jpg?s=4d10607dc896de64b9fba86147d32eb5",
+      "favorites": 2883
+    },
+    {
+      "rank": 756,
+      "id": 64749,
+      "name": "Tatsumi",
+      "anime": "Akame ga Kill!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/252829.jpg?s=b886ade4ffd320545043bed59c32582d",
+      "favorites": 2718
+    },
+    {
+      "rank": 764,
+      "id": 67077,
+      "name": "Shizuka Hiratsuka",
+      "anime": "Yahari Ore no Seishun Love Comedy wa Machigatteiru. OVA",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/9/282861.jpg?s=eac5001e39b53545502861d0f73383bd",
+      "favorites": 2681
+    },
+    {
+      "rank": 791,
+      "id": 99035,
+      "name": "Isuzu Sento",
+      "anime": "Amagi Brilliant Park",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/265243.jpg?s=c5f36f626a6334361b0e417ec464cbb1",
+      "favorites": 2603
+    },
+    {
+      "rank": 810,
+      "id": 128503,
+      "name": "Hanabi Yasuraoka",
+      "anime": "Kuzu no Honkai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/318163.jpg?s=01fe8afabbac35c0622f6d86b2ccc814",
+      "favorites": 2534
+    },
+    {
+      "rank": 815,
+      "id": 160103,
+      "name": "Nene Yashiro",
+      "anime": "Jibaku Shounen Hanako-kun",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/445275.jpg?s=566f32fa953036c67947ec8e648ea0e6",
+      "favorites": 2517
+    },
+    {
+      "rank": 816,
+      "id": 57491,
+      "name": "Urara Shiraishi",
+      "anime": "Yamada-kun to 7-nin no Majo PV",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/281783.jpg?s=1adaf84f05854c78732d4c55647f0e63",
+      "favorites": 2513
+    },
+    {
+      "rank": 852,
+      "id": 155678,
+      "name": "Hiro",
+      "anime": "Darling in the FranXX",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/558884.jpg?s=20b131c62a041dc2c4f85784164da3d8",
+      "favorites": 2386
+    },
+    {
+      "rank": 878,
+      "id": 151722,
+      "name": "Hitohito Tadano",
+      "anime": "Komi-san wa, Comyushou desu.",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/451438.jpg?s=eb606fdefc81074035a8904586241d92",
+      "favorites": 2272
+    },
+    {
+      "rank": 887,
+      "id": 194185,
+      "name": "Delta",
+      "anime": "Kagejitsu!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/10/483020.jpg?s=d2ac873d92c72d4f1838390f81c0de6e",
+      "favorites": 2232
+    },
+    {
+      "rank": 891,
+      "id": 195787,
+      "name": "Chinatsu Kano",
+      "anime": "Ao no Hako",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/571722.jpg?s=5327e6862a986a69a3e83b242fc047bd",
+      "favorites": 2227
+    },
+    {
+      "rank": 942,
+      "id": 65227,
+      "name": "Leone",
+      "anime": "Akame ga Kill!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/13/239435.jpg?s=9f0944096bc478152cae28f7c8aa95bc",
+      "favorites": 2022
+    },
+    {
+      "rank": 958,
+      "id": 65237,
+      "name": "Chelsea",
+      "anime": "Akame ga Kill!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/260053.jpg?s=dc22549081a1f2600ec6afa94758d9bc",
+      "favorites": 1977
+    },
+    {
+      "rank": 992,
+      "id": 195231,
+      "name": "Yuki Suou",
+      "anime": "Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/536832.jpg?s=1888a6fec4ffc36d1bc62f4f39250607",
+      "favorites": 1906
+    },
+    {
+      "rank": 995,
+      "id": 169181,
+      "name": "Mami Nanami",
+      "anime": "Kanojo, Okarishimasu",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/4/491833.jpg?s=dc573294620fd646e0c0b483c3a535f9",
+      "favorites": 1895
+    },
+    {
+      "rank": 1161,
+      "id": 165831,
+      "name": "Sumireko Sanshokuin",
+      "anime": "Ore wo Suki nano wa Omae dake ka yo",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/389668.jpg?s=e6260432b2be95fa2b0d0cbb48aa117a",
+      "favorites": 1558
+    },
+    {
+      "rank": 1227,
+      "id": 167031,
+      "name": "Hana Uzaki",
+      "anime": "Uzaki-chan wa Asobitai!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/371829.jpg?s=5fd820ec33b456ad53028680458841d5",
+      "favorites": 1438
+    },
+    {
+      "rank": 1284,
+      "id": 151148,
+      "name": "Obanai Iguro",
+      "anime": "Demon Slayer",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/15/466014.jpg?s=466f4d8c6f02e1bd0d58a197a3b410e5",
+      "favorites": 1358
+    },
+    {
+      "rank": 1289,
+      "id": 115699,
+      "name": "Anna Nishikinomiya",
+      "anime": "Shimoneta to Iu Gainen ga Sonzai Shinai Taikutsu na Sekai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/290523.jpg?s=6d1bc2fd3bace510ed13f481c6b0b17b",
+      "favorites": 1352
+    },
+    {
+      "rank": 1332,
+      "id": 72923,
+      "name": "Elizabeth Liones",
+      "anime": "Nanatsu no Taizai",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/11/255449.jpg?s=5cd9112efcb8e26fc9619d8d4e7199e9",
+      "favorites": 1287
+    },
+    {
+      "rank": 1340,
+      "id": 134464,
+      "name": "Narumi Momose",
+      "anime": "Wotaku ni Koi wa Muzukashii",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/12/348855.jpg?s=72d3428aeaafdf4dc26468317787355e",
+      "favorites": 1276
+    },
+    {
+      "rank": 1409,
+      "id": 159332,
+      "name": "Fuutarou Uesugi",
+      "anime": "5-toubun no Hanayome",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/3/554695.jpg?s=e6c84949e064904d71f958ae3624383d",
+      "favorites": 1203
+    },
+    {
+      "rank": 1586,
+      "id": 199940,
+      "name": "Mem-Cho",
+      "anime": "[Oshi no Ko]",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/8/507015.jpg?s=1df141cf92c965208548f5df0a6cc177",
+      "favorites": 1025
+    },
+    {
+      "rank": 1599,
+      "id": 1120,
+      "name": "Shirley Fenette",
+      "anime": "Code Geass",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/2/39320.jpg?s=3c0b15b39aed3e658b1336e46b6ca4a5",
+      "favorites": 1017
+    },
+    {
+      "rank": 1696,
+      "id": 177824,
+      "name": "Kou Yamori",
+      "anime": "Yofukashi no Uta",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/7/480354.jpg?s=0700d833e9dd07fb5e20fd587b9de232",
+      "favorites": 941
+    },
+    {
+      "rank": 1722,
+      "id": 264552,
+      "name": "Koyuki Hikawa",
+      "anime": "Koori no Jouheki",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/5/606958.jpg?s=6c909a1cccc4660d69cfc4ef9c38535e",
+      "favorites": 920
+    },
+    {
+      "rank": 1913,
+      "id": 194178,
+      "name": "Alpha",
+      "anime": "Kagejitsu!",
+      "image": "https://cdn.myanimelist.net/r/100x156/images/characters/16/491824.jpg?s=982a57eb7434e5faf34d53a8efc3876a",
+      "favorites": 798
+    }
+  ]
+}

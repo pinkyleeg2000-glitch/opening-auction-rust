@@ -1,0 +1,3602 @@
+{
+  "Satoru Gojou": {
+    "name": "Satoru Gojou",
+    "anime": "JUJUTSU KAISEN",
+    "gender": "Male",
+    "rank": 1,
+    "image": "https://cdn.myanimelist.net/images/characters/15/422168.jpg",
+    "malId": "164471",
+    "source": "mal"
+  },
+  "Levi": {
+    "name": "Levi",
+    "anime": "Attack on Titan",
+    "gender": "Male",
+    "rank": 2,
+    "image": "https://cdn.myanimelist.net/images/characters/2/241413.jpg",
+    "malId": "45627",
+    "source": "mal"
+  },
+  "Luffy Monkey": {
+    "name": "Luffy Monkey",
+    "anime": "ONE PIECE",
+    "gender": "Male",
+    "rank": 3,
+    "image": "https://cdn.myanimelist.net/images/characters/9/310307.jpg",
+    "malId": "40",
+    "source": "mal"
+  },
+  "Killua Zoldyck": {
+    "name": "Killua Zoldyck",
+    "anime": "Hunter x Hunter (2011)",
+    "gender": "Male",
+    "rank": 4,
+    "image": "https://cdn.myanimelist.net/images/characters/2/327920.jpg",
+    "malId": "27",
+    "source": "mal"
+  },
+  "Zoro Roronoa": {
+    "name": "Zoro Roronoa",
+    "anime": "ONE PIECE",
+    "gender": "Male",
+    "rank": 6,
+    "image": "https://cdn.myanimelist.net/images/characters/3/100534.jpg",
+    "malId": "62",
+    "source": "mal"
+  },
+  "Eren Yeager": {
+    "name": "Eren Yeager",
+    "anime": "Attack on Titan",
+    "gender": "Male",
+    "rank": 5,
+    "image": "https://cdn.myanimelist.net/images/characters/10/216895.jpg",
+    "malId": "40882",
+    "source": "mal"
+  },
+  "Lelouch Lamperouge": {
+    "name": "Lelouch Lamperouge",
+    "anime": "Code Geass: Lelouch of the Rebellion",
+    "gender": "Male",
+    "rank": 7,
+    "image": "https://cdn.myanimelist.net/images/characters/8/406163.jpg",
+    "malId": "417",
+    "source": "mal"
+  },
+  "Emilia": {
+    "name": "Emilia",
+    "anime": "Re:ZERO -Starting Life in Another World-",
+    "gender": "Female",
+    "rank": 8,
+    "image": "https://cdn.myanimelist.net/images/characters/16/551926.jpg",
+    "malId": "118737",
+    "source": "mal"
+  },
+  "L Lawliet": {
+    "name": "L Lawliet",
+    "anime": "Death Note",
+    "gender": "Male",
+    "rank": 9,
+    "image": "https://cdn.myanimelist.net/images/characters/10/249647.jpg",
+    "malId": "71",
+    "source": "mal"
+  },
+  "Ken Kaneki": {
+    "name": "Ken Kaneki",
+    "anime": "Tokyo Ghoul",
+    "gender": "Male",
+    "rank": 10,
+    "image": "https://cdn.myanimelist.net/images/characters/15/307255.jpg",
+    "malId": "87275",
+    "source": "mal"
+  },
+  "Mikasa Ackerman": {
+    "name": "Mikasa Ackerman",
+    "anime": "Attack on Titan",
+    "gender": "Female",
+    "rank": 11,
+    "image": "https://cdn.myanimelist.net/images/characters/9/215563.jpg",
+    "malId": "40881",
+    "source": "mal"
+  },
+  "Arataka Reigen": {
+    "name": "Arataka Reigen",
+    "anime": "Mob Psycho 100",
+    "gender": "Male",
+    "rank": 12,
+    "image": "https://cdn.myanimelist.net/images/characters/16/308364.jpg",
+    "malId": "109931",
+    "source": "mal"
+  },
+  "Maomao": {
+    "name": "Maomao",
+    "anime": "The Apothecary Diaries",
+    "gender": "Female",
+    "rank": 14,
+    "image": "https://cdn.myanimelist.net/images/characters/16/371204.jpg",
+    "malId": "",
+    "source": "known"
+  },
+  "Guts": {
+    "name": "Guts",
+    "anime": "Berserk",
+    "gender": "Male",
+    "rank": 13,
+    "image": "https://cdn.myanimelist.net/images/characters/13/284125.jpg",
+    "malId": "422",
+    "source": "mal"
+  },
+  "Frieren": {
+    "name": "Frieren",
+    "anime": "Frieren: Beyond Journey’s End",
+    "gender": "Female",
+    "rank": 15,
+    "image": "https://cdn.myanimelist.net/images/characters/7/525105.jpg",
+    "malId": "184947",
+    "source": "mal"
+  },
+  "Kurisu Makise": {
+    "name": "Kurisu Makise",
+    "anime": "Steins;Gate",
+    "gender": "Female",
+    "rank": 16,
+    "image": "https://cdn.myanimelist.net/images/characters/10/310993.jpg",
+    "malId": "34470",
+    "source": "mal"
+  },
+  "Thorfinn Karlsefni": {
+    "name": "Thorfinn Karlsefni",
+    "anime": "Vinland Saga",
+    "gender": "Male",
+    "rank": 17,
+    "image": "https://cdn.myanimelist.net/images/characters/9/309871.jpg",
+    "malId": "10138",
+    "source": "mal"
+  },
+  "Makima": {
+    "name": "Makima",
+    "anime": "Chainsaw Man",
+    "gender": "Female",
+    "rank": 18,
+    "image": "https://cdn.myanimelist.net/images/characters/4/489561.jpg",
+    "malId": "170734",
+    "source": "mal"
+  },
+  "Itachi Uchiha": {
+    "name": "Itachi Uchiha",
+    "anime": "Naruto",
+    "gender": "Male",
+    "rank": 19,
+    "image": "https://cdn.myanimelist.net/images/characters/9/284122.jpg",
+    "malId": "14",
+    "source": "mal"
+  },
+  "Kakashi Hatake": {
+    "name": "Kakashi Hatake",
+    "anime": "Naruto",
+    "gender": "Male",
+    "rank": 20,
+    "image": "https://cdn.myanimelist.net/images/characters/7/284129.jpg",
+    "malId": "85",
+    "source": "mal"
+  },
+  "Rintarou Okabe": {
+    "name": "Rintarou Okabe",
+    "anime": "Steins;Gate",
+    "gender": "Male",
+    "rank": 21,
+    "image": "https://cdn.myanimelist.net/images/characters/6/122643.jpg",
+    "malId": "35252",
+    "source": "mal"
+  },
+  "Yuuji Itadori": {
+    "name": "Yuuji Itadori",
+    "anime": "JUJUTSU KAISEN",
+    "gender": "Male",
+    "rank": 22,
+    "image": "https://cdn.myanimelist.net/images/characters/6/467646.jpg",
+    "malId": "163847",
+    "source": "mal"
+  },
+  "Mai Sakurajima": {
+    "name": "Mai Sakurajima",
+    "anime": "Rascal Does Not Dream of Bunny Girl Senpai",
+    "gender": "Female",
+    "rank": 23,
+    "image": "https://cdn.myanimelist.net/images/characters/2/366639.jpg",
+    "malId": "118739",
+    "source": "mal"
+  },
+  "Denji": {
+    "name": "Denji",
+    "anime": "Chainsaw Man",
+    "gender": "Male",
+    "rank": 24,
+    "image": "https://cdn.myanimelist.net/images/characters/3/492407.jpg",
+    "malId": "170732",
+    "source": "mal"
+  },
+  "Kurapika": {
+    "name": "Kurapika",
+    "anime": "Hunter x Hunter (2011)",
+    "gender": "Male",
+    "rank": 25,
+    "image": "https://cdn.myanimelist.net/images/characters/3/549312.jpg",
+    "malId": "28",
+    "source": "mal"
+  },
+  "Light Yagami": {
+    "name": "Light Yagami",
+    "anime": "Death Note",
+    "gender": "Male",
+    "rank": 26,
+    "image": "https://cdn.myanimelist.net/images/characters/6/63870.jpg",
+    "malId": "80",
+    "source": "mal"
+  },
+  "Shigeo Kageyama": {
+    "name": "Shigeo Kageyama",
+    "anime": "Mob Psycho 100",
+    "gender": "Male",
+    "rank": 27,
+    "image": "https://cdn.myanimelist.net/images/characters/6/343344.jpg",
+    "malId": "109929",
+    "source": "mal"
+  },
+  "Power": {
+    "name": "Power",
+    "anime": "Chainsaw Man",
+    "gender": "Female",
+    "rank": 28,
+    "image": "https://cdn.myanimelist.net/images/characters/7/494969.jpg",
+    "malId": "",
+    "source": "known"
+  },
+  "Violet Evergarden": {
+    "name": "Violet Evergarden",
+    "anime": "Violet Evergarden",
+    "gender": "Female",
+    "rank": 29,
+    "image": "https://cdn.myanimelist.net/images/characters/9/345616.jpg",
+    "malId": "141354",
+    "source": "mal"
+  },
+  "Kaguya Shinomiya": {
+    "name": "Kaguya Shinomiya",
+    "anime": "Kaguya-sama: Love is War",
+    "gender": "Female",
+    "rank": 30,
+    "image": "https://cdn.myanimelist.net/images/characters/2/504723.jpg",
+    "malId": "136359",
+    "source": "mal"
+  },
+  "Edward Elric": {
+    "name": "Edward Elric",
+    "anime": "Fullmetal Alchemist: Brotherhood",
+    "gender": "Male",
+    "rank": 31,
+    "image": "https://cdn.myanimelist.net/images/characters/9/72533.jpg",
+    "malId": "11",
+    "source": "mal"
+  },
+  "Naruto Uzumaki": {
+    "name": "Naruto Uzumaki",
+    "anime": "Naruto",
+    "gender": "Male",
+    "rank": 32,
+    "image": "https://cdn.myanimelist.net/images/characters/2/284121.jpg",
+    "malId": "17",
+    "source": "mal"
+  },
+  "Tanjirou Kamado": {
+    "name": "Tanjirou Kamado",
+    "anime": "Demon Slayer: Kimetsu no Yaiba",
+    "gender": "Male",
+    "rank": 33,
+    "image": "https://cdn.myanimelist.net/images/characters/6/386735.jpg",
+    "malId": "146156",
+    "source": "mal"
+  },
+  "Sakura Matou": {
+    "name": "Sakura Matou",
+    "anime": "Fate/Zero",
+    "gender": "Female",
+    "rank": 34,
+    "image": "https://cdn.myanimelist.net/images/characters/14/294277.jpg",
+    "malId": "500",
+    "source": "mal"
+  },
+  "Megumi Fushiguro": {
+    "name": "Megumi Fushiguro",
+    "anime": "JUJUTSU KAISEN",
+    "gender": "Male",
+    "rank": 35,
+    "image": "https://cdn.myanimelist.net/images/characters/12/621887.jpg",
+    "malId": "164470",
+    "source": "mal"
+  },
+  "Marin Kitagawa": {
+    "name": "Marin Kitagawa",
+    "anime": "My Dress-Up Darling",
+    "gender": "Female",
+    "rank": 36,
+    "image": "https://cdn.myanimelist.net/images/characters/10/459773.jpg",
+    "malId": "166439",
+    "source": "mal"
+  },
+  "Joseph Joestar": {
+    "name": "Joseph Joestar",
+    "anime": "JoJo's Bizarre Adventure (TV)",
+    "gender": "Male",
+    "rank": 37,
+    "image": "https://cdn.myanimelist.net/images/characters/7/316615.jpg",
+    "malId": "6356",
+    "source": "mal"
+  },
+  "Shouto Todoroki": {
+    "name": "Shouto Todoroki",
+    "anime": "My Hero Academia",
+    "gender": "Male",
+    "rank": 38,
+    "image": "https://cdn.myanimelist.net/images/characters/12/332527.jpg",
+    "malId": "118489",
+    "source": "mal"
+  },
+  "Askeladd": {
+    "name": "Askeladd",
+    "anime": "Vinland Saga",
+    "gender": "Male",
+    "rank": 39,
+    "image": "https://cdn.myanimelist.net/images/characters/14/401940.jpg",
+    "malId": "13020",
+    "source": "mal"
+  },
+  "Megumin": {
+    "name": "Megumin",
+    "anime": "KONOSUBA -God's blessing on this wonderful world!",
+    "gender": "Female",
+    "rank": 40,
+    "image": "https://cdn.myanimelist.net/images/characters/14/349249.jpg",
+    "malId": "117225",
+    "source": "mal"
+  },
+  "Katsuki Bakugou": {
+    "name": "Katsuki Bakugou",
+    "anime": "My Hero Academia",
+    "gender": "Male",
+    "rank": 42,
+    "image": "https://cdn.myanimelist.net/images/characters/12/299406.jpg",
+    "malId": "117911",
+    "source": "mal"
+  },
+  "Rem": {
+    "name": "Rem",
+    "anime": "Re:ZERO -Starting Life in Another World-",
+    "gender": "Female",
+    "rank": 41,
+    "image": "https://cdn.myanimelist.net/images/characters/9/311327.jpg",
+    "malId": "118763",
+    "source": "mal"
+  },
+  "Osamu Dazai": {
+    "name": "Osamu Dazai",
+    "anime": "Bungo Stray Dogs",
+    "gender": "Male",
+    "rank": 43,
+    "image": "https://cdn.myanimelist.net/images/characters/11/302824.jpg",
+    "malId": "125056",
+    "source": "mal"
+  },
+  "Subaru Natsuki": {
+    "name": "Subaru Natsuki",
+    "anime": "Re:ZERO -Starting Life in Another World-",
+    "gender": "Male",
+    "rank": 44,
+    "image": "https://cdn.myanimelist.net/images/characters/15/315153.jpg",
+    "malId": "118735",
+    "source": "mal"
+  },
+  "Chika Fujiwara": {
+    "name": "Chika Fujiwara",
+    "anime": "Kaguya-sama: Love is War",
+    "gender": "Female",
+    "rank": 46,
+    "image": "https://cdn.myanimelist.net/images/characters/15/559031.jpg",
+    "malId": "140810",
+    "source": "mal"
+  },
+  "Gintoki Sakata": {
+    "name": "Gintoki Sakata",
+    "anime": "Gintama",
+    "gender": "Male",
+    "rank": 45,
+    "image": "https://cdn.myanimelist.net/images/characters/15/241479.jpg",
+    "malId": "672",
+    "source": "mal"
+  },
+  "Itsuki Nakano": {
+    "name": "Itsuki Nakano",
+    "anime": "The Quintessential Quintuplets",
+    "gender": "Female",
+    "rank": 47,
+    "image": "https://cdn.myanimelist.net/images/characters/5/437010.jpg",
+    "malId": "",
+    "source": "known"
+  },
+  "Ichigo": {
+    "name": "Ichigo",
+    "anime": "DARLING in the FRANXX",
+    "gender": "Female",
+    "rank": 48,
+    "image": "https://cdn.myanimelist.net/images/characters/5/473102.jpg",
+    "malId": "155680",
+    "source": "mal"
+  },
+  "Kiyotaka Ayanokouji": {
+    "name": "Kiyotaka Ayanokouji",
+    "anime": "Classroom of the Elite",
+    "gender": "Male",
+    "rank": 49,
+    "image": "https://cdn.myanimelist.net/images/characters/4/539058.jpg",
+    "malId": "128909",
+    "source": "mal"
+  },
+  "Senkuu Ishigami": {
+    "name": "Senkuu Ishigami",
+    "anime": "Dr. STONE",
+    "gender": "Male",
+    "rank": 51,
+    "image": "https://cdn.myanimelist.net/images/characters/4/478454.jpg",
+    "malId": "148984",
+    "source": "mal"
+  },
+  "Gon Freecss": {
+    "name": "Gon Freecss",
+    "anime": "Hunter x Hunter (2011)",
+    "gender": "Male",
+    "rank": 50,
+    "image": "https://cdn.myanimelist.net/images/characters/11/174517.jpg",
+    "malId": "30",
+    "source": "mal"
+  },
+  "Saitama": {
+    "name": "Saitama",
+    "anime": "One-Punch Man",
+    "gender": "Male",
+    "rank": 53,
+    "image": "https://cdn.myanimelist.net/images/characters/11/294388.jpg",
+    "malId": "73935",
+    "source": "mal"
+  },
+  "Sanji": {
+    "name": "Sanji",
+    "anime": "ONE PIECE",
+    "gender": "Male",
+    "rank": 52,
+    "image": "https://cdn.myanimelist.net/images/characters/5/136769.jpg",
+    "malId": "305",
+    "source": "mal"
+  },
+  "Miko Iino": {
+    "name": "Miko Iino",
+    "anime": "Kaguya-sama: Love is War",
+    "gender": "Female",
+    "rank": 54,
+    "image": "https://cdn.myanimelist.net/images/characters/16/376603.jpg",
+    "malId": "152052",
+    "source": "mal"
+  },
+  "Jin-U Seong": {
+    "name": "Jin-U Seong",
+    "anime": "Solo Leveling",
+    "gender": "Male",
+    "rank": 55,
+    "image": "https://cdn.myanimelist.net/images/characters/2/540692.jpg",
+    "malId": "174185",
+    "source": "mal"
+  },
+  "Kusuo Saiki": {
+    "name": "Kusuo Saiki",
+    "anime": "Assassination Classroom Second Season",
+    "gender": "Male",
+    "rank": 57,
+    "image": "https://cdn.myanimelist.net/images/characters/12/337932.jpg",
+    "malId": "90291",
+    "source": "mal"
+  },
+  "Robin Nico": {
+    "name": "Robin Nico",
+    "anime": "ONE PIECE",
+    "gender": "Female",
+    "rank": 56,
+    "image": "https://cdn.myanimelist.net/images/characters/16/363700.jpg",
+    "malId": "61",
+    "source": "mal"
+  },
+  "Asuka Langley Souryuu": {
+    "name": "Asuka Langley Souryuu",
+    "anime": "Neon Genesis Evangelion",
+    "gender": "Female",
+    "rank": 58,
+    "image": "https://cdn.myanimelist.net/images/characters/12/79465.jpg",
+    "malId": "94",
+    "source": "mal"
+  },
+  "Ichigo Kurosaki": {
+    "name": "Ichigo Kurosaki",
+    "anime": "Bleach",
+    "gender": "Male",
+    "rank": 59,
+    "image": "https://cdn.myanimelist.net/images/characters/3/512788.jpg",
+    "malId": "5",
+    "source": "mal"
+  },
+  "Aki Hayakawa": {
+    "name": "Aki Hayakawa",
+    "anime": "Chainsaw Man",
+    "gender": "Male",
+    "rank": 60,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hitagi Senjougahara": {
+    "name": "Hitagi Senjougahara",
+    "anime": "Bakemonogatari",
+    "gender": "Female",
+    "rank": 61,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Zero Two": {
+    "name": "Zero Two",
+    "anime": "DARLING in the FRANXX",
+    "gender": "Female",
+    "rank": 62,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Izumi Miyamura": {
+    "name": "Izumi Miyamura",
+    "anime": "Horimiya",
+    "gender": "Male",
+    "rank": 63,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Inosuke Hashibira": {
+    "name": "Inosuke Hashibira",
+    "anime": "Demon Slayer: Kimetsu no Yaiba",
+    "gender": "Male",
+    "rank": 64,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shouyou Hinata": {
+    "name": "Shouyou Hinata",
+    "anime": "HAIKYU!!",
+    "gender": "Male",
+    "rank": 65,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Roy Mustang": {
+    "name": "Roy Mustang",
+    "anime": "Fullmetal Alchemist: Brotherhood",
+    "gender": "Male",
+    "rank": 66,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Nezuko Kamado": {
+    "name": "Nezuko Kamado",
+    "anime": "Demon Slayer: Kimetsu no Yaiba",
+    "gender": "Female",
+    "rank": 67,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yuu Ishigami": {
+    "name": "Yuu Ishigami",
+    "anime": "Kaguya-sama: Love is War",
+    "gender": "Male",
+    "rank": 68,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yor Forger": {
+    "name": "Yor Forger",
+    "anime": "SPY x FAMILY",
+    "gender": "Female",
+    "rank": 69,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Spike Spiegel": {
+    "name": "Spike Spiegel",
+    "anime": "Cowboy Bebop",
+    "gender": "Male",
+    "rank": 70,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Joutarou Kuujou": {
+    "name": "Joutarou Kuujou",
+    "anime": "JoJo's Bizarre Adventure (TV)",
+    "gender": "Male",
+    "rank": 71,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Armin Arlert": {
+    "name": "Armin Arlert",
+    "anime": "Attack on Titan",
+    "gender": "Male",
+    "rank": 72,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hisoka Morow": {
+    "name": "Hisoka Morow",
+    "anime": "Hunter x Hunter (2011)",
+    "gender": "Male",
+    "rank": 73,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hange Zoe": {
+    "name": "Hange Zoe",
+    "anime": "Attack on Titan",
+    "gender": "",
+    "rank": 74,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Izuku Midoriya": {
+    "name": "Izuku Midoriya",
+    "anime": "My Hero Academia",
+    "gender": "Male",
+    "rank": 75,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shinobu Oshino": {
+    "name": "Shinobu Oshino",
+    "anime": "Bakemonogatari",
+    "gender": "Female",
+    "rank": 76,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Zenitsu Agatsuma": {
+    "name": "Zenitsu Agatsuma",
+    "anime": "Demon Slayer: Kimetsu no Yaiba",
+    "gender": "Male",
+    "rank": 77,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kento Nanami": {
+    "name": "Kento Nanami",
+    "anime": "JUJUTSU KAISEN",
+    "gender": "Male",
+    "rank": 78,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rimuru Tempest": {
+    "name": "Rimuru Tempest",
+    "anime": "That Time I Got Reincarnated as a Slime",
+    "gender": "Male (past life) → Agender",
+    "rank": 79,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Sasuke Uchiha": {
+    "name": "Sasuke Uchiha",
+    "anime": "Naruto",
+    "gender": "Male",
+    "rank": 80,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Nobara Kugisaki": {
+    "name": "Nobara Kugisaki",
+    "anime": "JUJUTSU KAISEN",
+    "gender": "Female",
+    "rank": 81,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Anya Forger": {
+    "name": "Anya Forger",
+    "anime": "SPY x FAMILY",
+    "gender": "Female",
+    "rank": 82,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Erwin Smith": {
+    "name": "Erwin Smith",
+    "anime": "Attack on Titan",
+    "gender": "Male",
+    "rank": 83,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Maki Zenin": {
+    "name": "Maki Zenin",
+    "anime": "JUJUTSU KAISEN",
+    "gender": "Female",
+    "rank": 84,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yato": {
+    "name": "Yato",
+    "anime": "Noragami",
+    "gender": "Male",
+    "rank": 85,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rin Toosaka": {
+    "name": "Rin Toosaka",
+    "anime": "Fate/Zero",
+    "gender": "Female",
+    "rank": 86,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hitori Gotou": {
+    "name": "Hitori Gotou",
+    "anime": "BOCCHI THE ROCK!",
+    "gender": "Female",
+    "rank": 87,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hachiman Hikigaya": {
+    "name": "Hachiman Hikigaya",
+    "anime": "My Teen Romantic Comedy SNAFU",
+    "gender": "Male",
+    "rank": 88,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Homura Akemi": {
+    "name": "Homura Akemi",
+    "anime": "Puella Magi Madoka Magica",
+    "gender": "Female",
+    "rank": 89,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Koyomi Araragi": {
+    "name": "Koyomi Araragi",
+    "anime": "Bakemonogatari",
+    "gender": "Male",
+    "rank": 90,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tobio Kageyama": {
+    "name": "Tobio Kageyama",
+    "anime": "HAIKYU!!",
+    "gender": "Male",
+    "rank": 91,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Giyuu Tomioka": {
+    "name": "Giyuu Tomioka",
+    "anime": "Demon Slayer: Kimetsu no Yaiba",
+    "gender": "Male",
+    "rank": 92,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Artoria Pendragon": {
+    "name": "Artoria Pendragon",
+    "anime": "Fate/Zero",
+    "gender": "Female",
+    "rank": 93,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Sukuna": {
+    "name": "Sukuna",
+    "anime": "JUJUTSU KAISEN",
+    "gender": "Male",
+    "rank": 94,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kana Arima": {
+    "name": "Kana Arima",
+    "anime": "OSHI NO KO",
+    "gender": "Female",
+    "rank": 95,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kyouko Hori": {
+    "name": "Kyouko Hori",
+    "anime": "Horimiya",
+    "gender": "Female",
+    "rank": 96,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rei Ayanami": {
+    "name": "Rei Ayanami",
+    "anime": "Neon Genesis Evangelion",
+    "gender": "Female",
+    "rank": 97,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yuuta Okkotsu": {
+    "name": "Yuuta Okkotsu",
+    "anime": "JUJUTSU KAISEN",
+    "gender": "Male",
+    "rank": 98,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shouko Nishimiya": {
+    "name": "Shouko Nishimiya",
+    "anime": "A Silent Voice",
+    "gender": "Female",
+    "rank": 99,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Roxy Migurdia": {
+    "name": "Roxy Migurdia",
+    "anime": "Mushoku Tensei: Jobless Reincarnation",
+    "gender": "Female",
+    "rank": 100,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Miku Nakano": {
+    "name": "Miku Nakano",
+    "anime": "The Quintessential Quintuplets",
+    "gender": "Female",
+    "rank": 101,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kyoujurou Rengoku": {
+    "name": "Kyoujurou Rengoku",
+    "anime": "Demon Slayer: Kimetsu no Yaiba",
+    "gender": "Male",
+    "rank": 102,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shinji Ikari": {
+    "name": "Shinji Ikari",
+    "anime": "Neon Genesis Evangelion",
+    "gender": "Male",
+    "rank": 103,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Johan Liebert": {
+    "name": "Johan Liebert",
+    "anime": "Monster",
+    "gender": "Male",
+    "rank": 104,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Misato Katsuragi": {
+    "name": "Misato Katsuragi",
+    "anime": "Neon Genesis Evangelion",
+    "gender": "Female",
+    "rank": 105,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "C.C.": {
+    "name": "C.C.",
+    "anime": "Code Geass: Lelouch of the Rebellion",
+    "gender": "Female",
+    "rank": 106,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yami Sukehiro": {
+    "name": "Yami Sukehiro",
+    "anime": "Black Clover",
+    "gender": "Male",
+    "rank": 107,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shouya Ishida": {
+    "name": "Shouya Ishida",
+    "anime": "A Silent Voice",
+    "gender": "Male",
+    "rank": 108,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ai Hayasaka": {
+    "name": "Ai Hayasaka",
+    "anime": "Kaguya-sama: Love is War",
+    "gender": "Female",
+    "rank": 109,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Sakuta Azusagawa": {
+    "name": "Sakuta Azusagawa",
+    "anime": "Rascal Does Not Dream of Bunny Girl Senpai",
+    "gender": "Male",
+    "rank": 110,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Nino Nakano": {
+    "name": "Nino Nakano",
+    "anime": "The Quintessential Quintuplets",
+    "gender": "Female",
+    "rank": 111,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Reze": {
+    "name": "Reze",
+    "anime": "Chainsaw Man",
+    "gender": "Female",
+    "rank": 112,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yuu Nishinoya": {
+    "name": "Yuu Nishinoya",
+    "anime": "HAIKYU!!",
+    "gender": "Male",
+    "rank": 113,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Karma Akabane": {
+    "name": "Karma Akabane",
+    "anime": "Assassination Classroom",
+    "gender": "Male",
+    "rank": 114,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Gyro Zeppeli": {
+    "name": "Gyro Zeppeli",
+    "anime": "JoJo's Bizarre Adventure: Part 7–Steel Ball Run",
+    "gender": "Male",
+    "rank": 115,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Law Trafalgar": {
+    "name": "Law Trafalgar",
+    "anime": "ONE PIECE",
+    "gender": "Male",
+    "rank": 116,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kyou Souma": {
+    "name": "Kyou Souma",
+    "anime": "Fruits Basket (2019)",
+    "gender": "Male",
+    "rank": 117,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Nami": {
+    "name": "Nami",
+    "anime": "ONE PIECE",
+    "gender": "Female",
+    "rank": 118,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Vladilena Milizé": {
+    "name": "Vladilena Milizé",
+    "anime": "86 EIGHTY-SIX",
+    "gender": "Female",
+    "rank": 119,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Loid Forger": {
+    "name": "Loid Forger",
+    "anime": "SPY x FAMILY",
+    "gender": "Male",
+    "rank": 120,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Phosphophyllite": {
+    "name": "Phosphophyllite",
+    "anime": "Land of the Lustrous",
+    "gender": "Non-binary",
+    "rank": 121,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Asuna Yuuki": {
+    "name": "Asuna Yuuki",
+    "anime": "Sword Art Online",
+    "gender": "Female",
+    "rank": 122,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Manjirou Sano": {
+    "name": "Manjirou Sano",
+    "anime": "Tokyo Revengers",
+    "gender": "Male",
+    "rank": 123,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ray": {
+    "name": "Ray",
+    "anime": "The Promised Neverland",
+    "gender": "Male",
+    "rank": 124,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Gokuu Son": {
+    "name": "Gokuu Son",
+    "anime": "Dragon Ball Z",
+    "gender": "Male",
+    "rank": 125,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Musashi Miyamoto": {
+    "name": "Musashi Miyamoto",
+    "anime": "Vagabond",
+    "gender": "Male",
+    "rank": 126,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kenma Kozume": {
+    "name": "Kenma Kozume",
+    "anime": "HAIKYU!!",
+    "gender": "Male",
+    "rank": 127,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kurena Kukumila": {
+    "name": "Kurena Kukumila",
+    "anime": "86 EIGHTY-SIX",
+    "gender": "Female",
+    "rank": 128,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yukino Yukinoshita": {
+    "name": "Yukino Yukinoshita",
+    "anime": "My Teen Romantic Comedy SNAFU",
+    "gender": "Female",
+    "rank": 129,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Toge Inumaki": {
+    "name": "Toge Inumaki",
+    "anime": "JUJUTSU KAISEN",
+    "gender": "Male",
+    "rank": 130,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Koro-sensei": {
+    "name": "Koro-sensei",
+    "anime": "Assassination Classroom",
+    "gender": "Male",
+    "rank": 131,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Chrollo Lucilfer": {
+    "name": "Chrollo Lucilfer",
+    "anime": "Hunter x Hunter (2011)",
+    "gender": "Male",
+    "rank": 132,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mami Nanami": {
+    "name": "Mami Nanami",
+    "anime": "Rent-a-Girlfriend",
+    "gender": "Female",
+    "rank": 133,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Asta": {
+    "name": "Asta",
+    "anime": "Black Clover",
+    "gender": "Male",
+    "rank": 134,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Dio Brando": {
+    "name": "Dio Brando",
+    "anime": "JoJo's Bizarre Adventure (TV)",
+    "gender": "Male",
+    "rank": 135,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Gabi Braun": {
+    "name": "Gabi Braun",
+    "anime": "Attack on Titan Final Season",
+    "gender": "Female",
+    "rank": 136,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ash Lynx": {
+    "name": "Ash Lynx",
+    "anime": "BANANA FISH",
+    "gender": "Male",
+    "rank": 137,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kazuma Satou": {
+    "name": "Kazuma Satou",
+    "anime": "KONOSUBA -God's blessing on this wonderful world!",
+    "gender": "Male",
+    "rank": 138,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Meruem": {
+    "name": "Meruem",
+    "anime": "Hunter x Hunter (2011)",
+    "gender": "Male",
+    "rank": 139,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kamina": {
+    "name": "Kamina",
+    "anime": "Gurren Lagann",
+    "gender": "Male",
+    "rank": 140,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shinobu Kochou": {
+    "name": "Shinobu Kochou",
+    "anime": "Demon Slayer: Kimetsu no Yaiba",
+    "gender": "Female",
+    "rank": 141,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kaori Miyazono": {
+    "name": "Kaori Miyazono",
+    "anime": "Your lie in April",
+    "gender": "Female",
+    "rank": 142,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tooru Oikawa": {
+    "name": "Tooru Oikawa",
+    "anime": "HAIKYU!!",
+    "gender": "Male",
+    "rank": 143,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Lucy": {
+    "name": "Lucy",
+    "anime": "Cyberpunk: Edgerunners",
+    "gender": "Female",
+    "rank": 144,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Miyuki Shirogane": {
+    "name": "Miyuki Shirogane",
+    "anime": "Kaguya-sama: Love is War",
+    "gender": "Male",
+    "rank": 145,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ace Portgas": {
+    "name": "Ace Portgas",
+    "anime": "ONE PIECE",
+    "gender": "Male",
+    "rank": 146,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tooru Honda": {
+    "name": "Tooru Honda",
+    "anime": "Fruits Basket (2019)",
+    "gender": "Female",
+    "rank": 147,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Jousuke Higashikata": {
+    "name": "Jousuke Higashikata",
+    "anime": "JoJo's Bizarre Adventure: Diamond is Unbreakable",
+    "gender": "Male",
+    "rank": 149,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kazuto Kirigaya": {
+    "name": "Kazuto Kirigaya",
+    "anime": "Sword Art Online",
+    "gender": "Male",
+    "rank": 148,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Fern": {
+    "name": "Fern",
+    "anime": "Frieren: Beyond Journey’s End",
+    "gender": "Female",
+    "rank": 150,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kenzou Tenma": {
+    "name": "Kenzou Tenma",
+    "anime": "Monster",
+    "gender": "Male",
+    "rank": 151,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Chopper Tony Tony": {
+    "name": "Chopper Tony Tony",
+    "anime": "ONE PIECE",
+    "gender": "Male",
+    "rank": 152,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yumeko Jabami": {
+    "name": "Yumeko Jabami",
+    "anime": "Kakegurui",
+    "gender": "Female",
+    "rank": 153,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shouta Aizawa": {
+    "name": "Shouta Aizawa",
+    "anime": "My Hero Academia",
+    "gender": "Male",
+    "rank": 154,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tatsumaki": {
+    "name": "Tatsumaki",
+    "anime": "One-Punch Man",
+    "gender": "Female",
+    "rank": 155,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shikamaru Nara": {
+    "name": "Shikamaru Nara",
+    "anime": "Naruto",
+    "gender": "Male",
+    "rank": 156,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rudeus Greyrat": {
+    "name": "Rudeus Greyrat",
+    "anime": "Mushoku Tensei: Jobless Reincarnation",
+    "gender": "Male",
+    "rank": 157,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hanako": {
+    "name": "Hanako",
+    "anime": "Toilet-bound Hanako-kun",
+    "gender": "Male",
+    "rank": 158,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yoshikage Kira": {
+    "name": "Yoshikage Kira",
+    "anime": "JoJo's Bizarre Adventure: Diamond is Unbreakable",
+    "gender": "Male",
+    "rank": 159,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Howl": {
+    "name": "Howl",
+    "anime": "Howl‘s Moving Castle",
+    "gender": "Male",
+    "rank": 160,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kisuke Urahara": {
+    "name": "Kisuke Urahara",
+    "anime": "Bleach",
+    "gender": "Male",
+    "rank": 161,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Taiga Aisaka": {
+    "name": "Taiga Aisaka",
+    "anime": "Toradora!",
+    "gender": "Female",
+    "rank": 162,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Griffith": {
+    "name": "Griffith",
+    "anime": "Berserk",
+    "gender": "Male",
+    "rank": 163,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Touka Kirishima": {
+    "name": "Touka Kirishima",
+    "anime": "Tokyo Ghoul",
+    "gender": "Female",
+    "rank": 164,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Suguru Getou": {
+    "name": "Suguru Getou",
+    "anime": "JUJUTSU KAISEN",
+    "gender": "Male",
+    "rank": 165,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Sasha Blouse": {
+    "name": "Sasha Blouse",
+    "anime": "Attack on Titan",
+    "gender": "Female",
+    "rank": 166,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Simon": {
+    "name": "Simon",
+    "anime": "Gurren Lagann",
+    "gender": "Male",
+    "rank": 167,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Revy": {
+    "name": "Revy",
+    "anime": "Black Lagoon",
+    "gender": "Female",
+    "rank": 168,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Aqua": {
+    "name": "Aqua",
+    "anime": "KONOSUBA -God's blessing on this wonderful world!",
+    "gender": "Female",
+    "rank": 169,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ryuuko Matoi": {
+    "name": "Ryuuko Matoi",
+    "anime": "Kill la Kill",
+    "gender": "Female",
+    "rank": 170,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Jolyne Kuujou": {
+    "name": "Jolyne Kuujou",
+    "anime": "JoJo's Bizarre Adventure: STONE OCEAN",
+    "gender": "Female",
+    "rank": 171,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Lain Iwakura": {
+    "name": "Lain Iwakura",
+    "anime": "Serial Experiments Lain",
+    "gender": "Female",
+    "rank": 172,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Nana Oosaki": {
+    "name": "Nana Oosaki",
+    "anime": "NANA",
+    "gender": "Female",
+    "rank": 173,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shinei Nouzen": {
+    "name": "Shinei Nouzen",
+    "anime": "86 EIGHTY-SIX",
+    "gender": "Male",
+    "rank": 174,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kurumi Tokisaki": {
+    "name": "Kurumi Tokisaki",
+    "anime": "Date A Live",
+    "gender": "Female",
+    "rank": 175,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kei Tsukishima": {
+    "name": "Kei Tsukishima",
+    "anime": "HAIKYU!!",
+    "gender": "Male",
+    "rank": 176,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tengen Uzui": {
+    "name": "Tengen Uzui",
+    "anime": "Demon Slayer: Kimetsu no Yaiba",
+    "gender": "Male",
+    "rank": 177,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rikka Takanashi": {
+    "name": "Rikka Takanashi",
+    "anime": "Love, Chunibyo & Other Delusions",
+    "gender": "Female",
+    "rank": 178,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shouko Komi": {
+    "name": "Shouko Komi",
+    "anime": "Komi Can’t Communicate",
+    "gender": "Female",
+    "rank": 179,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tsubasa Hanekawa": {
+    "name": "Tsubasa Hanekawa",
+    "anime": "Bakemonogatari",
+    "gender": "Female",
+    "rank": 180,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Reiner Braun": {
+    "name": "Reiner Braun",
+    "anime": "Attack on Titan",
+    "gender": "Male",
+    "rank": 181,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Touji Fushiguro": {
+    "name": "Touji Fushiguro",
+    "anime": "JUJUTSU KAISEN Season 2",
+    "gender": "Male",
+    "rank": 182,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Johnny Joestar": {
+    "name": "Johnny Joestar",
+    "anime": "JoJo's Bizarre Adventure: Part 7–Steel Ball Run",
+    "gender": "Male",
+    "rank": 183,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Gaara": {
+    "name": "Gaara",
+    "anime": "Naruto",
+    "gender": "Male",
+    "rank": 184,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Gilgamesh": {
+    "name": "Gilgamesh",
+    "anime": "Fate/Zero",
+    "gender": "Male",
+    "rank": 185,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ban": {
+    "name": "Ban",
+    "anime": "The Seven Deadly Sins",
+    "gender": "Male",
+    "rank": 186,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rukia Kuchiki": {
+    "name": "Rukia Kuchiki",
+    "anime": "Bleach",
+    "gender": "Female",
+    "rank": 187,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Eris Boreas Greyrat": {
+    "name": "Eris Boreas Greyrat",
+    "anime": "Mushoku Tensei: Jobless Reincarnation",
+    "gender": "Female",
+    "rank": 188,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Alphonse Elric": {
+    "name": "Alphonse Elric",
+    "anime": "Fullmetal Alchemist: Brotherhood",
+    "gender": "Male",
+    "rank": 189,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Eikichi Onizuka": {
+    "name": "Eikichi Onizuka",
+    "anime": "GTO: Great Teacher Onizuka",
+    "gender": "Male",
+    "rank": 190,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Vegeta": {
+    "name": "Vegeta",
+    "anime": "Dragon Ball Z",
+    "gender": "Male",
+    "rank": 191,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Momo Ayase": {
+    "name": "Momo Ayase",
+    "anime": "DAN DA DAN",
+    "gender": "Female",
+    "rank": 192,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Juuzou Suzuya": {
+    "name": "Juuzou Suzuya",
+    "anime": "Tokyo Ghoul",
+    "gender": "Male",
+    "rank": 193,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ranpo Edogawa": {
+    "name": "Ranpo Edogawa",
+    "anime": "Bungo Stray Dogs",
+    "gender": "Male",
+    "rank": 194,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Aoi Toudou": {
+    "name": "Aoi Toudou",
+    "anime": "JUJUTSU KAISEN",
+    "gender": "Male",
+    "rank": 195,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ryuk": {
+    "name": "Ryuk",
+    "anime": "Death Note",
+    "gender": "Male",
+    "rank": 196,
+    "image": "https://cdn.myanimelist.net/images/characters/10/59125.jpg",
+    "malId": "",
+    "source": "known"
+  },
+  "Houtarou Oreki": {
+    "name": "Houtarou Oreki",
+    "anime": "Hyouka",
+    "gender": "Male",
+    "rank": 197,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Chisato Nishikigi": {
+    "name": "Chisato Nishikigi",
+    "anime": "Lycoris Recoil",
+    "gender": "Female",
+    "rank": 198,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Sousuke Aizen": {
+    "name": "Sousuke Aizen",
+    "anime": "Bleach",
+    "gender": "Male",
+    "rank": 200,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Misa Amane": {
+    "name": "Misa Amane",
+    "anime": "Death Note",
+    "gender": "Female",
+    "rank": 199,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Wolfgang Grimmer": {
+    "name": "Wolfgang Grimmer",
+    "anime": "Monster",
+    "gender": "Male",
+    "rank": 202,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yoruichi Shihouin": {
+    "name": "Yoruichi Shihouin",
+    "anime": "Bleach",
+    "gender": "Female",
+    "rank": 201,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Cid Kagenou": {
+    "name": "Cid Kagenou",
+    "anime": "The Eminence in Shadow",
+    "gender": "Male",
+    "rank": 204,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Erza Scarlet": {
+    "name": "Erza Scarlet",
+    "anime": "Fairy Tail",
+    "gender": "Female",
+    "rank": 203,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Holo": {
+    "name": "Holo",
+    "anime": "Eromanga Sensei",
+    "gender": "Female",
+    "rank": 205,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Akame": {
+    "name": "Akame",
+    "anime": "Akame ga Kill!",
+    "gender": "Female",
+    "rank": 206,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Chifuyu Matsuno": {
+    "name": "Chifuyu Matsuno",
+    "anime": "Tokyo Revengers",
+    "gender": "Male",
+    "rank": 207,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ken Ryuuguji": {
+    "name": "Ken Ryuuguji",
+    "anime": "Tokyo Revengers",
+    "gender": "Male",
+    "rank": 208,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Giorno Giovanna": {
+    "name": "Giorno Giovanna",
+    "anime": "JoJo's Bizarre Adventure: Golden Wind",
+    "gender": "Male",
+    "rank": 210,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Souma Yukihira": {
+    "name": "Souma Yukihira",
+    "anime": "Food Wars!",
+    "gender": "Male",
+    "rank": 209,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Nijika Ijichi": {
+    "name": "Nijika Ijichi",
+    "anime": "BOCCHI THE ROCK!",
+    "gender": "Female",
+    "rank": 211,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rohan Kishibe": {
+    "name": "Rohan Kishibe",
+    "anime": "JoJo's Bizarre Adventure: Diamond is Unbreakable",
+    "gender": "Male",
+    "rank": 212,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Toshinori Yagi": {
+    "name": "Toshinori Yagi",
+    "anime": "My Hero Academia",
+    "gender": "Male",
+    "rank": 213,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Koutarou Bokuto": {
+    "name": "Koutarou Bokuto",
+    "anime": "HAIKYU!! 2nd Season",
+    "gender": "Male",
+    "rank": 214,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Nagisa Shiota": {
+    "name": "Nagisa Shiota",
+    "anime": "Assassination Classroom",
+    "gender": "Male",
+    "rank": 215,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kiritsugu Emiya": {
+    "name": "Kiritsugu Emiya",
+    "anime": "Fate/Zero",
+    "gender": "Male",
+    "rank": 216,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Nazuna Nanakusa": {
+    "name": "Nazuna Nanakusa",
+    "anime": "Call of the Night",
+    "gender": "Female",
+    "rank": 217,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hina Chouno": {
+    "name": "Hina Chouno",
+    "anime": "Blue Box",
+    "gender": "Female",
+    "rank": 218,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Faye Valentine": {
+    "name": "Faye Valentine",
+    "anime": "Cowboy Bebop",
+    "gender": "Female",
+    "rank": 220,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Norman": {
+    "name": "Norman",
+    "anime": "The Promised Neverland",
+    "gender": "Male",
+    "rank": 219,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Chuuya Nakahara": {
+    "name": "Chuuya Nakahara",
+    "anime": "Bungo Stray Dogs",
+    "gender": "Male",
+    "rank": 221,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Bruno Bucciarati": {
+    "name": "Bruno Bucciarati",
+    "anime": "JoJo's Bizarre Adventure: Golden Wind",
+    "gender": "Male",
+    "rank": 222,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Jiraiya": {
+    "name": "Jiraiya",
+    "anime": "Naruto",
+    "gender": "Male",
+    "rank": 224,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Benimaru Shinmon": {
+    "name": "Benimaru Shinmon",
+    "anime": "Fire Force",
+    "gender": "Male",
+    "rank": 223,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Usopp": {
+    "name": "Usopp",
+    "anime": "ONE PIECE",
+    "gender": "Male",
+    "rank": 225,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Raphtalia": {
+    "name": "Raphtalia",
+    "anime": "The Rising of the Shield Hero",
+    "gender": "Female",
+    "rank": 226,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Death the Kid": {
+    "name": "Death the Kid",
+    "anime": "Soul Eater",
+    "gender": "Male",
+    "rank": 227,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tetsurou Kuroo": {
+    "name": "Tetsurou Kuroo",
+    "anime": "HAIKYU!!",
+    "gender": "Male",
+    "rank": 228,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ryou Yamada": {
+    "name": "Ryou Yamada",
+    "anime": "BOCCHI THE ROCK!",
+    "gender": "Female",
+    "rank": 229,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Chizuru Ichinose": {
+    "name": "Chizuru Ichinose",
+    "anime": "Rent-a-Girlfriend",
+    "gender": "Female",
+    "rank": 230,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Esdeath": {
+    "name": "Esdeath",
+    "anime": "Akame ga Kill!",
+    "gender": "Female",
+    "rank": 231,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mitsuri Kanroji": {
+    "name": "Mitsuri Kanroji",
+    "anime": "Demon Slayer: Kimetsu no Yaiba",
+    "gender": "Female",
+    "rank": 232,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Leorio Paradinight": {
+    "name": "Leorio Paradinight",
+    "anime": "Hunter x Hunter (2011)",
+    "gender": "Male",
+    "rank": 234,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Akane Kurokawa": {
+    "name": "Akane Kurokawa",
+    "anime": "OSHI NO KO",
+    "gender": "Female",
+    "rank": 233,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Eijirou Kirishima": {
+    "name": "Eijirou Kirishima",
+    "anime": "My Hero Academia",
+    "gender": "Male",
+    "rank": 236,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rei Kiriyama": {
+    "name": "Rei Kiriyama",
+    "anime": "March comes in like a lion",
+    "gender": "Male",
+    "rank": 235,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Genos": {
+    "name": "Genos",
+    "anime": "One-Punch Man",
+    "gender": "Male",
+    "rank": 238,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tanya Degurechaff": {
+    "name": "Tanya Degurechaff",
+    "anime": "Saga of Tanya the Evil",
+    "gender": "Female",
+    "rank": 237,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Meguru Bachira": {
+    "name": "Meguru Bachira",
+    "anime": "BLUE LOCK",
+    "gender": "Male",
+    "rank": 240,
+    "image": "https://cdn.myanimelist.net/images/characters/14/491180.jpg",
+    "malId": "",
+    "source": "known"
+  },
+  "Ai Hoshino": {
+    "name": "Ai Hoshino",
+    "anime": "OSHI NO KO",
+    "gender": "Female",
+    "rank": 239,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Legoshi": {
+    "name": "Legoshi",
+    "anime": "BEASTARS",
+    "gender": "Male",
+    "rank": 241,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Garou": {
+    "name": "Garou",
+    "anime": "One-Punch Man",
+    "gender": "Male",
+    "rank": 242,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Chousou": {
+    "name": "Chousou",
+    "anime": "JUJUTSU KAISEN",
+    "gender": "Male",
+    "rank": 243,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hyakkimaru": {
+    "name": "Hyakkimaru",
+    "anime": "Dororo",
+    "gender": "Male",
+    "rank": 244,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Minato Namikaze": {
+    "name": "Minato Namikaze",
+    "anime": "Naruto",
+    "gender": "Male",
+    "rank": 245,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rias Gremory": {
+    "name": "Rias Gremory",
+    "anime": "High School DxD",
+    "gender": "Female",
+    "rank": 246,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yui Hirasawa": {
+    "name": "Yui Hirasawa",
+    "anime": "K-ON!",
+    "gender": "Female",
+    "rank": 247,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Jean Kirstein": {
+    "name": "Jean Kirstein",
+    "anime": "Attack on Titan",
+    "gender": "Male",
+    "rank": 248,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Alucard": {
+    "name": "Alucard",
+    "anime": "Hellsing Ultimate",
+    "gender": "Male",
+    "rank": 249,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Deishuu Kaiki": {
+    "name": "Deishuu Kaiki",
+    "anime": "Nisemonogatari",
+    "gender": "Male",
+    "rank": 250,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yui Yuigahama": {
+    "name": "Yui Yuigahama",
+    "anime": "My Teen Romantic Comedy SNAFU",
+    "gender": "Female",
+    "rank": 251,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kenpachi Zaraki": {
+    "name": "Kenpachi Zaraki",
+    "anime": "Bleach",
+    "gender": "Male",
+    "rank": 252,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Nanachi": {
+    "name": "Nanachi",
+    "anime": "Made in Abyss",
+    "gender": "",
+    "rank": 253,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mio Akiyama": {
+    "name": "Mio Akiyama",
+    "anime": "K-ON!",
+    "gender": "Female",
+    "rank": 254,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kagura": {
+    "name": "Kagura",
+    "anime": "Gintama",
+    "gender": "Female",
+    "rank": 255,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Aira Shiratori": {
+    "name": "Aira Shiratori",
+    "anime": "DAN DA DAN",
+    "gender": "Female",
+    "rank": 256,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Seishirou Nagi": {
+    "name": "Seishirou Nagi",
+    "anime": "BLUE LOCK",
+    "gender": "Male",
+    "rank": 257,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Stark": {
+    "name": "Stark",
+    "anime": "Frieren: Beyond Journey’s End",
+    "gender": "Male",
+    "rank": 258,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Himiko Toga": {
+    "name": "Himiko Toga",
+    "anime": "My Hero Academia Season 2",
+    "gender": "Female",
+    "rank": 259,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yoichi Isagi": {
+    "name": "Yoichi Isagi",
+    "anime": "BLUE LOCK",
+    "gender": "Male",
+    "rank": 260,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hinata Hyuuga": {
+    "name": "Hinata Hyuuga",
+    "anime": "Naruto",
+    "gender": "Female",
+    "rank": 261,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Asa Mitaka": {
+    "name": "Asa Mitaka",
+    "anime": "Chainsaw Man",
+    "gender": "Female",
+    "rank": 262,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yuno Gasai": {
+    "name": "Yuno Gasai",
+    "anime": "The Future Diary",
+    "gender": "Female",
+    "rank": 263,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Darkness": {
+    "name": "Darkness",
+    "anime": "KONOSUBA -God's blessing on this wonderful world!",
+    "gender": "Female",
+    "rank": 264,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kaoruko Waguri": {
+    "name": "Kaoruko Waguri",
+    "anime": "The Fragrant Flower Blooms With Dignity",
+    "gender": "Female",
+    "rank": 265,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Echidna": {
+    "name": "Echidna",
+    "anime": "Re:ZERO -Starting Life in Another World- Season 2",
+    "gender": "Female",
+    "rank": 266,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Iris": {
+    "name": "Iris",
+    "anime": "Fire Force",
+    "gender": "Female",
+    "rank": 267,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mayuri Shiina": {
+    "name": "Mayuri Shiina",
+    "anime": "Steins;Gate",
+    "gender": "Female",
+    "rank": 268,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Albedo": {
+    "name": "Albedo",
+    "anime": "Overlord",
+    "gender": "Female",
+    "rank": 269,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shanks": {
+    "name": "Shanks",
+    "anime": "ONE PIECE",
+    "gender": "Male",
+    "rank": 270,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kanna Kamui": {
+    "name": "Kanna Kamui",
+    "anime": "Miss Kobayashi's Dragon Maid",
+    "gender": "Female",
+    "rank": 271,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shiro": {
+    "name": "Shiro",
+    "anime": "No Game, No Life",
+    "gender": "Female",
+    "rank": 272,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shinra Kusakabe": {
+    "name": "Shinra Kusakabe",
+    "anime": "Fire Force",
+    "gender": "Male",
+    "rank": 273,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shun Kaidou": {
+    "name": "Shun Kaidou",
+    "anime": "The Disastrous Life of Saiki K.",
+    "gender": "Male",
+    "rank": 274,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Aquamarine Hoshino": {
+    "name": "Aquamarine Hoshino",
+    "anime": "OSHI NO KO",
+    "gender": "Male",
+    "rank": 275,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Vanitas": {
+    "name": "Vanitas",
+    "anime": "The Case Study of Vanitas",
+    "gender": "Male",
+    "rank": 276,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "David Martinez": {
+    "name": "David Martinez",
+    "anime": "Cyberpunk: Edgerunners",
+    "gender": "Male",
+    "rank": 277,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shirley Fenette": {
+    "name": "Shirley Fenette",
+    "anime": "Code Geass: Lelouch of the Rebellion",
+    "gender": "Female",
+    "rank": 278,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rin Okumura": {
+    "name": "Rin Okumura",
+    "anime": "Blue Exorcist",
+    "gender": "Male",
+    "rank": 279,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mikoto Misaka": {
+    "name": "Mikoto Misaka",
+    "anime": "A Certain Magical Index",
+    "gender": "Female",
+    "rank": 280,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Vash the Stampede": {
+    "name": "Vash the Stampede",
+    "anime": "Trigun",
+    "gender": "Male",
+    "rank": 281,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Naofumi Iwatani": {
+    "name": "Naofumi Iwatani",
+    "anime": "The Rising of the Shield Hero",
+    "gender": "Male",
+    "rank": 282,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Natsu Dragneel": {
+    "name": "Natsu Dragneel",
+    "anime": "Fairy Tail",
+    "gender": "Male",
+    "rank": 283,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Nao Tomori": {
+    "name": "Nao Tomori",
+    "anime": "Charlotte",
+    "gender": "Female",
+    "rank": 284,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rebecca": {
+    "name": "Rebecca",
+    "anime": "Cyberpunk: Edgerunners",
+    "gender": "Female",
+    "rank": 285,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Emma": {
+    "name": "Emma",
+    "anime": "The Promised Neverland",
+    "gender": "Female",
+    "rank": 286,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tomoe": {
+    "name": "Tomoe",
+    "anime": "Kamisama Kiss",
+    "gender": "Male",
+    "rank": 287,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Punpun Onodera": {
+    "name": "Punpun Onodera",
+    "anime": "Goodnight Punpun",
+    "gender": "Male",
+    "rank": 288,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Reki Kyan": {
+    "name": "Reki Kyan",
+    "anime": "SK8 the Infinity",
+    "gender": "Male",
+    "rank": 289,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Takumi Usui": {
+    "name": "Takumi Usui",
+    "anime": "Maid-Sama!",
+    "gender": "Male",
+    "rank": 290,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Madoka Kaname": {
+    "name": "Madoka Kaname",
+    "anime": "Puella Magi Madoka Magica",
+    "gender": "Female",
+    "rank": 291,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ochako Uraraka": {
+    "name": "Ochako Uraraka",
+    "anime": "My Hero Academia",
+    "gender": "Female",
+    "rank": 292,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Elaina": {
+    "name": "Elaina",
+    "anime": "Wandering Witch: The Journey of Elaina",
+    "gender": "Female",
+    "rank": 293,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Pain": {
+    "name": "Pain",
+    "anime": "Naruto",
+    "gender": "Male",
+    "rank": 294,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Dabi": {
+    "name": "Dabi",
+    "anime": "My Hero Academia Season 2",
+    "gender": "Male",
+    "rank": 295,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Koushi Sugawara": {
+    "name": "Koushi Sugawara",
+    "anime": "HAIKYU!!",
+    "gender": "Male",
+    "rank": 296,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Momonga": {
+    "name": "Momonga",
+    "anime": "Overlord",
+    "gender": "Male",
+    "rank": 297,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Gabimaru": {
+    "name": "Gabimaru",
+    "anime": "Hell’s Paradise",
+    "gender": "Male",
+    "rank": 298,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Sebastian Michaelis": {
+    "name": "Sebastian Michaelis",
+    "anime": "Black Butler",
+    "gender": "Male",
+    "rank": 299,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kaworu Nagisa": {
+    "name": "Kaworu Nagisa",
+    "anime": "Neon Genesis Evangelion",
+    "gender": "Male",
+    "rank": 300,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Pochita": {
+    "name": "Pochita",
+    "anime": "Chainsaw Man",
+    "gender": "Male",
+    "rank": 301,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Akeno Himejima": {
+    "name": "Akeno Himejima",
+    "anime": "High School DxD",
+    "gender": "Female",
+    "rank": 303,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tomura Shigaraki": {
+    "name": "Tomura Shigaraki",
+    "anime": "My Hero Academia",
+    "gender": "Male",
+    "rank": 302,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rock Lee": {
+    "name": "Rock Lee",
+    "anime": "Naruto",
+    "gender": "Male",
+    "rank": 305,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hak Son": {
+    "name": "Hak Son",
+    "anime": "Yona of the Dawn",
+    "gender": "Male",
+    "rank": 304,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ais Wallenstein": {
+    "name": "Ais Wallenstein",
+    "anime": "Is It Wrong to Try to Pick Up Girls in a Dungeon?",
+    "gender": "Female",
+    "rank": 306,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mafuyu Satou": {
+    "name": "Mafuyu Satou",
+    "anime": "given",
+    "gender": "Male",
+    "rank": 307,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yona": {
+    "name": "Yona",
+    "anime": "Yona of the Dawn",
+    "gender": "Female",
+    "rank": 308,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kobeni Higashiyama": {
+    "name": "Kobeni Higashiyama",
+    "anime": "Chainsaw Man",
+    "gender": "Female",
+    "rank": 309,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rio Futaba": {
+    "name": "Rio Futaba",
+    "anime": "Rascal Does Not Dream of Bunny Girl Senpai",
+    "gender": "Female",
+    "rank": 310,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kanao Tsuyuri": {
+    "name": "Kanao Tsuyuri",
+    "anime": "Demon Slayer: Kimetsu no Yaiba",
+    "gender": "Female",
+    "rank": 311,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kosaki Onodera": {
+    "name": "Kosaki Onodera",
+    "anime": "Nisekoi",
+    "gender": "Female",
+    "rank": 312,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shirou Emiya": {
+    "name": "Shirou Emiya",
+    "anime": "Fate/stay night: Unlimited Blade Works",
+    "gender": "Male",
+    "rank": 313,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yotsuba Nakano": {
+    "name": "Yotsuba Nakano",
+    "anime": "The Quintessential Quintuplets",
+    "gender": "Female",
+    "rank": 314,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Gen Asagiri": {
+    "name": "Gen Asagiri",
+    "anime": "Dr. STONE",
+    "gender": "Male",
+    "rank": 315,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kumiko Oumae": {
+    "name": "Kumiko Oumae",
+    "anime": "Sound! Euphonium",
+    "gender": "Female",
+    "rank": 316,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tohru": {
+    "name": "Tohru",
+    "anime": "Miss Kobayashi's Dragon Maid",
+    "gender": "Female",
+    "rank": 317,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shinoa Hiiragi": {
+    "name": "Shinoa Hiiragi",
+    "anime": "Seraph of the End: Vampire Reign",
+    "gender": "Female",
+    "rank": 318,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Muichirou Tokitou": {
+    "name": "Muichirou Tokitou",
+    "anime": "Demon Slayer: Kimetsu no Yaiba",
+    "gender": "Male",
+    "rank": 319,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Brook": {
+    "name": "Brook",
+    "anime": "ONE PIECE",
+    "gender": "Male",
+    "rank": 320,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hayase Nagatoro": {
+    "name": "Hayase Nagatoro",
+    "anime": "DON'T TOY WITH ME, MISS NAGATORO",
+    "gender": "Female",
+    "rank": 321,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Arthur Boyle": {
+    "name": "Arthur Boyle",
+    "anime": "Fire Force",
+    "gender": "Male",
+    "rank": 322,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Noriaki Kakyouin": {
+    "name": "Noriaki Kakyouin",
+    "anime": "JoJo's Bizarre Adventure: Stardust Crusaders",
+    "gender": "Male",
+    "rank": 323,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ryuunosuke Akutagawa": {
+    "name": "Ryuunosuke Akutagawa",
+    "anime": "Bungo Stray Dogs",
+    "gender": "Male",
+    "rank": 324,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mugen": {
+    "name": "Mugen",
+    "anime": "Samurai Champloo",
+    "gender": "Male",
+    "rank": 325,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Noelle Silva": {
+    "name": "Noelle Silva",
+    "anime": "Black Clover",
+    "gender": "Female",
+    "rank": 326,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Maka Albarn": {
+    "name": "Maka Albarn",
+    "anime": "Soul Eater",
+    "gender": "Female",
+    "rank": 327,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Nana Komatsu": {
+    "name": "Nana Komatsu",
+    "anime": "NANA",
+    "gender": "Female",
+    "rank": 329,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Rin Shima": {
+    "name": "Rin Shima",
+    "anime": "Laid-Back Camp",
+    "gender": "Female",
+    "rank": 328,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Archer": {
+    "name": "Archer",
+    "anime": "Fate/stay night: Unlimited Blade Works",
+    "gender": "Male",
+    "rank": 330,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Nadeko Sengoku": {
+    "name": "Nadeko Sengoku",
+    "anime": "Bakemonogatari",
+    "gender": "Female",
+    "rank": 331,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Langa Hasegawa": {
+    "name": "Langa Hasegawa",
+    "anime": "SK8 the Infinity",
+    "gender": "Male",
+    "rank": 332,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mikaela Hyakuya": {
+    "name": "Mikaela Hyakuya",
+    "anime": "Seraph of the End: Vampire Reign",
+    "gender": "Male",
+    "rank": 333,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Madara Uchiha": {
+    "name": "Madara Uchiha",
+    "anime": "Naruto: Shippuden",
+    "gender": "Male",
+    "rank": 334,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Jinshi": {
+    "name": "Jinshi",
+    "anime": "The Apothecary Diaries",
+    "gender": "Male",
+    "rank": 335,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Akira Fudou": {
+    "name": "Akira Fudou",
+    "anime": "Devilman Crybaby",
+    "gender": "Male",
+    "rank": 337,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Annie Leonhart": {
+    "name": "Annie Leonhart",
+    "anime": "Attack on Titan",
+    "gender": "Female",
+    "rank": 336,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kousei Arima": {
+    "name": "Kousei Arima",
+    "anime": "Your lie in April",
+    "gender": "Male",
+    "rank": 338,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Aguero Agnis Khun": {
+    "name": "Aguero Agnis Khun",
+    "anime": "Tower of God",
+    "gender": "Male",
+    "rank": 339,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Dok-Ja Kim": {
+    "name": "Dok-Ja Kim",
+    "anime": "Omniscient Reader",
+    "gender": "Male",
+    "rank": 340,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yatora Yaguchi": {
+    "name": "Yatora Yaguchi",
+    "anime": "Blue Period",
+    "gender": "Male",
+    "rank": 341,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Haruhi Fujioka": {
+    "name": "Haruhi Fujioka",
+    "anime": "Ouran High School Host Club",
+    "gender": "Female",
+    "rank": 342,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Beatrice": {
+    "name": "Beatrice",
+    "anime": "Re:ZERO -Starting Life in Another World-",
+    "gender": "Female",
+    "rank": 343,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hancock Boa": {
+    "name": "Hancock Boa",
+    "anime": "ONE PIECE",
+    "gender": "Female",
+    "rank": 344,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shino Asada": {
+    "name": "Shino Asada",
+    "anime": "Sword Art Online II",
+    "gender": "Female",
+    "rank": 345,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tamaki Suou": {
+    "name": "Tamaki Suou",
+    "anime": "Ouran High School Host Club",
+    "gender": "Male",
+    "rank": 346,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mayoi Hachikuji": {
+    "name": "Mayoi Hachikuji",
+    "anime": "Bakemonogatari",
+    "gender": "Female",
+    "rank": 347,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Himmel": {
+    "name": "Himmel",
+    "anime": "Frieren: Beyond Journey’s End",
+    "gender": "Male",
+    "rank": 349,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Jean-Pierre Polnareff": {
+    "name": "Jean-Pierre Polnareff",
+    "anime": "JoJo's Bizarre Adventure: Stardust Crusaders",
+    "gender": "Male",
+    "rank": 348,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ken Takakura": {
+    "name": "Ken Takakura",
+    "anime": "DAN DA DAN",
+    "gender": "Male",
+    "rank": 351,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tomoya Okazaki": {
+    "name": "Tomoya Okazaki",
+    "anime": "Clannad",
+    "gender": "Male",
+    "rank": 350,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tenshi no Akuma": {
+    "name": "Tenshi no Akuma",
+    "anime": "Chainsaw Man",
+    "gender": "Male",
+    "rank": 352,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "William Moriarty": {
+    "name": "William Moriarty",
+    "anime": "Moriarty the Patriot",
+    "gender": "Male",
+    "rank": 353,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hae-In Cha": {
+    "name": "Hae-In Cha",
+    "anime": "Solo Leveling",
+    "gender": "Female",
+    "rank": 354,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hanamichi Sakuragi": {
+    "name": "Hanamichi Sakuragi",
+    "anime": "Slam Dunk",
+    "gender": "Male",
+    "rank": 355,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Sawako Kuronuma": {
+    "name": "Sawako Kuronuma",
+    "anime": "Kimi ni Todoke: From Me to You",
+    "gender": "Female",
+    "rank": 356,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yuki Souma": {
+    "name": "Yuki Souma",
+    "anime": "Fruits Basket (2019)",
+    "gender": "Male",
+    "rank": 357,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Sora": {
+    "name": "Sora",
+    "anime": "No Game, No Life",
+    "gender": "Male",
+    "rank": 358,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Sylphiette": {
+    "name": "Sylphiette",
+    "anime": "Mushoku Tensei: Jobless Reincarnation",
+    "gender": "Female",
+    "rank": 359,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kyouko Kirigiri": {
+    "name": "Kyouko Kirigiri",
+    "anime": "Danganronpa: The Animation",
+    "gender": "Female",
+    "rank": 360,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mitsuha Miyamizu": {
+    "name": "Mitsuha Miyamizu",
+    "anime": "Your Name.",
+    "gender": "Female",
+    "rank": 361,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ulquiorra Cifer": {
+    "name": "Ulquiorra Cifer",
+    "anime": "Bleach",
+    "gender": "Male",
+    "rank": 362,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Casca": {
+    "name": "Casca",
+    "anime": "Berserk",
+    "gender": "Female",
+    "rank": 363,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Eru Chitanda": {
+    "name": "Eru Chitanda",
+    "anime": "Hyouka",
+    "gender": "Female",
+    "rank": 364,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Meliodas": {
+    "name": "Meliodas",
+    "anime": "The Seven Deadly Sins",
+    "gender": "Male",
+    "rank": 365,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Lucy Heartfilia": {
+    "name": "Lucy Heartfilia",
+    "anime": "Fairy Tail",
+    "gender": "Female",
+    "rank": 366,
+    "image": "https://cdn.myanimelist.net/images/characters/7/67774.jpg",
+    "malId": "",
+    "source": "known"
+  },
+  "Guido Mista": {
+    "name": "Guido Mista",
+    "anime": "JoJo's Bizarre Adventure: Golden Wind",
+    "gender": "Male",
+    "rank": 367,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Feitan Portor": {
+    "name": "Feitan Portor",
+    "anime": "Hunter x Hunter (2011)",
+    "gender": "Male",
+    "rank": 368,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tsukasa Yuzaki": {
+    "name": "Tsukasa Yuzaki",
+    "anime": "TONIKAWA: Over The Moon For You",
+    "gender": "Female",
+    "rank": 369,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mashiro Shiina": {
+    "name": "Mashiro Shiina",
+    "anime": "The Pet Girl of Sakurasou",
+    "gender": "Female",
+    "rank": 370,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Erina Nakiri": {
+    "name": "Erina Nakiri",
+    "anime": "Food Wars!",
+    "gender": "Female",
+    "rank": 371,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Fubuki": {
+    "name": "Fubuki",
+    "anime": "One-Punch Man",
+    "gender": "Female",
+    "rank": 372,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Suzune Horikita": {
+    "name": "Suzune Horikita",
+    "anime": "Classroom of the Elite",
+    "gender": "Female",
+    "rank": 373,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Denki Kaminari": {
+    "name": "Denki Kaminari",
+    "anime": "My Hero Academia",
+    "gender": "Male",
+    "rank": 374,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Shiki Ryougi": {
+    "name": "Shiki Ryougi",
+    "anime": "the Garden of sinners Chapter 1: Thanatos. (Overlooking View)",
+    "gender": "Female",
+    "rank": 375,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ginko": {
+    "name": "Ginko",
+    "anime": "MUSHI-SHI",
+    "gender": "Male",
+    "rank": 376,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Keisuke Baji": {
+    "name": "Keisuke Baji",
+    "anime": "Tokyo Revengers",
+    "gender": "Male",
+    "rank": 378,
+    "image": "https://cdn.myanimelist.net/images/characters/10/387998.jpg",
+    "malId": "",
+    "source": "known"
+  },
+  "Himeno": {
+    "name": "Himeno",
+    "anime": "Chainsaw Man",
+    "gender": "Female",
+    "rank": 377,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ougi Oshino": {
+    "name": "Ougi Oshino",
+    "anime": "Monogatari Series Second Season",
+    "gender": "Androgynous",
+    "rank": 379,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Eiji Okumura": {
+    "name": "Eiji Okumura",
+    "anime": "BANANA FISH",
+    "gender": "Male",
+    "rank": 380,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mako Mankanshoku": {
+    "name": "Mako Mankanshoku",
+    "anime": "Kill la Kill",
+    "gender": "Female",
+    "rank": 381,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Doflamingo Donquixote": {
+    "name": "Doflamingo Donquixote",
+    "anime": "ONE PIECE",
+    "gender": "Male",
+    "rank": 382,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Grimmjow Jaegerjaquez": {
+    "name": "Grimmjow Jaegerjaquez",
+    "anime": "Bleach",
+    "gender": "Male",
+    "rank": 383,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Marcille Donato": {
+    "name": "Marcille Donato",
+    "anime": "Delicious in Dungeon",
+    "gender": "Female",
+    "rank": 384,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Mary Saotome": {
+    "name": "Mary Saotome",
+    "anime": "Kakegurui",
+    "gender": "Female",
+    "rank": 385,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Kotarou Katsura": {
+    "name": "Kotarou Katsura",
+    "anime": "Gintama",
+    "gender": "Male",
+    "rank": 386,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Azusa Nakano": {
+    "name": "Azusa Nakano",
+    "anime": "K-ON!",
+    "gender": "Female",
+    "rank": 387,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ram": {
+    "name": "Ram",
+    "anime": "Re:ZERO -Starting Life in Another World-",
+    "gender": "Female",
+    "rank": 388,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Yuuichi Katagiri": {
+    "name": "Yuuichi Katagiri",
+    "anime": "Tomodachi Game",
+    "gender": "Male",
+    "rank": 389,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Hirotaka Nifuji": {
+    "name": "Hirotaka Nifuji",
+    "anime": "Wotakoi: Love is Hard for Otaku",
+    "gender": "Male",
+    "rank": 390,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Akaza": {
+    "name": "Akaza",
+    "anime": "Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train",
+    "gender": "Male",
+    "rank": 391,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Tsuyu Asui": {
+    "name": "Tsuyu Asui",
+    "anime": "My Hero Academia",
+    "gender": "Female",
+    "rank": 392,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Bojji": {
+    "name": "Bojji",
+    "anime": "Ranking of Kings",
+    "gender": "Male",
+    "rank": 393,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Ikuyo Kita": {
+    "name": "Ikuyo Kita",
+    "anime": "BOCCHI THE ROCK!",
+    "gender": "Female",
+    "rank": 395,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Winry Rockbell": {
+    "name": "Winry Rockbell",
+    "anime": "Fullmetal Alchemist: Brotherhood",
+    "gender": "Female",
+    "rank": 394,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Izaya Orihara": {
+    "name": "Izaya Orihara",
+    "anime": "Durarara!!",
+    "gender": "Male",
+    "rank": 396,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Riza Hawkeye": {
+    "name": "Riza Hawkeye",
+    "anime": "Fullmetal Alchemist: Brotherhood",
+    "gender": "Female",
+    "rank": 397,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Daiki Aomine": {
+    "name": "Daiki Aomine",
+    "anime": "Kuroko's Basketball",
+    "gender": "Male",
+    "rank": 398,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Takina Inoue": {
+    "name": "Takina Inoue",
+    "anime": "Lycoris Recoil",
+    "gender": "Female",
+    "rank": 399,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  },
+  "Newgate Edward": {
+    "name": "Newgate Edward",
+    "anime": "ONE PIECE",
+    "gender": "Male",
+    "rank": 400,
+    "image": "",
+    "malId": "",
+    "source": "missing"
+  }
+}

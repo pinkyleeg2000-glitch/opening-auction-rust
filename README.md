@@ -1,0 +1,73 @@
+# Opening Auction
+
+Juego local para dos jugadores: se subastan openings o personajes de anime y gana quien se queda con la mejor colección... o eso decidís vosotros. La app no declara ganador.
+
+## Abrir
+
+Abre **`OpeningAuction.html`** con doble clic. Es un único archivo: no necesita servidor, instalación ni archivos vecinos.
+
+Necesita internet para los vídeos/portadas de openings (AnimeThemes) y las imágenes de personajes (MAL/AniList). Las fuentes de Google son opcionales: si fallan, se usan las del sistema.
+
+## Modos
+
+- **Openings:** se reproduce un clip de 10 s desde el drop o un fragmento aleatorio. Después se revela el título y empieza la puja.
+- **Personajes:** se muestra directamente la imagen, el nombre y el anime. Sin espera, sin clip y sin botones de vídeo. La puja empieza al instante.
+
+En los dos modos se mantienen las mismas opciones: 6, 8 o 10 rondas, Top 100/200/300/400 o **Todos**, puja hablada o a ciegas, dinero inicial configurable, máximo la mitad de las cartas por jugador y sin ganador declarado. En puja hablada, el primer turno puede ser Jugador 1, Jugador 2 o **Aleatorio**, y el orden de apertura puede ser **Alternar** o **Pierde y abre**.
+
+En **Ver personajes** puedes elegir la imagen de cada ficha, guardar pulls con nombre, filtrar por género (Todos/Tíos/Tías) y filtrar por anime pulsando el título de una tarjeta; el botón «Ver todos los animes» quita ese filtro. Los filtros solo cambian la vista: no modifican los ticks ni las pulls guardadas. El desplegable incluye las pulls fijas **Pinky** (481 personajes) y **Completa** (632); al aplicarlas, la partida usa todos los personajes seleccionados sin recortar al Top 400.
+
+## Puja a ciegas
+
+Cada jugador escribe su número en su casilla. El número no se ve; solo el cursor. No hay botón «Listo»: cuando los dos han escrito, se pulsa **Revelar pujas**. Mínimo 0 €. Gana la puja más alta; un empate o un 0/0 quedan sin vender.
+
+## Resultados
+
+- Openings: tarjetas con vídeo, controles nativos, `Reproducir` y `Ver completo`/`Volver al clip`. Los vídeos cargan bajo demanda y tienen `Reintentar` si el host falla.
+- Personajes: tarjetas con imagen, nombre, anime y precio, sin vídeo.
+- No hay ranking ni ganador. La app solo muestra las colecciones y el dinero restante.
+
+## Archivos
+
+| Archivo | Función |
+| --- | --- |
+| `OpeningAuction.html` | **Archivo único para jugar/compartir** |
+| `index.html` | Fuente de la interfaz |
+| `styles.css` | Estilos |
+| `app.js` | Lógica de pantallas, pujas, vídeo e imágenes |
+| `state.js` | Estado y reglas de la partida |
+| `openings.js` | Catálogo de 400 openings |
+| `characters.js` | Catálogo de 632 personajes (Pinky 481 + rescatados + extras) |
+| `scripts/` | Generadores de catálogos y del archivo único |
+| `tests/state.test.js` | Pruebas de las reglas |
+
+## Regenerar
+
+Requiere Node 18+, `ffmpeg` en el PATH e internet para los catálogos.
+
+```bash
+node scripts/build-openings.mjs
+node scripts/analyze-drops.mjs
+node scripts/emit-openings.mjs
+node scripts/build-characters.mjs
+node scripts/merge-pinky.mjs
+node scripts/build-full-pull.mjs
+node scripts/build-single.mjs
+```
+
+`build-full-pull.mjs` une los 481 de Pinky con los 149 rescatados y los 2 extras (`data/full-pull-extras.json`), normaliza los títulos de anime, completa género/imagen con AniList y deja `pinky.js` con `PINKY_IDS` (481) y `FULL_PULL_IDS` (632).
+
+`build-single.mjs` genera `OpeningAuction.html` con CSS, lógica y los dos catálogos incrustados.
+
+## Pruebas
+
+```bash
+node --test tests/state.test.js
+```
+
+## Notas
+
+- AnimeThemes devuelve ocasionalmente `503 Service Temporarily Unavailable`. La app tiene watchdog, reintentos y botón `Saltar`/`Reintentar`.
+- Las imágenes de personajes son oficiales: MAL original primero y AniList como segunda opción cuando existe. Nada de fan art. Si cambian de URL, hay que regenerar `characters.js`.
+- El mapa de alias de nombres/anime está en `scripts/build-full-pull.mjs`. Los alias conocidos se aplican al catálogo sin tocar el nombre guardado en la pull. Las variantes de temporada/película/OVA se agrupan bajo el título base del anime.
+- No hay ranking ni puntuación final.

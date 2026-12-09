@@ -1,0 +1,590 @@
+{
+  "generatedAt": "2026-12-09T15:46:43.660Z",
+  "catalog": 632,
+  "pinky": 481,
+  "fullPull": 632,
+  "rescued": 149,
+  "rescuedMatchedExtra": 73,
+  "rescuedMatchedExtras": [
+    {
+      "rescued": 67065,
+      "target": 67065,
+      "name": "Hachiman Hikigaya",
+      "anime": "Oregairu"
+    },
+    {
+      "rescued": 22037,
+      "target": 22037,
+      "name": "Hitagi Senjougahara",
+      "anime": "Bakemonogatari"
+    },
+    {
+      "rescued": 36765,
+      "target": 36765,
+      "name": "Kirito",
+      "anime": "Sword Art Online"
+    },
+    {
+      "rescued": 84677,
+      "target": 84677,
+      "name": "Yato",
+      "anime": "Noragami"
+    },
+    {
+      "rescued": 23602,
+      "target": 23602,
+      "name": "Shinobu Oshino",
+      "anime": "Kizumonogatari"
+    },
+    {
+      "rescued": 22036,
+      "target": 22036,
+      "name": "Koyomi Araragi",
+      "anime": "Bakemonogatari"
+    },
+    {
+      "rescued": 4963,
+      "target": 4963,
+      "name": "Yuno Gasai",
+      "anime": "The Future Diary"
+    },
+    {
+      "rescued": 7373,
+      "target": 7373,
+      "name": "Holo",
+      "anime": "Spice and Wolf"
+    },
+    {
+      "rescued": 38005,
+      "target": 38005,
+      "name": "Homura Akemi",
+      "anime": "Puella Magi Madoka Magica"
+    },
+    {
+      "rescued": 458,
+      "target": 458,
+      "name": "Revy",
+      "anime": "Black Lagoon"
+    },
+    {
+      "rescued": 55131,
+      "target": 55131,
+      "name": "Houtarou Oreki",
+      "anime": "Hyouka"
+    },
+    {
+      "rescued": 160603,
+      "target": 126373,
+      "name": "Miku Nakano",
+      "anime": "The Quintessential Quintuplets"
+    },
+    {
+      "rescued": 65865,
+      "target": 65865,
+      "name": "Rikka Takanashi",
+      "anime": "Love, Chunibyo & Other Delusions"
+    },
+    {
+      "rescued": 13701,
+      "target": 13701,
+      "name": "Mikoto Misaka",
+      "anime": "A Certain Magical Index"
+    },
+    {
+      "rescued": 83797,
+      "target": 83797,
+      "name": "Ryuuko Matoi",
+      "anime": "Kill la Kill"
+    },
+    {
+      "rescued": 118733,
+      "target": 127221,
+      "name": "Sakuta Azusagawa",
+      "anime": "Rascal Does Not Dream of Bunny Girl Senpai"
+    },
+    {
+      "rescued": 80243,
+      "target": 80243,
+      "name": "Shouko Nishimiya",
+      "anime": "A Silent Voice"
+    },
+    {
+      "rescued": 66173,
+      "target": 66173,
+      "name": "Izumi Miyamura",
+      "anime": "Hori-san to Miyamura-kun"
+    },
+    {
+      "rescued": 61371,
+      "target": 61371,
+      "name": "Mashiro Shiina",
+      "anime": "The Pet Girl of Sakurasou"
+    },
+    {
+      "rescued": 390,
+      "target": 390,
+      "name": "Mugen",
+      "anime": "Samurai Champloo"
+    },
+    {
+      "rescued": 137825,
+      "target": 121052,
+      "name": "Tanya Degurechaff",
+      "anime": "Saga of Tanya the Evil"
+    },
+    {
+      "rescued": 150824,
+      "target": 141061,
+      "name": "Vladilena Milizé",
+      "anime": "86 EIGHTY-SIX"
+    },
+    {
+      "rescued": 66171,
+      "target": 66171,
+      "name": "Kyouko Hori",
+      "anime": "Hori-san to Miyamura-kun"
+    },
+    {
+      "rescued": 80491,
+      "target": 80491,
+      "name": "Shouya Ishida",
+      "anime": "A Silent Voice"
+    },
+    {
+      "rescued": 207,
+      "target": 207,
+      "name": "Tooru Honda",
+      "anime": "Fruits Basket"
+    },
+    {
+      "rescued": 77605,
+      "target": 77605,
+      "name": "Ban",
+      "anime": "The Seven Deadly Sins"
+    },
+    {
+      "rescued": 22055,
+      "target": 22055,
+      "name": "Tsubasa Hanekawa",
+      "anime": "Bakemonogatari"
+    },
+    {
+      "rescued": 140060,
+      "target": 122445,
+      "name": "Nanachi",
+      "anime": "Made in Abyss"
+    },
+    {
+      "rescued": 136728,
+      "target": 120974,
+      "name": "Kanna Kamui",
+      "anime": "Miss Kobayashi's Dragon Maid"
+    },
+    {
+      "rescued": 122211,
+      "target": 88951,
+      "name": "Nao Tomori",
+      "anime": "Charlotte"
+    },
+    {
+      "rescued": 150823,
+      "target": 141060,
+      "name": "Shinei Nouzen",
+      "anime": "86 EIGHTY-SIX"
+    },
+    {
+      "rescued": 2,
+      "target": 2,
+      "name": "Faye Valentine",
+      "anime": "Cowboy Bebop"
+    },
+    {
+      "rescued": 1261,
+      "target": 1261,
+      "name": "Kaworu Nagisa",
+      "anime": "Neon Genesis Evangelion"
+    },
+    {
+      "rescued": 55147,
+      "target": 55147,
+      "name": "Shino Asada",
+      "anime": "Sword Art Online"
+    },
+    {
+      "rescued": 188038,
+      "target": 188783,
+      "name": "Kana Arima",
+      "anime": "OSHI NO KO"
+    },
+    {
+      "rescued": 112891,
+      "target": 88817,
+      "name": "Naofumi Iwatani",
+      "anime": "The Rising of the Shield Hero"
+    },
+    {
+      "rescued": 141790,
+      "target": 121956,
+      "name": "Shouko Komi",
+      "anime": "Komi Can’t Communicate"
+    },
+    {
+      "rescued": 67069,
+      "target": 67069,
+      "name": "Yui Yuigahama",
+      "anime": "Oregairu"
+    },
+    {
+      "rescued": 55133,
+      "target": 55133,
+      "name": "Eru Chitanda",
+      "anime": "Hyouka"
+    },
+    {
+      "rescued": 116275,
+      "target": 89122,
+      "name": "Albedo",
+      "anime": "Overlord"
+    },
+    {
+      "rescued": 144919,
+      "target": 121724,
+      "name": "Ray",
+      "anime": "The Promised Neverland"
+    },
+    {
+      "rescued": 161471,
+      "target": 126375,
+      "name": "Itsuki Nakano",
+      "anime": "The Quintessential Quintuplets"
+    },
+    {
+      "rescued": 137467,
+      "target": 121514,
+      "name": "Mitsuha Miyamizu",
+      "anime": "Your Name."
+    },
+    {
+      "rescued": 83017,
+      "target": 83017,
+      "name": "Shinoa Hiiragi",
+      "anime": "Seraph of the End"
+    },
+    {
+      "rescued": 52723,
+      "target": 52723,
+      "name": "Kosaki Onodera",
+      "anime": "Nisekoi"
+    },
+    {
+      "rescued": 22052,
+      "target": 22052,
+      "name": "Mayoi Hachikuji",
+      "anime": "Bakemonogatari"
+    },
+    {
+      "rescued": 157797,
+      "target": 124696,
+      "name": "Hayase Nagatoro",
+      "anime": "DON'T TOY WITH ME, MISS NAGATORO"
+    },
+    {
+      "rescued": 195178,
+      "target": 203384,
+      "name": "Akane Kurokawa",
+      "anime": "OSHI NO KO"
+    },
+    {
+      "rescued": 177826,
+      "target": 168774,
+      "name": "Nazuna Nanakusa",
+      "anime": "Call of the Night"
+    },
+    {
+      "rescued": 8439,
+      "target": 8439,
+      "name": "Maka Albarn",
+      "anime": "Soul Eater"
+    },
+    {
+      "rescued": 144916,
+      "target": 121700,
+      "name": "Norman",
+      "anime": "The Promised Neverland"
+    },
+    {
+      "rescued": 161469,
+      "target": 126374,
+      "name": "Yotsuba Nakano",
+      "anime": "The Quintessential Quintuplets"
+    },
+    {
+      "rescued": 70,
+      "target": 70,
+      "name": "Riza Hawkeye",
+      "anime": "Fullmetal Alchemist: Brotherhood"
+    },
+    {
+      "rescued": 63845,
+      "target": 63845,
+      "name": "Kyouko Kirigiri",
+      "anime": "Danganronpa 3: The End of Hope’s Peak High School"
+    },
+    {
+      "rescued": 145877,
+      "target": 129330,
+      "name": "Echidna",
+      "anime": "Re:ZERO -Starting Life in Another World-"
+    },
+    {
+      "rescued": 163271,
+      "target": 131106,
+      "name": "Tsukasa Yuzaki",
+      "anime": "TONIKAWA: Over The Moon For You"
+    },
+    {
+      "rescued": 215035,
+      "target": 284163,
+      "name": "Rebecca",
+      "anime": "Cyberpunk: Edgerunners"
+    },
+    {
+      "rescued": 185313,
+      "target": 183885,
+      "name": "Aquamarine Hoshino",
+      "anime": "OSHI NO KO"
+    },
+    {
+      "rescued": 211945,
+      "target": 268676,
+      "name": "Kaoruko Waguri",
+      "anime": "The Fragrant Flower Blooms With Dignity"
+    },
+    {
+      "rescued": 155680,
+      "target": 124382,
+      "name": "Ichigo",
+      "anime": "DARLING in the FRANXX"
+    },
+    {
+      "rescued": 174749,
+      "target": 144594,
+      "name": "Kobeni Higashiyama",
+      "anime": "Chainsaw Man"
+    },
+    {
+      "rescued": 163452,
+      "target": 127633,
+      "name": "Rio Futaba",
+      "anime": "Rascal Does Not Dream of Bunny Girl Senpai"
+    },
+    {
+      "rescued": 144337,
+      "target": 121725,
+      "name": "Emma",
+      "anime": "The Promised Neverland"
+    },
+    {
+      "rescued": 151147,
+      "target": 136069,
+      "name": "Muichirou Tokitou",
+      "anime": "Demon Slayer: Kimetsu no Yaiba"
+    },
+    {
+      "rescued": 171437,
+      "target": 137260,
+      "name": "Gabimaru",
+      "anime": "Hell’s Paradise"
+    },
+    {
+      "rescued": 134463,
+      "target": 122189,
+      "name": "Hirotaka Nifuji",
+      "anime": "Wotakoi: Love is Hard for Otaku"
+    },
+    {
+      "rescued": 133767,
+      "target": 120462,
+      "name": "Shinra Kusakabe",
+      "anime": "Fire Force"
+    },
+    {
+      "rescued": 197750,
+      "target": 218648,
+      "name": "Hina Chouno",
+      "anime": "Blue Box"
+    },
+    {
+      "rescued": 92227,
+      "target": 87655,
+      "name": "Ais Wallenstein",
+      "anime": "Is It Wrong to Try to Pick Up Girls in a Dungeon?"
+    },
+    {
+      "rescued": 204620,
+      "target": 260328,
+      "name": "Takina Inoue",
+      "anime": "Lycoris Recoil"
+    },
+    {
+      "rescued": 121595,
+      "target": 122687,
+      "name": "Mary Saotome",
+      "anime": "Kakegurui"
+    },
+    {
+      "rescued": 169181,
+      "target": 154224,
+      "name": "Mami Nanami",
+      "anime": "Rent-a-Girlfriend"
+    },
+    {
+      "rescued": 1120,
+      "target": 1120,
+      "name": "Shirley Fenette",
+      "anime": "Code Geass: Lelouch of the Rebellion"
+    }
+  ],
+  "rescuedNew": 76,
+  "extrasAdded": [],
+  "extrasReused": [
+    {
+      "id": "73883",
+      "name": "Irina Jelavić"
+    },
+    {
+      "id": "9377",
+      "name": "Mr. Satan"
+    }
+  ],
+  "extras": [
+    {
+      "id": "73883",
+      "name": "Irina Jelavić"
+    },
+    {
+      "id": "9377",
+      "name": "Mr. Satan"
+    }
+  ],
+  "animeTitles": 194,
+  "unknownGender": 14,
+  "unknownGenderIds": [
+    "71121:Hange Zoe",
+    "122445:Nanachi",
+    "mal-1353:Inuyasha",
+    "mal-269:Totoro",
+    "mal-20594:Kite",
+    "mal-8298:Kaonashi",
+    "mal-3891:Pikachu",
+    "mal-208263:Takopii",
+    "mal-87201:Jesus Christ",
+    "mal-137541:Pack",
+    "mal-4318:Jinzouningen 18-gou",
+    "mal-13898:Biscuit Krueger",
+    "mal-1907:Taichi Yagami",
+    "mal-5471:Kirby"
+  ],
+  "missingImages": 0,
+  "identityDuplicates": [
+    {
+      "identity": "3149",
+      "list": [
+        "mal-2910:Obito Uchiha (Naruto: Shippuden)",
+        "mal-3149:Tobi (Naruto: Shippuden)"
+      ]
+    }
+  ],
+  "anilistCollisions": [],
+  "correctedNumericPinky": [
+    {
+      "id": 284157,
+      "name": "Lucy",
+      "sourceMalId": 738,
+      "previousAnilistId": 284157,
+      "sourceAnilistId": 738
+    }
+  ],
+  "unresolvedAniList": [],
+  "unresolvedRescuedAmbiguous": [],
+  "duplicateTargets": [],
+  "rescuedMatchedPinky": [],
+  "rescuedNewIds": [
+    "251",
+    "19565",
+    "22369",
+    "19566",
+    "48391",
+    "90181",
+    "40197",
+    "160102",
+    "81751",
+    "50387",
+    "41402",
+    "4839",
+    "73227",
+    "1358",
+    "21173",
+    "124049",
+    "19568",
+    "28331",
+    "123699",
+    "2063",
+    "136727",
+    "8456",
+    "6043",
+    "8631",
+    "19567",
+    "96643",
+    "12323",
+    "73205",
+    "122365",
+    "110743",
+    "43669",
+    "122209",
+    "65229",
+    "149296",
+    "75450",
+    "127643",
+    "81645",
+    "195230",
+    "171851",
+    "175269",
+    "136805",
+    "22370",
+    "131941",
+    "65523",
+    "182379",
+    "182080",
+    "190157",
+    "136726",
+    "84679",
+    "131936",
+    "180599",
+    "1354",
+    "64749",
+    "67077",
+    "99035",
+    "128503",
+    "160103",
+    "57491",
+    "155678",
+    "151722",
+    "194185",
+    "195787",
+    "65227",
+    "65237",
+    "195231",
+    "165831",
+    "167031",
+    "151148",
+    "115699",
+    "72923",
+    "134464",
+    "159332",
+    "199940",
+    "177824",
+    "264552",
+    "194178"
+  ]
+}
