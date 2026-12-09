@@ -2973,3 +2973,68 @@ p {
   font-size: 0.9rem;
   font-weight: 600;
 }
+
+/* Continuar partida, búsqueda/orden y gestión de pulls en la galería. */
+.btn--own {
+  border: 1px solid var(--cyan, #22d3ee);
+  color: var(--cyan, #22d3ee);
+}
+
+.gallery-tools input[type="search"] {
+  width: 160px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: 0;
+  background: #141020;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.gallery-tools input[type="search"]:focus {
+  border-color: var(--line-strong);
+}
+
+.gallery-manager input[type="text"] {
+  width: 150px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: 0;
+  background: #141020;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.gallery-manager input[type="text"]:focus {
+  border-color: var(--line-strong);
+}
+
+.detail-meta {
+  color: var(--cyan) !important;
+}
+
+.detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.detail-links a {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.detail-links a:hover,
+.detail-links a:focus-visible {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}

@@ -38,13 +38,14 @@
             Empezar
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
           </button>
+          <button id="btn-continue" class="btn btn--own btn--xl" type="button" hidden>Continuar partida</button>
           <button id="btn-gallery" class="btn btn--ghost btn--xl" type="button">Ver personajes</button>
           <span class="start-meta"><b id="catalog-count">400</b> openings · <b>632</b> personajes en el catálogo</span>
         </div>
         <div class="start-foot">
           <span>2 jugadores</span>
           <span class="dot"></span>
-          <span>6/8/10 rondas</span>
+          <span>2–20 rondas</span>
           <span class="dot"></span>
           <span>dinero a elegir</span>
           <span class="dot"></span>
@@ -77,7 +78,7 @@
             <span class="fan-card__live"><i></i> 10 s</span>
           </article>
         </div>
-        <span class="float-chip float-chip--one">6/8/10</span>
+        <span class="float-chip float-chip--one">2–20</span>
         <span class="float-chip float-chip--two">sin ganador</span>
       </div>
     </section>
@@ -148,15 +149,21 @@
                 <option value="all" selected>Todos</option>
                 <option value="male">Tíos</option>
                 <option value="female">Tías</option>
+                <option value="other">Otros</option>
+              </select>
+            </label>
+            <label class="config-field is-opening-only" for="config-era">
+              <span class="micro-label">Época</span>
+              <select id="config-era">
+                <option value="all" selected>Todas</option>
+                <option value="pre2010">Clásicos hasta 2009</option>
+                <option value="2010s">2010s</option>
+                <option value="2020s">2020s</option>
               </select>
             </label>
             <label class="config-field" for="config-count">
               <span class="micro-label" id="config-count-label">Openings</span>
-              <select id="config-count">
-                <option value="6">6</option>
-                <option value="8" selected>8</option>
-                <option value="10">10</option>
-              </select>
+              <input id="config-count" type="number" min="2" max="20" step="1" value="8" inputmode="numeric">
             </label>
             <label class="config-field" for="config-catalog">
               <span class="micro-label">Catálogo</span>
@@ -421,11 +428,23 @@
         <button class="btn btn--ghost" id="btn-gallery-close" type="button">Cerrar</button>
       </header>
       <div class="gallery-tools">
+        <label for="gallery-search">Buscar
+          <input id="gallery-search" type="search" placeholder="Nombre o anime" autocomplete="off">
+        </label>
+        <label for="gallery-sort">Ordenar
+          <select id="gallery-sort">
+            <option value="top" selected>Top</option>
+            <option value="favorites">Favoritos</option>
+            <option value="name">Nombre</option>
+            <option value="anime">Anime</option>
+          </select>
+        </label>
         <label for="gallery-gender">Género
           <select id="gallery-gender">
             <option value="all" selected>Todos</option>
             <option value="male">Tíos</option>
             <option value="female">Tías</option>
+            <option value="other">Otros</option>
           </select>
         </label>
         <span id="gallery-anime-filter" class="gallery-filter" hidden></span>
@@ -435,10 +454,17 @@
       <div class="gallery-manager">
         <button class="btn btn--quiet btn--sm" id="gallery-select-all" type="button">Seleccionar todos</button>
         <button class="btn btn--quiet btn--sm" id="gallery-select-none" type="button">Quitar todos</button>
+        <button class="btn btn--quiet btn--sm" id="gallery-include-visible" type="button">Incluir visibles</button>
+        <button class="btn btn--quiet btn--sm" id="gallery-exclude-visible" type="button">Quitar visibles</button>
+        <input id="gallery-pull-name" type="text" maxlength="40" placeholder="Nombre de la pull" autocomplete="off">
         <button class="btn btn--primary btn--sm" id="gallery-save-pull" type="button">Guardar pull</button>
+        <button class="btn btn--quiet btn--sm" id="gallery-delete-pull" type="button">Borrar pull</button>
         <label for="gallery-saved-pulls">Seleccionar pull
           <select id="gallery-saved-pulls"><option value="">—</option></select>
         </label>
+        <button class="btn btn--quiet btn--sm" id="btn-export-data" type="button">Exportar datos</button>
+        <button class="btn btn--quiet btn--sm" id="btn-import-data" type="button">Importar datos</button>
+        <input id="import-data-file" type="file" accept="application/json,.json" hidden>
       </div>
       <div class="gallery-grid" id="gallery-grid"></div>
       <div class="character-detail" id="character-detail" hidden>
@@ -447,6 +473,8 @@
           <img id="detail-image" alt="">
           <h3 id="detail-name"></h3>
           <p id="detail-anime"></p>
+          <p id="detail-favorites" class="detail-meta" hidden></p>
+          <div id="detail-links" class="detail-links"></div>
           <div class="detail-images" id="detail-images"></div>
           <label class="detail-pull"><input id="detail-in-pull" type="checkbox"> Incluir en la pull</label>
           <button class="btn btn--primary" id="detail-save" type="button">Guardar</button>

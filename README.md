@@ -13,9 +13,9 @@ Necesita internet para los vídeos/portadas de openings (AnimeThemes) y las imá
 - **Openings:** se reproduce un clip de 10 s desde el drop o un fragmento aleatorio. Después se revela el título y empieza la puja.
 - **Personajes:** se muestra directamente la imagen, el nombre y el anime. Sin espera, sin clip y sin botones de vídeo. La puja empieza al instante.
 
-En los dos modos se mantienen las mismas opciones: 6, 8 o 10 rondas, Top 100/200/300/400 o **Todos**, puja hablada o a ciegas, dinero inicial configurable, máximo la mitad de las cartas por jugador y sin ganador declarado. En puja hablada, el primer turno puede ser Jugador 1, Jugador 2 o **Aleatorio**, y el orden de apertura puede ser **Alternar** o **Pierde y abre**.
+En los dos modos se mantienen las mismas opciones: 2–20 rondas, Top 100/200/300/400 o **Todos**, puja hablada o a ciegas, dinero inicial configurable, máximo la mitad de las cartas por jugador y sin ganador declarado. En puja hablada, el primer turno puede ser Jugador 1, Jugador 2 o **Aleatorio**, y el orden de apertura puede ser **Alternar** o **Pierde y abre**. En openings, el filtro **Época** limita el catálogo (clásicos hasta 2009, años 10 o años 20). La configuración se recuerda al recargar y la partida en curso se guarda sola: al volver verás el botón **Continuar partida** (en puja a ciegas solo se guardan las pujas ya reveladas).
 
-En **Ver personajes** puedes elegir la imagen de cada ficha, guardar pulls con nombre, filtrar por género (Todos/Tíos/Tías) y filtrar por anime pulsando el título de una tarjeta; el botón «Ver todos los animes» quita ese filtro. Los filtros solo cambian la vista: no modifican los ticks ni las pulls guardadas. El desplegable incluye las pulls fijas **Pinky** (481 personajes) y **Completa** (632); al aplicarlas, la partida usa todos los personajes seleccionados sin recortar al Top 400.
+En **Ver personajes** puedes elegir la imagen de cada ficha, guardar pulls con nombre (con aviso si sobrescribes una existente) y borrarlas, buscar por nombre o anime, ordenar (Top, favoritos, A–Z, anime), incluir/excluir de una vez solo los personajes visibles y filtrar por género (Todos/Tíos/Tías/Otros) y por anime pulsando el título de una tarjeta; el botón «Ver todos los animes» quita ese filtro. Los filtros solo cambian la vista: no modifican los ticks ni las pulls guardadas. El desplegable incluye las pulls fijas **Pinky** (481 personajes) y **Completa** (632); al aplicarlas, la partida usa todos los personajes seleccionados sin recortar al Top 400. Con **Exportar/Importar datos** puedes guardar pulls, exclusiones e imágenes elegidas en un JSON y compartirlo o restaurarlo en otro navegador.
 
 ## Puja a ciegas
 
@@ -40,6 +40,7 @@ Cada jugador escribe su número en su casilla. El número no se ve; solo el curs
 | `characters.js` | Catálogo de 632 personajes (Pinky 481 + rescatados + extras) |
 | `scripts/` | Generadores de catálogos y del archivo único |
 | `tests/state.test.js` | Pruebas de las reglas |
+| `tests/app-structure.test.js` | Comprobación de la estructura del HTML único |
 
 ## Regenerar
 
@@ -55,14 +56,14 @@ node scripts/build-full-pull.mjs
 node scripts/build-single.mjs
 ```
 
-`build-full-pull.mjs` une los 481 de Pinky con los 149 rescatados y los 2 extras (`data/full-pull-extras.json`), normaliza los títulos de anime, completa género/imagen con AniList y deja `pinky.js` con `PINKY_IDS` (481) y `FULL_PULL_IDS` (632).
+`build-full-pull.mjs` une los 481 de Pinky con los 149 rescatados y los 2 extras (`data/full-pull-extras.json`), normaliza los títulos de anime, completa género/imagen con AniList (con correcciones manuales de género y de anime para casos concretos) y deja `pinky.js` con `PINKY_IDS` (481) y `FULL_PULL_IDS` (632).
 
 `build-single.mjs` genera `OpeningAuction.html` con CSS, lógica y los dos catálogos incrustados.
 
 ## Pruebas
 
 ```bash
-node --test tests/state.test.js
+node --test tests/state.test.js tests/app-structure.test.js
 ```
 
 ## Notas

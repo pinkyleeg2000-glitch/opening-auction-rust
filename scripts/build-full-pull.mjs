@@ -582,9 +582,27 @@ async function main() {
   }
 
   const fanArt = /safebooru|gelbooru|danbooru|pixiv|zerochan|deviantart/i;
+  // Revisión manual: géneros que AniList no resuelve pero son conocidos.
+  const GENDER_OVERRIDES = {
+    Inuyasha: "Male",
+    Kite: "Male",
+    Pikachu: "Male",
+    Takopii: "Male",
+    "Jesus Christ": "Male",
+    Pack: "Male",
+    "Taichi Yagami": "Male",
+    "Jinzouningen 18-gou": "Female",
+    "Biscuit Krueger": "Female",
+  };
+  // Kusuo Saiki quedaba asignado a Assassination Classroom por un cameo en AniList.
+  const CHARACTER_ANIME_OVERRIDES = {
+    "Kusuo Saiki": "The Disastrous Life of Saiki K.",
+  };
   for (const character of fullCharacters) {
     character.name = aliasName(character.name);
     character.anime = aliasAnime(character.anime);
+    if (GENDER_OVERRIDES[character.name]) character.gender = GENDER_OVERRIDES[character.name];
+    if (CHARACTER_ANIME_OVERRIDES[character.name]) character.anime = CHARACTER_ANIME_OVERRIDES[character.name];
     const images = Array.isArray(character.images) && character.images.length
       ? character.images
       : [character.image].filter(Boolean);

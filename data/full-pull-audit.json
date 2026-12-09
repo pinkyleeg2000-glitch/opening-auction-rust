@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T15:46:43.660Z",
+  "generatedAt": "2026-12-09T15:54:04.914Z",
   "catalog": 632,
   "pinky": 481,
   "fullPull": 632,
@@ -468,21 +468,12 @@
     }
   ],
   "animeTitles": 194,
-  "unknownGender": 14,
+  "unknownGender": 5,
   "unknownGenderIds": [
     "71121:Hange Zoe",
     "122445:Nanachi",
-    "mal-1353:Inuyasha",
     "mal-269:Totoro",
-    "mal-20594:Kite",
     "mal-8298:Kaonashi",
-    "mal-3891:Pikachu",
-    "mal-208263:Takopii",
-    "mal-87201:Jesus Christ",
-    "mal-137541:Pack",
-    "mal-4318:Jinzouningen 18-gou",
-    "mal-13898:Biscuit Krueger",
-    "mal-1907:Taichi Yagami",
     "mal-5471:Kirby"
   ],
   "missingImages": 0,

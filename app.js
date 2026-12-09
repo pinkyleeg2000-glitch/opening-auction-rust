@@ -20,22 +20,36 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     screenResults: $("screen-results"),
     catalogCount: $("catalog-count"),
     btnPlay: $("btn-play"),
+    btnContinue: $("btn-continue"),
     btnGallery: $("btn-gallery"),
     galleryModal: $("gallery-modal"),
     btnGalleryClose: $("btn-gallery-close"),
     galleryGrid: $("gallery-grid"),
+    gallerySearch: $("gallery-search"),
+    gallerySort: $("gallery-sort"),
     galleryGender: $("gallery-gender"),
     galleryAnimeFilter: $("gallery-anime-filter"),
     galleryAnimeClear: $("gallery-anime-clear"),
     galleryCount: $("gallery-count"),
     gallerySelectAll: $("gallery-select-all"),
     gallerySelectNone: $("gallery-select-none"),
+    galleryIncludeVisible: $("gallery-include-visible"),
+    galleryExcludeVisible: $("gallery-exclude-visible"),
+    galleryPullName: $("gallery-pull-name"),
     gallerySavePull: $("gallery-save-pull"),
+    galleryDeletePull: $("gallery-delete-pull"),
     gallerySavedPulls: $("gallery-saved-pulls"),
+    btnExportData: $("btn-export-data"),
+    btnImportData: $("btn-import-data"),
+    importDataFile: $("import-data-file"),
+    galleryPanel: document.querySelector(".gallery-panel"),
     characterDetail: $("character-detail"),
+    detailPanel: document.querySelector(".character-detail__panel"),
     detailImage: $("detail-image"),
     detailName: $("detail-name"),
     detailAnime: $("detail-anime"),
+    detailFavorites: $("detail-favorites"),
+    detailLinks: $("detail-links"),
     detailImages: $("detail-images"),
     detailInPull: $("detail-in-pull"),
     detailSave: $("detail-save"),
@@ -50,6 +64,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     setupFineprint: $("setup-fineprint"),
     starterField: document.querySelector(".starter-field"),
     configTheme: $("config-theme"),
+    configEra: $("config-era"),
     configGender: $("config-gender"),
     configCountLabel: $("config-count-label"),
     configCount: $("config-count"),
@@ -145,8 +160,14 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     startOrder: "alternate",
     theme: "openings",
     gender: "all",
+    era: "all",
     animeFilter: "",
+    gallerySearch: "",
+    gallerySort: "top",
+    galleryVisibleIds: [],
     clipMode: "drop",
+    preloadVideo: null,
+    preloadSrc: "",
     startingMoney: S.STARTING_MONEY,
     fixedPullActive: false,
   };
@@ -157,6 +178,8 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
   const GALLERY_EXCLUDED_KEY = "openingAuctionExcludedV1";
   const GALLERY_PULLS_KEY = "openingAuctionPullsV1";
   const IMAGE_CHOICES_KEY = "openingAuctionImageChoicesV1";
+  const CONFIG_KEY = "openingAuctionConfigV1";
+  const GAME_KEY = "openingAuctionGameV1";
 
   function readStorage(key) {
     try {
@@ -169,6 +192,15 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
   function writeStorage(key, value) {
     try {
       localStorage.setItem(key, value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function removeStorage(key) {
+    try {
+      localStorage.removeItem(key);
       return true;
     } catch {
       return false;
@@ -209,24 +241,200 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
   const pulls = loadPulls();
   let detailCharacter = null;
   let detailChoice = null;
+  let galleryReturnFocus = null;
+  let detailReturnFocus = null;
 
   function saveExcluded() {
     writeStorage(GALLERY_EXCLUDED_KEY, JSON.stringify([...excluded]));
   }
 
-  function genderLabel(value, theme = "characters") {
-    if (theme !== "characters" || value === "all") return "";
-    return value === "male" ? "Tíos" : "Tías";
+  function setSelectValue(select, value) {
+    if (!select) return;
+    const wanted = String(value);
+    if ([...select.options].some((option) => option.value === wanted)) select.value = wanted;
   }
 
-  function sourceForConfig(theme, gender = "all") {
+  function loadSavedConfig() {
+    try {
+      const saved = JSON.parse(readStorage(CONFIG_KEY) || "null");
+      return saved && typeof saved === "object" ? saved : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function applySavedConfig() {
+    const saved = loadSavedConfig();
+    if (!saved) return;
+    if (Array.isArray(saved.names)) {
+      saved.names.forEach((name, pid) => {
+        if (els.playerInputs[pid] && typeof name === "string") els.playerInputs[pid].value = name;
+      });
+    }
+    if (saved.starter === 1 || saved.starter === "1") ui.starter = 1;
+    else if (saved.starter === "random") ui.starter = "random";
+    else if (saved.starter === 0 || saved.starter === "0") ui.starter = 0;
+    setSelectValue(els.configTheme, saved.theme);
+    setSelectValue(els.configGender, saved.gender);
+    setSelectValue(els.configCatalog, saved.catalog);
+    setSelectValue(els.configEra, saved.era);
+    setSelectValue(els.configMode, saved.mode);
+    setSelectValue(els.configOrder, saved.order);
+    setSelectValue(els.configClip, saved.clip);
+    if (Number.isInteger(saved.count) && saved.count >= 2 && saved.count <= 20) {
+      els.configCount.value = String(saved.count);
+    }
+    if (Number.isInteger(saved.money) && saved.money >= 1 && saved.money <= 9999) {
+      els.configMoney.value = String(saved.money);
+    }
+  }
+
+  function saveConfig(config, names) {
+    writeStorage(CONFIG_KEY, JSON.stringify({
+      names,
+      starter: ui.starter,
+      theme: config.theme,
+      gender: config.gender,
+      count: config.count,
+      catalog: els.configCatalog.value,
+      era: config.era,
+      mode: config.gameMode,
+      order: config.startOrder,
+      clip: config.clipMode,
+      money: config.startingMoney,
+    }));
+  }
+
+  function saveGame() {
+    if (!ui.game || S.isComplete(ui.game)) return;
+    writeStorage(GAME_KEY, JSON.stringify({
+      version: 1,
+      savedAt: new Date().toISOString(),
+      game: ui.game,
+      ui: {
+        theme: ui.theme,
+        gender: ui.gender,
+        era: ui.era,
+        count: ui.count,
+        catalogLimit: ui.catalogLimit,
+        catalogAll: ui.catalogAll,
+        clipMode: ui.clipMode,
+        gameMode: ui.gameMode,
+        startOrder: ui.startOrder,
+        revealed: [...ui.revealed],
+        clipStarts: [...ui.clipStarts.entries()],
+        fixedPullActive: ui.fixedPullActive,
+      },
+    }));
+  }
+
+  function clearGameSave() {
+    removeStorage(GAME_KEY);
+  }
+
+  function validGameSave(saved) {
+    if (!saved || saved.version !== 1 || !saved.game || !saved.ui) return false;
+    const game = saved.game;
+    const state = saved.ui;
+    if (!Array.isArray(game.players) || game.players.length !== 2) return false;
+    if (!game.players.every((player) => player && typeof player.name === "string")) return false;
+    if (!Array.isArray(game.openings) || !game.openings.length) return false;
+    if (!game.openings.every((opening) => opening && typeof opening === "object")) return false;
+    if (!Array.isArray(game.results) || game.results.length !== game.openings.length) return false;
+    if (!Array.isArray(game.bids) || game.bids.length !== game.openings.length) return false;
+    if (!Number.isInteger(game.index) || game.index < 0 || game.index >= game.openings.length) return false;
+    if (game.starter !== 0 && game.starter !== 1) return false;
+    if (game.mode !== "spoken" && game.mode !== "blind") return false;
+    if (game.startOrder !== undefined && game.startOrder !== "alternate" && game.startOrder !== "loser") return false;
+    if (!Number.isInteger(game.startingMoney) || game.startingMoney < 1) return false;
+    if (!Number.isInteger(game.maxItems) || game.maxItems < 1) return false;
+    const resultsOk = game.results.every((result) => result
+      && (result.winner === null || result.winner === 0 || result.winner === 1)
+      && (result.price === null || (typeof result.price === "number" && Number.isFinite(result.price)))
+      && typeof result.unsold === "boolean");
+    if (!resultsOk) return false;
+    const bidsOk = game.bids.every((bid) => Array.isArray(bid) && bid.length === 2
+      && bid.every((value) => typeof value === "number" && Number.isFinite(value)));
+    if (!bidsOk) return false;
+    if (state.theme !== "openings" && state.theme !== "characters") return false;
+    try {
+      return !S.isComplete(game);
+    } catch {
+      return false;
+    }
+  }
+
+  function loadGameSave() {
+    try {
+      const saved = JSON.parse(readStorage(GAME_KEY) || "null");
+      return validGameSave(saved) ? saved : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function updateContinueButton() {
+    if (els.btnContinue) els.btnContinue.hidden = !loadGameSave();
+  }
+
+  function resumeGame() {
+    const saved = loadGameSave();
+    if (!saved) return;
+    const state = saved.ui;
+    ui.game = saved.game;
+    ui.theme = state.theme === "characters" ? "characters" : "openings";
+    ui.gender = ["male", "female", "other"].includes(state.gender) ? state.gender : "all";
+    ui.era = ["pre2010", "2010s", "2020s"].includes(state.era) ? state.era : "all";
+    ui.count = Number.isInteger(state.count) ? state.count : ui.game.openings.length;
+    ui.catalogLimit = Number.isInteger(state.catalogLimit) ? state.catalogLimit : ui.game.openings.length;
+    ui.catalogAll = Boolean(state.catalogAll);
+    ui.clipMode = state.clipMode === "random" ? "random" : "drop";
+    ui.gameMode = ui.game.mode === "blind" ? "blind" : "spoken";
+    ui.startOrder = ui.game.startOrder === "loser" ? "loser" : "alternate";
+    ui.fixedPullActive = Boolean(state.fixedPullActive);
+    ui.names = ui.game.players.map((player) => player.name);
+    ui.startingMoney = ui.game.startingMoney;
+    ui.revealed = new Set((Array.isArray(state.revealed) ? state.revealed : [])
+      .filter((index) => Number.isInteger(index) && index >= 0 && index < ui.game.openings.length));
+    ui.clipStarts = new Map((Array.isArray(state.clipStarts) ? state.clipStarts : [])
+      .filter((pair) => Array.isArray(pair) && Number.isInteger(pair[0]) && typeof pair[1] === "number"));
+    initDots(ui.game.maxItems);
+    resetBlindInputs();
+    showScreen("game");
+    renderIndex({ autoplay: true });
+  }
+
+  function genderLabel(value, theme = "characters") {
+    if (theme !== "characters" || value === "all") return "";
+    return value === "male" ? "Tíos" : value === "female" ? "Tías" : "Otros";
+  }
+
+  function eraLabel(era) {
+    if (era === "pre2010") return "Clásicos hasta 2009";
+    if (era === "2010s") return "2010s";
+    if (era === "2020s") return "2020s";
+    return "";
+  }
+
+  function eraMatches(year, era) {
+    if (!era || era === "all") return true;
+    const value = Number(year);
+    if (!Number.isFinite(value)) return false;
+    if (era === "pre2010") return value <= 2009;
+    if (era === "2010s") return value >= 2010 && value <= 2019;
+    if (era === "2020s") return value >= 2020;
+    return true;
+  }
+
+  function sourceForConfig(theme, gender = "all", era = "all") {
     if (theme === "characters") {
       const available = characterCatalog.filter((character) => !excluded.has(String(character.id)));
       if (gender === "male") return available.filter((character) => character.gender === "Male");
       if (gender === "female") return available.filter((character) => character.gender === "Female");
+      if (gender === "other") return available.filter((character) => character.gender !== "Male" && character.gender !== "Female");
       return available;
     }
-    return catalog;
+    return catalog.filter((opening) => eraMatches(opening.year, era));
   }
 
   function setupName(pid) {
@@ -251,6 +459,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     } else if (name === "results") {
       window.setTimeout(() => els.btnRematch.focus({ preventScroll: true }), 80);
     } else if (name === "start") {
+      updateContinueButton();
       window.setTimeout(() => els.btnPlay.focus({ preventScroll: true }), 80);
     }
   }
@@ -262,6 +471,26 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     ui.toastTimer = window.setTimeout(() => {
       els.toast.classList.remove("is-visible");
     }, 2800);
+  }
+
+  function cleanAnimeName(anime) {
+    return String(anime || "").trim().replace(/^\[+/, "").replace(/[\[\]]+$/, "").trim();
+  }
+
+  function openingInfo(opening) {
+    return [cleanAnimeName(opening && opening.anime), opening && opening.season, opening && opening.year]
+      .filter((part) => part !== null && part !== undefined && String(part).trim() !== "")
+      .join(" · ");
+  }
+
+  function installImageFallback(image, character) {
+    if (!image || !character || !Array.isArray(character.images) || character.images.length < 2) return;
+    image.addEventListener("error", () => {
+      if (image.dataset.fallbackTried) return;
+      image.dataset.fallbackTried = "1";
+      const fallback = character.images[1];
+      if (fallback && image.src !== fallback) image.src = fallback;
+    });
   }
 
   function selectStarter(pid) {
@@ -288,8 +517,11 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     const noun = theme === "characters" ? "personajes" : "openings";
     const gender = els.configGender.value;
     const genderText = genderLabel(gender, theme);
+    const era = els.configEra.value;
+    const eraText = theme === "openings" && era !== "all" ? " · " + eraLabel(era) : "";
     els.starterField.hidden = blind;
     els.configOrder.closest(".config-field").hidden = blind;
+    els.configEra.closest(".config-field").hidden = theme !== "openings";
     els.configClip.closest(".config-field").hidden = theme === "characters";
     els.configGender.closest(".config-field").hidden = theme !== "characters";
     els.setupCopy.textContent = blind
@@ -298,7 +530,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         ? "Poneos nombre. El que elijáis abre la primera puja; después abre quien pierda cada ronda."
         : "Poneos nombre. El que elijáis abre la primera puja; después se alterna en cada ronda.";
     const maxItems = Math.max(1, Math.floor(count / 2));
-    els.setupFineprint.textContent = `${count} ${noun}${genderText ? ` · ${genderText}` : ""}${limitLabel} · ${shownMoney} € por jugador · máximo ${maxItems} por cabeza`;
+    els.setupFineprint.textContent = count + " " + noun + (genderText ? " · " + genderText : "") + eraText + " · " + limitLabel + " · " + shownMoney + " € por jugador · máximo " + maxItems + " por cabeza";
   }
 
   function readConfig() {
@@ -310,13 +542,14 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     const startOrder = gameMode === "blind" || els.configOrder.value !== "loser" ? "alternate" : "loser";
     const clipMode = els.configClip.value === "random" ? "random" : "drop";
     const theme = els.configTheme.value === "characters" ? "characters" : "openings";
-    const gender = ["male", "female"].includes(els.configGender.value)
+    const gender = ["male", "female", "other"].includes(els.configGender.value)
       ? els.configGender.value
       : "all";
-    const source = sourceForConfig(theme, gender);
+    const era = ["pre2010", "2010s", "2020s"].includes(els.configEra.value) ? els.configEra.value : "all";
+    const source = sourceForConfig(theme, gender, era);
 
-    if (!Number.isInteger(count) || count < 1) {
-      throw new Error("La partida necesita al menos un opening.");
+    if (!Number.isInteger(count) || count < 2 || count > 20) {
+      throw new Error("Elige entre 2 y 20 rondas.");
     }
     if (!Number.isInteger(startingMoney) || startingMoney < 1 || startingMoney > 9999) {
       throw new Error("El dinero inicial tiene que ser un número entero entre 1 y 9999.");
@@ -334,6 +567,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       startingMoney,
       theme,
       gender,
+      era: theme === "openings" ? era : "all",
     };
   }
 
@@ -365,7 +599,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       return;
     }
 
-    const source = sourceForConfig(config.theme, config.gender);
+    const source = sourceForConfig(config.theme, config.gender, config.era);
     const noun = config.theme === "characters" ? "personajes" : "openings";
     const ranked = source.map((entry, index) => ({ ...entry, rank: index + 1 }));
     const unlimited = ui.fixedPullActive || config.catalogAll;
@@ -387,6 +621,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     ui.startingMoney = config.startingMoney;
     ui.theme = config.theme;
     ui.gender = config.gender;
+    ui.era = config.era;
     ui.clipStarts = new Map();
     ui.game = S.createGame(names, starter, pool, undefined, {
       count: config.count,
@@ -395,6 +630,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       clipMode: ui.clipMode,
       startOrder: config.startOrder,
     });
+    saveConfig(config, names);
     initDots(ui.game.maxItems);
     ui.revealed = new Set();
     resetBlindInputs();
@@ -430,7 +666,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     els.progressBar.style.width = `${((index + 1) / game.openings.length) * 100}%`;
     els.titleReveal.classList.toggle("is-visible", isCharacter || known);
     els.openingTitle.textContent = isCharacter ? opening.name : opening.title;
-    const subtitle = isCharacter ? opening.anime : "";
+    const subtitle = isCharacter ? opening.anime : openingInfo(opening);
     els.openingSubtitle.textContent = subtitle;
     els.openingSubtitle.hidden = !subtitle;
     els.titleReveal.querySelector(".title-reveal__kicker").textContent = isCharacter
@@ -446,6 +682,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         // Use the catalog image if the saved choice is unreadable.
       }
       els.videoShell.style.setProperty("--character-bg", `url("${opening.image}")`);
+      delete els.characterImage.dataset.fallbackTried;
       els.characterImage.src = opening.image;
       els.characterImage.alt = opening.name;
     } else {
@@ -478,6 +715,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     updateChrome();
     updateNext();
     if (!isCharacter) loadOpening(opening, autoplay && !known);
+    saveGame();
   }
 
   function updateChrome() {
@@ -747,6 +985,22 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     }
   }
 
+  function preloadNextOpening() {
+    if (!ui.game || ui.theme === "characters") return;
+    const next = ui.game.openings[ui.game.index + 1];
+    if (!next || !next.video) return;
+    if (ui.preloadSrc === next.video && ui.preloadVideo) return;
+    if (!ui.preloadVideo) {
+      ui.preloadVideo = document.createElement("video");
+      ui.preloadVideo.muted = true;
+      ui.preloadVideo.playsInline = true;
+      ui.preloadVideo.preload = "auto";
+    }
+    ui.preloadVideo.src = next.video;
+    ui.preloadSrc = next.video;
+    ui.preloadVideo.load();
+  }
+
   function startClipTimer() {
     clearClipTimer();
     // timeupdate is the main stop; this is only a safety net for throttled tabs.
@@ -806,6 +1060,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       ui.clipStart = Math.max(0, Math.min(chosen, maxStart));
       ui.clipEnd = Math.min(duration, ui.clipStart + CLIP_SECONDS);
       ui.clipStarts.set(index, ui.clipStart);
+      if (ui.game && !S.isResolved(ui.game.results[ui.game.index])) preloadNextOpening();
       ui.clipEnded = false;
       video.controls = false;
       els.videoClickLayer.hidden = false;
@@ -966,6 +1221,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     updateChrome();
     updatePanels();
     updateNext();
+    saveGame();
   }
 
   function goNext() {
@@ -1110,6 +1366,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
 
   function quitGame() {
     if (!window.confirm("¿Salir de la partida? Se perderá el progreso.")) return;
+    clearGameSave();
     showScreen("start");
   }
 
@@ -1119,6 +1376,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       showToast("Todavía quedan openings sin cerrar.");
       return;
     }
+    clearGameSave();
     stopGameVideo();
     renderResults();
     showScreen("results");
@@ -1147,6 +1405,12 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     ui.biddingOpen = false;
     ui.current = null;
     ui.awaitingLoad = false;
+    if (ui.preloadVideo) {
+      ui.preloadVideo.removeAttribute("src");
+      ui.preloadVideo.load();
+      ui.preloadVideo = null;
+    }
+    ui.preloadSrc = "";
   }
 
   function resultVideoCard(opening, result, index) {
@@ -1171,7 +1435,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
 
     const anime = document.createElement("p");
     anime.className = "result-video__anime";
-    anime.textContent = opening.anime;
+    anime.textContent = cleanAnimeName(opening.anime);
 
     const video = document.createElement("video");
     video.className = "result-video";
@@ -1316,6 +1580,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     image.src = character.image;
     image.alt = character.name;
     image.loading = "eager";
+    installImageFallback(image, character);
 
     const anime = document.createElement("p");
     anime.className = "result-character__anime";
@@ -1378,8 +1643,9 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       : "Aquí están vuestros openings y lo que os queda en el bolsillo. El resto es cosa vuestra.";
     const kind = ui.theme === "characters" ? "Personajes" : "Openings";
     const genderText = ui.theme === "characters" ? genderLabel(ui.gender, "characters") : "";
+    const eraText = ui.theme === "openings" && ui.era !== "all" ? eraLabel(ui.era) : "";
     const scope = ui.catalogAll ? "Todos" : `Top ${ui.catalogLimit}`;
-    els.resultsTop.textContent = `${kind} · ${scope}${genderText ? ` · ${genderText}` : ""}`;
+    els.resultsTop.textContent = kind + " · " + scope + (genderText ? " · " + genderText : "") + (eraText ? " · " + eraText : "");
     els.resultsNote.hidden = ui.theme === "characters";
     els.resultsNote.textContent = ui.theme === "characters"
       ? ""
@@ -1392,7 +1658,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     if (!ui.game) return;
     const names = ui.game.players.map((player) => player.name);
     const starter = ui.game.starter;
-    const source = sourceForConfig(ui.theme, ui.gender);
+    const source = sourceForConfig(ui.theme, ui.gender, ui.era);
     const ranked = source.map((entry, index) => ({ ...entry, rank: index + 1 }));
     const unlimited = ui.fixedPullActive || ui.catalogAll;
     const pool = unlimited ? ranked : ranked.slice(0, ui.catalogLimit);
@@ -1411,8 +1677,18 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     renderIndex({ autoplay: true });
   }
 
+  function searchKey(value) {
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  function focusTick(id) {
+    const tick = els.galleryGrid.querySelector('[data-char-id="' + String(id) + '"]');
+    if (tick) tick.focus({ preventScroll: true });
+  }
+
   function renderGallery() {
     const gender = els.galleryGender.value;
+    const query = searchKey(ui.gallerySearch);
     const fragment = document.createDocumentFragment();
     const included = characterCatalog.filter((character) => !excluded.has(String(character.id))).length;
     const rows = characterCatalog
@@ -1420,9 +1696,14 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       .filter(({ character }) => {
         if (gender === "male" && character.gender !== "Male") return false;
         if (gender === "female" && character.gender !== "Female") return false;
+        if (gender === "other" && (character.gender === "Male" || character.gender === "Female")) return false;
         if (ui.animeFilter && character.anime !== ui.animeFilter) return false;
+        if (query && !searchKey(character.name + " " + character.anime).includes(query)) return false;
         return true;
       });
+    if (ui.gallerySort === "favorites") rows.sort((a, b) => (Number(b.character.favorites) || 0) - (Number(a.character.favorites) || 0) || a.index - b.index);
+    else if (ui.gallerySort === "name") rows.sort((a, b) => a.character.name.localeCompare(b.character.name, "es", { sensitivity: "base" }));
+    else if (ui.gallerySort === "anime") rows.sort((a, b) => a.character.anime.localeCompare(b.character.anime, "es", { sensitivity: "base" }) || a.character.name.localeCompare(b.character.name, "es", { sensitivity: "base" }));
 
     rows.forEach(({ character, index }) => {
       const id = String(character.id);
@@ -1436,6 +1717,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       image.src = character.image;
       image.alt = character.name;
       image.loading = "lazy";
+      installImageFallback(image, character);
 
       const rank = document.createElement("span");
       rank.className = "gallery-rank";
@@ -1470,6 +1752,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         ui.fixedPullActive = false;
         saveExcluded();
         renderGallery();
+        focusTick(id);
       });
 
       const meta = document.createElement("div");
@@ -1477,19 +1760,41 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       meta.append(rank, tick);
       card.append(image, meta, name, anime);
       card.addEventListener("click", () => openDetail(character));
+      card.addEventListener("keydown", (event) => {
+        if (event.target !== card) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openDetail(character);
+        }
+      });
       fragment.append(card);
     });
 
+    ui.galleryVisibleIds = rows.map(({ character }) => String(character.id));
     els.galleryGrid.replaceChildren(fragment);
     const count = document.getElementById("gallery-count");
     if (count) {
-      count.textContent = `${included} / ${characterCatalog.length}`;
+      count.textContent = rows.length + " visibles · " + included + " / " + characterCatalog.length + " en la pull";
     }
     if (els.galleryAnimeFilter) {
       els.galleryAnimeFilter.hidden = !ui.animeFilter;
       els.galleryAnimeFilter.textContent = ui.animeFilter ? `Anime: ${ui.animeFilter}` : "";
     }
     if (els.galleryAnimeClear) els.galleryAnimeClear.hidden = !ui.animeFilter;
+  }
+
+  function includeVisibleCharacters() {
+    ui.galleryVisibleIds.forEach((id) => excluded.delete(String(id)));
+    ui.fixedPullActive = false;
+    saveExcluded();
+    renderGallery();
+  }
+
+  function excludeVisibleCharacters() {
+    ui.galleryVisibleIds.forEach((id) => excluded.add(String(id)));
+    ui.fixedPullActive = false;
+    saveExcluded();
+    renderGallery();
   }
 
   function setAnimeFilter(anime) {
@@ -1528,10 +1833,12 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       select.append(option);
     });
     if ([...select.options].some((option) => option.value === selected)) select.value = selected;
+    updatePullActions();
   }
 
   function openDetail(character) {
     detailCharacter = character;
+    detailReturnFocus = document.activeElement;
     const modal = $("character-detail");
     if (!modal) return;
     const choices = loadImageChoices();
@@ -1546,6 +1853,32 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     $("detail-image").alt = character.name;
     $("detail-name").textContent = character.name;
     $("detail-anime").textContent = character.anime;
+    const favorites = Number(character.favorites) || 0;
+    if (els.detailFavorites) {
+      els.detailFavorites.hidden = !favorites;
+      els.detailFavorites.textContent = favorites ? "Favoritos: " + favorites.toLocaleString("es-ES") : "";
+    }
+    if (els.detailLinks) {
+      els.detailLinks.replaceChildren();
+      const links = [];
+      if (String(character.id).startsWith("mal-")) {
+        links.push(["MyAnimeList", "https://myanimelist.net/character/" + String(character.id).slice(4)]);
+      }
+      const anilistId = (character.images || []).map((url) => {
+        const match = String(url).match(/anilistcdn\/character\/large\/b?(\d+)(?:-|\.)/);
+        return match ? match[1] : "";
+      }).find(Boolean);
+      if (anilistId) links.push(["AniList", "https://anilist.co/character/" + anilistId]);
+      links.forEach(([label, href]) => {
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.textContent = label;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        els.detailLinks.append(anchor);
+      });
+    }
+
     $("detail-in-pull").checked = !excluded.has(String(character.id));
 
     const host = $("detail-images");
@@ -1574,6 +1907,10 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
   function closeDetail() {
     const modal = $("character-detail");
     if (modal) modal.hidden = true;
+    if (detailReturnFocus && detailReturnFocus.isConnected) {
+      detailReturnFocus.focus({ preventScroll: true });
+    }
+    detailReturnFocus = null;
   }
 
   function saveDetail() {
@@ -1594,8 +1931,16 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
   }
 
   function savePull() {
-    const name = (window.prompt("Nombre de la pull:") || "").trim();
-    if (!name) return;
+    const name = els.galleryPullName.value.trim();
+    if (!name) {
+      showToast("Escribe un nombre para la pull.");
+      return;
+    }
+    if (name === "__pinky__" || name === "__completa__") {
+      showToast("Ese nombre está reservado.");
+      return;
+    }
+    if (pulls[name] && !window.confirm("Ya existe la pull «" + name + "». ¿Sobrescribirla?")) return;
     pulls[name] = characterCatalog
       .filter((character) => !excluded.has(String(character.id)))
       .map((character) => String(character.id));
@@ -1603,9 +1948,95 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       showToast("No se pudo guardar la pull.");
       return;
     }
+    els.galleryPullName.value = "";
     renderPulls();
-    $("gallery-saved-pulls").value = name;
-    showToast(`Pull «${name}» guardada.`);
+    els.gallerySavedPulls.value = name;
+    updatePullActions();
+    showToast("Pull «" + name + "» guardada.");
+  }
+
+  function updatePullActions() {
+    if (!els.galleryDeletePull) return;
+    const value = els.gallerySavedPulls ? els.gallerySavedPulls.value : "";
+    els.galleryDeletePull.disabled = !value || value.startsWith("__");
+  }
+
+  function deletePull() {
+    const name = els.gallerySavedPulls.value;
+    if (!name) return;
+    if (name.startsWith("__")) {
+      showToast("Las pulls fijas no se pueden borrar.");
+      return;
+    }
+    if (!window.confirm("¿Borrar la pull «" + name + "»?")) return;
+    delete pulls[name];
+    if (!writeStorage(GALLERY_PULLS_KEY, JSON.stringify(pulls))) {
+      showToast("No se pudo borrar la pull.");
+      return;
+    }
+    renderPulls();
+    updatePullActions();
+    showToast("Pull «" + name + "» borrada.");
+  }
+
+  function exportData() {
+    const data = {
+      app: "OpeningAuction",
+      version: 1,
+      excluded: [...excluded],
+      pulls,
+      imageChoices: loadImageChoices(),
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "opening-auction-data.json";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function importData(file) {
+    const text = await file.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error("El archivo no es un JSON válido.");
+    }
+    if (!data || data.app !== "OpeningAuction") {
+      throw new Error("Ese archivo no es una exportación de Opening Auction.");
+    }
+    const cleanIds = (list) => (Array.isArray(list) ? list : [])
+      .map((id) => String(id))
+      .filter(Boolean);
+    const cleanPulls = {};
+    if (data.pulls && typeof data.pulls === "object") {
+      Object.entries(data.pulls).forEach(([name, ids]) => {
+        if (name && !name.startsWith("__")) cleanPulls[name] = cleanIds(ids);
+      });
+    }
+    const cleanChoices = {};
+    if (data.imageChoices && typeof data.imageChoices === "object") {
+      Object.entries(data.imageChoices).forEach(([id, url]) => {
+        if (id && typeof url === "string" && url) cleanChoices[id] = url;
+      });
+    }
+    const nextExcluded = cleanIds(data.excluded);
+    if (!writeStorage(GALLERY_EXCLUDED_KEY, JSON.stringify(nextExcluded))) throw new Error("No se pudo importar la selección.");
+    if (!writeStorage(GALLERY_PULLS_KEY, JSON.stringify(cleanPulls))) throw new Error("No se pudieron importar las pulls.");
+    if (!writeStorage(IMAGE_CHOICES_KEY, JSON.stringify(cleanChoices))) throw new Error("No se pudieron importar las imágenes.");
+    excluded.clear();
+    nextExcluded.forEach((id) => excluded.add(id));
+    Object.keys(pulls).forEach((name) => delete pulls[name]);
+    Object.assign(pulls, cleanPulls);
+    ui.fixedPullActive = false;
+    renderPulls();
+    renderGallery();
+    updatePullActions();
+    showToast("Datos importados.");
   }
 
   function applyPull() {
@@ -1627,6 +2058,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     ui.fixedPullActive = Boolean(fixed);
     saveExcluded();
     renderGallery();
+    updatePullActions();
     showToast(fixed ? `Pull ${fixed} aplicada.` : `Pull «${name}» aplicada.`);
   }
 
@@ -1645,16 +2077,42 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
   }
 
   function openGallery() {
+    galleryReturnFocus = document.activeElement;
     renderPulls();
     renderGallery();
     els.galleryModal.hidden = false;
     document.body.style.overflow = "hidden";
+    window.setTimeout(() => { if (els.gallerySearch) els.gallerySearch.focus({ preventScroll: true }); }, 20);
   }
 
   function closeGallery() {
     closeDetail();
     els.galleryModal.hidden = true;
     document.body.style.overflow = "";
+    if (galleryReturnFocus && galleryReturnFocus.isConnected) {
+      galleryReturnFocus.focus({ preventScroll: true });
+    }
+    galleryReturnFocus = null;
+  }
+
+  function focusableElements(container) {
+    if (!container) return [];
+    return [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+      .filter((element) => !element.hidden && element.offsetParent !== null);
+  }
+
+  function trapFocus(event, container) {
+    const items = focusableElements(container);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus({ preventScroll: true });
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus({ preventScroll: true });
+    }
   }
 
   function initDots(maxItems = S.MAX_ITEMS) {
@@ -1668,8 +2126,19 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
 
   function bindEvents() {
     els.btnPlay.addEventListener("click", openSetup);
+    els.btnContinue.addEventListener("click", resumeGame);
     els.btnGallery.addEventListener("click", openGallery);
     els.btnGalleryClose.addEventListener("click", closeGallery);
+    els.gallerySearch.addEventListener("input", () => {
+      ui.gallerySearch = els.gallerySearch.value;
+      els.galleryGrid.scrollTop = 0;
+      renderGallery();
+    });
+    els.gallerySort.addEventListener("change", () => {
+      ui.gallerySort = els.gallerySort.value;
+      els.galleryGrid.scrollTop = 0;
+      renderGallery();
+    });
     els.galleryGender.addEventListener("change", () => {
       els.galleryGrid.scrollTop = 0;
       renderGallery();
@@ -1677,8 +2146,30 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     els.galleryAnimeClear.addEventListener("click", clearAnimeFilter);
     els.gallerySelectAll.addEventListener("click", selectAllCharacters);
     els.gallerySelectNone.addEventListener("click", selectNoCharacters);
+    els.galleryIncludeVisible.addEventListener("click", includeVisibleCharacters);
+    els.galleryExcludeVisible.addEventListener("click", excludeVisibleCharacters);
     els.gallerySavePull.addEventListener("click", savePull);
-    els.gallerySavedPulls.addEventListener("change", applyPull);
+    els.galleryPullName.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") savePull();
+    });
+    els.galleryDeletePull.addEventListener("click", deletePull);
+    els.gallerySavedPulls.addEventListener("change", () => {
+      applyPull();
+      updatePullActions();
+    });
+    els.btnExportData.addEventListener("click", exportData);
+    els.btnImportData.addEventListener("click", () => els.importDataFile.click());
+    els.importDataFile.addEventListener("change", async () => {
+      const file = els.importDataFile.files[0];
+      if (!file) return;
+      try {
+        await importData(file);
+      } catch (error) {
+        showToast(error.message || "No se pudo importar el archivo.");
+      } finally {
+        els.importDataFile.value = "";
+      }
+    });
     $("detail-close").addEventListener("click", closeDetail);
     $("detail-save").addEventListener("click", saveDetail);
     $("character-detail").addEventListener("click", (event) => {
@@ -1686,6 +2177,14 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     });
     els.galleryModal.addEventListener("click", (event) => {
       if (event.target === els.galleryModal) closeGallery();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (els.characterDetail && !els.characterDetail.hidden) closeDetail();
+        else if (!els.galleryModal.hidden) closeGallery();
+      } else if (event.key === "Tab" && !els.galleryModal.hidden) {
+        trapFocus(event, els.characterDetail.hidden ? els.galleryPanel : els.detailPanel);
+      }
     });
     els.btnSetupBack.addEventListener("click", () => showScreen("start"));
     els.playerInputs.forEach((input) => input.addEventListener("input", syncStarterNames));
@@ -1702,10 +2201,19 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       });
     });
 
-    [els.configTheme, els.configGender, els.configCount, els.configCatalog, els.configMode, els.configOrder, els.configClip].forEach((field) => {
+    [els.configTheme, els.configGender, els.configCount, els.configCatalog, els.configMode, els.configEra, els.configOrder, els.configClip].forEach((field) => {
       field.addEventListener("change", syncConfigUi);
     });
     els.configMoney.addEventListener("input", syncConfigUi);
+    els.configCount.addEventListener("input", syncConfigUi);
+    els.characterImage.addEventListener("error", () => {
+      const character = ui.current;
+      if (!character || els.characterImage.dataset.fallbackTried) return;
+      if (!Array.isArray(character.images) || character.images.length < 2) return;
+      els.characterImage.dataset.fallbackTried = "1";
+      const fallback = character.images[1];
+      if (fallback && els.characterImage.src !== fallback) els.characterImage.src = fallback;
+    });
     els.btnQuit.addEventListener("click", quitGame);
     els.btnPrev.addEventListener("click", goPrev);
     els.btnNext.addEventListener("click", goNext);
@@ -1767,11 +2275,13 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
 
   function init() {
     els.catalogCount.textContent = String(catalog.length);
+    applySavedConfig();
     initDots();
     bindEvents();
     syncStarterNames();
     syncConfigUi();
     selectStarter(ui.starter);
+    updateContinueButton();
     showScreen("start");
   }
 

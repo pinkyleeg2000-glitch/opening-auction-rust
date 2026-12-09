@@ -4304,7 +4304,7 @@ window.CHARACTERS = [
       "https://cdn.myanimelist.net/images/characters/4/89606.jpg?s=83633fee04898e73fa11ae66e2b8e3af",
       "https://s4.anilist.co/file/anilistcdn/character/large/b1353-xsZhvfi7IFzT.png"
     ],
-    "gender": "",
+    "gender": "Male",
     "rank": 318,
     "favorites": 7535
   },
@@ -5284,7 +5284,7 @@ window.CHARACTERS = [
       "https://cdn.myanimelist.net/images/characters/5/203429.jpg?s=636a0270cc077391f44e5ef60fecef2b",
       "https://s4.anilist.co/file/anilistcdn/character/large/b20594-QQJBR3LYobbv.jpg"
     ],
-    "gender": "",
+    "gender": "Male",
     "rank": 859,
     "favorites": 2343
   },
@@ -5718,7 +5718,7 @@ window.CHARACTERS = [
       "https://cdn.myanimelist.net/images/characters/10/289627.jpg?s=e68cd5501b67d72aee38d42ae6786cae",
       "https://s4.anilist.co/file/anilistcdn/character/large/b3891-edgrZOgCJ9do.jpg"
     ],
-    "gender": "",
+    "gender": "Male",
     "rank": 1011,
     "favorites": 1859
   },
@@ -6348,7 +6348,7 @@ window.CHARACTERS = [
       "https://cdn.myanimelist.net/images/characters/7/573207.jpg?s=251fd2e971e44e58e89537cfc72d0aa7",
       "https://s4.anilist.co/file/anilistcdn/character/large/b266372-zUgh0xxukbW8.png"
     ],
-    "gender": "",
+    "gender": "Male",
     "rank": 1373,
     "favorites": 1239
   },
@@ -6558,7 +6558,7 @@ window.CHARACTERS = [
       "https://cdn.myanimelist.net/images/characters/6/317501.jpg?s=f6d27a3a6799551d08256752c8460a3a",
       "https://s4.anilist.co/file/anilistcdn/character/large/n87201-D5g2n9pL6uqW.png"
     ],
-    "gender": "",
+    "gender": "Male",
     "rank": 1470,
     "favorites": 1155
   },
@@ -6852,7 +6852,7 @@ window.CHARACTERS = [
       "https://cdn.myanimelist.net/images/characters/15/300489.jpg?s=81a3e60b60752da3f67f80e9858c5fe9",
       "https://s4.anilist.co/file/anilistcdn/character/large/b90187-xJXlD84KXl3t.jpg"
     ],
-    "gender": "",
+    "gender": "Male",
     "rank": 1614,
     "favorites": 1000
   },
@@ -6992,7 +6992,7 @@ window.CHARACTERS = [
       "https://cdn.myanimelist.net/images/characters/2/357828.jpg?s=0d0fea7d1dad3b0c58b22578aea4fc96",
       "https://s4.anilist.co/file/anilistcdn/character/large/b4318-HfIy9rOIOZXM.png"
     ],
-    "gender": "",
+    "gender": "Female",
     "rank": 1707,
     "favorites": 934
   },
@@ -7090,7 +7090,7 @@ window.CHARACTERS = [
       "https://cdn.myanimelist.net/images/characters/5/194667.jpg?s=81089e46cf7ce50594f749ae99288f31",
       "https://s4.anilist.co/file/anilistcdn/character/large/b13898-nHq3fRmp9uPD.png"
     ],
-    "gender": "",
+    "gender": "Female",
     "rank": 1780,
     "favorites": 881
   },
@@ -7258,7 +7258,7 @@ window.CHARACTERS = [
       "https://cdn.myanimelist.net/images/characters/2/116622.jpg?s=74f1bd38d704ef6813f612730ac56712",
       "https://s4.anilist.co/file/anilistcdn/character/large/b1907-ZWmX1dVGPfqn.png"
     ],
-    "gender": "",
+    "gender": "Male",
     "rank": 1903,
     "favorites": 807
   },
@@ -8539,5 +8539,5 @@ window.CHARACTERS_META = {
   "count": 632,
   "pinky": 481,
   "fullPull": 632,
-  "generatedAt": "2026-12-09T15:46:43.660Z"
+  "generatedAt": "2026-12-09T15:54:04.914Z"
 };
