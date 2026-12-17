@@ -1189,6 +1189,11 @@ pub fn log_hist2(state: &mut AbilityState, game: &mut Game, entry: HistoryEntry)
 // localiza la carta Nanami (133704) ganada por pid, la destruye y devuelve
 // lo pagado a money_bonus. Devuelve el importe devuelto si la descartó.
 pub fn discard_nanami(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> Option<i64> {
+    // canUseAbilityNow en resultados (app.js:2917): descartar a Nanami también
+    // exige ser el jugador con el turno en la fase final.
+    if game.finished && state.turn_active != pid {
+        return None;
+    }
     let idx = (0..game.results.len()).find(|&i| {
         game.results[i].winner == Some(pid)
             && game.openings.get(i).is_some_and(|o| o.id_string() == "133704")
@@ -3328,6 +3333,11 @@ pub fn activate_manual_ability(
     pending_index: usize,
     rng: &mut dyn FnMut() -> f64,
 ) -> Result<ActivationOutcome, String> {
+    // canUseAbilityNow en resultados (app.js:2917): solo el jugador con el turno.
+    // Usar una habilidad no hace pasar el turno (igual que en el JS).
+    if game.finished && state.turn_active != pid {
+        return Err("No es tu turno: espera a que el rival pase.".to_string());
+    }
     let out = activate_manual_ability_inner(data, game, state, pid, pending_index, rng);
     if matches!(out, Ok(ActivationOutcome::Direct)) {
         try_launch_perfect_copies(data, game, state, rng);
@@ -13762,6 +13772,28 @@ pub fn resolve_blind_round(data: &GameData, game: &mut Game, state: &mut Ability
     refresh_manual_pendings(data, game, state);
 }
 
+// turnActivePidForRound (app.js:2897-2901): abre el turno el perdedor de la
+// ronda; sin ganador (sin vender o empate) se usa el contrario de turnFor.
+fn turn_active_pid_for_round(game: &Game, index: usize) -> usize {
+    if let Some(result) = game.results.get(index) {
+        if let Some(winner) = result.winner {
+            if winner == 0 || winner == 1 {
+                return 1 - winner;
+            }
+        }
+    }
+    1 - crate::state::turn_for(game, index).unwrap_or(0)
+}
+
+// initResultsTurnPhase (app.js:2923-2930): fase de turno final sobre el ǧltimo
+// resultado; los pendientes se conservan.
+fn init_results_turn_phase(game: &Game, state: &mut AbilityState) {
+    let Some(last) = game.results.len().checked_sub(1) else { return };
+    state.turn_round = last as i64;
+    state.turn_active = turn_active_pid_for_round(game, last);
+    state.turn_passed = [false, false];
+}
+
 // Cierra la fase de turno: cuando ambos han pasado, abre la siguiente puja o
 // marca el final si la baraja se agota o nadie puede pujar por la siguiente.
 pub fn advance_round_if_both_passed(game: &mut Game, state: &mut AbilityState) -> bool {
@@ -13769,11 +13801,23 @@ pub fn advance_round_if_both_passed(game: &mut Game, state: &mut AbilityState) -
     if game.results.get(idx).map(|r| !crate::state::is_resolved(r)).unwrap_or(true) {
         return false;
     }
+    // goNext (app.js:6009): la victoria por las cinco quintillizas cierra la
+    // partida antes de abrir la ronda siguiente.
+    if refresh_quint_win(game, state).is_some() {
+        if !game.finished {
+            game.finished = true;
+            init_results_turn_phase(game, state);
+        }
+        return true;
+    }
     let next = idx + 1;
     let deck_end = next >= game.openings.len();
     let both_blocked = !deck_end && ![0usize, 1].iter().any(|&p| crate::state::can_player_win(game, p, next));
     if deck_end || both_blocked || crate::state::auction_over(game) {
-        game.finished = true;
+        if !game.finished {
+            game.finished = true;
+            init_results_turn_phase(game, state);
+        }
     } else {
         game.index = next;
         state.turn_passed = [false, false];
@@ -13783,16 +13827,20 @@ pub fn advance_round_if_both_passed(game: &mut Game, state: &mut AbilityState) -
 }
 
 // Pasa turno validando la fase: solo el jugador activo y una vez por ronda.
+// Con la partida terminada (pantalla de resultados) solo alterna el turno,
+// como passTurn en el JS: no avanza mǭs rondas.
 pub fn pass_turn_phase(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> bool {
     let idx = game.index;
     let resolved = game.results.get(idx).map(|r| crate::state::is_resolved(r)).unwrap_or(false);
-    if pid > 1 || !resolved || game.finished || state.turn_active != pid || state.turn_passed[pid] {
+    if pid > 1 || !resolved || state.turn_active != pid || state.turn_passed[pid] {
         return false;
     }
     pass_turn_izuku_coin(data, game, state, pid, rng);
     state.silenced[pid] = false;
     if state.turn_passed[1 - pid] {
-        advance_round_if_both_passed(game, state);
+        if !game.finished {
+            advance_round_if_both_passed(game, state);
+        }
     } else {
         state.turn_active = 1 - pid;
     }
@@ -13882,6 +13930,121 @@ mod turn_phase_tests {
         state.turn_active = 0;
         let mut rng = || 0.5f64;
         assert!(!pass_turn_phase(&data, &mut game, &mut state, 0, &mut rng));
+        assert_eq!(state.turn_passed, [false, false]);
+    }
+
+    #[test]
+    fn finishing_initializes_final_turn_phase_with_loser() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![(card(&data, "40"), Some(0), 2), (card(&data, "94"), Some(1), 3)]);
+        game.index = 1;
+        state.turn_passed = [true, true];
+        state.pending[0].push(PendingAbility {
+            id: "40".to_string(), effect: "peek-next".to_string(), label: String::new(), desc: String::new(),
+            mana: Some(1), params: HashMap::new(), limit: "unlimited".to_string(), trigger: "manual".to_string(),
+        });
+        assert!(advance_round_if_both_passed(&mut game, &mut state));
+        assert!(game.finished);
+        assert_eq!(state.turn_round, 1);
+        // Ganó el 1 en la ǧltima ronda: abre el turno el 0.
+        assert_eq!(state.turn_active, 0);
+        assert_eq!(state.turn_passed, [false, false]);
+        // Los pendientes se conservan.
+        assert_eq!(state.pending[0].len(), 1);
+    }
+
+    #[test]
+    fn finishing_without_winner_uses_turn_for_fallback() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![(card(&data, "40"), None, 2)]);
+        game.results[0].unsold = true;
+        assert!(advance_round_if_both_passed(&mut game, &mut state));
+        assert!(game.finished);
+        // turnFor devuelve 0 (o null) con un solo opening: el turno es para el 1.
+        assert_eq!(state.turn_active, 1);
+        assert_eq!(state.turn_passed, [false, false]);
+    }
+
+    #[test]
+    fn final_phase_pass_flips_turn_without_advancing() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![(card(&data, "40"), Some(0), 2), (card(&data, "94"), Some(1), 3)]);
+        game.index = 1;
+        assert!(advance_round_if_both_passed(&mut game, &mut state));
+        assert_eq!(state.turn_active, 0);
+        let mut rng = || 0.5f64;
+        assert!(!pass_turn_phase(&data, &mut game, &mut state, 1, &mut rng));
+        assert!(pass_turn_phase(&data, &mut game, &mut state, 0, &mut rng));
+        assert_eq!(state.turn_active, 1);
+        assert_eq!(state.turn_passed, [true, false]);
+        assert!(pass_turn_phase(&data, &mut game, &mut state, 1, &mut rng));
+        // El ǧltimo que pasa conserva el turno, como en la pantalla de resultados.
+        assert_eq!(state.turn_active, 1);
+        assert_eq!(state.turn_passed, [true, true]);
+        assert_eq!(game.index, 1);
+        assert!(game.finished);
+    }
+
+    #[test]
+    fn final_phase_ability_only_for_turn_active() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![
+            (card(&data, "40882"), Some(1), 2),
+            (card(&data, "94"), Some(0), 3),
+            (card(&data, "40"), Some(1), 2),
+        ]);
+        game.index = 2;
+        state.pending[1].push(PendingAbility {
+            id: "40882".to_string(), effect: "retumbar".to_string(), label: String::new(), desc: String::new(),
+            mana: Some(2), params: HashMap::new(), limit: "unlimited".to_string(), trigger: "manual".to_string(),
+        });
+        assert!(advance_round_if_both_passed(&mut game, &mut state));
+        assert_eq!(state.turn_active, 0);
+        let mut rng = || 0.5f64;
+        assert!(activate_manual_ability(&data, &mut game, &mut state, 1, 0, &mut rng).is_err());
+        assert_eq!(state.pending[1].len(), 1);
+        assert!(pass_turn_phase(&data, &mut game, &mut state, 0, &mut rng));
+        assert_eq!(state.turn_active, 1);
+        assert!(activate_manual_ability(&data, &mut game, &mut state, 1, 0, &mut rng).is_ok());
+    }
+
+    #[test]
+    fn final_phase_nanami_discard_only_for_turn_active() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![(card(&data, "133704"), Some(1), 2), (card(&data, "40"), Some(1), 3)]);
+        game.index = 1;
+        assert!(advance_round_if_both_passed(&mut game, &mut state));
+        assert!(game.finished);
+        assert_eq!(state.turn_active, 0);
+        let mut rng = || 0.5f64;
+        // No es su turno: no se descarta nada.
+        assert_eq!(discard_nanami(&data, &mut game, &mut state, 1, &mut rng), None);
+        assert_eq!(game.results[0].winner, Some(1));
+        assert_eq!(game.money_bonus, [0, 0]);
+        // Tras pasar turno el 0, el 1 puede descartarla.
+        assert!(pass_turn_phase(&data, &mut game, &mut state, 0, &mut rng));
+        assert_eq!(state.turn_active, 1);
+        assert_eq!(discard_nanami(&data, &mut game, &mut state, 1, &mut rng), Some(1));
+        assert!(game.results[0].destroyed);
+        assert_eq!(game.money_bonus, [0, 0]);
+    }
+
+    #[test]
+    fn quint_win_finishes_game_and_starts_final_phase() {
+        let data = GameData::load();
+        let ids = ["mal-161470", "126372", "126373", "126374", "126375"];
+        let mut cards: Vec<(CardData, Option<usize>, i64)> = ids.iter().map(|id| (card(&data, id), Some(0), 2)).collect();
+        cards.push((card(&data, "94"), Some(1), 3));
+        let (mut game, mut state) = setup(&data, cards);
+        // En la ronda 2 y con rondas por delante: la victoria por quintillizas
+        // cierra la partida igual que goNext en el JS.
+        game.index = 1;
+        assert!(advance_round_if_both_passed(&mut game, &mut state));
+        assert!(game.finished);
+        assert_eq!(game.index, 1);
+        assert_eq!(game.instant_winner, Some(0));
+        assert_eq!(state.turn_round, 5);
+        assert_eq!(state.turn_active, 0);
         assert_eq!(state.turn_passed, [false, false]);
     }
 
