@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Cambiar o crear la habilidad de 30 personajes en el juego JS y en el port Rust, manteniendo ambos motores equivalentes, y regenerar datos, tests de partidas completas y `OpeningAuction.html`.
+**Goal:** Cambiar o crear la habilidad de 30 personajes en el juego JS y en el port Rust, manteniendo ambos motores equivalentes, y regenerar datos, tests de partidas completas y `web/OpeningAuction.html`.
 
-**Architecture:** Se editan las fuentes JS (`abilities.js` para datos, `app.js` para lógica, `editor-data.json` para estrellas base), se porta cada cambio a `opening-auction-rust/core/src/engine.rs`, se regeneran los datos del port con `convert-data.mjs`, y al final se regeneran los 42 tests `full_game_seed*_matches_js` con `verify-full-game-tests.mjs --apply` y se reconstruye el HTML.
+**Architecture:** Se editan las fuentes JS (`web/abilities.js` para datos, `web/app.js` para lógica, `web/editor-data.json` para estrellas base), se porta cada cambio a `opening-auction-rust/core/src/engine.rs`, se regeneran los datos del port con `convert-data.mjs`, y al final se regeneran los 42 tests `full_game_seed*_matches_js` con `verify-full-game-tests.mjs --apply` y se reconstruye el HTML.
 
 **Tech Stack:** JS (juego), Rust (port `oa-core`), Node 20 para tests.
 
@@ -12,14 +12,14 @@
 
 ## Global Constraints
 
-- `characters.js` es generado: nunca editarlo a mano.
-- `OpeningAuction.html` nunca se edita a mano; se reconstruye con `node scripts/build-single.mjs` (solo en la última tarea).
+- `web/characters.js` es generado: nunca editarlo a mano.
+- `web/OpeningAuction.html` nunca se edita a mano; se reconstruye con `node web/scripts/build-single.mjs` (solo en la última tarea).
 - Los datos del port (`opening-auction-rust/data/*`) solo se regeneran con `node opening-auction-rust/tools/convert-data.mjs`, nunca a mano.
-- Estrellas base solo en `editor-data.json` (`stars`), no en código.
+- Estrellas base solo en `web/editor-data.json` (`stars`), no en código.
 - JS y Rust deben comportarse igual y consumir la RNG en el mismo orden: cada efecto que tire dados debe hacer exactamente las mismas llamadas a `rng` en ambos motores.
 - Los literales de partidas completas solo se regeneran UNA vez, al final (Task 8), con `verify-full-game-tests.mjs --apply` (que se niega si algo no cuadra). Hasta entonces correr los tests Rust con `-- --skip full_game`.
-- Node 20 para los tests JS: `& "C:\Users\lluis\AppData\Local\Temp\opencode\node20\node.exe" --test tests/` (el `node` del PATH es 16 y no soporta `--test`).
-- El número de entradas de `abilities.js` puede subir de 156: hay `assert_eq!(catalog.len(), 156)` dentro del módulo `full_game_seeds_tests` que se regenera en Task 8.
+- Node 20 para los tests JS: `& "C:\Users\lluis\AppData\Local\Temp\opencode\node20\node.exe" --test web/tests/` (el `node` del PATH es 16 y no soporta `--test`).
+- El número de entradas de `web/abilities.js` puede subir de 156: hay `assert_eq!(catalog.len(), 156)` dentro del módulo `full_game_seeds_tests` que se regenera en Task 8.
 - No hay `git` en este entorno: no hay pasos de commit.
 - Límites y maná de cada habilidad: exactamente los de la tabla del spec.
 
@@ -36,8 +36,8 @@
 ### Task 1: Datos y límites (fase 1 del spec)
 
 **Files:**
-- Modify: `abilities.js` (entradas `"127222"`, `"5"`)
-- Modify: `editor-data.json` (estrellas base de `133676`, `723`, `22037`, `64769`, `138100`, `46496`, `mal-36976`)
+- Modify: `web/abilities.js` (entradas `"127222"`, `"5"`)
+- Modify: `web/editor-data.json` (estrellas base de `133676`, `723`, `22037`, `64769`, `138100`, `46496`, `mal-36976`)
 - Generated: `opening-auction-rust/data/*` (vía `convert-data.mjs`)
 
 **Interfaces:**
@@ -47,7 +47,7 @@
 - [ ] **Step 1: Editar datos**
   - Mai (127222): añadir `limit: "oncePerGame"` a su `expand-team-slot`.
   - Ichigo (5): añadir `limit: "oncePerRound"` a `bankai`.
-  - `editor-data.json`: `stars` 3 para Marin, Nami, Hitagi, Hinata, Anya, Erwin; 2 para Murasakibara (donde el editor guarda el override por id; copiar la forma de un id que ya tenga `stars`).
+  - `web/editor-data.json`: `stars` 3 para Marin, Nami, Hitagi, Hinata, Anya, Erwin; 2 para Murasakibara (donde el editor guarda el override por id; copiar la forma de un id que ya tenga `stars`).
 - [ ] **Step 2: Regenerar datos del port**
 
   Run: `node opening-auction-rust/tools/convert-data.mjs`
@@ -59,17 +59,17 @@
 
 - [ ] **Step 4: Verificar**
   - `cargo test -p oa-core -- --skip full_game` (en `opening-auction-rust`) → todo pasa.
-  - `& "C:\Users\lluis\AppData\Local\Temp\opencode\node20\node.exe" --test tests/` → todo pasa.
+  - `& "C:\Users\lluis\AppData\Local\Temp\opencode\node20\node.exe" --test web/tests/` → todo pasa.
 
 ---
 
 ### Task 2: Reutilización con params (Megumin, Megumi, Spike, Inosuke)
 
 **Files:**
-- Modify: `abilities.js` (entradas `89361`, `126635`, `1`, `129130`)
-- Modify: `app.js` (targeting de `explosion-both`; `applyAutoAbility` en `app.js:996`; resolución de `refund-half-self`)
+- Modify: `web/abilities.js` (entradas `89361`, `126635`, `1`, `129130`)
+- Modify: `web/app.js` (targeting de `explosion-both`; `applyAutoAbility` en `web/app.js:996`; resolución de `refund-half-self`)
 - Modify: `opening-auction-rust/core/src/engine.rs` (mismos cuatro efectos)
-- Test: `tests/abilities-behavior.test.js`, tests de `engine.rs`
+- Test: `web/tests/abilities-behavior.test.js`, tests de `engine.rs`
 
 **Interfaces:**
 - Consumes: primitiva de invocación usada por `pay5-invoke-ally`/`invoke-pikachu`; primitiva `refund-half-self` (Rust ya la tiene en `engine.rs:3349`).
@@ -80,7 +80,7 @@
   - Efecto `star-drain-all-enemies` (pasiva al comprar, Inosuke): cada enemigo vivo (invocadas incluidas) pierde 1★; el escudo absorbe el golpe y desaparece; las protegidas no se tocan; no elige objetivo.
 
 - [ ] **Step 1: Tests que fallan**
-  - JS: en `tests/abilities-behavior.test.js`, un test por efecto (`explosion-both` con intocable elegible, Megumi invoca una carta que no está en juego, Spike devuelve mitad y +1 maná, Inosuke baja 1★ a todos los rivales vivos).
+  - JS: en `web/tests/abilities-behavior.test.js`, un test por efecto (`explosion-both` con intocable elegible, Megumi invoca una carta que no está en juego, Spike devuelve mitad y +1 maná, Inosuke baja 1★ a todos los rivales vivos).
   - Rust: tests `megumin_explosion_hits_untargetable`, `megumi_invokes_random_1star`, `spike_refund_half_adds_mana`, `inosuke_drains_all_enemies` con `pendp(...)`.
 - [ ] **Step 2: Ejecutar y ver fallar**
 
@@ -96,7 +96,7 @@
   Espejo en `engine.rs`: misma semántica y **mismo número de llamadas a `rng`** (1 tirada en Megumi). Para Inosuke, reutilizar el helper de daño de estrellas existente (el de `crush-below`).
 - [ ] **Step 5: Regenerar datos y verificar**
 
-  Run: `node opening-auction-rust/tools/convert-data.mjs`, luego `cargo test -p oa-core -- --skip full_game` y `node20 --test tests/`.
+  Run: `node opening-auction-rust/tools/convert-data.mjs`, luego `cargo test -p oa-core -- --skip full_game` y `node20 --test web/tests/`.
   Expected: PASS en ambos.
 
 ---
@@ -104,10 +104,10 @@
 ### Task 3: Daño dirigido de estrellas (Kusuo, Aki, Roy)
 
 **Files:**
-- Modify: `abilities.js` (`90107`, `137081`, `68`)
-- Modify: `app.js` (resolución manual ~`app.js:3556`, targeting ~`app.js:4742`)
+- Modify: `web/abilities.js` (`90107`, `137081`, `68`)
+- Modify: `web/app.js` (resolución manual ~`web/app.js:3556`, targeting ~`web/app.js:4742`)
 - Modify: `opening-auction-rust/core/src/engine.rs` (resolución ~`engine.rs:2470`, activación manual ~`engine.rs:1832`)
-- Test: `tests/abilities-behavior.test.js`, tests de `engine.rs`
+- Test: `web/tests/abilities-behavior.test.js`, tests de `engine.rs`
 
 **Interfaces:**
 - Consumes: helper de daño de estrellas de `crush-below`; filtros de targeting existentes (protegida/intocable/inmortal).
@@ -129,24 +129,24 @@
 
 - [ ] **Step 3: Implementar JS** (resolución + caso de targeting para cada efecto).
 - [ ] **Step 4: Implementar Rust** (espejo; sin RNG en estos efectos).
-- [ ] **Step 5: Regenerar datos y verificar** (`convert-data.mjs`, `cargo test -p oa-core -- --skip full_game`, `node20 --test tests/`).
+- [ ] **Step 5: Regenerar datos y verificar** (`convert-data.mjs`, `cargo test -p oa-core -- --skip full_game`, `node20 --test web/tests/`).
 
 ---
 
 ### Task 4: Pasivas dinámicas (Izumi, Kyouko, Hange, Midorima)
 
 **Files:**
-- Modify: `abilities.js` (`66173`, `66171`, `71121`, `mal-22253`)
-- Modify: `app.js` (cálculo de estrellas efectivas de `cardStars`; estrellas base `baseStars`)
+- Modify: `web/abilities.js` (`66173`, `66171`, `71121`, `mal-22253`)
+- Modify: `web/app.js` (cálculo de estrellas efectivas de `cardStars`; estrellas base `baseStars`)
 - Modify: `opening-auction-rust/core/src/engine.rs` (cálculo de estrellas, ~`engine.rs:486`)
-- Test: `tests/abilities-behavior.test.js`, tests de `engine.rs`
+- Test: `web/tests/abilities-behavior.test.js`, tests de `engine.rs`
 
 **Interfaces:**
 - Consumes: `cardStars` (JS) y la función de estrellas efectivas (Rust); `collectionEntries`-equivalente para contar invocadas.
 - Produces: pasivas calculadas en cada consulta (nunca cacheadas):
   - `ally-stars-bonus` con params `partnerId` y `bonus`: Izumi `{partnerId:"66171", bonus:5}`, Kyouko `{partnerId:"66173", bonus:5}`. Solo si el partner está vivo en el mismo equipo.
   - `titan-curiosity` `{thresholdStars:10, bonus:5}`: +5★ si alguna carta viva de la partida tiene más de 10★.
-  - `precision-shot` `{anime:"<valor anime de las 7 cartas de Kuroko>", bonusPer:3}`: +3★ por cada personaje vivo de ese anime en la partida (ambos equipos, ella incluida). Leer el valor exacto de `characters.js` para `mal-22253`.
+  - `precision-shot` `{anime:"<valor anime de las 7 cartas de Kuroko>", bonusPer:3}`: +3★ por cada personaje vivo de ese anime en la partida (ambos equipos, ella incluida). Leer el valor exacto de `web/characters.js` para `mal-22253`.
 
 - [ ] **Step 1: Tests que fallan**
 
@@ -160,17 +160,17 @@
 
 - [ ] **Step 3: Implementar JS** en el cálculo de estrellas efectivas.
 - [ ] **Step 4: Implementar Rust** en el cálculo equivalente.
-- [ ] **Step 5: Regenerar datos y verificar** (`convert-data.mjs`, `cargo test -p oa-core -- --skip full_game`, `node20 --test tests/`).
+- [ ] **Step 5: Regenerar datos y verificar** (`convert-data.mjs`, `cargo test -p oa-core -- --skip full_game`, `node20 --test web/tests/`).
 
 ---
 
 ### Task 5: Pasivas al comprar (Hitagi, Hinata, Murasakibara, Kagami)
 
 **Files:**
-- Modify: `abilities.js` (`22037`, `64769`, `mal-36976`, `mal-18770`)
-- Modify: `app.js` (`applyAutoAbility`)
+- Modify: `web/abilities.js` (`22037`, `64769`, `mal-36976`, `mal-18770`)
+- Modify: `web/app.js` (`applyAutoAbility`)
 - Modify: `opening-auction-rust/core/src/engine.rs` (`apply_auto_ability_at`, ~`engine.rs:3001`)
-- Test: `tests/abilities-behavior.test.js`, tests de `engine.rs`
+- Test: `web/tests/abilities-behavior.test.js`, tests de `engine.rs`
 
 **Interfaces:**
 - Consumes: lista de invocadas del jugador (`game.invoked`), cálculo de estrellas base, helper de escudo existente, helper de invocación.
@@ -188,17 +188,17 @@
 - [ ] **Step 2: Ejecutar y ver fallar** (`cargo test -p oa-core hitagi -- --skip full_game` → FAIL).
 - [ ] **Step 3: Implementar JS.**
 - [ ] **Step 4: Implementar Rust** (1 tirada de RNG en Murasakibara en ambos; Kagami sin RNG).
-- [ ] **Step 5: Regenerar datos y verificar** (`convert-data.mjs`, `cargo test -p oa-core -- --skip full_game`, `node20 --test tests/`).
+- [ ] **Step 5: Regenerar datos y verificar** (`convert-data.mjs`, `cargo test -p oa-core -- --skip full_game`, `node20 --test web/tests/`).
 
 ---
 
 ### Task 6: Estados manuales (Yuu, Joutarou, Asta, Shinobu, Erwin)
 
 **Files:**
-- Modify: `abilities.js` (`121102`, `4003`, `123285`, `23602`, `46496`)
-- Modify: `app.js` (Estado `ui`, resolución manual, coste `abilityManaCost`)
+- Modify: `web/abilities.js` (`121102`, `4003`, `123285`, `23602`, `46496`)
+- Modify: `web/app.js` (Estado `ui`, resolución manual, coste `abilityManaCost`)
 - Modify: `opening-auction-rust/core/src/engine.rs` + `state.rs` (campos nuevos en `GameState`/`Result`)
-- Test: `tests/abilities-behavior.test.js`, tests de `engine.rs`
+- Test: `web/tests/abilities-behavior.test.js`, tests de `engine.rs`
 
 **Interfaces:**
 - Consumes: `silenced` (ya existe), `teamBonusSlots` (ya existe), flags de límite por partida.
@@ -218,17 +218,17 @@
 - [ ] **Step 2: Ejecutar y ver fallar** (`cargo test -p oa-core yuu_ -- --skip full_game` → FAIL).
 - [ ] **Step 3: Implementar JS** (resolución + targeting de Erwin en dos pasos + coste).
 - [ ] **Step 4: Implementar Rust** (espejo; 1 tirada de RNG en Shinobu).
-- [ ] **Step 5: Regenerar datos y verificar** (`convert-data.mjs`, `cargo test -p oa-core -- --skip full_game`, `node20 --test tests/`).
+- [ ] **Step 5: Regenerar datos y verificar** (`convert-data.mjs`, `cargo test -p oa-core -- --skip full_game`, `node20 --test web/tests/`).
 
 ---
 
 ### Task 7: Efectos complejos (Anya, Akashi, Aomine, Kise, Nezuko)
 
 **Files:**
-- Modify: `abilities.js` (`138100`, `mal-42038`, `36820`, `mal-21332`, `127518`)
-- Modify: `app.js` (ruta central de destrucción, `applyAutoAbility`, pendientes, copia de habilidades)
+- Modify: `web/abilities.js` (`138100`, `mal-42038`, `36820`, `mal-21332`, `127518`)
+- Modify: `web/app.js` (ruta central de destrucción, `applyAutoAbility`, pendientes, copia de habilidades)
 - Modify: `opening-auction-rust/core/src/engine.rs` (helper de destrucción, `apply_auto_ability_at`, pendientes)
-- Test: `tests/abilities-behavior.test.js`, tests de `engine.rs`
+- Test: `web/tests/abilities-behavior.test.js`, tests de `engine.rs`
 
 **Interfaces:**
 - Consumes: helper de destrucción de bajo nivel de cada motor, cola de pendientes (`Pend` en Rust), `mark_used_once`.
@@ -247,14 +247,14 @@
 - [ ] **Step 2: Ejecutar y ver fallar** (`cargo test -p oa-core anya_ -- --skip full_game` → FAIL).
 - [ ] **Step 3: Implementar JS** (empezando por Anya y su punto único de destrucción).
 - [ ] **Step 4: Implementar Rust** (espejo; 1 tirada de RNG en Nezuko).
-- [ ] **Step 5: Regenerar datos y verificar** (`convert-data.mjs`, `cargo test -p oa-core -- --skip full_game`, `node20 --test tests/`).
+- [ ] **Step 5: Regenerar datos y verificar** (`convert-data.mjs`, `cargo test -p oa-core -- --skip full_game`, `node20 --test web/tests/`).
 
 ---
 
 ### Task 8: Regeneración final y verificación completa
 
 **Files:**
-- Generated: `opening-auction-rust/data/*`, literales de `engine.rs` (módulo `full_game_seeds_tests`), `OpeningAuction.html`
+- Generated: `opening-auction-rust/data/*`, literales de `engine.rs` (módulo `full_game_seeds_tests`), `web/OpeningAuction.html`
 - Modify: `opening-auction-rust/README.md` (registrar el lote 68)
 
 **Interfaces:**
@@ -277,11 +277,11 @@
 
 - [ ] **Step 4: Suites completas**
   - `cargo test -p oa-core` (en `opening-auction-rust`) → todos pasan (364 + nuevos).
-  - `& "C:\Users\lluis\AppData\Local\Temp\opencode\node20\node.exe" --test tests/` → todos pasan.
+  - `& "C:\Users\lluis\AppData\Local\Temp\opencode\node20\node.exe" --test web/tests/` → todos pasan.
 
 - [ ] **Step 5: Reconstruir el HTML**
 
-  Run: `node scripts/build-single.mjs`
-  Expected: `OpeningAuction.html` actualizado (timestamp nuevo).
+  Run: `node web/scripts/build-single.mjs`
+  Expected: `web/OpeningAuction.html` actualizado (timestamp nuevo).
 
 - [ ] **Step 6: Registrar el lote** en `opening-auction-rust/README.md` con una línea al estilo de las anteriores (lote 68: habilidades de 30 personajes JS+port, tests regenerados).

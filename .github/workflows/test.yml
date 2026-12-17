@@ -13,8 +13,8 @@ jobs:
         with:
           node-version: 20
       - name: Unit and structure tests
-        run: node --test tests/
+        run: node --test web/tests/
       - name: Single-file build is up to date
         run: |
-          node scripts/build-single.mjs
-          git diff --exit-code -- OpeningAuction.html
+          node web/scripts/build-single.mjs
+          git diff --exit-code -- web/OpeningAuction.html

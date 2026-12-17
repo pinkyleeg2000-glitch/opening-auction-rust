@@ -16,7 +16,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const rustRoot = path.resolve(here, "..");
 const gameRoot = path.resolve(rustRoot, "..");
 const enginePath = path.join(rustRoot, "core", "src", "engine.rs");
-const genPath = path.join(gameRoot, "tests", "gen-full-game.js");
+const genPath = path.join(gameRoot, "web", "tests", "gen-full-game.js");
 
 const args = process.argv.slice(2);
 const apply = args.includes("--apply");
@@ -235,7 +235,7 @@ for (const raw of selected) {
   }
 }
 
-console.log(`\n${selected.length - failed}/${selected.length} tests coinciden con tests/gen-full-game.js`);
+console.log(`\n${selected.length - failed}/${selected.length} tests coinciden con web/tests/gen-full-game.js`);
 if (failed) {
   if (apply) console.log("--apply ignorado: hay divergencias");
   process.exit(1);

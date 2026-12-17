@@ -7,7 +7,7 @@ import vm from "node:vm";
 
 const toolsDir = dirname(fileURLToPath(import.meta.url)); // .../opening-auction-rust/tools
 const rustRoot = join(toolsDir, "..");
-const jsRoot = join(rustRoot, ".."); // raíz del proyecto JS actual
+const jsRoot = join(rustRoot, "..", "web"); // raíz del proyecto JS actual
 
 function loadWindowJs(file) {
   const ctx = { window: {} };

@@ -2,9 +2,11 @@
 
 Juego local para dos jugadores: se subastan openings o personajes de anime. En los modos normales nadie gana; en el modo Habilidades gana quien junta más estrellas.
 
+La versión web (HTML/JS) vive en `web/`. El port a Rust (`opening-auction-rust/`) es el proyecto activo.
+
 ## Abrir
 
-Abre **`OpeningAuction.html`** con doble clic. Es un único archivo: no necesita servidor, instalación ni archivos vecinos.
+Abre **`web/OpeningAuction.html`** con doble clic. Es un único archivo: no necesita servidor, instalación ni archivos vecinos.
 
 Necesita internet para los vídeos/portadas de openings (AnimeThemes) y las imágenes de personajes (MAL/AniList). Las fuentes de Google son opcionales: si fallan, se usan las del sistema.
 
@@ -31,46 +33,47 @@ Cada jugador escribe su número en su casilla. El número no se ve; solo el curs
 
 | Archivo | Función |
 | --- | --- |
-| `OpeningAuction.html` | **Archivo único para jugar/compartir** |
-| `index.html` | Fuente de la interfaz |
-| `styles.css` | Estilos |
-| `app.js` | Lógica de pantallas, pujas, vídeo e imágenes |
-| `state.js` | Estado y reglas de la partida |
-| `openings.js` | Catálogo de 400 openings |
-| `characters.js` | Catálogo de 632 personajes (Pinky 481 + rescatados + extras) |
-| `abilities.js` | Habilidades del modo Habilidades y sus parámetros (`EFFECT_INFO`) |
-| `scripts/` | Generadores de catálogos y del archivo único |
-| `tests/state.test.js` | Pruebas de las reglas |
-| `tests/app-structure.test.js` | Comprobación de la estructura del HTML único |
-| `tests/abilities-behavior.test.js` | Pruebas de comportamiento de habilidades (dinero, maná, estrellas) |
+| `web/OpeningAuction.html` | **Archivo único para jugar/compartir** |
+| `web/index.html` | Fuente de la interfaz |
+| `web/styles.css` | Estilos |
+| `web/app.js` | Lógica de pantallas, pujas, vídeo e imágenes |
+| `web/state.js` | Estado y reglas de la partida |
+| `web/openings.js` | Catálogo de 400 openings |
+| `web/characters.js` | Catálogo de 632 personajes (Pinky 481 + rescatados + extras) |
+| `web/abilities.js` | Habilidades del modo Habilidades y sus parámetros (`EFFECT_INFO`) |
+| `web/scripts/` | Generadores de catálogos y del archivo único |
+| `web/tests/state.test.js` | Pruebas de las reglas |
+| `web/tests/app-structure.test.js` | Comprobación de la estructura del HTML único |
+| `web/tests/abilities-behavior.test.js` | Pruebas de comportamiento de habilidades (dinero, maná, estrellas) |
+| `opening-auction-rust/` | Port a Rust (proyecto activo) |
 
 ## Regenerar
 
 Requiere Node 18+, `ffmpeg` en el PATH e internet para los catálogos.
 
 ```bash
-node scripts/build-openings.mjs
-node scripts/analyze-drops.mjs
-node scripts/emit-openings.mjs
-node scripts/build-characters.mjs
-node scripts/merge-pinky.mjs
-node scripts/build-full-pool.mjs
-node scripts/build-single.mjs
+node web/scripts/build-openings.mjs
+node web/scripts/analyze-drops.mjs
+node web/scripts/emit-openings.mjs
+node web/scripts/build-characters.mjs
+node web/scripts/merge-pinky.mjs
+node web/scripts/build-full-pool.mjs
+node web/scripts/build-single.mjs
 ```
 
-`build-full-pool.mjs` une los 481 de Pinky con los 149 rescatados y los 2 extras (`data/full-pool-extras.json`), normaliza los títulos de anime, completa género/imagen con AniList (con correcciones manuales de género y de anime para casos concretos) y deja `pinky.js` con `PINKY_IDS` (481) y `FULL_POOL_IDS` (632).
+`build-full-pool.mjs` une los 481 de Pinky con los 149 rescatados y los 2 extras (`web/data/full-pool-extras.json`), normaliza los títulos de anime, completa género/imagen con AniList (con correcciones manuales de género y de anime para casos concretos) y deja `web/pinky.js` con `PINKY_IDS` (481) y `FULL_POOL_IDS` (632).
 
-`build-single.mjs` genera `OpeningAuction.html` con CSS, lógica y los dos catálogos incrustados.
+`build-single.mjs` genera `web/OpeningAuction.html` con CSS, lógica y los dos catálogos incrustados.
 
 ## Pruebas
 
 ```bash
-node --test tests/
+node --test web/tests/
 ```
 
 ## Notas
 
 - AnimeThemes devuelve ocasionalmente `503 Service Temporarily Unavailable`. La app tiene watchdog, reintentos y botón `Saltar`/`Reintentar`.
-- Las imágenes de personajes son oficiales: MAL original primero y AniList como segunda opción cuando existe. Nada de fan art. Si cambian de URL, hay que regenerar `characters.js`.
-- El mapa de alias de nombres/anime está en `scripts/build-full-pool.mjs`. Los alias conocidos se aplican al catálogo sin tocar el nombre guardado en la pool. Las variantes de temporada/película/OVA se agrupan bajo el título base del anime.
+- Las imágenes de personajes son oficiales: MAL original primero y AniList como segunda opción cuando existe. Nada de fan art. Si cambian de URL, hay que regenerar `web/characters.js`.
+- El mapa de alias de nombres/anime está en `web/scripts/build-full-pool.mjs`. Los alias conocidos se aplican al catálogo sin tocar el nombre guardado en la pool. Las variantes de temporada/película/OVA se agrupan bajo el título base del anime.
 - No hay ranking. El modo Habilidades sí muestra ganador por estrellas al final.

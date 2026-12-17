@@ -11299,7 +11299,7 @@ mod full_game_seeds_tests {
     #[test]
     fn full_game_seed5555_pinky_matches_js() {
         let data = GameData::load();
-        let pinky_src = include_str!("../../../pinky.js");
+        let pinky_src = include_str!("../../../web/pinky.js");
         let pinky_part = pinky_src.split("window.FULL_POOL_IDS").next().unwrap();
         let pinky_ids: Vec<String> = pinky_part.split('"').enumerate().filter(|(i, _)| i % 2 == 1).map(|(_, s)| s.to_string()).filter(|s| !s.is_empty()).collect();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| pinky_ids.contains(&c.id_string())).cloned().collect();
@@ -11356,7 +11356,7 @@ mod full_game_seeds_tests {
     #[test]
     fn full_game_seed7777_pinky_blind_matches_js() {
         let data = GameData::load();
-        let pinky_src = include_str!("../../../pinky.js");
+        let pinky_src = include_str!("../../../web/pinky.js");
         let pinky_part = pinky_src.split("window.FULL_POOL_IDS").next().unwrap();
         let pinky_ids: Vec<String> = pinky_part.split('"').enumerate().filter(|(i, _)| i % 2 == 1).map(|(_, s)| s.to_string()).filter(|s| !s.is_empty()).collect();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| pinky_ids.contains(&c.id_string())).cloned().collect();
@@ -11488,7 +11488,7 @@ mod full_game_seeds_tests {
     #[test]
     fn full_game_seed424242_pinky_blind18_matches_js() {
         let data = GameData::load();
-        let pinky_src = include_str!("../../../pinky.js");
+        let pinky_src = include_str!("../../../web/pinky.js");
         let pinky_part = pinky_src.split("window.FULL_POOL_IDS").next().unwrap();
         let pinky_ids: Vec<String> = pinky_part.split('"').enumerate().filter(|(i, _)| i % 2 == 1).map(|(_, s)| s.to_string()).filter(|s| !s.is_empty()).collect();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| pinky_ids.contains(&c.id_string())).cloned().collect();
@@ -11624,7 +11624,7 @@ mod full_game_seeds_tests {
     #[test]
     fn full_game_seed333333_pinky_spoken40_matches_js() {
         let data = GameData::load();
-        let pinky_src = include_str!("../../../pinky.js");
+        let pinky_src = include_str!("../../../web/pinky.js");
         let pinky_part = pinky_src.split("window.FULL_POOL_IDS").next().unwrap_or(pinky_src);
         let mut catalog: Vec<CardData> = Vec::new();
         {
@@ -11718,7 +11718,7 @@ mod full_game_seeds_tests {
     #[test]
     fn full_game_seed97531_pinky_blind28_matches_js() {
         let data = GameData::load();
-        let pinky_src = include_str!("../../../pinky.js");
+        let pinky_src = include_str!("../../../web/pinky.js");
         let pinky_part = pinky_src.split("window.FULL_POOL_IDS").next().unwrap_or(pinky_src);
         let mut catalog: Vec<CardData> = Vec::new();
         {
@@ -11843,7 +11843,7 @@ mod full_game_seeds_tests {
     #[test]
     fn full_game_seed112233_pinky_blind14_matches_js() {
         let data = GameData::load();
-        let pinky_src = include_str!("../../../pinky.js");
+        let pinky_src = include_str!("../../../web/pinky.js");
         let pinky_part = pinky_src.split("window.FULL_POOL_IDS").next().unwrap_or(pinky_src);
         let mut catalog: Vec<CardData> = Vec::new();
         {
@@ -11999,7 +11999,7 @@ mod full_game_seeds_tests {
     #[test]
     fn full_game_seed909091_pinky_spoken50_matches_js() {
         let data = GameData::load();
-        let pinky_src = include_str!("../../../pinky.js");
+        let pinky_src = include_str!("../../../web/pinky.js");
         let pinky_part = pinky_src.split("window.FULL_POOL_IDS").next().unwrap_or(pinky_src);
         let mut catalog: Vec<CardData> = Vec::new();
         {
@@ -12072,7 +12072,7 @@ mod full_game_seeds_tests {
     #[test]
     fn full_game_seed888000_pinky_blind12_matches_js() {
         let data = GameData::load();
-        let pinky_src = include_str!("../../../pinky.js");
+        let pinky_src = include_str!("../../../web/pinky.js");
         let pinky_part = pinky_src.split("window.FULL_POOL_IDS").next().unwrap_or(pinky_src);
         let mut catalog: Vec<CardData> = Vec::new();
         {
@@ -12218,7 +12218,7 @@ mod full_game_seeds_tests {
     #[test]
     fn full_game_seed1351357_pinky_spoken24_matches_js() {
         let data = GameData::load();
-        let pinky_src = include_str!("../../../pinky.js");
+        let pinky_src = include_str!("../../../web/pinky.js");
         let pinky_part = pinky_src.split("window.FULL_POOL_IDS").next().unwrap_or(pinky_src);
         let mut catalog: Vec<CardData> = Vec::new();
         {

@@ -28,10 +28,10 @@ Saltarse un paso es no verificar.
 ## Verificación mínima de este proyecto
 
 ```bash
-node --check app.js
-node --check state.js
-node scripts/build-single.mjs        # regenera OpeningAuction.html
-node --test tests/state.test.js tests/app-structure.test.js
+node --check web/app.js
+node --check web/state.js
+node web/scripts/build-single.mjs        # regenera web/OpeningAuction.html
+node --test web/tests/state.test.js web/tests/app-structure.test.js
 ```
 
 - `node --test` exige **Node 18+**. Si la máquina tiene Node 16, dilo
@@ -39,11 +39,11 @@ node --test tests/state.test.js tests/app-structure.test.js
   alternativa honesta (syntax check + simulación del logic afectado). Nunca
   afirmes «tests pasan» sin haber visto «0 fallos» en la salida.
 - Tras tocar fuentes, confirma que el HTML único casa con ellas:
-  re-deriva el contenido con la misma lógica de `build-single.mjs` y compara
-  igualdad exacta con `OpeningAuction.html`. Decir «está sincronizado» exige
+  re-deriva el contenido con la misma lógica de `web/scripts/build-single.mjs` y compara
+  igualdad exacta con `web/OpeningAuction.html`. Decir «está sincronizado» exige
   esa comparación, no una impresión visual.
 - Cambios de UI/vídeo/galería: verificación en navegador (skill `browser`):
-  abrir `OpeningAuction.html`, consola sin errores, flujo completo
+  abrir `web/OpeningAuction.html`, consola sin errores, flujo completo
   (clip → revelado → puja → siguiente) y screenshot si toca layout.
 
 ## Fallos frecuentes

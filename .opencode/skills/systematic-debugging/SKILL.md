@@ -22,7 +22,7 @@ SIN INVESTIGACIÓN DE CAUSA RAÍZ, NO HAY ARREGLOS
 3. Revisa cambios recientes y diferencias de entorno (en este repo: ¿Node 16
    vs 18+? ¿git ausente? ¿localStorage de otro navegador/perfil?).
 4. Recoge evidencia por capas antes de opinar: qué entra y qué sale en cada
-   frontera (p. ej. fuente → `build-single.mjs` → `OpeningAuction.html` →
+   frontera (p. ej. fuente → `web/scripts/build-single.mjs` → `web/OpeningAuction.html` →
    navegador; o `localStorage` → `loadExcluded()` → `sourceForConfig()` →
    `createGame()`). Localiza la capa que falla.
 5. Traza el flujo hacia atrás: ¿dónde nace el valor malo? Arregla el origen,
@@ -47,7 +47,7 @@ SIN INVESTIGACIÓN DE CAUSA RAÍZ, NO HAY ARREGLOS
 ## Fase 4 — Implementación
 
 1. Primero un caso que reproduzca el fallo (test automatizado si encaja en
-   `tests/`; si no, un script/comprobación desechable y honesto).
+   `web/tests/`; si no, un script/comprobación desechable y honesto).
 2. Un solo arreglo, en la causa raíz. Nada de «y de paso…».
 3. Verifica con la skill `verification-before-completion` antes de darlo por
    bueno.
@@ -70,4 +70,4 @@ vez · saltarse el test · proponer soluciones sin haber trazado el flujo ·
 - Partida que «olvida» opciones → qué se guarda en `CONFIG_KEY` vs
   `GAME_KEY` y qué solo vive en memoria (`ui.*`).
 - HTML único desincronizado → ¿se editó la fuente sin correr
-  `build-single.mjs`?
+  `web/scripts/build-single.mjs`?

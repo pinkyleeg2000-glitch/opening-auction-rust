@@ -11,7 +11,7 @@ Cambiar o crear habilidades para 30 personajes, en el juego JS y en el port Rust
 
 - Cada personaje listado cumple exactamente la mecánica de la tabla.
 - JS y port Rust se comportan igual; los tests de partidas completas se regeneran con `opening-auction-rust/tools/verify-full-game-tests.mjs --apply`.
-- Datos regenerados: `editor-data.json` -> `opening-auction-rust/data/*` vía `tools/convert-data.mjs`, y `OpeningAuction.html` reconstruido con `scripts/build-single.mjs`.
+- Datos regenerados: `web/editor-data.json` -> `opening-auction-rust/data/*` vía `tools/convert-data.mjs`, y `web/OpeningAuction.html` reconstruido con `web/scripts/build-single.mjs`.
 
 ## No objetivos
 
@@ -21,11 +21,11 @@ Cambiar o crear habilidades para 30 personajes, en el juego JS y en el port Rust
 
 ## Restricciones
 
-- `characters.js` es generado: no editar a mano.
-- Estrellas base (1-5): se tocan en `editor-data.json` -> `stars` (el editor), no en el código.
-- Cada efecto nuevo necesita JS (`app.js` + `abilities.js`) y Rust (`engine.rs`), más tests en ambos.
+- `web/characters.js` es generado: no editar a mano.
+- Estrellas base (1-5): se tocan en `web/editor-data.json` -> `stars` (el editor), no en el código.
+- Cada efecto nuevo necesita JS (`web/app.js` + `web/abilities.js`) y Rust (`engine.rs`), más tests en ambos.
 - Cambiar habilidades invalida los 42 tests `full_game_seed*_matches_js`: regenerar.
-- Regla de oro del HANDOFF: nunca editar `OpeningAuction.html` a mano.
+- Regla de oro del HANDOFF: nunca editar `web/OpeningAuction.html` a mano.
 
 ## Enfoques considerados
 
@@ -112,11 +112,11 @@ Formato: id | personaje | habilidad | tipo | maná | límite | mecánica.
 
 ## Pruebas y regeneración
 
-1. Tests JS de comportamiento por efecto (`tests/abilities-behavior.test.js`, `tests/state.test.js`).
+1. Tests JS de comportamiento por efecto (`web/tests/abilities-behavior.test.js`, `web/tests/state.test.js`).
 2. Tests Rust por efecto en `engine.rs` + `cargo test -p oa-core`.
-3. Regenerar los literales de partidas completas: `node opening-auction-rust/tools/verify-full-game-tests.mjs --apply` (solo si todos pasan) tras regenerar `tests/gen-full-game.js` si cambia su comportamiento.
+3. Regenerar los literales de partidas completas: `node opening-auction-rust/tools/verify-full-game-tests.mjs --apply` (solo si todos pasan) tras regenerar `web/tests/gen-full-game.js` si cambia su comportamiento.
 4. Regenerar datos del port: `node opening-auction-rust/tools/convert-data.mjs`.
-5. Reconstruir `OpeningAuction.html`: `node scripts/build-single.mjs`.
+5. Reconstruir `web/OpeningAuction.html`: `node web/scripts/build-single.mjs`.
 
 ## Fases
 
