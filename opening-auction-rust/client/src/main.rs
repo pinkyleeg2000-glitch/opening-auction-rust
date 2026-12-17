@@ -238,10 +238,50 @@ fn stars_label(stars: i64) -> String {
     }
 }
 
+// Clave de orden cercana a localeCompare("es", { sensitivity: "base" }): pliega
+// acentos y mayúsculas y adelanta la puntuación (’, ½…) antes que letras y
+// dígitos, como la colación española.
+fn collate_key(value: &str) -> Vec<(u8, char)> {
+    search_key(value).chars().map(|c| (u8::from(c.is_alphabetic() || c.is_ascii_digit()), c)).collect()
+}
+
+// 39399 -> "39.399": miles con punto, como toLocaleString("es-ES").
+fn thousands(n: i64) -> String {
+    let digits = n.unsigned_abs().to_string();
+    let mut out = String::new();
+    for (i, ch) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i) % 3 == 0 { out.push('.'); }
+        out.push(ch);
+    }
+    if n < 0 { out.insert(0, '-'); }
+    out
+}
+
+
+// Espejo de searchKey del JS (NFD, quitar acentos, minúsculas) con un mapa de
+// acentos latinos: sin dependencia de normalización Unicode.
+fn search_key(value: &str) -> String {
+    value.to_lowercase().chars().map(|c| match c {
+        'á' | 'à' | 'ä' | 'â' | 'ã' | 'å' | 'ā' => 'a',
+        'é' | 'è' | 'ë' | 'ê' | 'ē' => 'e',
+        'í' | 'ì' | 'ï' | 'î' | 'ī' => 'i',
+        'ó' | 'ò' | 'ö' | 'ô' | 'õ' | 'ō' => 'o',
+        'ú' | 'ù' | 'ü' | 'û' | 'ū' => 'u',
+        'ñ' => 'n',
+        'ç' | 'ć' | 'č' => 'c',
+        'ý' | 'ÿ' => 'y',
+        'š' => 's',
+        'ž' => 'z',
+        'ł' => 'l',
+        other => other,
+    }).collect()
+}
+
 fn card_ability(data: &GameData, card: &CardData) -> Option<(String, String)> {
     let ab = ability_for(data, card, None)?;
     let label = ab.label.clone().unwrap_or_else(|| ab.effect.clone());
-    let sym = if ab.trigger == "passive" { "✦" } else { "⚡" };
+    // Como abilitySymbol del JS: ✦ para efectos pasivos (PASSIVE_EFFECTS), no por trigger.
+    let sym = if PASSIVE_EFFECTS.contains(&ab.effect.as_str()) { "✦" } else { "⚡" };
     let desc = if ab.desc.is_empty() { label.clone() } else { ab.desc.clone() };
     Some((format!("{sym} {label}"), desc))
 }
@@ -1038,6 +1078,162 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     }
 }
 
+// Galería de personajes (solo ver): rejilla de todo el catálogo con buscador
+// sin acentos, orden, filtros y detalle al pulsar una ficha. Espejo de
+// renderGallery (app.js:6608) y del modal gallery-* del HTML, sin pools ni
+// selección incluir/excluir.
+#[component]
+fn CharacterGallery(data: StoredValue<GameData>, set_show: WriteSignal<bool>) -> impl IntoView {
+    let (search, set_search) = create_signal(String::new());
+    let (sort, set_sort) = create_signal("top".to_string());
+    let (gender, set_gender) = create_signal("all".to_string());
+    let (only_abilities, set_only_abilities) = create_signal(false);
+    let (anime_filter, set_anime_filter) = create_signal(Option::<String>::None);
+    let (selected, set_selected) = create_signal(Option::<(usize, CardData)>::None);
+    let rows = create_memo(move |_| {
+        let query = search_key(&search.get());
+        let gender = gender.get();
+        let anime = anime_filter.get();
+        let only = only_abilities.get();
+        let sort_key = sort.get();
+        data.with_value(|d| {
+            let mut rows: Vec<usize> = d.characters.iter().enumerate()
+                .filter(|(_, c)| match gender.as_str() {
+                    "male" => c.gender == "Male",
+                    "female" => c.gender == "Female",
+                    "other" => c.gender != "Male" && c.gender != "Female",
+                    _ => true,
+                })
+                .filter(|(_, c)| anime.as_ref().map(|a| a == &c.anime).unwrap_or(true))
+                .filter(|(_, c)| !only || ability_for(d, c, None).is_some())
+                .filter(|(_, c)| query.is_empty() || search_key(&format!("{} {}", c.name, c.anime)).contains(&query))
+                .map(|(i, _)| i)
+                .collect();
+            match sort_key.as_str() {
+                "favorites" => rows.sort_by(|a, b| d.characters[*b].favorites.cmp(&d.characters[*a].favorites).then(a.cmp(b))),
+                "name" => rows.sort_by_key(|i| collate_key(&d.characters[*i].name)),
+                "anime" => rows.sort_by(|a, b| collate_key(&d.characters[*a].anime).cmp(&collate_key(&d.characters[*b].anime))
+                    .then(collate_key(&d.characters[*a].name).cmp(&collate_key(&d.characters[*b].name)))),
+                _ => {}
+            }
+            rows
+        })
+    });
+    let total = data.with_value(|d| d.characters.len());
+    view! {
+        <div class="gallery-modal"
+            on:click=move |_| set_show.set(false)
+            on:keydown=move |ev| {
+                if ev.key() == "Escape" {
+                    if selected.get_untracked().is_some() { set_selected.set(None); } else { set_show.set(false); }
+                }
+            }>
+            <div class="gallery-panel" role="dialog" aria-modal="true" aria-labelledby="gallery-title"
+                on:click=move |ev| ev.stop_propagation()>
+                <header class="gallery-head">
+                    <div>
+                        <p class="eyebrow"><span></span>" Catálogo actual"</p>
+                        <h2 id="gallery-title">"Personajes"</h2>
+                        <p class="muted">{format!("Así se ven los {total} personajes del catálogo.")}</p>
+                    </div>
+                    <button class="btn btn--ghost" type="button" on:click=move |_| set_show.set(false)>"Cerrar"</button>
+                </header>
+                <div class="gallery-tools">
+                    <label for="gallery-search">"Buscar"
+                        <input id="gallery-search" type="search" placeholder="Nombre o anime" autocomplete="off" autofocus=true
+                            prop:value=move || search.get()
+                            on:input=move |ev| set_search.set(event_target_value(&ev)) />
+                    </label>
+                    <label for="gallery-sort">"Ordenar"
+                        <select id="gallery-sort" on:change=move |ev| set_sort.set(event_target_value(&ev))>
+                            <option value="top">"Top"</option>
+                            <option value="favorites">"Favoritos"</option>
+                            <option value="name">"Nombre"</option>
+                            <option value="anime">"Anime"</option>
+                        </select>
+                    </label>
+                    <label for="gallery-gender">"Género"
+                        <select id="gallery-gender" on:change=move |ev| set_gender.set(event_target_value(&ev))>
+                            <option value="all">"Todos"</option>
+                            <option value="male">"Tíos"</option>
+                            <option value="female">"Tías"</option>
+                            <option value="other">"Otros"</option>
+                        </select>
+                    </label>
+                    <label class="gallery-only-abilities" for="gallery-only-abilities">
+                        <input id="gallery-only-abilities" type="checkbox"
+                            on:change=move |ev| set_only_abilities.set(event_target_checked(&ev)) />
+                        " Solo con habilidad"
+                    </label>
+                    {move || anime_filter.get().map(|a| view! {
+                        <span class="gallery-filter">{format!("Anime: {a}")}</span>
+                        <button class="btn btn--quiet btn--sm" type="button"
+                            on:click=move |_| set_anime_filter.set(None)>"Ver todos los animes"</button>
+                    })}
+                    <span id="gallery-count">{move || format!("{} visibles · {} en el catálogo", rows.get().len(), total)}</span>
+                </div>
+                <div class="gallery-grid">
+                    {move || {
+                        let d = data.get_value();
+                        rows.get().into_iter().map(|idx| {
+                            let c = d.characters[idx].clone();
+                            let stars = oa_core::state::base_stars_for_index(&d, idx);
+                            let ab = card_ability(&d, &c);
+                            let name = c.name.clone();
+                            let anime = c.anime.clone();
+                            let image = c.image.clone();
+                            let c_click = c.clone();
+                            let c_key = c.clone();
+                            let anime_click = anime.clone();
+                            view! {
+                                <article class="gallery-card" tabindex="0"
+                                    on:click=move |_| set_selected.set(Some((idx, c_click.clone())))
+                                    on:keydown=move |ev| {
+                                        if ev.key() == "Enter" || ev.key() == " " {
+                                            ev.prevent_default();
+                                            set_selected.set(Some((idx, c_key.clone())));
+                                        }
+                                    }>
+                                    {(!image.is_empty()).then(|| view! { <img src=image.clone() alt=name.clone() loading="lazy" /> })}
+                                    <div class="gallery-card__meta"><span class="gallery-rank">{format!("#{}", idx + 1)}</span></div>
+                                    <strong>{name.clone()}</strong>
+                                    <button class="gallery-anime" type="button" title=format!("Ver todos los personajes de {anime}")
+                                        on:click=move |ev| { ev.stop_propagation(); set_anime_filter.set(Some(anime_click.clone())); }
+                                        on:keydown=move |ev| ev.stop_propagation()>{anime.clone()}</button>
+                                    <span class="gallery-card__stars" aria-label=format!("{stars} estrellas")>{ "★".repeat(stars.max(0) as usize) }</span>
+                                    {ab.map(|(head, desc)| view! { <span class="gallery-card__ability" title=desc>{head}</span> })}
+                                </article>
+                            }
+                        }).collect_view()
+                    }}
+                </div>
+                {move || selected.get().map(|(idx, c)| {
+                    let d = data.get_value();
+                    let stars = oa_core::state::base_stars_for_index(&d, idx);
+                    let ability_line = ability_for(&d, &c, None).map(|a| {
+                        let label = a.label.clone().unwrap_or_else(|| a.effect.clone());
+                        format!("{} · {} {} — {}{}", "★".repeat(stars.max(0) as usize),
+                            if PASSIVE_EFFECTS.contains(&a.effect.as_str()) { "✦" } else { "⚡" }, label, a.desc, kw_text(&a))
+                    });
+                    view! {
+                        <div class="character-detail" on:click=move |_| set_selected.set(None)>
+                            <div class="character-detail__panel" role="dialog" aria-modal="true" aria-labelledby="detail-name"
+                                on:click=move |ev| ev.stop_propagation()>
+                                <button class="btn btn--ghost btn--sm" type="button" on:click=move |_| set_selected.set(None)>"Cerrar"</button>
+                                {(!c.image.is_empty()).then(|| view! { <img id="detail-image" src=c.image.clone() alt=c.name.clone() /> })}
+                                <h3 id="detail-name">{c.name.clone()}</h3>
+                                <p id="detail-anime">{c.anime.clone()}</p>
+                                {(c.favorites > 0).then(|| view! { <p class="detail-meta">{format!("Favoritos: {}", thousands(c.favorites))}</p> })}
+                                {ability_line.map(|line| view! { <p class="detail-ability">{line}</p> })}
+                            </div>
+                        </div>
+                    }
+                })}
+            </div>
+        </div>
+    }
+}
+
 #[component]
 fn App() -> impl IntoView {
     let data = StoredValue::new(GameData::load());
@@ -1055,6 +1251,7 @@ fn App() -> impl IntoView {
     let (history, set_history) = create_signal(Vec::<String>::new());
     let (fx, set_fx) = create_signal(Option::<String>::None);
     let (show_collection, set_show_collection) = create_signal(false);
+    let (show_gallery, set_show_gallery) = create_signal(false);
     let (prev_index, set_prev_index) = create_signal(-1i64);
     let (online_bid, set_online_bid) = create_signal(1i64);
     let (online_inf, set_online_inf) = create_signal(false);
@@ -1442,11 +1639,13 @@ set_snap_targetings.set(snap.targetings.clone());
                     <div class="start-actions">
                         <button class="btn btn--primary btn--xl" on:click=move |_| set_screen.set("room".to_string())>"Online (salas)"</button>
                         <button class="btn btn--ghost btn--xl" on:click=move |_| set_screen.set("local".to_string())>"Jugar local"</button>
+                        <button class="btn btn--ghost btn--xl" on:click=move |_| set_show_gallery.set(true)>"Ver personajes"</button>
                         <span class="start-meta"><b>{data.get_value().characters.len()}</b>" personajes en el catálogo"</span>
                     </div>
                     <div class="start-foot"><span>"2 jugadores"</span><span class="dot"></span><span>"online o local"</span><span class="dot"></span><span>"formato competitivo"</span></div>
                 </div>
             </section>
+            {move || show_gallery.get().then(|| view! { <CharacterGallery data=data set_show=set_show_gallery /> })}
                 }.into_view()
             } else {
                 view! { <span></span> }.into_view()
@@ -1736,4 +1935,34 @@ set_snap_targetings.set(snap.targetings.clone());
 
 fn main() {
     mount_to_body(|| view! { <App /> });
+}
+
+#[cfg(test)]
+mod gallery_tests {
+    use super::{collate_key, search_key, thousands};
+
+    // Mismo criterio que searchKey del JS: "Satoru Gojō" -> "satoru gojo".
+    #[test]
+    fn search_key_ignores_case_and_accents() {
+        assert_eq!(search_key("Satoru Gojō"), "satoru gojo");
+        assert_eq!(search_key("ÁÉÍÓÚ Ü Ñ Ç Ć"), "aeiou u n c c");
+        assert_eq!(search_key("Shingeki no Kyojin"), search_key("SHINGEKI NO KYOJIN"));
+        assert_eq!(search_key("Rock’n ½"), "rock’n ½");
+    }
+
+    // Colación es: la puntuación pesa menos que las letras (’ antes que s).
+    #[test]
+    fn collate_key_matches_spanish_order() {
+        assert!(collate_key("Hell’s Paradise") < collate_key("Hellsing"));
+        assert!(collate_key("Naruto") < collate_key("Naruto: Shippuden"));
+        assert_eq!(collate_key("Ángel"), collate_key("angel"));
+    }
+
+    // toLocaleString("es-ES") agrupa miles con punto.
+    #[test]
+    fn thousands_uses_spanish_grouping() {
+        assert_eq!(thousands(39399), "39.399");
+        assert_eq!(thousands(0), "0");
+        assert_eq!(thousands(1234567), "1.234.567");
+    }
 }
