@@ -5,7 +5,7 @@
    "manaBonus": 1
   },
   "label": "Bucle temporal",
-  "desc": "Al comprarla, te devuelven la mitad de lo que pagaste y ganas +1 de maná máximo y +1 de maná actual."
+  "desc": "Al comprarla: te devuelven la mitad de lo pagado (redondeo abajo) y ganas 1 de maná máximo y 1 actual."
  },
  "5": {
   "effect": "bankai",
@@ -15,7 +15,7 @@
    "extraMana": 0
   },
   "label": "Bankai",
-  "desc": "Cuando quieras (solo 1 vez por ronda): Ichigo gana 1 estrella la primera vez y 1 más cada vez siguiente."
+  "desc": "Cuando quieras: Ichigo gana 1★ la primera vez y 1★ más cada uso siguiente. 1 vez por ronda."
  },
  "6": {
   "effect": "protect-buff",
@@ -24,7 +24,7 @@
    "stars": 1
   },
   "label": "Escudo de hielo",
-  "desc": "Cuando quieras: proteges a otra carta de tu equipo y gana +1 estrella."
+  "desc": "Cuando quieras: protege a otra carta de tu equipo y gana +1★."
  },
  "11": {
   "effect": "swap-one-anime",
@@ -41,28 +41,28 @@
  "14": {
   "effect": "rival-even-bids",
   "label": "Tsukuyomi",
-  "desc": "Tu rival solo puede pujar cantidades pares (mínimo 2) mientras esta carta esté en tu equipo."
+  "desc": "Pasiva: el rival solo puede pujar cantidades pares (mínimo 2) mientras esta carta esté en tu equipo."
  },
  "17": {
   "effect": "dice-points",
   "label": "Rasengan",
-  "desc": "Tira un dado 1d6: esta carta gana ese número de estrellas extra."
+  "desc": "Al comprarla: tira 1d6 y gana ese número de estrellas extra."
  },
  "27": {
   "effect": "reroll-current",
   "mana": 1,
   "label": "Velocidad del rayo",
-  "desc": "Cuando quieras, durante una puja: descartas la carta actual y sale otra al azar."
+  "desc": "Durante una puja: descarta la carta actual y sale otra al azar; las pujas se reinician."
  },
  "28": {
   "effect": "conditional-double-chrollo",
   "label": "Juramento",
-  "desc": "Vale el doble de estrellas mientras Chrollo esté en el equipo rival."
+  "desc": "Pasiva: vale ×2 estrellas mientras Chrollo esté en el equipo rival."
  },
  "30": {
   "effect": "dice-money",
   "label": "Piedra, papel, tijera",
-  "desc": "Tira un dado 1d6 y ganas ese dinero."
+  "desc": "Al comprarla o invocarla: tira 1d6 y gana ese dinero en €."
  },
  "31": {
   "effect": "steal-up-to-3-stars",
@@ -71,55 +71,55 @@
    "maxStars": 2
   },
   "label": "Bungee Gum",
-  "desc": "Cuando quieras: envía una carta enemiga de 2★ o menos a tus invocaciones (no protegida ni inmortal), sin pagar euros."
+  "desc": "Cuando quieras: envía una carta enemiga de 2★ o menos a tus invocaciones (no protegida, con escudo, inmortal ni intocable), sin pagar euros."
  },
  "40": {
   "effect": "double-points-next",
   "label": "Gomu Gomu",
-  "desc": "La próxima carta que ganes vale el doble de estrellas."
+  "desc": "Al comprarla: la próxima carta que ganes vale ×2 estrellas y queda protegida."
  },
  "58": {
   "effect": "chrollo-copy",
   "mana": 0,
   "limit": "oncePerGame",
   "label": "Cazador de habilidades",
-  "desc": "Cuando quieras (solo 1 vez por partida): elige una carta rival y usa su habilidad manual gratis como si fuera tuya."
+  "desc": "Cuando quieras: usa gratis la habilidad manual de una carta rival elegida. 1 vez por partida."
  },
  "61": {
   "effect": "rem-silence",
   "mana": 1,
   "label": "Mil Fleur",
-  "desc": "Cuando quieras (solo 1 vez por partida): una carta enemiga que elijas no podrá usar su habilidad manual el resto de la partida."
+  "desc": "Cuando quieras: inutiliza para siempre la habilidad manual de una carta enemiga viva. 1 vez por partida."
  },
  "62": {
   "effect": "divide-stars",
   "mana": 1,
   "label": "Santoryu",
-  "desc": "Cuando quieras: divide las estrellas de una carta rival elegida entre 2 (hacia abajo); si se queda en 0, se destruye. 1 vez por ronda (sin límite en la ronda final)."
+  "desc": "Cuando quieras: una carta rival elegida divide sus ★ entre 2 (hacia abajo); si queda a 0, se destruye. 1 vez por ronda (sin límite en la final)."
  },
  "68": {
   "effect": "flame-alchemy",
   "mana": 2,
   "label": "Alquimia de llama",
-  "desc": "Cuando quieras: elige una carta enemiga; pierde 3★ y Roy gana un escudo."
+  "desc": "Cuando quieras: una carta enemiga elegida pierde 3★ y Roy gana un escudo (no protegida, con escudo, inmortal ni intocable)."
  },
  "71": {
   "effect": "protect-choice",
   "mana": 1,
   "label": "Identidad oculta",
-  "desc": "Cuando quieras: elige una de tus cartas para protegerla."
+  "desc": "Cuando quieras: protege una de tus cartas."
  },
  "80": {
   "effect": "death-note",
   "mana": 3,
   "label": "Nota de muerte",
-  "desc": "Cuando quieras: eliges una carta del rival y la eliminas (respeta protecciones y escudos)."
+  "desc": "Cuando quieras: elimina una carta del rival que no sea protegida, con escudo, inmortal ni intocable."
  },
  "85": {
   "effect": "copy-ability",
   "mana": 1,
   "label": "Sharingan",
-  "desc": "Cuando quieras: copia la habilidad de un personaje vivo de la partida (usada o no, incluso una pasiva)."
+  "desc": "Cuando quieras: copia la habilidad de un personaje vivo de la partida (usada o no, incluso pasiva)."
  },
  "94": {
   "effect": "asuka-rich",
@@ -127,52 +127,52 @@
    "points": 12
   },
   "label": "La más importante",
-  "desc": "Pasiva: al final de la partida, si estás viva y eres la carta más cara de la partida, tu equipo gana 12 estrellas."
+  "desc": "Pasiva: al final de la partida, si estás viva y eres la carta viva más cara (sin empates), tu equipo gana 12★."
  },
  "246": {
   "effect": "saiyan-bonus",
   "altImage": "https://cdn.myanimelist.net/images/characters/9/46566.jpg",
   "label": "Super Saiyan",
-  "desc": "Si destruyen a un compañero de tu equipo, Goku gana +10 estrellas."
+  "desc": "Pasiva: si destruyen a un compañero de tu equipo, Goku gana +10★. 1 vez por partida."
  },
  "305": {
   "effect": "dynamic-stars-sanji",
   "label": "Pierna negra",
-  "desc": "Vale 5★ base; +1★ por mujer aliada y −1★ por mujer rival (mínimo 1)."
+  "desc": "Pasiva: vale 5★ base; +1★ por mujer aliada y −1★ por mujer rival (mínimo 1)."
  },
  "417": {
   "effect": "geass-transfer",
   "mana": 1,
   "label": "Geass",
-  "desc": "Cuando quieras: una carta de tu equipo gana 1 estrella y una del rival pierde 1."
+  "desc": "Cuando quieras: una carta de tu equipo gana 1★ y una del rival pierde 1★."
  },
  "422": {
   "effect": "guts-shield",
   "label": "Furia contenida",
-  "desc": "La primera vez que algo dañe a Guts, no le afectará y ganará 2 estrellas."
+  "desc": "Pasiva: el primer daño que reciba se anula y gana 2★."
  },
  "424": {
   "effect": "crush-below",
   "mana": 4,
   "label": "Mano de Dios",
-  "desc": "Cuando quieras: elimina a todas las cartas enemigas con menos estrellas que Griffith."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Griffith (no protegidas, inmortales ni intocables; el escudo absorbe)."
  },
  "672": {
   "effect": "transform-five",
   "mana": 2,
   "label": "Transformación",
-  "desc": "Cuando quieras (1 vez por partida): te transformas en un personaje de 5 estrellas que aún no ha salido y ganas su habilidad."
+  "desc": "Cuando quieras: transfórmate en un personaje de 5★ que aún no haya salido y gana su habilidad. 1 vez por partida."
  },
  "723": {
   "effect": "steal-5-euros",
   "label": "Gata ladrona",
-  "desc": "Roba 5 € al rival."
+  "desc": "Al comprarla: roba 5 € al rival (hasta lo que le quede)."
  },
  "724": {
   "effect": "send-last-won",
   "mana": 0,
   "label": "Te lo regalo",
-  "desc": "Una sola vez. Cuando quieras: envía al rival la última carta que ganaste después de comprar a Usopp. Ocupa un hueco de su equipo y la sigues pagando tú."
+  "desc": "Cuando quieras: regala al rival la última carta que ganaste después de Usopp; ocupa su hueco y la sigues pagando tú. 1 vez por partida."
  },
  "727": {
   "effect": "kamusari",
@@ -181,12 +181,12 @@
    "targetStars": 1
   },
   "label": "Kamusari",
-  "desc": "Shanks entra con escudo. Cuando quieras (solo 1 vez por partida): una carta del rival que elijas se queda con 1 estrella."
+  "desc": "Al comprarla: entra con escudo. Cuando quieras: una carta rival elegida queda a 1★. 1 vez por partida."
  },
  "909": {
   "effect": "immortal",
   "label": "Monstruo inmortal",
-  "desc": "No puedes ser destruido por ninguna habilidad. Al aparecer en la puja tira una moneda: si sale cara, vale 5★ en esa puja."
+  "desc": "Pasiva: no puedes ser destruido por ninguna habilidad. Al aparecer en la puja: lanza una moneda; cara = vale 5★ en esa puja."
  },
  "913": {
   "effect": "final-flash",
@@ -196,42 +196,42 @@
    "splashDamage": 1
   },
   "label": "Final Flash",
-  "desc": "Cuando quieras (solo 1 vez por partida): una carta rival que elijas pierde 2 estrellas y el resto de las cartas del rival pierde 1 (respeta protegidas, escudos e inmunes; Marco no pierde)."
+  "desc": "Cuando quieras: una carta rival elegida pierde 2★ y el resto de sus cartas vivas pierde 1★ (respeta protección, escudo e inmortalidad; Marco no pierde). 1 vez por partida."
  },
  "1012": {
   "effect": "buu-cookie",
   "mana": 2,
   "label": "Transformar en galleta",
-  "desc": "Cuando quieras: conviertes en galleta una carta del rival: no puede usar su habilidad y se queda con 1 estrella. Majin Buu pierde 1 estrella."
+  "desc": "Cuando quieras: convierte en galleta una carta del rival (no usa su habilidad y queda a 1★) y Majin Buu pierde 1★."
  },
  "1081": {
   "effect": "ulquiorra-peek",
   "mana": 0,
   "label": "Cero",
-  "desc": "Al comprarla, ves la siguiente puja y puedes cambiarla gratis una vez en esa puja."
+  "desc": "Al comprarla: ves la siguiente puja y puedes cambiarla gratis una vez en esa puja."
  },
  "2007": {
   "effect": "shikamaru-aura",
   "label": "Detención estratégica",
-  "desc": "Pasiva: mientras Shikamaru esté vivo, las cartas rivales de 1-2 estrellas actuales no pueden usar su habilidad manual."
+  "desc": "Pasiva: las cartas rivales de 2★ o menos no pueden usar su habilidad manual."
  },
  "2754": {
   "effect": "minus-two-enemies",
   "mana": 2,
   "label": "Parásito",
-  "desc": "Cuando quieras: elige 2 cartas del rival; cada una pierde 1 estrella."
+  "desc": "Cuando quieras: elige 2 cartas del rival; cada una pierde 1★."
  },
  "3180": {
   "effect": "dice-points",
   "label": "Shinra Tensei",
-  "desc": "Tiras un dado de 6 y sumas el resultado como estrellas extra a esta carta."
+  "desc": "Al comprarla: tira 1d6 y gana ese número de estrellas extra."
  },
  "4003": {
   "effect": "star-platinum",
   "mana": 1,
   "limit": "oncePerGame",
   "label": "Star Platinum",
-  "desc": "Cuando quieras (solo 1 vez por partida): silencia al rival hasta el final de su siguiente turno y su próxima compra pierde 1★ (mínimo 1★; solo compras, no invocadas)."
+  "desc": "Cuando quieras: silencia al rival hasta el final de su siguiente turno y su próxima compra pierde 1★ (mínimo 1). 1 vez por partida."
  },
  "6356": {
   "effect": "galaxy-impact",
@@ -241,12 +241,12 @@
   },
   "limit": "unlimited",
   "label": "Onda Hamon",
-  "desc": "Cuando quieras: todas las cartas vivas del rival pierden 1 estrella."
+  "desc": "Cuando quieras: todas las cartas vivas del rival pierden 1★."
  },
  "9377": {
   "effect": "satan-gold",
   "label": "Campeón del pueblo",
-  "desc": "Al comprar a Mr. Satan, ganas 10 € al instante."
+  "desc": "Al comprarla: ganas 10 € al instante."
  },
  "13020": {
   "effect": "askeladd-double",
@@ -256,13 +256,13 @@
    "euros": 5
   },
   "label": "Guerrero elegido",
-  "desc": "Cuando quieras (solo 1 vez por partida): pagas 5 € y un aliado con menos estrellas que Askeladd duplica las suyas."
+  "desc": "Cuando quieras: paga 5 € y un aliado con menos ★ que Askeladd duplica sus estrellas. 1 vez por partida."
  },
  "13767": {
   "effect": "law-swap",
   "mana": 3,
   "label": "Intercambio de posición",
-  "desc": "Cuando quieras (solo 1 vez por partida): elige dos cartas vivas y intercambia sus equipos."
+  "desc": "Cuando quieras: elige dos cartas vivas e intercambia sus equipos. 1 vez por partida."
  },
  "16342": {
   "effect": "hancock-stone",
@@ -272,24 +272,24 @@
    "targetStars": 1
   },
   "label": "Reina pirata",
-  "desc": "Al comprarla, todos los hombres del equipo rival pierden 1 estrella. Cuando quieras (solo 1 vez por partida): deja a un hombre rival a 1 estrella y no podrá usar su habilidad (no protegida ni inmune)."
+  "desc": "Al comprarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda a 1★ y petrificado (no protegido, con escudo, inmortal ni Marco). 1 vez por partida."
  },
  "22037": {
   "effect": "enter-as-invoked",
   "label": "Peso de cangrejo",
-  "desc": "Al comprarla, pasa a tus invocaciones (no ocupa hueco): cuenta estrellas y puntos y puede recibir escudos."
+  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco), cuenta ★ y puntos y puede recibir escudos."
  },
  "23277": {
   "effect": "conditional-triple-komugi",
   "label": "Rey hormiga",
-  "desc": "Vale el triple de estrellas mientras Komugi esté en tu equipo."
+  "desc": "Pasiva: vale ×3 estrellas mientras Komugi esté en tu equipo."
  },
  "23602": {
   "effect": "magic-donut",
   "mana": 0,
   "limit": "oncePerGame",
   "label": "Donut mágico",
-  "desc": "Cuando quieras (solo 1 vez por partida): si tienes 5 € o más, pagas 5 € y tiras 1d2: 1 → +1 maná máximo recargado; 2 → +1★ a esta carta."
+  "desc": "Cuando quieras: si tienes 5 € o más, paga 5 € y tira 1d2; 1 = +1 de maná máximo y actual, 2 = +1★. 1 vez por partida."
  },
  "34470": {
   "effect": "max-mana-up",
@@ -298,7 +298,7 @@
    "current": 3
   },
   "label": "Reserva",
-  "desc": "Al comprar a Kurisu Makise, tu maná máximo aumenta en 3 (con 3◆ incluidos) para toda la partida."
+  "desc": "Al comprarla: +3 de maná máximo y +3 de maná actual para el resto de la partida."
  },
  "35252": {
   "effect": "refund-half-self",
@@ -306,30 +306,30 @@
    "keepPercent": 0
   },
   "label": "Bucle temporal",
-  "desc": "Te devuelven todo lo que te ha costado esta carta."
+  "desc": "Al comprarla: te devuelven todo lo que pagaste por ella."
  },
  "36820": {
   "effect": "zona",
   "limit": "oncePerGame",
   "label": "Zona",
-  "desc": "Al comprarla (1 vez por partida): la próxima carta que gane o invoque el rival entra con la mitad de sus estrellas (redondeo abajo, mínimo 1)."
+  "desc": "Al comprarla: la próxima carta que gane o invoque el rival entra con la mitad de sus ★ (redondeo abajo, mínimo 1). 1 vez por partida."
  },
  "40881": {
   "effect": "protect-most-expensive",
   "label": "Defensa total",
-  "desc": "Protege automáticamente tu carta más cara."
+  "desc": "Al comprarla: protege tu carta más cara."
  },
  "40882": {
   "effect": "retumbar",
   "mana": 2,
   "label": "Retumbar",
-  "desc": "Cuando quieras: todas las cartas del rival pierden 1 estrella."
+  "desc": "Cuando quieras: todas las cartas vivas del rival pierden 1★."
  },
  "45627": {
   "effect": "delete-random-rival",
   "mana": 2,
   "label": "Corte limpio",
-  "desc": "Cuando quieras: borra una carta aleatoria de la colección del rival (la protegida se salva con aviso; la que tiene escudo lo pierde)."
+  "desc": "Cuando quieras: borra una carta aleatoria del rival (la protegida se salva con aviso y la que tiene escudo lo pierde)."
  },
  "46494": {
   "effect": "titan-form",
@@ -338,14 +338,14 @@
    "mult": 3
   },
   "label": "Titán Colosal",
-  "desc": "Cuando quieras (solo 1 vez por partida): multiplica tus estrellas actuales ×3."
+  "desc": "Cuando quieras: multiplica tus ★ actuales ×3. 1 vez por partida."
  },
  "46496": {
   "effect": "cavalry-charge",
   "mana": 1,
   "limit": "oncePerGame",
   "label": "Carga de caballería",
-  "desc": "Cuando quieras (solo 1 vez por partida): elige 1 aliado vivo (puede ser Erwin) y 1 enemigo: ambos quedan destruidos ocupando hueco (el escudo no salva del sacrificio)."
+  "desc": "Cuando quieras: elige 1 aliado vivo (puede ser Erwin) y 1 enemigo; ambos quedan destruidos ocupando hueco (el escudo no salva). 1 vez por partida."
  },
  "53901": {
   "effect": "crush-below",
@@ -354,13 +354,13 @@
    "starsLimit": 3
   },
   "label": "Lluvia de meteoros",
-  "desc": "Cuando quieras: elimina a todas las cartas enemigas de 3 estrellas o menos."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas de 3★ o menos (no protegidas, inmortales ni intocables; el escudo absorbe)."
  },
  "63351": {
   "effect": "poison-rival-card",
   "mana": 1,
   "label": "Veneno de Murasame",
-  "desc": "Cuando quieras: elige una carta del rival; si vale solo 1 punto, la eliminas; si no, vale 1 punto menos para siempre."
+  "desc": "Cuando quieras: una carta del rival con 1 punto o menos se elimina; si no, pierde 1★ para siempre."
  },
  "64769": {
   "effect": "mana-surge",
@@ -369,18 +369,18 @@
    "refill": 2
   },
   "label": "Remate",
-  "desc": "Al comprarla: +2 de maná máximo y recuperas 2 de maná actual."
+  "desc": "Al comprarla: +2 de maná máximo y recupera 2 de maná actual."
  },
  "65643": {
   "effect": "koro-teach",
   "mana": 2,
   "label": "Clase 3-E",
-  "desc": "Cuando quieras: elige hasta 2 aliados con menos estrellas que Koro-sensei y duplican sus estrellas."
+  "desc": "Cuando quieras: elige hasta 2 aliados con menos ★ que Koro-sensei y duplica sus estrellas."
  },
  "65645": {
   "effect": "nagisa-observer",
   "label": "Observador",
-  "desc": "Pasiva: cada vez que tu equipo activa una habilidad manual, Nagisa gana 1 estrella."
+  "desc": "Pasiva: cuando tu equipo activa una habilidad manual, Nagisa gana 1★."
  },
  "66171": {
   "effect": "ally-stars-bonus",
@@ -389,7 +389,7 @@
    "bonus": 5
   },
   "label": "Delantal",
-  "desc": "+5★ mientras Izumi Miyamura esté vivo en tu equipo."
+  "desc": "Pasiva: +5★ mientras Izumi Miyamura esté vivo en tu equipo."
  },
  "66173": {
   "effect": "ally-stars-bonus",
@@ -398,7 +398,7 @@
    "bonus": 5
   },
   "label": "Piercing oculto",
-  "desc": "+5★ mientras Kyouko Hori esté viva en tu equipo."
+  "desc": "Pasiva: +5★ mientras Kyouko Hori esté viva en tu equipo."
  },
  "71121": {
   "effect": "titan-curiosity",
@@ -407,7 +407,7 @@
    "bonus": 5
   },
   "label": "Curiosidad titánica",
-  "desc": "+5★ mientras alguna carta viva de la partida tenga más de 10★."
+  "desc": "Pasiva: +5★ mientras alguna carta viva de la partida tenga más de 10★."
  },
  "71933": {
   "effect": "karma-sting",
@@ -416,7 +416,7 @@
    "damage": 1
   },
   "label": "Ataque sorpresa",
-  "desc": "Cuando quieras: inflige 1 de daño a una carta enemiga con menos estrellas que Karma (no protegida ni inmune)."
+  "desc": "Cuando quieras: inflige 1 de daño a una carta enemiga con menos ★ que Karma (no protegida, con escudo, inmortal ni intocable)."
  },
  "72921": {
   "effect": "bakugou-dice",
@@ -427,18 +427,18 @@
   },
   "limit": "oncePerGame",
   "label": "Contraataque",
-  "desc": "Sale con escudo. Cuando quieras (solo 1 vez por partida): tira 1d6 y una carta enemiga que elijas pierde ese número de estrellas."
+  "desc": "Al comprarla: entra con escudo. Cuando quieras: tira 1d6 y una carta enemiga elegida pierde ese número de ★. 1 vez por partida."
  },
  "73883": {
   "effect": "irina-steal-max",
   "label": "Soborno",
-  "desc": "Al comprarla, roba 1 de maná máximo al rival y lo ganas tú."
+  "desc": "Al comprarla: roba 1 de maná máximo al rival y gánalo tú."
  },
  "73935": {
   "effect": "saitama-punch",
   "mana": 3,
   "label": "Golpe serio",
-  "desc": "Cuando quieras: eliminas solo a la carta más fuerte del rival."
+  "desc": "Cuando quieras: elimina a la carta más fuerte del rival (más ★, desempate por precio)."
  },
  "81929": {
   "effect": "crush-below",
@@ -447,30 +447,30 @@
    "starsLimit": 2
   },
   "label": "Tornado",
-  "desc": "Cuando quieras: elimina a todas las cartas enemigas de 2 estrellas o menos."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas de 2★ o menos (no protegidas, inmortales ni intocables; el escudo absorbe)."
  },
  "87275": {
   "effect": "steal-3-stars",
   "mana": 2,
   "label": "Hambre",
-  "desc": "Cuando quieras: la carta rival que elijas pierde 3 estrellas y Kaneki gana las que pierda."
+  "desc": "Cuando quieras: una carta rival elegida pierde 3★ y Kaneki gana las que pierda. 1 vez por ronda."
  },
  "88572": {
   "effect": "invoke-puck",
   "mana": 1,
   "label": "Puck",
-  "desc": "Cuando quieras (solo 1 vez por partida): invocas a Puck, que entra en tu equipo sin ocupar hueco."
+  "desc": "Cuando quieras: invoca a Puck en tu equipo sin ocupar hueco. 1 vez por partida."
  },
  "88573": {
   "effect": "immortal",
   "label": "Retorno por muerte",
-  "desc": "No puedes ser destruido por ninguna habilidad."
+  "desc": "Pasiva: no puedes ser destruido por ninguna habilidad."
  },
  "88575": {
   "effect": "rem-silence",
   "mana": 2,
   "label": "Corazón de sirvienta",
-  "desc": "Cuando quieras (solo 1 vez por partida): inutiliza la habilidad manual de una carta enemiga viva el resto de la partida."
+  "desc": "Cuando quieras: inutiliza para siempre la habilidad manual de una carta enemiga viva. 1 vez por partida."
  },
  "88892": {
   "effect": "bakugou-dice",
@@ -480,18 +480,18 @@
    "aoe": 1
   },
   "label": "Sudor explosivo",
-  "desc": "Cuando quieras: tira 1d2 y todas las cartas vivas del rival pierden ese número de estrellas."
+  "desc": "Cuando quieras: tira 1d2 y todas las cartas vivas del rival pierden ese número de ★."
  },
  "89028": {
   "effect": "izuku-coin",
   "label": "Plus Ultra",
-  "desc": "Al acabar tu turno, tira una moneda: si sale cara, gana 1 estrella."
+  "desc": "Al final de tu turno: lanza una moneda; cara = gana 1★."
  },
  "89198": {
   "effect": "dazai-sacrifice",
   "mana": 2,
   "label": "Indigno de ser humano",
-  "desc": "Cuando quieras (solo 1 vez por partida): te eliminas junto a una carta enemiga en hueco que elijas (ambos destruidos, ocupando hueco)."
+  "desc": "Cuando quieras: elimina a Dazai y a una carta enemiga en hueco que elijas (ambos ocupan hueco). 1 vez por partida."
  },
  "89220": {
   "effect": "todoroki-coin",
@@ -500,7 +500,7 @@
    "maxGain": 1
   },
   "label": "Hielo y fuego",
-  "desc": "Al comprarla, tira una moneda: cara ganas +2 estrellas; cruz ganas +1 de maná máximo."
+  "desc": "Al comprarla: lanza una moneda; cara = +2★, cruz = +1 de maná máximo."
  },
  "89277": {
   "effect": "garou-hunt",
@@ -509,13 +509,13 @@
    "starsLimit": 3
   },
   "label": "Evolución del monstruo",
-  "desc": "Cuando quieras: elimina a una carta enemiga de 3 estrellas o menos que elijas (no protegida ni inmune)."
+  "desc": "Cuando quieras: destruye una carta enemiga de 3★ o menos (no protegida, con escudo, inmortal ni intocable)."
  },
  "89334": {
   "effect": "unprotect",
   "mana": 1,
   "label": "Al descubierto",
-  "desc": "Cuando quieras: la carta protegida del rival que elijas pierde su protección."
+  "desc": "Cuando quieras: la carta del rival que elijas pierde su protección o su escudo."
  },
  "89361": {
   "effect": "explosion-both",
@@ -525,7 +525,7 @@
    "canHitUntargetable": true
   },
   "label": "¡Explosión!",
-  "desc": "Cuando quieras: borra una carta aleatoria (tuya o del rival)."
+  "desc": "Cuando quieras: borra una carta aleatoria (tuya o del rival). También puede elegir intocables. 1 vez por partida."
  },
  "89362": {
   "effect": "income-per-round-end",
@@ -533,7 +533,7 @@
    "euros": 2
   },
   "label": "Capricho de diosa",
-  "desc": "Cada vez que termina una puja, ganas 2 € mientras esté en tu equipo."
+  "desc": "Al final de ronda: ganas 2 € mientras esté en tu equipo."
  },
  "89363": {
   "effect": "protect-all-destroy-self",
@@ -542,7 +542,7 @@
    "shield": 1
   },
   "label": "Muro de escudo",
-  "desc": "Cuando quieras: protege todas tus cartas, pero Darkness se elimina."
+  "desc": "Al comprarla: entra con escudo. Cuando quieras: protege todas tus cartas, pero Darkness se elimina."
  },
  "89364": {
   "effect": "income-per-round-end",
@@ -550,7 +550,7 @@
    "euros": 2
   },
   "label": "Aventurero inútil",
-  "desc": "Cada vez que termina una puja, ganas 2 € mientras esté en tu equipo."
+  "desc": "Al final de ronda: ganas 2 € mientras esté en tu equipo."
  },
  "89616": {
   "effect": "move-up-to-3-stars",
@@ -562,34 +562,34 @@
   "effect": "psychic-destroy-weaker",
   "mana": 2,
   "label": "Desintegración psíquica",
-  "desc": "Cuando quieras: elige una carta enemiga viva con menos estrellas que Saiki y destrúyela (respeta protegidas, escudos, inmortales e intocables)."
+  "desc": "Cuando quieras: destruye una carta enemiga viva con menos ★ que Saiki (respeta protección, escudo, inmortalidad e intocable)."
  },
  "90169": {
   "effect": "untargetable",
   "label": "Intocable",
-  "desc": "Pasiva: ninguna habilidad puede señalarte: ni los borrados al azar te eligen."
+  "desc": "Pasiva: ninguna habilidad puede elegirte, ni los borrados al azar."
  },
  "120649": {
   "effect": "summon-miyuki",
   "label": "Orden real",
-  "desc": "Si la compras por 15 € o más, Miyuki Shirogane se une a tu equipo; si no, al equipo rival (si no está ya en la partida)."
+  "desc": "Al comprarla: si pagaste 15 € o más, Miyuki se une a tu equipo; si no, al rival (si no está ya en la partida)."
  },
  "121101": {
   "effect": "kaguya-five-stars",
   "label": "Presidenta",
-  "desc": "Vale 5★ si Kaguya está en juego al ganarla."
+  "desc": "Pasiva: vale al menos 5★ mientras Kaguya esté en juego."
  },
  "121102": {
   "effect": "social-pressure",
   "mana": 3,
   "limit": "oncePerGame",
   "label": "Presión social",
-  "desc": "Cuando quieras (solo 1 vez por partida): el rival pierde 1 hueco de fichar el resto de la partida."
+  "desc": "Cuando quieras: el rival pierde 1 hueco de fichar el resto de la partida. 1 vez por partida."
  },
  "121103": {
   "effect": "chika-point",
   "label": "Coro del amor",
-  "desc": "Cada vez que tu equipo gana una carta nueva, Chika gana +1 punto (mientras esté en el equipo)."
+  "desc": "Pasiva: cada vez que tu equipo gana una carta, Chika gana +1★."
  },
  "121889": {
   "effect": "yumeko-roll",
@@ -600,25 +600,25 @@
    "stars": 10
   },
   "label": "Ruleta",
-  "desc": "Cuando quieras: tira 1d13 y si sale 13, ganas 10 estrellas y un escudo."
+  "desc": "Cuando quieras: tira 1d13; si sale 13, gana 10★ y un escudo."
  },
  "123212": {
   "effect": "comeback-bonus",
   "label": "Plan maestro",
-  "desc": "Al final de la partida: si vas por detrás en estrellas, esta carta gana +3 estrellas."
+  "desc": "Al final de la partida: si vas por detrás en estrellas, gana +3★."
  },
  "123285": {
   "effect": "anti-magic",
   "mana": 1,
   "limit": "oncePerGame",
   "label": "Anti-magia",
-  "desc": "Cuando quieras (solo 1 vez por partida): las habilidades manuales del rival cuestan +1 maná el resto de la partida."
+  "desc": "Cuando quieras: las habilidades manuales del rival cuestan +1 maná el resto de la partida. 1 vez por partida."
  },
  "123962": {
   "effect": "crush-below",
   "mana": 5,
   "label": "Depredador",
-  "desc": "Cuando quieras: elimina a todas las cartas enemigas con menos estrellas que Rimuru."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Rimuru (no protegidas, inmortales ni intocables; el escudo absorbe)."
  },
  "124142": {
   "effect": "senku-mana-round",
@@ -627,7 +627,7 @@
    "cost": 2
   },
   "label": "Mente científica",
-  "desc": "Al final de cada puja, si está viva en tu equipo: +1 maná (actual y máximo) pero gastas 2 € (si no tienes suficiente saldo, no genera)."
+  "desc": "Al final de ronda: si está viva en tu equipo, gana 1 de maná máximo y actual pagando 2 € (no genera sin saldo)."
  },
  "124381": {
   "effect": "zerotwo-coin-kill",
@@ -636,7 +636,7 @@
    "stars": 1
   },
   "label": "¿A quién mato hoy?",
-  "desc": "Al entrar en juego tira 1d2: si sale 2 (cara), elimina a una carta viva al azar que no seas tú. Si Hiro está vivo en tu equipo, ganas 1 estrella."
+  "desc": "Al comprarla o invocarla: tira 1d2; si sale cara, elimina una carta viva al azar que no seas tú y, si Hiro está vivo en tu equipo, gana 1★."
  },
  "124382": {
   "effect": "ichigo-mana-drain",
@@ -644,12 +644,12 @@
    "amount": 1
   },
   "label": "Interferencia",
-  "desc": "Al comprarla, consume 1 de maná al rival (1 vez por partida)."
+  "desc": "Al comprarla: el rival pierde 1 de maná. 1 vez por partida."
  },
  "125886": {
   "effect": "mana-regen-turn",
   "label": "Tesorería",
-  "desc": "Pasiva: al terminar la puja, recuperas 1 de maná (hasta tu máximo)."
+  "desc": "Al final de ronda: recuperas 1 de maná (hasta tu máximo)."
  },
  "126071": {
   "effect": "revive-own-destroyed",
@@ -660,56 +660,56 @@
  "126372": {
   "effect": "quint-to-invoked",
   "label": "Clase particular",
-  "desc": "Al comprarla, pasa a tus invocaciones (no ocupa hueco) y vale 2★ base. Si un jugador tiene vivas a las cinco quintillizas, gana la partida."
+  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida."
  },
  "126373": {
   "effect": "quint-to-invoked",
   "label": "Clase particular",
-  "desc": "Al comprarla, pasa a tus invocaciones (no ocupa hueco) y vale 2★ base. Si un jugador tiene vivas a las cinco quintillizas, gana la partida."
+  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida."
  },
  "126374": {
   "effect": "quint-to-invoked",
   "label": "Clase particular",
-  "desc": "Al comprarla, pasa a tus invocaciones (no ocupa hueco) y vale 2★ base. Si un jugador tiene vivas a las cinco quintillizas, gana la partida."
+  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida."
  },
  "126375": {
   "effect": "quint-to-invoked",
   "label": "Clase particular",
-  "desc": "Al comprarla, pasa a tus invocaciones (no ocupa hueco) y vale 2★ base. Si un jugador tiene vivas a las cinco quintillizas, gana la partida."
+  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida."
  },
  "126635": {
   "effect": "invoke-random-1star",
   "label": "Ritual de las sombras",
-  "desc": "Al comprarla: invocas para tu equipo un personaje aleatorio de 1★ base que no esté ya en la partida."
+  "desc": "Al comprarla: invoca a un personaje aleatorio de 1★ base que no esté ya en la partida."
  },
  "126824": {
   "effect": "team-plus-one",
   "label": "Elixir",
-  "desc": "Al comprar a Maomao, todas tus cartas ganan 1 estrella permanente."
+  "desc": "Al comprarla: todas tus cartas ganan 1★ permanente."
  },
  "127212": {
   "effect": "invoke-sukuna",
   "mana": 2,
   "label": "Sukuna, ven",
-  "desc": "Cuando quieras (solo 1 vez por partida): invocas a Sukuna, que entra en tu equipo sin ocupar hueco."
+  "desc": "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye las demás invocaciones. 1 vez por partida."
  },
  "127222": {
   "effect": "expand-team-slot",
   "mana": 2,
   "limit": "oncePerGame",
   "label": "Bunny Girl",
-  "desc": "Cuando quieras (solo 1 vez por partida): tu equipo gana 1 hueco más y Mai se pone su traje de coneja.",
+  "desc": "Cuando quieras: tu equipo gana 1 hueco más y Mai se pone su traje de coneja. 1 vez por partida.",
   "altImage": "https://cdn.myanimelist.net/images/characters/15/442481.jpg"
  },
  "127518": {
   "effect": "demon-blood",
   "label": "Sangre de demonio",
-  "desc": "Si una carta muere en la partida y Nezuko está viva en tu equipo: Nezuko gana +6★ y un aliado vivo al azar gana escudo."
+  "desc": "Pasiva: si una carta muere, Nezuko gana +6★ y un aliado vivo al azar gana escudo."
  },
  "127691": {
   "effect": "infinite-next",
   "label": "Infinito",
-  "desc": "La próxima ronda pujas sin límite y, si ganas, no pagas nada (0 € ∞)."
+  "desc": "Al comprarla: la próxima ronda pujas sin límite de dinero y, si ganas, la carta sale gratis (0 € ∞)."
  },
  "128106": {
   "effect": "rent-per-round",
@@ -717,22 +717,22 @@
    "amount": 1
   },
   "label": "Alquiler",
-  "desc": "Al final de cada puja, si está viva en tu equipo, roba 1 € del saldo del rival."
+  "desc": "Al final de ronda: si está viva en tu equipo, roba 1 € al rival."
  },
  "129130": {
   "effect": "star-drain-all-enemies",
   "label": "Poder del jabalí",
-  "desc": "Al comprarla: todas las cartas enemigas vivas pierden 1★ (incluidas las invocadas; el escudo absorbe el golpe y las protegidas no se tocan)."
+  "desc": "Al comprarla: todas las cartas enemigas vivas pierden 1★, incluidas las invocadas; el escudo absorbe el golpe y las protegidas no se tocan."
  },
  "129131": {
   "effect": "zenitsu-bonus",
   "label": "Trueno",
-  "desc": "Vale +5 estrellas si el rival tiene una carta más cara que la que pagaste por Zenitsu."
+  "desc": "Pasiva: +5★ si el rival tiene una carta más cara que la que pagaste por Zenitsu. 1 vez por partida."
  },
  "130102": {
   "effect": "invoke-pochita",
   "label": "Pochita",
-  "desc": "Al comprarlo, Pochita se une a tu equipo si aún no está en la partida."
+  "desc": "Al comprarla: invoca a Pochita si no está ya en la partida."
  },
  "133676": {
   "effect": "steal-mana",
@@ -742,7 +742,7 @@
    "amount": 2
   },
   "label": "Cosplay Enjoyer",
-  "desc": "Cuando quieras (solo 1 vez por partida): roba 2 de maná al rival."
+  "desc": "Cuando quieras: roba 2 de maná al rival. 1 vez por partida."
  },
  "133700": {
   "effect": "nobara-sting",
@@ -751,45 +751,45 @@
    "damage": 2
   },
   "label": "Clavo de paja",
-  "desc": "Cuando quieras (solo 1 vez por partida): inflige 2 de daño a una invocación rival."
+  "desc": "Cuando quieras: inflige 2 de daño a una invocación rival. 1 vez por partida."
  },
  "133704": {
   "effect": "discard-refund",
   "label": "Trabajo duro",
-  "desc": "En tu turno o durante una puja: se elimina Nanami y te devuelven lo que pagaste por él."
+  "desc": "Durante una puja o en tu turno: Nanami se descarta y te devuelven lo que pagaste por él."
  },
  "134167": {
   "effect": "crush-below",
   "mana": 4,
   "label": "Restricción celestial",
-  "desc": "Cuando quieras: elimina a todas las cartas enemigas con menos estrellas que Maki."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Maki (no protegidas, inmortales ni intocables; el escudo absorbe)."
  },
  "136837": {
   "effect": "leftover-to-points",
   "label": "Avaricia",
-  "desc": "Al final de la partida: ganas +1 punto por cada euro que te sobre (no cuenta durante la partida)."
+  "desc": "Al final de la partida: +1 punto por cada euro que te sobre."
  },
  "136844": {
   "effect": "max-mana-up",
   "label": "Voz",
-  "desc": "Al comprar a Mafuyu, tu maná máximo aumenta en 1 y ganas 1 de maná actual para toda la partida."
+  "desc": "Al comprarla: +1 de maná máximo y +1 de maná actual para el resto de la partida."
  },
  "137079": {
   "effect": "geass-transfer",
   "mana": 1,
   "label": "Pacto de sangre",
-  "desc": "Cuando quieras: una carta de tu equipo gana 1 estrella y una del rival pierde 1."
+  "desc": "Cuando quieras: una carta de tu equipo gana 1★ y una del rival pierde 1★."
  },
  "137080": {
   "effect": "steal-one-star-men",
   "label": "Control",
-  "desc": "Roba todas las cartas de 1★ y 2★ del rival: van a tus huecos amarillos, sin ocupar hueco normal ni pagarlas tú."
+  "desc": "Cuando quieras: roba las cartas del rival de 2★ o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú. 1 vez por partida."
  },
  "137081": {
   "effect": "demon-hunt",
   "mana": 0,
   "label": "Caza de demonios",
-  "desc": "Cuando quieras: elige una carta enemiga; Aki pierde 1★ y el objetivo recibe 3★ de daño (si llega a 0★ se destruye)."
+  "desc": "Cuando quieras: elige una carta enemiga (no protegida, con escudo, inmortal ni intocable); Aki pierde 1★ y el objetivo recibe 3★ de daño (se destruye a 0★)."
  },
  "138100": {
   "effect": "no-death-aura",
@@ -800,7 +800,7 @@
   "effect": "pay5-delete-any",
   "mana": 2,
   "label": "Espinas",
-  "desc": "Cuando quieras: pagas 5 € y eliminas una carta no protegida del rival que elijas."
+  "desc": "Cuando quieras: paga 5 € y elimina una carta no protegida del rival."
  },
  "145341": {
   "effect": "mikey-vengeance",
@@ -809,7 +809,7 @@
    "maxBonus": 99
   },
   "label": "Venganza",
-  "desc": "Vale +1 estrella por cada carta destruida en la partida."
+  "desc": "Pasiva: +1★ por cada carta destruida en la partida."
  },
  "148740": {
   "effect": "coin-steal-money",
@@ -819,24 +819,24 @@
    "loseAmount": 2
   },
   "label": "Bomba",
-  "desc": "Cuando quieras: lanzas una moneda; cara = ganas 5 €, cruz = pierdes 2 € (hasta lo que tengas)."
+  "desc": "Cuando quieras: lanza una moneda; cara = ganas 5 €, cruz = pierdes 2 € (hasta lo que tengas)."
  },
  "170266": {
   "effect": "pochita-bite",
   "mana": 0,
   "label": "Mordisco",
-  "desc": "Cuando quieras (1 vez por partida): muerdes a una carta rival elegida y pierde 1 estrella."
+  "desc": "Cuando quieras: una carta rival elegida pierde 1★ (ignora protección). 1 vez por partida."
  },
  "172759": {
   "effect": "ai-per-incorporation",
   "label": "Las mentiras son amor",
-  "desc": "Vale +1 punto por cada carta que entre en tu equipo además de ella."
+  "desc": "Pasiva: +1★ por cada carta que entre en tu equipo además de ella."
  },
  "176754": {
   "effect": "extend-slots",
   "mana": 0,
   "label": "Mil años",
-  "desc": "Cuando quieras: la subasta gana 1 hueco para cada jugador."
+  "desc": "Cuando quieras: la subasta gana 1 hueco para cada jugador. 1 vez por partida."
  },
  "184313": {
   "effect": "bakugou-dice",
@@ -846,7 +846,7 @@
    "shield": 1
   },
   "label": "Hachazo",
-  "desc": "Cuando quieras: tira 1d6 y una carta enemiga que elijas pierde ese número de estrellas. Sale con escudo."
+  "desc": "Al comprarla: entra con escudo. Cuando quieras: tira 1d6 y una carta enemiga elegida pierde ese número de ★."
  },
  "257562": {
   "effect": "max-mana-up",
@@ -856,7 +856,7 @@
    "current": 1,
    "euros": 1
   },
-  "desc": "Al comprarla, tu maná máximo aumenta en 1 y también ganas 1 de maná actual para toda la partida, y además ganas 1 €."
+  "desc": "Al comprarla: +1 de maná máximo, +1 de maná actual y +1 €."
  },
  "mal-10138": {
   "effect": "dice-stars",
@@ -864,7 +864,7 @@
    "sides": 6
   },
   "label": "Instinto de batalla",
-  "desc": "Al comprarla o invocarla: tira 1d6 y gana ese número de estrellas. Si sale un 6, consigue un escudo."
+  "desc": "Al comprarla o invocarla: tira 1d6 y gana ese número de estrellas; si sale 6, consigue un escudo."
  },
  "mal-22253": {
   "effect": "precision-shot",
@@ -872,49 +872,49 @@
    "bonusPer": 3
   },
   "label": "Tiro de precisión",
-  "desc": "+3★ por cada personaje vivo de Kuroko's Basketball en la partida (ambos equipos, incluida ella)."
+  "desc": "Pasiva: +3★ por cada personaje vivo de Kuroko's Basketball en la partida (ambos equipos, incluida ella)."
  },
  "mal-3331": {
   "effect": "negate-rival-ability",
   "label": "Oscuridad",
-  "desc": "Anula la siguiente habilidad que gane el rival."
+  "desc": "Al comprarla: anula la siguiente habilidad que gane el rival."
  },
  "mal-2455": {
   "effect": "transform-own",
   "mana": 2,
   "label": "Cuerpo robado",
-  "desc": "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio (1★ o más) que no está en la partida."
+  "desc": "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de 1★ o más que no esté en la partida."
  },
  "mal-144582": {
   "effect": "invoke-random",
   "label": "Fiesta",
-  "desc": "Invoca un personaje aleatorio para tu equipo, gratis."
+  "desc": "Al comprarla: invoca gratis a un personaje aleatorio para tu equipo."
  },
  "mal-144581": {
   "effect": "invoke-random",
   "label": "Trago de bienvenida",
-  "desc": "Invoca un personaje aleatorio para tu equipo, gratis."
+  "desc": "Al comprarla: invoca gratis a un personaje aleatorio para tu equipo."
  },
  "mal-29": {
   "effect": "double-money",
   "label": "Cazador de recompensas",
-  "desc": "Duplica el dinero que te queda tras esta compra."
+  "desc": "Al comprarla: duplica el dinero que te queda tras la compra."
  },
  "mal-14489": {
   "effect": "netero-sacrifice",
   "mana": 2,
   "label": "Corazón del cazador",
-  "desc": "Cuando quieras (solo 1 vez por partida): te eliminas a ti y a una carta enemiga con más estrellas que tú (ambos destruidos, ocupando hueco)."
+  "desc": "Cuando quieras: elimina a Netero y a una carta enemiga con más ★ que él (ambos ocupan hueco). 1 vez por partida."
  },
  "mal-155678": {
   "effect": "invoke-zerotwo",
   "label": "¡Zero Two!",
-  "desc": "Al comprarla, invoca gratis a Zero Two (1 vez por partida)."
+  "desc": "Al comprarla: invoca gratis a Zero Two si no está ya en la partida. 1 vez por partida."
  },
  "mal-161470": {
   "effect": "quint-to-invoked",
   "label": "Clase particular",
-  "desc": "Al comprarla, pasa a tus invocaciones (no ocupa hueco) y vale 2★ base. Si un jugador tiene vivas a las cinco quintillizas, gana la partida."
+  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida."
  },
  "mal-159332": {
   "effect": "invoke-quints",
@@ -922,12 +922,12 @@
    "count": 2
   },
   "label": "El tutor",
-  "desc": "Al comprarlo, invoca a 2 quintillizas al azar que aún no estén en juego."
+  "desc": "Al comprarla: invoca a 2 quintillizas al azar que no estén ya en juego."
  },
  "mal-1375": {
   "effect": "exodia-pair",
   "label": "Exodia",
-  "desc": "Si tienes dos aliados que comparten el mismo anime entre sí, ganas 10 estrellas (una sola vez)."
+  "desc": "Al final de ronda: si dos aliados comparten anime, ganas 10★. 1 vez por partida."
  },
  "mal-18769": {
   "effect": "kuroko-discount",
@@ -936,13 +936,13 @@
    "amount": 1
   },
   "label": "Pase fantasma",
-  "desc": "Cuando quieras (solo 1 vez por partida): una habilidad aliada que cueste 2 o más de maná pasa a costar 1 menos el resto de la partida."
+  "desc": "Cuando quieras: una habilidad aliada de 2 o más maná cuesta 1 menos el resto de la partida. 1 vez por partida."
  },
  "mal-12300": {
   "effect": "discard-delete-rival",
   "mana": 2,
   "label": "Por el rey",
-  "desc": "Cuando quieras: te descartas para eliminar una carta de 4★ o menos del equipo rival."
+  "desc": "Cuando quieras: descarta a Neferpitou y elimina una carta del rival de 4★ base o menos."
  },
  "mal-52425": {
   "effect": "alluka-trade-revive",
@@ -953,103 +953,103 @@
  "mal-14313": {
   "effect": "summon-next-meruem",
   "label": "Te aguardo",
-  "desc": "Al comprarla, la siguiente carta del mazo será Meruem."
+  "desc": "Al comprarla: la siguiente carta del mazo será Meruem."
  },
  "mal-7": {
   "effect": "protect-random-ally",
   "label": "Escudo celestial",
-  "desc": "Al comprarla, protege a un aliado al azar."
+  "desc": "Al comprarla: protege a un aliado al azar."
  },
  "mal-4875": {
   "effect": "equalize-ally-points",
   "mana": 2,
   "label": "Copia exacta",
-  "desc": "Cuando quieras: elige un aliado; copia sus estrellas (las tuyas pasan a ser las suyas)."
+  "desc": "Cuando quieras: elige un aliado y copia sus estrellas."
  },
  "mal-94239": {
   "effect": "dice-points",
   "label": "King Engine",
-  "desc": "Al comprarla, King Engine late: tira 1d6 y esta carta gana ese número de estrellas extra."
+  "desc": "Al comprarla: tira 1d6 y gana ese número de estrellas extra."
  },
  "mal-906": {
   "effect": "renji-roar",
   "mana": 1,
   "label": "Ruge Zabimaru!",
-  "desc": "Cuando quieras: Renji gana 1 estrella y una carta rival elegida por ti pierde 1 estrella."
+  "desc": "Cuando quieras: Renji gana 1★ y una carta rival elegida pierde 1★."
  },
  "mal-245": {
   "effect": "silence-rival",
   "mana": 2,
   "label": "Silencio helado",
-  "desc": "Cuando quieras: el rival no puede usar habilidades de maná hasta que acabe su próximo turno."
+  "desc": "Cuando quieras: el rival no puede usar habilidades de maná hasta acabar su próximo turno."
  },
  "mal-2473": {
   "effect": "invoke-pikachu",
   "mana": 0,
   "label": "¡Pikachu, yo te elijo!",
-  "desc": "Cuando quieras, una sola vez por partida: invoca a Pikachu (no ocupa hueco)."
+  "desc": "Cuando quieras: invoca a Pikachu (no ocupa hueco). 1 vez por partida."
  },
  "mal-3891": {
   "effect": "max-mana-up",
   "label": "Batería",
-  "desc": "Al comprar o invocar a Pikachu, tu maná máximo aumenta en 1 y ganas 1 de maná actual para toda la partida."
+  "desc": "Al comprarla o invocarla: +1 de maná máximo y +1 de maná actual."
  },
  "mal-16412": {
   "effect": "protect-choice",
   "mana": 1,
   "label": "Mano celestial",
-  "desc": "Cuando quieras: proteges a una carta de tu equipo."
+  "desc": "Cuando quieras: protege una carta de tu equipo."
  },
  "mal-118741": {
   "effect": "crush-below",
   "mana": 5,
   "label": "Juicio de Reid",
-  "desc": "Cuando quieras: elimina a todas las cartas enemigas con menos estrellas que Reinhard."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Reinhard (no protegidas, inmortales ni intocables; el escudo absorbe)."
  },
  "mal-115175": {
   "effect": "crush-below",
   "mana": 5,
   "label": "Maldición eterna",
-  "desc": "Cuando quieras: elimina a todas las cartas enemigas con menos estrellas que Orsted."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Orsted (no protegidas, inmortales ni intocables; el escudo absorbe)."
  },
  "mal-151156": {
   "effect": "crush-below",
   "mana": 5,
   "label": "Tormenta de sangre",
-  "desc": "Cuando quieras: elimina a todas las cartas enemigas con menos estrellas que Muzan."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Muzan (no protegidas, inmortales ni intocables; el escudo absorbe)."
  },
  "mal-76348": {
   "effect": "beerus-hakai",
   "mana": 2,
   "label": "Hakai",
-  "desc": "Cuando quieras (solo 1 vez por partida): elimina a la carta enemiga que elijas, tenga las estrellas que tenga (ignora la protección, pero no un escudo ni una carta inmune)."
+  "desc": "Cuando quieras: elimina una carta enemiga tenga las ★ que tenga (ignora protección, pero no escudo, inmortalidad ni intocable). 1 vez por partida."
  },
  "mal-137541": {
   "effect": "mana-regen-turn",
   "label": "Puck",
-  "desc": "Al terminar la puja, recuperas 1 de maná."
+  "desc": "Al final de ronda: recuperas 1 de maná (hasta tu máximo)."
  },
  "mal-175198": {
   "effect": "sukuna-aura",
   "label": "Sukuna",
-  "desc": "Al comprarla, destruye todas las demás invocaciones de ambos equipos."
+  "desc": "Al comprarla: destruye todas las demás invocaciones de ambos equipos."
  },
  "mal-174185": {
   "effect": "point-per-round-end",
   "label": "Monarca",
-  "desc": "Al acabar cada puja ganas 1 punto para esta carta mientras esté en tu equipo. Si llega a 5★, consigue un escudo (una sola vez)."
+  "desc": "Al final de ronda: gana 1★ mientras esté en tu equipo; al llegar a 5★ consigue un escudo (1 vez)."
  },
  "mal-123868": {
   "effect": "pay5-invoke-ally",
   "mana": 2,
   "label": "Tienda de magia",
-  "desc": "Cuando quieras: pagas 5 € e invocas un aliado aleatorio de 2★ o menos."
+  "desc": "Cuando quieras: paga 5 € e invoca un aliado aleatorio de 2★ o menos."
  },
  "mal-725": {
   "effect": "split-money",
   "mana": 3,
   "label": "Tesoro dividido",
-  "desc": "Cuando quieras: reparte el dinero que queda entre ambos equipos por igual."
+  "desc": "Cuando quieras: reparte el dinero restante entre ambos equipos por igual (tú te quedas el medio de arriba si es impar)."
  },
  "mal-226939": {
   "effect": "refund-on-win",
@@ -1057,18 +1057,18 @@
    "percent": 50
   },
   "label": "De oferta",
-  "desc": "Al comprarla, la siguiente carta que compres te devuelve el 50 %."
+  "desc": "Al comprarla: la siguiente carta que compres te devuelve el 50 % de su precio."
  },
  "mal-164476": {
   "effect": "panda-to-invoked",
   "label": "Modo panda",
-  "desc": "Al comprarla, pasa a tus invocaciones (no ocupa hueco)."
+  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco)."
  },
  "mal-678": {
   "effect": "manual-dice-money",
   "mana": 1,
   "label": "¡Dinero!",
-  "desc": "Cuando quieras: tiras un 1d6 y ganas ese dinero."
+  "desc": "Cuando quieras: tira 1d6 y gana ese dinero en €."
  },
  "mal-8064": {
   "effect": "galaxy-impact",
@@ -1077,18 +1077,18 @@
    "damage": 3
   },
   "label": "Galaxy Impact",
-  "desc": "Cuando quieras (solo 1 vez por partida): todas las cartas vivas del rival pierden 3 estrellas (respeta protegidas y escudos)."
+  "desc": "Cuando quieras: todas las cartas vivas del rival pierden 3★ (respeta protección, escudo e inmortalidad). 1 vez por partida."
  },
  "mal-9323": {
   "effect": "marco-heal",
   "mana": 3,
   "label": "Llamarada curativa",
-  "desc": "Marco nunca pierde estrellas (pero sí puede ser eliminado). Cuando quieras: una carta de tu equipo vuelve a sus estrellas base."
+  "desc": "Pasiva: Marco nunca pierde estrellas (pero puede ser eliminado). Cuando quieras: una carta de tu equipo vuelve a sus ★ base."
  },
  "mal-138312": {
   "effect": "invoke-same-anime",
   "label": "Sintonía",
-  "desc": "Al comprarlo: invocas a un personaje al azar del mismo anime que aún no esté en la partida."
+  "desc": "Al comprarla: invoca a un personaje al azar del mismo anime que no esté en la partida."
  },
  "mal-138197": {
   "effect": "ally-random-buff",
@@ -1096,7 +1096,7 @@
    "stars": 2
   },
   "label": "Acorde",
-  "desc": "Al comprarlo o invocarlo: una carta aliada al azar (puede ser él) gana +2 estrellas."
+  "desc": "Al comprarla o invocarla: una carta aliada al azar (puede ser la misma) gana +2★."
  },
  "mal-137915": {
   "effect": "dice-money",
@@ -1104,18 +1104,18 @@
    "sides": 6
   },
   "label": "Batería",
-  "desc": "Al comprarlo o invocarlo: tira un 1d6 y ganas ese dinero."
+  "desc": "Al comprarla o invocarla: tira 1d6 y gana ese dinero en €."
  },
  "mal-73881": {
   "effect": "karasuma-drill",
   "mana": 3,
   "label": "Entrenamiento intensivo",
-  "desc": "Cuando quieras: todas tus cartas vivas ganan 1 estrella."
+  "desc": "Cuando quieras: todas tus cartas vivas (hueco e invocadas) ganan 1★."
  },
  "mal-1353": {
   "effect": "inuyasha-reflect",
   "label": "Onda explosiva",
-  "desc": "Pasiva: cada vez que una habilidad le quite estrellas sin destruirle, devuelve el doble de ese daño al emisor."
+  "desc": "Pasiva: cuando una habilidad te quite ★ sin destruirte, devuelve el doble de ese daño al emisor."
  },
  "mal-191215": {
   "effect": "odokawa-discard",
@@ -1124,12 +1124,12 @@
    "euros": 10
   },
   "label": "Último viaje",
-  "desc": "Cuando quieras (solo 1 vez por partida): pagas 10 €, esta carta y otra aliada que elijas van a tus invocaciones y se eliminan allí (no ocupan hueco)."
+  "desc": "Cuando quieras: paga 10 €; Odokawa y otra aliada elegida van a tus invocaciones y se eliminan allí. 1 vez por partida."
  },
  "mal-141729": {
   "effect": "immortal",
   "label": "Dios inmortal",
-  "desc": "No puede ser destruida: ninguna habilidad puede borrarla ni elegirla como objetivo."
+  "desc": "Pasiva: no puede ser destruida ni elegida como objetivo por habilidades."
  },
  "mal-36976": {
   "effect": "absolute-defense",
@@ -1147,12 +1147,12 @@
    "spread": 5
   },
   "label": "Emperor Eye",
-  "desc": "Al comprarla, reparte 5★ entre tu equipo: +1★ a cada aliado vivo en orden de hueco hasta agotar 5."
+  "desc": "Al comprarla: reparte 5★ entre tus aliados vivos, +1 a cada uno en orden de hueco hasta agotar."
  },
  "mal-21332": {
   "effect": "perfect-copy",
   "limit": "oncePerGame",
   "label": "Perfect Copy",
-  "desc": "Al comprarla (1 vez por partida): copias la próxima habilidad manual del rival y la lanzas pagando su mismo maná efectivo."
+  "desc": "Al comprarla: copia la próxima habilidad manual del rival y lánzala pagando su mismo maná efectivo. 1 vez por partida."
  }
 }
