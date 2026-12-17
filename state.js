@@ -51,10 +51,15 @@
       })),
       bids: Array.from({ length: count }, () => [initialBid, initialBid]),
       startingMoney,
+      moneyBonus: [0, 0],
+      mana: [3, 3],
+      teamBonusSlots: [0, 0],
       mode,
       clipMode,
       startOrder,
-      maxItems: Math.max(1, Math.floor(count / 2)),
+      maxItems: Number.isInteger(options.maxItems) && options.maxItems >= 1
+        ? options.maxItems
+        : Math.max(1, Math.floor(count / 2)),
       index: 0,
     };
   }
@@ -65,7 +70,10 @@
 
   function spendFor(game, playerId, results) {
     return results.reduce((total, result) => {
-      if (result && result.winner === playerId) return total + Number(result.price || 0);
+      // Cards changed team keep charging their original buyer (paidBy),
+      // unless an effect says otherwise.
+      const payer = result ? (result.paidBy ?? result.winner) : null;
+      if (result && payer === playerId) return total + Number(result.price || 0);
       return total;
     }, 0);
   }
@@ -75,7 +83,16 @@
   }
 
   function saldoBefore(game, playerId, index) {
-    return (game.startingMoney ?? STARTING_MONEY) - spentBefore(game, playerId, index);
+    const bonus = Array.isArray(game.moneyBonus) ? Number(game.moneyBonus[playerId] || 0) : 0;
+    return (game.startingMoney ?? STARTING_MONEY) + bonus - spentBefore(game, playerId, index);
+  }
+
+  // Makima-stolen / moved cards live in the unlimited yellow slots:
+  // they do not expand (or consume) the normal team cap.
+  function maxItemsFor(game, playerId) {
+    const base = game.maxItems ?? MAX_ITEMS;
+    const teamBonus = Array.isArray(game.teamBonusSlots) ? Number(game.teamBonusSlots[playerId] || 0) : 0;
+    return base + teamBonus;
   }
 
   function itemsBefore(game, playerId, index) {
@@ -84,9 +101,21 @@
       .filter((result) => result && result.winner === playerId).length;
   }
 
+  // Destroyed cards are crossed out and worth 0 points, but they still
+  // occupy a team slot for their owner — except slotFreed ones (Odokawa:
+  // eliminated in the invoked strip, freeing the slot). Gifted/moved cards
+  // also occupy a slot for their new owner; only Makima-stolen (and invoked,
+  // which never hit results) sit in the unlimited yellow slots.
+  function slotItemsBefore(game, playerId, index) {
+    return game.results
+      .slice(0, index)
+      .filter((result) => result && !result.slotFreed && (((result.winner === playerId && !result.stolenMakima)
+        || (result.destroyed && result.destroyedOwner === playerId)))).length;
+  }
+
   function canPlayerWin(game, playerId, index) {
     if (!validIndex(game, index) || (playerId !== 0 && playerId !== 1)) return false;
-    return itemsBefore(game, playerId, index) < (game.maxItems ?? MAX_ITEMS)
+    return slotItemsBefore(game, playerId, index) < maxItemsFor(game, playerId)
       && saldoBefore(game, playerId, index) >= 1;
   }
 
@@ -118,18 +147,18 @@
     return null;
   }
 
-  function clampBid(game, playerId, index, value, min = 1) {
+  function clampBid(game, playerId, index, value, min = 1, unlimited = false) {
     const saldo = saldoBefore(game, playerId, index);
     const floor = Math.max(0, Number.isInteger(min) ? min : 1);
-    const max = Math.max(floor, saldo);
+    const max = unlimited ? Number.POSITIVE_INFINITY : Math.max(floor, saldo);
     const parsed = Number(value);
     if (!Number.isFinite(parsed)) return floor;
     return Math.max(floor, Math.min(Math.floor(parsed), max));
   }
 
-  function setBid(game, playerId, index, value, min = 1) {
+  function setBid(game, playerId, index, value, min = 1, unlimited = false) {
     if (!validIndex(game, index) || (playerId !== 0 && playerId !== 1)) return null;
-    const bid = clampBid(game, playerId, index, value, min);
+    const bid = clampBid(game, playerId, index, value, min, unlimited);
     game.bids[index][playerId] = bid;
     return bid;
   }
@@ -152,14 +181,22 @@
     );
   }
 
-  function recordWinner(game, playerId, index) {
+  function recordWinner(game, playerId, index, options = {}) {
     if (!canPlayerWin(game, playerId, index)) return false;
-    const price = Number(game.bids[index][playerId]);
-    if (!Number.isFinite(price) || price < 1) return false;
-    if (price > saldoBefore(game, playerId, index)) return false;
+    const bid = Number(game.bids[index][playerId]);
+    if (!Number.isFinite(bid) || bid < 1) return false;
+    // Free win (infinite-money ability): any bid stands, nothing is paid.
+    const free = Boolean(options && options.free);
+    if (!free && bid > saldoBefore(game, playerId, index)) return false;
 
     const previous = game.results[index];
-    const next = { winner: playerId, price, unsold: false };
+    const next = free
+      ? { winner: playerId, price: 0, unsold: false, bid }
+      : { winner: playerId, price: bid, unsold: false };
+    if (previous && previous.kenpachiCoinFor === "909") {
+      next.kenpachiCoinFor = "909";
+      next.kenpachiCoinHeads = Boolean(previous.kenpachiCoinHeads);
+    }
     if (!sameResult(previous, next)) resetLater(game, index);
     game.results[index] = next;
     return true;
@@ -185,6 +222,10 @@
   function blindOutcome(game, index, bids) {
     if (!validIndex(game, index)) return null;
     const eligible = eligiblePlayers(game, index);
+    const previous = game.results[index];
+    const coin = previous && previous.kenpachiCoinFor === "909"
+      ? { kenpachiCoinFor: "909", kenpachiCoinHeads: Boolean(previous.kenpachiCoinHeads) }
+      : null;
     const normalized = [0, 0];
     for (const playerId of eligible) {
       const value = Number(bids && bids[playerId]);
@@ -203,7 +244,7 @@
       if (price < 1) {
         return { winner: null, price: null, unsold: true, tie: false, bids: normalized };
       }
-      return { winner: playerId, price, unsold: false, tie: false, bids: normalized };
+      return { winner: playerId, price, unsold: false, tie: false, bids: normalized, ...(coin || {}) };
     }
     if (normalized[0] === normalized[1]) {
       return {
@@ -221,6 +262,7 @@
       unsold: false,
       tie: false,
       bids: normalized,
+      ...(coin || {}),
     };
   }
 
@@ -232,8 +274,23 @@
     return game.results.every(isResolved);
   }
 
+  // Deck exhausted: already past the last card, or sitting on the last
+  // card with that round resolved (there is no next card to reveal).
+  function deckExhausted(game) {
+    if (!game || !Array.isArray(game.openings) || !game.openings.length) return false;
+    return game.index >= game.openings.length
+      || (game.index === game.openings.length - 1 && isResolved(game.results[game.index]));
+  }
+
+  // Endless auction: over when finished (nobody can buy next) or deck exhausted.
+  function auctionOver(game) {
+    if (!game) return false;
+    return Boolean(game.finished) || isComplete(game) || deckExhausted(game);
+  }
+
   function finalSaldo(game, playerId) {
-    return (game.startingMoney ?? STARTING_MONEY) - spendFor(game, playerId, game.results);
+    const bonus = Array.isArray(game.moneyBonus) ? Number(game.moneyBonus[playerId] || 0) : 0;
+    return (game.startingMoney ?? STARTING_MONEY) + bonus - spendFor(game, playerId, game.results);
   }
 
   function itemsFor(game, playerId) {
@@ -250,6 +307,33 @@
     }));
   }
 
+  function sameIdSet(left, right) {
+    if (!Array.isArray(left) || !Array.isArray(right)) return false;
+    const rightSet = new Set(right.map(String));
+    return left.length === rightSet.size
+      && left.every((id) => rightSet.has(String(id)));
+  }
+
+  // A fixed pool is active when the included ids are exactly that pool.
+  // Derived from the persisted exclusions, so it survives reloads.
+  function fixedPoolActive(catalogIds, excludedIds, pinkyIds, fullPoolIds) {
+    if (!Array.isArray(catalogIds)) return false;
+    const excluded = new Set((Array.isArray(excludedIds) ? excludedIds : []).map(String));
+    const included = catalogIds.filter((id) => !excluded.has(String(id)));
+    return (Array.isArray(pinkyIds) && pinkyIds.length > 0 && sameIdSet(included, pinkyIds))
+      || (Array.isArray(fullPoolIds) && fullPoolIds.length > 0 && sameIdSet(included, fullPoolIds));
+  }
+
+  // 1-5 stars from catalog position (catalog is favourites-sorted, best first).
+  function starsForIndex(index) {
+    const i = Number.isInteger(index) && index >= 0 ? index : 0;
+    if (i < 32) return 5;
+    if (i < 128) return 4;
+    if (i < 256) return 3;
+    if (i < 448) return 2;
+    return 1;
+  }
+
   const api = {
     STARTING_MONEY,
     MAX_ITEMS,
@@ -260,6 +344,8 @@
     spentBefore,
     saldoBefore,
     itemsBefore,
+    slotItemsBefore,
+    maxItemsFor,
     canPlayerWin,
     eligiblePlayers,
     turnFor,
@@ -271,9 +357,13 @@
     markUnsold,
     isResolved,
     isComplete,
+    deckExhausted,
+    auctionOver,
     finalSaldo,
     itemsFor,
     finalTotals,
+    fixedPoolActive,
+    starsForIndex,
   };
 
   root.AuctionState = api;

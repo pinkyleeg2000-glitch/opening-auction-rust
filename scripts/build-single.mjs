@@ -6,7 +6,24 @@ const read = (file) => fs.readFile(path.join(root, file), "utf8");
 
 let html = await read("index.html");
 const css = await read("styles.css");
-const scripts = ["openings.js", "characters.js", "pinky.js", "state.js", "app.js"];
+let bakedData = JSON.parse(await read("editor-data.json").catch(() => "{}"));
+const bakedIsEmpty = (d) => !d || ["stars", "names", "abilities", "pools"].every((k) => !d[k] || Object.keys(d[k]).length === 0);
+if (bakedIsEmpty(bakedData)) {
+  try {
+    const existingHtml = await read("OpeningAuction.html");
+    const prevMatch = existingHtml.match(/\/\*BAKED_START\*\/([\s\S]*?)\/\*BAKED_END\*\//);
+    if (prevMatch) {
+      const prevData = JSON.parse(prevMatch[1]);
+      if (!bakedIsEmpty(prevData)) bakedData = prevData;
+    }
+  } catch { /* sin build previo: se hornea vacio */ }
+}
+const bakedJson = JSON.stringify(bakedData).replace(/</g, "\\u003c");
+html = html.replace(
+  '<script src="app.js"></script>',
+  '<script>window.BAKED_EDITOR_DATA = /*BAKED_START*/' + bakedJson + '/*BAKED_END*/;</script>' + '<script src="app.js"></script>',
+);
+const scripts = ["openings.js", "characters.js", "pinky.js", "abilities.js", "state.js", "app.js"];
 
 html = html.replace(
   /<link\s+rel="stylesheet"\s+href="styles\.css"\s*\/?>/,

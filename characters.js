@@ -1,4 +1,4 @@
-/* Catálogo generado por scripts/build-full-pull.mjs. No editar a mano. */
+/* Catálogo generado por scripts/build-full-pool.mjs. No editar a mano. */
 window.CHARACTERS = [
   {
     "kind": "character",
@@ -8533,11 +8533,25 @@ window.CHARACTERS = [
       "https://cdn.myanimelist.net/images/characters/2/48724.jpg",
       "https://s4.anilist.co/file/anilistcdn/character/large/9377.jpg"
     ]
+  },
+  {
+    "kind": "character",
+    "id": "1012",
+    "name": "Majin Buu",
+    "anime": "Dragon Ball Z",
+    "image": "https://cdn.myanimelist.net/images/characters/6/94545.jpg",
+    "gender": "Male",
+    "favorites": 618,
+    "rank": 10000,
+    "images": [
+      "https://cdn.myanimelist.net/images/characters/6/94545.jpg",
+      "https://cdn.myanimelist.net/images/characters/6/94545.jpg"
+    ]
   }
 ];
 window.CHARACTERS_META = {
-  "count": 632,
+  "count": 633,
   "pinky": 481,
-  "fullPull": 632,
-  "generatedAt": "2026-12-09T15:54:04.914Z"
+  "fullPool": 633,
+  "generatedAt": "2026-12-09T18:34:46.106Z"
 };

@@ -1,0 +1,423 @@
+//! Servidor autoritativo del port en Rust (paso 5).
+//! - Salas de 2 jugadores por código (protocolo paso 1).
+//! - Partida completa en el servidor con `oa-core`: start/bid/ability/resolve.
+//! - Sirve también el cliente WASM estático (`client/dist`) en el mismo puerto.
+//! Para jugar desde fuera con CGNAT se expone con un túnel saliente
+//! (ver README, fase 5); este proceso solo escucha en local.
+
+use axum::{
+    extract::{
+        ws::{Message, WebSocket, WebSocketUpgrade},
+        State,
+    },
+    routing::get,
+    Router,
+};
+use futures_util::{SinkExt, StreamExt};
+use oa_core::engine::*;
+use oa_core::state::{create_game, Game, GameOptions};
+use oa_core::{make_room_code, ClientAction, GameData};
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::{SystemTime, UNIX_EPOCH};
+use tokio::sync::{broadcast, mpsc, Mutex};
+use tower_http::services::ServeDir;
+
+struct Room {
+    tx: broadcast::Sender<String>,
+    players: usize,
+    game: Option<Game>,
+    astate: AbilityState,
+    targetings: [Option<Targeting>; 2],
+    bids_ready: [Option<i64>; 2],
+    data: Option<Arc<GameData>>,
+}
+
+#[derive(Clone)]
+struct AppState {
+    rooms: Arc<Mutex<HashMap<String, Room>>>,
+    data: Arc<GameData>,
+}
+
+fn nanos_seed() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos() as u64)
+        .unwrap_or(0x9E3779B97F4A7C15)
+}
+
+fn next_rand(state: &mut u64) -> f64 {
+    let mut s = *state;
+    if s == 0 {
+        s = 0x9E3779B97F4A7C15;
+    }
+    s ^= s << 13;
+    s ^= s >> 25;
+    s ^= s << 27;
+    *state = s;
+    ((s.wrapping_mul(0x2545F4914F6CDD1D) >> 11) as f64) / ((1u64 << 53) as f64)
+}
+
+fn snapshot_msg(code: &str, room: &Room) -> String {
+    json!({
+        "type": "snapshot",
+        "code": code,
+        "state": {
+            "game": room.game,
+            "state": room.astate,
+            "targetings": room.targetings,
+        }
+    })
+    .to_string()
+}
+
+async fn handle_socket(socket: WebSocket, state: AppState) {
+    let (mut sender, mut receiver) = socket.split();
+    let (out_tx, mut out_rx) = mpsc::channel::<String>(64);
+    tokio::spawn(async move {
+        while let Some(msg) = out_rx.recv().await {
+            if sender.send(Message::Text(msg)).await.is_err() {
+                break;
+            }
+        }
+    });
+    let mut my_slot: Option<usize> = None;
+    let mut my_room: Option<String> = None;
+    let mut rng_state: u64 = nanos_seed() ^ 0xA5A5_1234_9876_5432;
+    while let Some(Ok(Message::Text(text))) = receiver.next().await {
+        let Ok(action) = serde_json::from_str::<ClientAction>(&text) else { continue };
+        match action.kind.as_str() {
+            "create" => {
+                let mut rooms = state.rooms.lock().await;
+                let mut code = String::new();
+                for attempt in 0..16u64 {
+                    code = make_room_code(nanos_seed().wrapping_add(attempt * 7919));
+                    if !rooms.contains_key(&code) {
+                        break;
+                    }
+                }
+                let (tx, _) = broadcast::channel::<String>(64);
+                rooms.insert(
+                    code.clone(),
+                    Room {
+                        tx,
+                        players: 1,
+                        game: None,
+                        astate: AbilityState::new(),
+                        targetings: [None, None],
+                        bids_ready: [None, None],
+                        data: None,
+                    },
+                );
+                my_slot = Some(0);
+                my_room = Some(code.clone());
+                {
+                    let mut rx = rooms.get(&code).unwrap().tx.subscribe();
+                    let out_clone = out_tx.clone();
+                    tokio::spawn(async move {
+                        while let Ok(msg) = rx.recv().await {
+                            if out_clone.send(msg).await.is_err() {
+                                break;
+                            }
+                        }
+                    });
+                }
+                let _ = out_tx.send(json!({"type": "room", "code": code, "player": 0}).to_string()).await;
+            }
+            "join" => {
+                let Some(code) = action.room.clone() else { continue };
+                let mut rooms = state.rooms.lock().await;
+                let Some(room) = rooms.get_mut(&code) else {
+                    let _ = out_tx.send(json!({"type": "error", "message": "sala no encontrada"}).to_string()).await;
+                    continue;
+                };
+                if room.players >= 2 {
+                    let _ = out_tx.send(json!({"type": "error", "message": "sala llena"}).to_string()).await;
+                    continue;
+                }
+                room.players += 1;
+                my_slot = Some(1);
+                let snapshot_text = if room.game.is_some() { Some(snapshot_msg(&code, room)) } else { None };
+                my_room = Some(code.clone());
+                {
+                    let mut rx = rooms.get(&code).unwrap().tx.subscribe();
+                    let out_clone = out_tx.clone();
+                    tokio::spawn(async move {
+                        while let Ok(msg) = rx.recv().await {
+                            if out_clone.send(msg).await.is_err() {
+                                break;
+                            }
+                        }
+                    });
+                }
+                let _ = out_tx.send(json!({"type": "room", "code": code, "player": 1}).to_string()).await;
+                if let Some(text) = snapshot_text {
+                    let _ = out_tx.send(text).await;
+                }
+            }
+            "start" => {
+                let (Some(code), Some(slot)) = (my_room.clone(), my_slot) else { continue };
+                if slot != 0 {
+                    let _ = out_tx.send(json!({"type": "error", "message": "solo el Jugador 1 empieza"}).to_string()).await;
+                    continue;
+                }
+                let seed = action.payload.as_ref().and_then(|p| p.get("seed")).and_then(|s| s.as_u64()).unwrap_or_else(nanos_seed);
+                let mut local_seed = seed;
+                let mut rng = || next_rand(&mut local_seed);
+                let room_data = (*state.data).clone();
+                let pool_cards: Vec<_> = room_data.characters.iter().filter(|c| room_data.abilities.contains_key(&c.id_string())).cloned().collect();
+                let room_data = Arc::new(room_data);
+                // Formato competitivo fijo (lote 55): se ignora cualquier config del payload.
+                let options = GameOptions {
+                    count: Some(10),
+                    starting_money: Some(30),
+                    starting_mana: Some(5),
+                    mode: Some("blind".to_string()),
+                    clip_mode: Some("drop".to_string()),
+                    start_order: Some("loser".to_string()),
+                    pool_label: Some("Solo habilidades".to_string()),
+                    ..Default::default()
+                };
+                let created = create_game(&["Jugador 1", "Jugador 2"], 0, &pool_cards, &mut rng, &options);
+                let mut rooms = state.rooms.lock().await;
+                if let Some(room) = rooms.get_mut(&code) {
+                    match created {
+                        Ok(g) => {
+                            room.data = Some(room_data.clone());
+                            room.game = Some(g);
+                            room.astate = AbilityState::new();
+                            room.targetings = [None, None];
+                            room.bids_ready = [None, None];
+                            let msg = snapshot_msg(&code, room);
+                            let _ = room.tx.send(msg);
+                            rng_state = local_seed;
+                        }
+                        Err(e) => {
+                            let _ = out_tx.send(json!({"type": "error", "message": e}).to_string()).await;
+                        }
+                    }
+                }
+            }
+            "bid" => {
+                let (Some(code), Some(slot)) = (my_room.clone(), my_slot) else { continue };
+                let amount0 = action.payload.as_ref().and_then(|p| p.get("amount")).and_then(|a| a.as_i64()).unwrap_or(1);
+                let mut rooms = state.rooms.lock().await;
+                let data = rooms.get(&code).and_then(|r| r.data.clone()).map(|a| (*a).clone()).unwrap_or_else(|| (*state.data).clone());
+                if let Some(room) = rooms.get_mut(&code) {
+                    let mut broadcast_msg: Option<String> = None;
+                    if let Some(game) = room.game.as_mut() {
+                        let idx = game.index;
+                        let resolved = game.results.get(idx).map(|r| oa_core::state::is_resolved(r)).unwrap_or(false);
+                        // Ignora pujas durante la fase de turno, con la partida acabada o repetidas del mismo jugador.
+                        if resolved || game.finished || room.bids_ready[slot].is_some() {
+                            continue;
+                        }
+                        let saldo = oa_core::state::saldo_before(game, slot, idx);
+                        let unlimited = room.astate.active_infinite[slot];
+                        let amount = if !unlimited && oa_core::engine::rival_even_restricted(&data, game, slot) { oa_core::engine::even_bid_for(&data, game, slot, amount0, saldo) } else { amount0 };
+                        // Sin saldo (o sin hueco) la puja vale 0: no se puja 1 con 0 €.
+                        let clamped = if oa_core::state::can_player_win(game, slot, idx) { oa_core::state::clamp_bid(game, slot, idx, amount as f64, 1, unlimited) } else { 0 };
+                        game.bids[idx][slot] = clamped;
+                        room.bids_ready[slot] = Some(clamped);
+                        if (room.bids_ready[0].is_some() && room.bids_ready[1].is_some()) || !oa_core::state::can_player_win(game, 1 - slot, idx) {
+                            let mut rng = || next_rand(&mut rng_state);
+                            resolve_blind_round(&data, game, &mut room.astate, &mut rng);
+                            if let Some(t) = room.astate.auto_targeting.take() {
+                                let owner = t.pid;
+                                room.targetings[owner] = Some(t);
+                            }
+                            room.bids_ready = [None, None];
+                        }
+                        broadcast_msg = Some(snapshot_msg(&code, room));
+                    }
+                    if let Some(msg) = broadcast_msg {
+                        let _ = room.tx.send(msg);
+                    }
+                }
+            }
+            "discard_nanami" => {
+                let (Some(code), Some(slot)) = (my_room.clone(), my_slot) else { continue };
+                let mut rooms = state.rooms.lock().await;
+                let data = rooms.get(&code).and_then(|r| r.data.clone()).map(|a| (*a).clone()).unwrap_or_else(|| (*state.data).clone());
+                let mut broadcast_msg: Option<String> = None;
+                if let Some(room) = rooms.get_mut(&code) {
+                    if let Some(game) = room.game.as_mut() {
+                        let mut rng = || next_rand(&mut rng_state);
+                        discard_nanami(&data, game, &mut room.astate, slot, &mut rng);
+                    }
+                    broadcast_msg = Some(snapshot_msg(&code, room));
+                }
+                drop(rooms);
+                if let Some(msg) = broadcast_msg {
+                    let mut rooms = state.rooms.lock().await;
+                    if let Some(room) = rooms.get_mut(&code) {
+                        let _ = room.tx.send(msg);
+                    }
+                }
+            }
+            "pass_turn" => {
+                let (Some(code), Some(slot)) = (my_room.clone(), my_slot) else { continue };
+                let mut rooms = state.rooms.lock().await;
+                let data = rooms.get(&code).and_then(|r| r.data.clone()).map(|a| (*a).clone()).unwrap_or_else(|| (*state.data).clone());
+                let mut broadcast_msg: Option<String> = None;
+                if let Some(room) = rooms.get_mut(&code) {
+                    if let Some(game) = room.game.as_mut() {
+                        let idx = game.index;
+                        let mut rng = || next_rand(&mut rng_state);
+                        // Solo pasa turno la ronda resuelta, la partida sigue y el jugador con el turno activo.
+                        if oa_core::engine::pass_turn_phase(&data, game, &mut room.astate, slot, &mut rng) {
+                            if game.index != idx || game.finished {
+                                room.bids_ready = [None, None];
+                                room.targetings = [None, None];
+                            }
+                            broadcast_msg = Some(snapshot_msg(&code, room));
+                        }
+                    }
+                    if let Some(msg) = broadcast_msg {
+                        let _ = room.tx.send(msg);
+                    }
+                }
+            }
+            "rollback" => {
+                let (Some(code), Some(_slot)) = (my_room.clone(), my_slot) else { continue };
+                let mut rooms = state.rooms.lock().await;
+                let mut broadcast_msg: Option<String> = None;
+                if let Some(room) = rooms.get_mut(&code) {
+                    if let Some(game) = room.game.as_mut() {
+                        let idx = game.index;
+                        let resolved_current = game.results.get(idx).map(|r| oa_core::state::is_resolved(r)).unwrap_or(false) && !game.finished;
+                        let ok = if resolved_current {
+                            oa_core::engine::rollback_to(game, &mut room.astate, idx)
+                        } else {
+                            rollback_current(game, &mut room.astate)
+                        };
+                        if ok {
+                            room.bids_ready = [None, None];
+                            room.targetings = [None, None];
+                        }
+                    }
+                    broadcast_msg = Some(snapshot_msg(&code, room));
+                }
+                if let Some(msg) = broadcast_msg {
+                    if let Some(room) = rooms.get(&code) {
+                        let _ = room.tx.send(msg);
+                    }
+                }
+            }
+            "ability" => {
+                let (Some(code), Some(slot)) = (my_room.clone(), my_slot) else { continue };
+                let pending_index = action.payload.as_ref().and_then(|p| p.get("pending_index")).and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                let mut rooms = state.rooms.lock().await;
+                let data = rooms.get(&code).and_then(|r| r.data.clone()).map(|a| (*a).clone()).unwrap_or_else(|| (*state.data).clone());
+                let mut direct_err: Option<String> = None;
+                let mut broadcast_msg: Option<String> = None;
+                if let Some(room) = rooms.get_mut(&code) {
+                    if let Some(game) = room.game.as_mut() {
+                        let mut rng = || next_rand(&mut rng_state);
+                        match activate_manual_ability(&data, game, &mut room.astate, slot, pending_index, &mut rng) {
+                            Ok(ActivationOutcome::NeedsTargeting(t)) => {
+                                room.targetings[slot] = Some(t);
+                            }
+                            Ok(ActivationOutcome::Direct) => {}
+                            Err(e) => direct_err = Some(e),
+                        }
+                        broadcast_msg = Some(snapshot_msg(&code, room));
+                    }
+                }
+                if let Some(e) = direct_err {
+                    let _ = out_tx.send(json!({"type": "error", "message": e}).to_string()).await;
+                } else if let Some(msg) = broadcast_msg {
+                    drop(rooms);
+                    let mut rooms = state.rooms.lock().await;
+                    if let Some(room) = rooms.get_mut(&code) {
+                        let _ = room.tx.send(msg);
+                    }
+                }
+            }
+            "resolve" => {
+                let (Some(code), Some(slot)) = (my_room.clone(), my_slot) else { continue };
+                let invoked_index = action.payload.as_ref().and_then(|p| p.get("invoked_index")).and_then(|v| v.as_u64());
+                let won_index = action.payload.as_ref().and_then(|p| p.get("index")).and_then(|v| v.as_u64());
+                let mut rooms = state.rooms.lock().await;
+                let data = rooms.get(&code).and_then(|r| r.data.clone()).map(|a| (*a).clone()).unwrap_or_else(|| (*state.data).clone());
+                let mut direct_err: Option<String> = None;
+                let mut broadcast_msg: Option<String> = None;
+                if let Some(room) = rooms.get_mut(&code) {
+                    if let Some(t) = room.targetings[slot].take() {
+                        if let Some(game) = room.game.as_mut() {
+                            let mut t = t;
+                            let mut rng = || next_rand(&mut rng_state);
+                            let outcome = if let Some(ii) = invoked_index {
+                                resolve_invoked_target(&data, game, &mut room.astate, &t, ii as usize, &mut rng)
+                            } else if let Some(wi) = won_index {
+                                resolve_target(&data, game, &mut room.astate, &mut t, wi as usize, &mut rng)
+                            } else {
+                                Err("resolve sin índice".to_string())
+                            };
+                            match outcome {
+                                Ok(ResolveOutcome::Done) => {
+                                    if let Some(t2) = room.astate.auto_targeting.take() {
+                                        let owner = t2.pid;
+                                        room.targetings[owner] = Some(t2);
+                                    }
+                                }
+                                Ok(ResolveOutcome::KeepTargeting) => {
+                                    room.targetings[slot] = Some(t);
+                                }
+                                Err(e) => {
+                                    room.targetings[slot] = Some(t);
+                                    direct_err = Some(e);
+                                }
+                            }
+                        } else {
+                            room.targetings[slot] = Some(t);
+                        }
+                        broadcast_msg = Some(snapshot_msg(&code, room));
+                    }
+                }
+                if let Some(e) = direct_err {
+                    let _ = out_tx.send(json!({"type": "error", "message": e}).to_string()).await;
+                } else if let Some(msg) = broadcast_msg {
+                    drop(rooms);
+                    let mut rooms = state.rooms.lock().await;
+                    if let Some(room) = rooms.get_mut(&code) {
+                        let _ = room.tx.send(msg);
+                    }
+                }
+            }
+            "action" => {
+                // Mensaje libre (paso 1): broadcast tal cual a la sala.
+                let Some(code) = my_room.clone() else { continue };
+                let payload = action.payload.clone().unwrap_or(Value::Null);
+                let msg = json!({"type": "snapshot", "code": code, "state": payload}).to_string();
+                let mut rooms = state.rooms.lock().await;
+                if let Some(room) = rooms.get_mut(&code) {
+                    let _ = room.tx.send(msg);
+                }
+            }
+            _ => {}
+        }
+        // El reenvío de snapshots va en la tarea spawn_forwarder de create/join.
+    }
+}
+
+async fn ws_handler(ws: WebSocketUpgrade, State(state): State<AppState>) -> impl axum::response::IntoResponse {
+    ws.on_upgrade(move |socket| handle_socket(socket, state))
+}
+
+#[tokio::main]
+async fn main() {
+    let data = Arc::new(GameData::load());
+    println!("Datos cargados: {} cartas, {} habilidades", data.characters.len(), data.abilities.len());
+    let state = AppState { rooms: Arc::new(Mutex::new(HashMap::new())), data };
+    let dist = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../client/dist");
+    let app = Router::new()
+        .route("/ws", get(ws_handler))
+        .fallback_service(ServeDir::new(dist).append_index_html_on_directories(true))
+        .with_state(state);
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await.expect("bind 3000");
+    println!("Servidor en http://127.0.0.1:3000/ws (y cliente estático en /)");
+    axum::serve(listener, app).await.expect("serve");
+}

@@ -1,0 +1,761 @@
+//! Reglas puras del juego — port de `state.js` del juego JS.
+//! Sin habilidades ni UI: eso es el motor (paso 3) y la interfaz (paso 4).
+
+use crate::{CardData, GameData};
+use serde::{Deserialize, Serialize};
+
+pub const STARTING_MONEY: i64 = 20;
+pub const MAX_ITEMS: i64 = 4;
+pub const OPENINGS_PER_GAME: usize = 8;
+
+pub type Rng<'a> = &'a mut dyn FnMut() -> f64;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Player {
+    pub id: usize,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct RoundResult {
+    pub winner: Option<usize>,
+    pub price: Option<i64>,
+    pub unsold: bool,
+    #[serde(rename = "paidBy", default, skip_serializing_if = "Option::is_none")]
+    pub paid_by: Option<usize>,
+    #[serde(rename = "stolenMakima", default, skip_serializing_if = "std::ops::Not::not")]
+    pub stolen_makima: bool,
+    #[serde(rename = "slotFreed", default, skip_serializing_if = "std::ops::Not::not")]
+    pub slot_freed: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub destroyed: bool,
+    #[serde(rename = "destroyedOwner", default, skip_serializing_if = "Option::is_none")]
+    pub destroyed_owner: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bid: Option<i64>,
+    #[serde(rename = "kenpachiCoinFor", default, skip_serializing_if = "Option::is_none")]
+    pub kenpachi_coin_for: Option<String>,
+    #[serde(rename = "kenpachiCoinHeads", default, skip_serializing_if = "std::ops::Not::not")]
+    pub kenpachi_coin_heads: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stars: Option<i64>,
+    #[serde(rename = "starDelta", default)]
+    pub star_delta: i64,
+    #[serde(rename = "bonusPoints", default)]
+    pub bonus_points: i64,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub shield: bool,
+    #[serde(rename = "copiedPassive", default, skip_serializing_if = "Option::is_none")]
+    pub copied_passive: Option<String>,
+    #[serde(rename = "copiedParams", default, skip_serializing_if = "Option::is_none")]
+    pub copied_params: Option<std::collections::HashMap<String, i64>>,
+    #[serde(rename = "doublePoints", default, skip_serializing_if = "std::ops::Not::not")]
+    pub double_points: bool,
+    #[serde(rename = "doubleMult", default, skip_serializing_if = "Option::is_none")]
+    pub double_mult: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hp: Option<i64>,
+    #[serde(rename = "destroyedPrice", default, skip_serializing_if = "Option::is_none")]
+    pub destroyed_price: Option<i64>,
+    #[serde(rename = "movedFrom", default, skip_serializing_if = "Option::is_none")]
+    pub moved_from: Option<usize>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub invoked: bool,
+    #[serde(rename = "bankaiUses", default)]
+    pub bankai_uses: i64,
+    #[serde(rename = "kurokoDiscount", default)]
+    pub kuroko_discount: i64,
+    #[serde(default, skip_serializing_if = "std::collections::HashMap::is_empty")]
+    pub flags: std::collections::HashMap<String, i64>,
+    #[serde(rename = "protected", default, skip_serializing_if = "std::ops::Not::not")]
+    pub protected: bool,
+    #[serde(rename = "bunnyForm", default, skip_serializing_if = "std::ops::Not::not")]
+    pub bunny_form: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InvokedCard {
+    pub card: CardData,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stars: Option<i64>,
+    #[serde(rename = "starDelta", default)]
+    pub star_delta: i64,
+    #[serde(rename = "bonusPoints", default)]
+    pub bonus_points: i64,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub shield: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub destroyed: bool,
+    #[serde(rename = "ztRolled", default, skip_serializing_if = "std::ops::Not::not")]
+    pub zt_rolled: bool,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct GameOptions {
+    pub count: Option<usize>,
+    pub starting_money: Option<i64>,
+    pub starting_mana: Option<i64>,
+    pub pool_label: Option<String>,
+    pub mode: Option<String>,
+    pub clip_mode: Option<String>,
+    pub start_order: Option<String>,
+    pub max_items: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Game {
+    pub players: Vec<Player>,
+    pub starter: usize,
+    pub openings: Vec<CardData>,
+    pub results: Vec<RoundResult>,
+    pub bids: Vec<[i64; 2]>,
+    pub starting_money: i64,
+    pub money_bonus: [i64; 2],
+    pub mana: [i64; 2],
+    pub max_mana: [i64; 2],
+    pub team_bonus_slots: [i64; 2],
+    pub mode: String,
+    pub clip_mode: String,
+    pub start_order: String,
+    #[serde(default)]
+    pub pool_label: String,
+    pub max_items: i64,
+    pub index: usize,
+    pub finished: bool,
+    pub invoked: Vec<Vec<InvokedCard>>,
+    #[serde(default)]
+    pub instant_winner: Option<usize>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pending_history: Vec<crate::engine::HistoryEntry>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct BlindOutcome {
+    pub winner: Option<usize>,
+    pub price: Option<i64>,
+    pub unsold: bool,
+    pub tie: bool,
+    pub bids: [i64; 2],
+    pub kenpachi_coin_for: Option<String>,
+    pub kenpachi_coin_heads: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct ItemFor {
+    pub index: usize,
+    pub opening: CardData,
+}
+
+#[derive(Debug, Clone)]
+pub struct FinalTotal {
+    pub player: Player,
+    pub saldo: i64,
+    pub items: Vec<ItemFor>,
+}
+
+pub fn shuffle<T: Clone>(items: &[T], rng: Rng) -> Vec<T> {
+    let mut out = items.to_vec();
+    if out.len() < 2 {
+        return out;
+    }
+    for i in (1..out.len()).rev() {
+        let j = ((rng() * ((i + 1) as f64)).floor() as usize).min(i);
+        out.swap(i, j);
+    }
+    out
+}
+
+pub fn pick_openings(catalog: &[CardData], count: usize, rng: Rng) -> Result<Vec<CardData>, String> {
+    if catalog.len() < count {
+        return Err(format!("catalogo insuficiente: {} < {}", catalog.len(), count));
+    }
+    Ok(shuffle(catalog, rng).into_iter().take(count).collect())
+}
+
+pub fn create_game(
+    names: &[&str],
+    starter: usize,
+    catalog: &[CardData],
+    rng: Rng,
+    options: &GameOptions,
+) -> Result<Game, String> {
+    if names.len() != 2 {
+        return Err("createGame necesita exactamente 2 jugadores".to_string());
+    }
+    let count = options.count.unwrap_or(OPENINGS_PER_GAME).max(1);
+    let starting_money = options.starting_money.unwrap_or(STARTING_MONEY).max(1);
+    let starting_mana = options.starting_mana.unwrap_or(3).clamp(0, 9);
+    let mode_raw = options.mode.clone().unwrap_or_else(|| "spoken".to_string());
+    let mode = if mode_raw == "blind" { "blind" } else { "spoken" }.to_string();
+    let clip_mode = match options.clip_mode.as_deref() {
+        Some("random") => "random".to_string(),
+        _ => "drop".to_string(),
+    };
+    let start_order = match options.start_order.as_deref() {
+        Some("loser") => "loser".to_string(),
+        _ => "alternate".to_string(),
+    };
+    let initial_bid: i64 = if mode == "blind" { 0 } else { 1 };
+    let players = names
+        .iter()
+        .enumerate()
+        .map(|(i, name)| Player {
+            id: i,
+            name: {
+                let trimmed = name.trim();
+                if trimmed.is_empty() { format!("Jugador {}", i + 1) } else { trimmed.to_string() }
+            },
+        })
+        .collect();
+    let openings = pick_openings(catalog, count, rng)?;
+    let max_items = match options.max_items {
+        Some(v) if v >= 1 => v,
+        _ => ((count / 2) as i64).max(1),
+    };
+    Ok(Game {
+        players,
+        starter: if starter == 1 { 1 } else { 0 },
+        openings,
+        results: vec![RoundResult::default(); count],
+        bids: vec![[initial_bid, initial_bid]; count],
+        starting_money,
+        money_bonus: [0, 0],
+        mana: [starting_mana, starting_mana],
+        max_mana: [starting_mana, starting_mana],
+        team_bonus_slots: [0, 0],
+        mode,
+        clip_mode,
+        start_order,
+        pool_label: options.pool_label.clone().unwrap_or_default(),
+        max_items,
+        index: 0,
+        finished: false,
+        invoked: vec![Vec::new(), Vec::new()],
+        instant_winner: None,
+        pending_history: Vec::new(),
+    })
+}
+
+pub fn valid_index(game: &Game, index: usize) -> bool {
+    index < game.results.len()
+}
+
+fn spend_for(game: &Game, player_id: usize, results: &[RoundResult]) -> i64 {
+    results
+        .iter()
+        .filter(|r| r.paid_by.unwrap_or_else(|| usize::MAX) == player_id || (r.paid_by.is_none() && r.winner == Some(player_id)))
+        .map(|r| r.price.unwrap_or(0))
+        .sum()
+}
+
+pub fn spent_before(game: &Game, player_id: usize, index: usize) -> i64 {
+    let end = index.min(game.results.len());
+    spend_for(game, player_id, &game.results[..end])
+}
+
+pub fn saldo_before(game: &Game, player_id: usize, index: usize) -> i64 {
+    game.starting_money + game.money_bonus[player_id] - spent_before(game, player_id, index)
+}
+
+pub fn max_items_for(game: &Game, player_id: usize) -> i64 {
+    (if game.max_items == 0 { MAX_ITEMS } else { game.max_items }) + game.team_bonus_slots[player_id]
+}
+
+pub fn items_before(game: &Game, player_id: usize, index: usize) -> i64 {
+    let end = index.min(game.results.len());
+    game.results[..end].iter().filter(|r| r.winner == Some(player_id)).count() as i64
+}
+
+pub fn slot_items_before(game: &Game, player_id: usize, index: usize) -> i64 {
+    let end = index.min(game.results.len());
+    game.results[..end]
+        .iter()
+        .filter(|r| {
+            !r.slot_freed
+                && ((r.winner == Some(player_id) && !r.stolen_makima) || (r.destroyed && r.destroyed_owner == Some(player_id)))
+        })
+        .count() as i64
+}
+
+pub fn can_player_win(game: &Game, player_id: usize, index: usize) -> bool {
+    valid_index(game, index)
+        && player_id < 2
+        && slot_items_before(game, player_id, index) < max_items_for(game, player_id)
+        && saldo_before(game, player_id, index) >= 1
+}
+
+pub fn eligible_players(game: &Game, index: usize) -> Vec<usize> {
+    (0..2).filter(|&pid| can_player_win(game, pid, index)).collect()
+}
+
+fn turn_for_preferred(game: &Game, index: usize) -> Option<usize> {
+    if game.start_order == "loser" {
+        if index == 0 {
+            Some(game.starter)
+        } else {
+            let previous = &game.results[index - 1];
+            match previous.winner {
+                Some(w) => Some(1 - w),
+                None => turn_for_preferred(game, index - 1),
+            }
+        }
+    } else {
+        Some((game.starter + index) % 2)
+    }
+}
+
+pub fn turn_for(game: &Game, index: usize) -> Option<usize> {
+    if !valid_index(game, index) {
+        return None;
+    }
+    let preferred = turn_for_preferred(game, index)?;
+    if can_player_win(game, preferred, index) {
+        Some(preferred)
+    } else if can_player_win(game, 1 - preferred, index) {
+        Some(1 - preferred)
+    } else {
+        None
+    }
+}
+
+pub fn clamp_bid(game: &Game, player_id: usize, index: usize, value: f64, min: i64, unlimited: bool) -> i64 {
+    let floor = (if min >= 1 { min } else { 1 }).max(0);
+    if !value.is_finite() {
+        return floor;
+    }
+    let max = if unlimited {
+        i64::MAX
+    } else {
+        floor.max(saldo_before(game, player_id, index))
+    };
+    (value.floor() as i64).clamp(floor, max)
+}
+
+pub fn set_bid(game: &mut Game, player_id: usize, index: usize, value: f64, min: i64, unlimited: bool) -> Option<i64> {
+    if !valid_index(game, index) || player_id >= 2 {
+        return None;
+    }
+    let bid = clamp_bid(game, player_id, index, value, min, unlimited);
+    game.bids[index][player_id] = bid;
+    Some(bid)
+}
+
+pub fn reset_later(game: &mut Game, index: usize) {
+    let initial_bid: i64 = if game.mode == "blind" { 0 } else { 1 };
+    for i in (index + 1)..game.results.len() {
+        game.results[i] = RoundResult::default();
+        game.bids[i] = [initial_bid, initial_bid];
+    }
+}
+
+pub fn same_result(a: &RoundResult, b: &RoundResult) -> bool {
+    a.winner == b.winner && a.price == b.price && a.unsold == b.unsold
+}
+
+fn carry_kenpachi_coin(next: &mut RoundResult, previous: &RoundResult) {
+    if previous.kenpachi_coin_for.as_deref() == Some("909") {
+        next.kenpachi_coin_for = previous.kenpachi_coin_for.clone();
+        next.kenpachi_coin_heads = previous.kenpachi_coin_heads;
+    }
+}
+
+pub fn record_winner(game: &mut Game, pid: usize, index: usize, free: bool) -> bool {
+    if !can_player_win(game, pid, index) {
+        return false;
+    }
+    let bid = game.bids[index][pid];
+    if bid < 1 {
+        return false;
+    }
+    if !free && bid > saldo_before(game, pid, index) {
+        return false;
+    }
+    let previous = game.results[index].clone();
+    let mut next = if free {
+        RoundResult { winner: Some(pid), price: Some(0), unsold: false, bid: Some(bid), ..Default::default() }
+    } else {
+        RoundResult { winner: Some(pid), price: Some(bid), unsold: false, ..Default::default() }
+    };
+    carry_kenpachi_coin(&mut next, &previous);
+    if !same_result(&next, &previous) {
+        reset_later(game, index);
+    }
+    game.results[index] = next;
+    true
+}
+
+pub fn clear_result(game: &mut Game, index: usize) -> bool {
+    if !valid_index(game, index) {
+        return false;
+    }
+    let previous = game.results[index].clone();
+    if previous.winner.is_some() || previous.unsold {
+        reset_later(game, index);
+    }
+    game.results[index] = RoundResult::default();
+    true
+}
+
+pub fn mark_unsold(game: &mut Game, index: usize) -> bool {
+    if !valid_index(game, index) {
+        return false;
+    }
+    let previous = game.results[index].clone();
+    let next = RoundResult { unsold: true, ..Default::default() };
+    if same_result(&next, &previous) {
+        return false;
+    }
+    reset_later(game, index);
+    game.results[index] = next;
+    true
+}
+
+pub fn blind_outcome(game: &Game, index: usize, bids: [f64; 2]) -> Result<BlindOutcome, String> {
+    let eligible = eligible_players(game, index);
+    let previous = game.results.get(index).cloned().unwrap_or_default();
+    let (coin_for, coin_heads) = if previous.kenpachi_coin_for.as_deref() == Some("909") {
+        (previous.kenpachi_coin_for.clone(), previous.kenpachi_coin_heads)
+    } else {
+        (None, false)
+    };
+    let mut normalized = [0i64, 0];
+    for &pid in &eligible {
+        let value = bids[pid];
+        let saldo = saldo_before(game, pid, index);
+        if !value.is_finite() || value < 0.0 || value.floor() as i64 > saldo {
+            return Err("La puja secreta no es válida.".to_string());
+        }
+        normalized[pid] = value.floor() as i64;
+    }
+    let with_coin = |winner: Option<usize>, price: Option<i64>, unsold: bool, tie: bool, is_winner_result: bool| BlindOutcome {
+        winner,
+        price,
+        unsold,
+        tie,
+        bids: normalized,
+        kenpachi_coin_for: if is_winner_result { coin_for.clone() } else { None },
+        kenpachi_coin_heads: if is_winner_result { coin_heads } else { false },
+    };
+    if eligible.is_empty() {
+        return Ok(with_coin(None, None, true, false, false));
+    }
+    if eligible.len() == 1 {
+        let winner = eligible[0];
+        let price = normalized[winner];
+        if price < 1 {
+            return Ok(with_coin(None, None, true, false, false));
+        }
+        return Ok(with_coin(Some(winner), Some(price), false, false, true));
+    }
+    if normalized[0] == normalized[1] {
+        return Ok(with_coin(None, None, true, normalized[0] > 0, false));
+    }
+    let winner = if normalized[0] > normalized[1] { 0 } else { 1 };
+    Ok(with_coin(Some(winner), Some(normalized[winner]), false, false, true))
+}
+
+pub fn is_resolved(result: &RoundResult) -> bool {
+    result.winner.is_some() || result.unsold
+}
+
+pub fn is_complete(game: &Game) -> bool {
+    !game.results.is_empty() && game.results.iter().all(is_resolved)
+}
+
+pub fn deck_exhausted(game: &Game) -> bool {
+    game.index >= game.openings.len()
+        || (!game.openings.is_empty()
+            && game.index == game.openings.len() - 1
+            && game.results.get(game.index).map(is_resolved).unwrap_or(false))
+}
+
+pub fn auction_over(game: &Game) -> bool {
+    game.finished || is_complete(game) || deck_exhausted(game)
+}
+
+pub fn final_saldo(game: &Game, player_id: usize) -> i64 {
+    game.starting_money + game.money_bonus[player_id] - spend_for(game, player_id, &game.results.clone())
+}
+
+pub fn items_for(game: &Game, player_id: usize) -> Vec<ItemFor> {
+    game.results
+        .iter()
+        .enumerate()
+        .filter(|(_, r)| r.winner == Some(player_id))
+        .filter_map(|(i, _)| game.openings.get(i).map(|opening| ItemFor { index: i, opening: opening.clone() }))
+        .collect()
+}
+
+pub fn final_totals(game: &Game) -> Vec<FinalTotal> {
+    game.players
+        .iter()
+        .map(|player| FinalTotal {
+            player: player.clone(),
+            saldo: final_saldo(game, player.id),
+            items: items_for(game, player.id),
+        })
+        .collect()
+}
+
+pub fn same_id_set(left: &[String], right: &[String]) -> bool {
+    left.len() == right.len() && left.iter().all(|id| right.iter().any(|other| other == id))
+}
+
+pub fn fixed_pool_active(catalog_ids: &[String], excluded_ids: &[String], pinky_ids: &[String], full_pool_ids: &[String]) -> bool {
+    let included: Vec<String> = catalog_ids.iter().filter(|id| !excluded_ids.iter().any(|e| e == *id)).cloned().collect();
+    (!pinky_ids.is_empty() && same_id_set(&included, pinky_ids)) || (!full_pool_ids.is_empty() && same_id_set(&included, full_pool_ids))
+}
+
+pub fn stars_for_index(index: i64) -> i64 {
+    let i = if index >= 0 { index } else { 0 };
+    if i < 32 {
+        5
+    } else if i < 128 {
+        4
+    } else if i < 256 {
+        3
+    } else if i < 448 {
+        2
+    } else {
+        1
+    }
+}
+
+pub fn base_stars_for_index(data: &GameData, catalog_index: usize) -> i64 {
+    match data.characters.get(catalog_index) {
+        Some(card) => data.base_stars(&card.id_string()).unwrap_or_else(|| stars_for_index(catalog_index as i64)),
+        None => stars_for_index(catalog_index as i64),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Lcg(u64);
+    impl Lcg {
+        fn next_f64(&mut self) -> f64 {
+            self.0 = self.0.wrapping_mul(1664525).wrapping_add(1013904223);
+            (self.0 >> 8) as f64 / (1u64 << 24) as f64
+        }
+    }
+
+    fn catalog() -> Vec<CardData> {
+        (0..30)
+            .map(|i| CardData {
+                id: serde_json::Value::Number(i.into()),
+                name: format!("Carta {i}"),
+                anime: "Test".to_string(),
+                image: String::new(),
+                gender: String::new(),
+                favorites: 0,
+                year: None,
+            })
+            .collect()
+    }
+
+    fn game_with(options: GameOptions) -> (Game, Lcg) {
+        let cat = catalog();
+        let mut lcg = Lcg(42);
+        let game = {
+            let mut rng = || lcg.next_f64();
+            create_game(&["", ""], 0, &cat, &mut rng, &options).unwrap()
+        };
+        (game, lcg)
+    }
+
+    #[test]
+    fn create_starting_mana_clamped() {
+        let (game, _) = game_with(GameOptions { starting_mana: Some(5), pool_label: Some("Solo habilidades".to_string()), ..Default::default() });
+        assert_eq!(game.mana, [5, 5]);
+        assert_eq!(game.max_mana, [5, 5]);
+        assert_eq!(game.pool_label, "Solo habilidades");
+        let (game, _) = game_with(GameOptions { starting_mana: Some(99), ..Default::default() });
+        assert_eq!(game.mana, [9, 9]);
+        assert_eq!(game.max_mana, [9, 9]);
+    }
+
+    #[test]
+    fn create_defaults() {
+        let (game, _) = game_with(GameOptions::default());
+        assert_eq!(game.openings.len(), 8);
+        let mut ids: Vec<String> = game.openings.iter().map(|c| c.id_string()).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), 8);
+        assert_eq!(game.players[0].name, "Jugador 1");
+        assert_eq!(game.players[1].name, "Jugador 2");
+        assert_eq!(game.start_order, "alternate");
+        assert_eq!(game.max_items, 4);
+        assert_eq!(game.bids.len(), 8);
+        assert_eq!(game.bids[0], [1, 1]);
+    }
+
+    #[test]
+    fn winners_slots_and_saldo() {
+        let (mut game, _) = game_with(GameOptions::default());
+        for i in 0..4 {
+            game.bids[i] = [1, 1];
+            assert!(record_winner(&mut game, 0, i, false), "winner at {i}");
+        }
+        assert_eq!(items_before(&game, 0, 4), 4);
+        assert_eq!(slot_items_before(&game, 0, 4), 4);
+        assert!(!can_player_win(&game, 0, 4));
+        assert!(can_player_win(&game, 1, 4));
+        assert_eq!(saldo_before(&game, 0, 4), STARTING_MONEY - 4);
+        assert_eq!(final_saldo(&game, 0), STARTING_MONEY - 4);
+        // El quinto opening del jugador 0 ya no puede registrarse.
+        game.bids[4] = [1, 1];
+        assert!(!record_winner(&mut game, 0, 4, false));
+        // Cambiar un ganador anterior resetea los posteriores; re-registrar el mismo conserva.
+        assert!(record_winner(&mut game, 1, 1, false));
+        assert_eq!(game.results[2].winner, None);
+        assert!(record_winner(&mut game, 1, 1, false));
+    }
+
+    #[test]
+    fn record_winner_rejects_over_saldo() {
+        let (mut game, _) = game_with(GameOptions::default());
+        game.bids[0] = [STARTING_MONEY + 1, 0];
+        assert!(!record_winner(&mut game, 0, 0, false));
+        game.bids[0] = [STARTING_MONEY, 0];
+        assert!(record_winner(&mut game, 0, 0, false));
+        assert_eq!(final_saldo(&game, 0), 0);
+    }
+
+    #[test]
+    fn free_winner_keeps_saldo() {
+        let (mut game, _) = game_with(GameOptions::default());
+        game.bids[0] = [999, 0];
+        assert!(record_winner(&mut game, 0, 0, true));
+        assert_eq!(game.results[0].price, Some(0));
+        assert_eq!(game.results[0].bid, Some(999));
+        assert_eq!(final_saldo(&game, 0), STARTING_MONEY);
+        assert_eq!(final_saldo(&game, 1), STARTING_MONEY);
+    }
+
+    #[test]
+    fn blind_outcomes() {
+        let options = GameOptions { mode: Some("blind".to_string()), ..Default::default() };
+        let (mut game, _) = game_with(options);
+        assert_eq!(game.bids[0], [0, 0]);
+        let out = blind_outcome(&game, 0, [8.0, 5.0]).unwrap();
+        assert_eq!(out.winner, Some(0));
+        assert_eq!(out.price, Some(8));
+        assert!(!out.unsold && !out.tie);
+        assert_eq!(out.bids, [8, 5]);
+        let out = blind_outcome(&game, 0, [5.0, 5.0]).unwrap();
+        assert!(out.unsold && out.tie);
+        let out = blind_outcome(&game, 0, [0.0, 0.0]).unwrap();
+        assert!(out.unsold && !out.tie);
+        // Moneda de Kenpachi conservada en la ganadora.
+        game.results[0].kenpachi_coin_for = Some("909".to_string());
+        game.results[0].kenpachi_coin_heads = true;
+        let out = blind_outcome(&game, 0, [8.0, 5.0]).unwrap();
+        assert_eq!(out.kenpachi_coin_for.as_deref(), Some("909"));
+        assert!(out.kenpachi_coin_heads);
+        // recordWinner también la conserva.
+        game.bids[0] = [5, 0];
+        assert!(record_winner(&mut game, 0, 0, false));
+        assert_eq!(game.results[0].kenpachi_coin_for.as_deref(), Some("909"));
+    }
+
+    #[test]
+    fn loser_order() {
+        let options = GameOptions { start_order: Some("loser".to_string()), ..Default::default() };
+        let (mut game, _) = game_with(options);
+        assert_eq!(turn_for(&game, 0), Some(0));
+        game.bids[0] = [1, 1];
+        assert!(record_winner(&mut game, 0, 0, false));
+        assert_eq!(turn_for(&game, 1), Some(1));
+        assert!(mark_unsold(&mut game, 1));
+        assert_eq!(turn_for(&game, 2), Some(1));
+    }
+
+    #[test]
+    fn stars_bands() {
+        assert_eq!(stars_for_index(0), 5);
+        assert_eq!(stars_for_index(31), 5);
+        assert_eq!(stars_for_index(32), 4);
+        assert_eq!(stars_for_index(127), 4);
+        assert_eq!(stars_for_index(128), 3);
+        assert_eq!(stars_for_index(255), 3);
+        assert_eq!(stars_for_index(256), 2);
+        assert_eq!(stars_for_index(447), 2);
+        assert_eq!(stars_for_index(448), 1);
+        assert_eq!(stars_for_index(631), 1);
+        assert_eq!(stars_for_index(-1), 5);
+    }
+
+    #[test]
+    fn clamp_and_set_bid() {
+        let (mut game, _) = game_with(GameOptions::default());
+        assert_eq!(set_bid(&mut game, 0, 0, 999.0, 1, true), Some(999));
+        assert_eq!(set_bid(&mut game, 0, 0, 999.0, 1, false), Some(STARTING_MONEY));
+    }
+
+    #[test]
+    fn slots_destroyed_and_makima() {
+        let (mut game, _) = game_with(GameOptions::default());
+        game.results[0] = RoundResult {
+            winner: Some(0),
+            price: Some(7),
+            paid_by: Some(1),
+            ..Default::default()
+        };
+        assert_eq!(slot_items_before(&game, 0, 1), 1);
+        assert_eq!(saldo_before(&game, 1, 1), STARTING_MONEY - 7);
+        game.results[0].stolen_makima = true;
+        assert_eq!(slot_items_before(&game, 0, 1), 0);
+        game.results[1] = RoundResult {
+            winner: Some(0),
+            price: None,
+            destroyed: true,
+            destroyed_owner: Some(0),
+            ..Default::default()
+        };
+        assert_eq!(slot_items_before(&game, 0, 2), 1);
+        game.results[1].slot_freed = true;
+        assert_eq!(slot_items_before(&game, 0, 2), 0);
+    }
+
+    #[test]
+    fn max_items_and_auction_over() {
+        let (mut game, _) = game_with(GameOptions { count: Some(7), ..Default::default() });
+        assert_eq!(game.max_items, 3);
+        let (mut one, _) = game_with(GameOptions { count: Some(8), ..Default::default() });
+        assert!(!auction_over(&one));
+        one.finished = true;
+        assert!(auction_over(&one));
+        let (mut done, _) = game_with(GameOptions { count: Some(2), ..Default::default() });
+        done.bids = vec![[1, 1], [1, 1]];
+        assert!(record_winner(&mut done, 0, 0, false));
+        done.index = 1;
+        assert!(!deck_exhausted(&done));
+        assert!(record_winner(&mut done, 1, 1, false));
+        assert!(deck_exhausted(&done));
+        assert!(auction_over(&done));
+    }
+
+    #[test]
+    fn fixed_pool() {
+        let catalog: Vec<String> = (0..5).map(|i| i.to_string()).collect();
+        let pinky = vec!["0".to_string(), "1".to_string()];
+        let full = catalog.clone();
+        assert!(fixed_pool_active(&catalog, &["2".into(), "3".into(), "4".into()], &pinky, &full));
+        assert!(fixed_pool_active(&catalog, &[], &pinky, &full));
+        assert!(!fixed_pool_active(&catalog, &["2".into()], &pinky, &full));
+        assert!(!fixed_pool_active(&catalog, &[], &[], &[]));
+    }
+
+    #[test]
+    fn money_bonus_and_unsold_totals() {
+        let (mut game, _) = game_with(GameOptions::default());
+        game.money_bonus[0] += 5;
+        assert_eq!(saldo_before(&game, 0, 0), STARTING_MONEY + 5);
+        assert!(mark_unsold(&mut game, 0));
+        let totals = final_totals(&game);
+        assert_eq!(totals[0].saldo, STARTING_MONEY + 5);
+        assert_eq!(totals[0].items.len(), 0);
+    }
+}

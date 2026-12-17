@@ -1,0 +1,1753 @@
+{
+ "infinite-next": {
+  "explain": "La próxima ronda pujas sin límite de dinero y, si ganas, la carta te sale gratis (0 €)."
+ },
+ "double-points-next": {
+  "explain": "La próxima carta que ganes vale el doble de estrellas.",
+  "desc": "La próxima carta que ganes vale ×{mult} estrellas.",
+  "params": [
+   [
+    "mult",
+    "Multiplicador de estrellas",
+    2,
+    1,
+    5
+   ]
+  ]
+ },
+ "delete-random-rival": {
+  "explain": "Borra una carta al azar de la colección del rival: si sale protegida se salva con aviso; si tiene escudo, lo pierde (inmunes e intargeteables quedan fuera del pool)."
+ },
+ "delete-cheapest-rival": {
+  "explain": "Borra la carta más barata del rival (la que pagó menos €)."
+ },
+ "protect-most-expensive": {
+  "explain": "Al ganarla, protege automáticamente tu carta más cara."
+ },
+ "protect-choice": {
+  "explain": "Elige una de tus cartas para protegerla de borrados dirigidos."
+ },
+ "protect-buff": {
+  "explain": "Proteges a una carta aliada (no a quien da el efecto) y gana +{stars} estrella(s).",
+  "desc": "Cuando quieras: proteges a otra carta de tu equipo y gana +{stars} estrella(s).",
+  "params": [
+   [
+    "stars",
+    "Estrellas extra",
+    1,
+    0,
+    5
+   ]
+  ]
+ },
+ "titan-form": {
+  "explain": "Multiplicas tus estrellas actuales ×{mult} (una sola vez por partida).",
+  "desc": "Cuando quieras (solo 1 vez por partida): multiplica tus estrellas actuales ×{mult}.",
+  "params": [
+   [
+    "mult",
+    "Multiplicador de estrellas",
+    3,
+    1,
+    9
+   ]
+  ]
+ },
+ "senku-mana-round": {
+  "explain": "Al final de cada puja, si está viva: +{amount} maná (actual y máximo) a cambio de gastar {cost} € (si no tienes suficiente saldo, no genera).",
+  "desc": "Al final de cada puja: +{amount} maná (actual y máximo) pero gastas {cost} €.",
+  "params": [
+   [
+    "amount",
+    "Maná generado (actual y máximo)",
+    1,
+    0,
+    9
+   ],
+   [
+    "cost",
+    "Monedas gastadas",
+    1,
+    0,
+    9
+   ]
+  ]
+ },
+ "odokawa-discard": {
+  "explain": "Pagas {euros} €, esta carta y otra aliada elegida van a tus invocaciones y se eliminan allí (no ocupan hueco).",
+  "desc": "Cuando quieras (solo 1 vez por partida): pagas {euros} €, esta carta y otra aliada que elijas van a tus invocaciones y se eliminan allí (no ocupan hueco).",
+  "params": [
+   [
+    "euros",
+    "Euros pagados",
+    10,
+    0,
+    99
+   ]
+  ]
+ },
+ "hancock-stone": {
+  "explain": "Al comprarla, los hombres del equipo rival pierden {points} estrella(s). Cuando quieras (solo 1 vez por partida): un hombre rival queda a {targetStars} estrella(s) y no podrá usar su habilidad (no protegida ni inmune).",
+  "desc": "Al comprarla, todos los hombres del equipo rival pierden {points} estrella(s). Cuando quieras (solo 1 vez por partida): deja a un hombre rival a {targetStars} estrella(s) y no podrá usar su habilidad (no protegida ni inmune).",
+  "params": [
+   [
+    "points",
+    "Estrellas que pierden los hombres rivales al comprarla",
+    1,
+    0,
+    3
+   ],
+   [
+    "targetStars",
+    "Estrellas con las que queda el objetivo",
+    1,
+    1,
+    5
+   ]
+  ]
+ },
+ "netero-sacrifice": {
+  "explain": "Te eliminas a ti y a una carta enemiga con más estrellas que esta (ambos destruidos, ocupando hueco), una sola vez por partida.",
+  "desc": "Cuando quieras (solo 1 vez por partida): te eliminas a ti y a una carta enemiga con más estrellas que tú (ambos destruidos, ocupando hueco).",
+  "params": []
+ },
+ "exodia-pair": {
+  "explain": "Si tienes dos aliados que comparten el mismo anime entre sí, esta carta gana {stars} estrellas (una sola vez).",
+  "desc": "Si tienes dos aliados que comparten el mismo anime entre sí, ganas {stars} estrellas (una sola vez).",
+  "params": [
+   [
+    "stars",
+    "Estrellas ganadas",
+    10,
+    0,
+    99
+   ]
+  ]
+ },
+ "kuroko-discount": {
+  "explain": "Una habilidad aliada que cueste 2 o más de maná pasa a costar {amount} menos el resto de la partida (una sola vez).",
+  "desc": "Cuando quieras (solo 1 vez por partida): una habilidad aliada que cueste 2 o más de maná pasa a costar {amount} menos el resto de la partida.",
+  "params": [
+   [
+    "amount",
+    "Maná rebajado",
+    1,
+    1,
+    3
+   ]
+  ]
+ },
+ "askeladd-double": {
+  "explain": "Pagas {euros} € y un aliado con menos estrellas que esta carta duplica las suyas (×{mult}), una sola vez por partida.",
+  "desc": "Cuando quieras (solo 1 vez por partida): pagas {euros} € y un aliado con menos estrellas que esta carta multiplica sus estrellas ×{mult}.",
+  "params": [
+   [
+    "mult",
+    "Multiplicador de estrellas",
+    2,
+    1,
+    9
+   ],
+   [
+    "euros",
+    "Euros pagados",
+    5,
+    0,
+    99
+   ]
+  ]
+ },
+ "garou-hunt": {
+  "explain": "Eliminación dirigida: borra a la carta enemiga elegida si tiene como máximo {starsLimit} estrella(s) (respeta protección, escudo e inmunes).",
+  "desc": "Cuando quieras: elimina a una carta enemiga de {starsLimit} estrella(s) o menos que elijas (no protegida ni inmune).",
+  "params": [
+   [
+    "starsLimit",
+    "Máximo de estrellas del objetivo",
+    3,
+    0,
+    9
+   ]
+  ]
+ },
+ "reroll-current": {
+  "explain": "Durante una puja, descarta la carta actual y sale otra al azar."
+ },
+ "peek-next": {
+  "explain": "Ves quién es la siguiente carta antes de pujar."
+ },
+ "bonus2-next": {
+  "explain": "Tu próxima carta ganada gana estrellas extra.",
+  "desc": "Tu próxima carta ganada gana +{points} estrellas extra.",
+  "params": [
+   [
+    "points",
+    "Estrellas extra",
+    2,
+    0,
+    20
+   ]
+  ]
+ },
+ "rival-minus2-best": {
+  "explain": "La mejor carta del rival (más ★) pierde estrellas; si llega a 0, se destruye.",
+  "desc": "La mejor carta del rival pierde {points} estrellas.",
+  "params": [
+   [
+    "points",
+    "Estrellas que pierde",
+    2,
+    0,
+    10
+   ]
+  ]
+ },
+ "money-per-rival": {
+  "explain": "Ganas euros por cada personaje que tenga el rival en su equipo.",
+  "desc": "Ganas {perRival} € por cada personaje que tenga el rival.",
+  "params": [
+   [
+    "perRival",
+    "Euros por personaje rival",
+    3,
+    0,
+    20
+   ]
+  ]
+ },
+ "refund-half-self": {
+  "explain": "Te devuelven parte de lo que pagaste por esta misma carta.",
+  "desc": "Te quedas pagando el {keepPercent}% de lo que te ha costado esta carta<manaBonus> y ganas {manaBonus} de maná (actual y máximo)</manaBonus>.",
+  "params": [
+   [
+    "keepPercent",
+    "Te quedas pagando (%)",
+    50,
+    0,
+    100
+   ],
+   [
+    "manaBonus",
+    "Maná extra (actual y máximo)",
+    0,
+    0,
+    5
+   ]
+  ]
+ },
+ "swap-one-anime": {
+  "explain": "Elige una carta de tu equipo y se intercambia por otra aleatoria de su mismo anime."
+ },
+ "dice-points": {
+  "explain": "Tira un dado y suma el resultado como estrellas extra a esta carta.",
+  "desc": "Tira un dado 1d{sides}: esta carta gana ese número de estrellas extra.",
+  "params": [
+   [
+    "sides",
+    "Caras del dado",
+    6,
+    2,
+    20
+   ]
+  ]
+ },
+ "dice-money": {
+  "explain": "Tira un dado y ganas ese dinero en €.",
+  "desc": "Tira un dado 1d{sides} y ganas ese dinero.",
+  "params": [
+   [
+    "sides",
+    "Caras del dado",
+    6,
+    2,
+    20
+   ]
+  ]
+ },
+ "dice-stars": {
+  "explain": "Tira un dado y gana ese número de estrellas; con la tirada máxima consigue un escudo.",
+  "desc": "Al comprarla o invocarla: tira 1d{sides} y gana ese número de estrellas. Si sale {sides}, consigue un escudo.",
+  "params": [
+   [
+    "sides",
+    "Caras del dado",
+    6,
+    2,
+    20
+   ]
+  ]
+ },
+ "izuku-coin": {
+  "explain": "Al acabar tu turno tira una moneda: si sale cara, esta carta gana 1 estrella.",
+  "desc": "Al acabar tu turno, tira una moneda: si sale cara, gana 1 estrella.",
+  "params": []
+ },
+ "karma-sting": {
+  "explain": "Inflige {damage} de daño a una carta enemiga con menos estrellas que esta (no protegida ni inmune).",
+  "desc": "Cuando quieras: inflige {damage} de daño a una carta enemiga con menos estrellas que esta (no protegida ni inmune).",
+  "params": [
+   [
+    "damage",
+    "Daño infligido",
+    1,
+    0,
+    5
+   ]
+  ]
+ },
+ "manual-dice-money": {
+  "explain": "Cuando quieras: tira un dado y ganas ese dinero en €.",
+  "desc": "Cuando quieras: tiras un 1d{sides} y ganas ese dinero.",
+  "params": [
+   [
+    "sides",
+    "Caras del dado",
+    6,
+    2,
+    20
+   ]
+  ]
+ },
+ "invoke-same-anime": {
+  "explain": "Al comprarla, invoca a un personaje al azar del mismo anime que aún no esté en la partida.",
+  "desc": "Al comprarla: invocas a un personaje al azar del mismo anime que aún no esté en la partida.",
+  "params": []
+ },
+ "ally-random-buff": {
+  "explain": "Al comprarla o invocarla, una carta aliada viva al azar (puede ser ella misma) gana estrellas extra.",
+  "desc": "Al comprarla o invocarla: una carta aliada al azar gana +{stars} estrellas.",
+  "params": [
+   [
+    "stars",
+    "Estrellas extra",
+    2,
+    0,
+    5
+   ]
+  ]
+ },
+ "conditional-double-mihawk": {
+  "explain": "Vale el doble de estrellas mientras Mihawk esté en el equipo rival.",
+  "desc": "Vale ×{mult} estrellas mientras Mihawk esté en el equipo rival.",
+  "params": [
+   [
+    "mult",
+    "Multiplicador",
+    2,
+    1,
+    5
+   ]
+  ]
+ },
+ "conditional-double-chrollo": {
+  "explain": "Vale el doble de estrellas mientras Chrollo esté en el equipo rival.",
+  "desc": "Vale ×{mult} estrellas mientras Chrollo esté en el equipo rival.",
+  "params": [
+   [
+    "mult",
+    "Multiplicador",
+    2,
+    1,
+    5
+   ]
+  ]
+ },
+ "conditional-double-sakura": {
+  "explain": "Vale el doble de estrellas mientras Sakura esté en tu equipo.",
+  "desc": "Vale ×{mult} estrellas mientras Sakura esté en tu equipo.",
+  "params": [
+   [
+    "mult",
+    "Multiplicador",
+    2,
+    1,
+    5
+   ]
+  ]
+ },
+ "conditional-triple-komugi": {
+  "explain": "Vale el triple de estrellas mientras Komugi esté en tu equipo.",
+  "desc": "Vale ×{mult} estrellas mientras Komugi esté en tu equipo.",
+  "params": [
+   [
+    "mult",
+    "Multiplicador",
+    3,
+    1,
+    9
+   ]
+  ]
+ },
+ "conditional-plus1-no-kurapika": {
+  "explain": "Gana estrellas extra mientras Kurapika NO esté en el equipo rival.",
+  "desc": "Vale +{points} estrella(s) extra mientras Kurapika no esté en el equipo rival.",
+  "params": [
+   [
+    "points",
+    "Estrellas extra",
+    1,
+    0,
+    20
+   ]
+  ]
+ },
+ "dynamic-stars-sanji": {
+  "explain": "Vale ★ base; +1★ por mujer aliada y −1★ por mujer rival (con un mínimo).",
+  "desc": "Vale {baseStars}★ base; +{perAllyWoman}★ por mujer aliada y −{perRivalWoman}★ por mujer rival (mínimo {minStars}).",
+  "params": [
+   [
+    "baseStars",
+    "Estrellas base",
+    5,
+    1,
+    9
+   ],
+   [
+    "perAllyWoman",
+    "+★ por mujer aliada",
+    1,
+    0,
+    5
+   ],
+   [
+    "perRivalWoman",
+    "−★ por mujer rival",
+    1,
+    0,
+    5
+   ],
+   [
+    "minStars",
+    "Estrellas mínimas",
+    1,
+    1,
+    5
+   ]
+  ]
+ },
+ "ally-stars-bonus": {
+  "explain": "Vale estrellas extra mientras su compañero de equipo esté vivo en el mismo equipo.",
+  "desc": "Vale +{bonus}★ mientras su compañero de equipo esté vivo en el mismo equipo.",
+  "params": [
+   [
+    "partnerId",
+    "ID del compañero",
+    0,
+    0,
+    999999999
+   ],
+   [
+    "bonus",
+    "Estrellas extra",
+    5,
+    0,
+    20
+   ]
+  ]
+ },
+ "titan-curiosity": {
+  "explain": "Vale estrellas extra mientras alguna carta viva de la partida supere el umbral de estrellas.",
+  "desc": "Vale +{bonus}★ mientras alguna carta viva de la partida tenga más de {thresholdStars}★.",
+  "params": [
+   [
+    "thresholdStars",
+    "Umbral de estrellas",
+    10,
+    1,
+    30
+   ],
+   [
+    "bonus",
+    "Estrellas extra",
+    5,
+    0,
+    20
+   ]
+  ]
+ },
+ "precision-shot": {
+  "explain": "Vale estrellas extra por cada personaje vivo de su mismo anime en la partida (ambos equipos, incluida ella).",
+  "desc": "Vale +{bonusPer}★ por cada personaje vivo de su mismo anime en la partida.",
+  "params": [
+   [
+    "bonusPer",
+    "Estrellas por personaje",
+    3,
+    0,
+    10
+   ]
+  ]
+ },
+ "combo-five": {
+  "explain": "Si su compañero de combo está en tu equipo, ambos ganan estrellas extra sobre su base.",
+  "desc": "Si tu compañero está en tu equipo, ambos ganan +{bonus}★ sobre su base.",
+  "params": [
+   [
+    "bonus",
+    "Estrellas extra del combo",
+    3,
+    0,
+    9
+   ]
+  ]
+ },
+ "kaguya-five-stars": {
+  "explain": "Vale ★ fijas mientras Kaguya esté viva en la partida.",
+  "desc": "Vale {stars}★ mientras Kaguya esté viva en la partida.",
+  "params": [
+   [
+    "stars",
+    "Estrellas",
+    5,
+    1,
+    5
+   ]
+  ]
+ },
+ "negate-rival-ability": {
+  "explain": "Anula la siguiente habilidad que gane el rival (incluidas las manuales ya listas)."
+ },
+ "transform-own": {
+  "explain": "Una carta tuya al azar se convierte en un personaje aleatorio que no está en la partida.",
+  "desc": "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio (de {minStars}★ o más) que no está en la partida.",
+  "params": [
+   [
+    "minStars",
+    "Estrellas mínimas del nuevo personaje",
+    1,
+    1,
+    5
+   ]
+  ]
+ },
+ "steal-1-euro": {
+  "explain": "Roba euros del saldo del rival al comprarla.",
+  "desc": "Roba {amount} € al rival.",
+  "params": [
+   [
+    "amount",
+    "Euros robados",
+    1,
+    0,
+    20
+   ]
+  ]
+ },
+ "steal-5-euros": {
+  "explain": "Roba euros del saldo del rival al comprarla.",
+  "desc": "Roba {amount} € al rival.",
+  "params": [
+   [
+    "amount",
+    "Euros robados",
+    5,
+    0,
+    20
+   ]
+  ]
+ },
+ "steal-one-star-men": {
+  "explain": "Roba todas las cartas del rival de pocas ★: van a tus huecos amarillos sin ocupar hueco normal.",
+  "desc": "Roba todas las cartas de {maxStars}★ o menos del rival: van a tus huecos amarillos, sin ocupar hueco normal ni pagarlas tú.",
+  "params": [
+   [
+    "maxStars",
+    "Estrellas máximas robables",
+    2,
+    1,
+    5
+   ]
+  ]
+ },
+ "discard-refund": {
+  "explain": "En tu turno o durante una puja: se elimina esta carta y te devuelven todo lo que pagaste por ella."
+ },
+ "invoke-random": {
+  "explain": "Invoca un personaje aleatorio para tu equipo, gratis (hueco amarillo)."
+ },
+ "invoke-random-1star": {
+  "explain": "Invoca para tu equipo un personaje aleatorio de 1★ base que no esté ya en la partida (hueco amarillo)."
+ },
+ "star-drain-all-enemies": {
+  "explain": "Todas las cartas enemigas vivas (invocadas incluidas) pierden 1★: el escudo absorbe el golpe y las protegidas no se tocan."
+ },
+ "invoke-pochita": {
+  "explain": "Al comprarlo, Pochita se une a tu equipo si aún no está en la partida."
+ },
+ "double-money": {
+  "explain": "Duplica el dinero que te queda tras esta compra."
+ },
+ "refund-on-win": {
+  "explain": "Al comprarla, la siguiente carta que compres devuelve el {percent} % de su precio.",
+  "desc": "Al comprarla, la siguiente carta que compres te devuelve el {percent} %.",
+  "params": [
+   [
+    "percent",
+    "Porcentaje devuelto de la siguiente compra",
+    50,
+    0,
+    100
+   ]
+  ]
+ },
+ "nobara-sting": {
+  "explain": "Inflige {damage} de daño a una invocación rival elegida; si tiene escudo, lo pierde sin daño. Una sola vez por partida.",
+  "desc": "Cuando quieras (solo 1 vez por partida): inflige {damage} de daño a una invocación rival.",
+  "params": [
+   [
+    "damage",
+    "Daño a la invocación",
+    2,
+    0,
+    5
+   ]
+  ]
+ },
+ "panda-to-invoked": {
+  "explain": "Al comprarla pasa a las invocaciones de su equipo sin ocupar hueco.",
+  "desc": "Al comprarla, pasa a tus invocaciones (no ocupa hueco).",
+  "params": []
+ },
+ "yumeko-roll": {
+  "explain": "Tira un dado de {sides} caras: si sale exactamente {needed}, Yumeko gana {stars} estrellas y un escudo.",
+  "desc": "Cuando quieras: tira 1d{sides} y si sale {needed}, ganas {stars} estrellas y un escudo.",
+  "params": [
+   [
+    "sides",
+    "Caras del dado",
+    13,
+    2,
+    20
+   ],
+   [
+    "needed",
+    "Resultado premiado",
+    13,
+    1,
+    20
+   ],
+   [
+    "stars",
+    "Estrellas si acierta",
+    10,
+    0,
+    20
+   ]
+  ]
+ },
+ "explosion-both": {
+  "explain": "Borra una carta aleatoria (tuya o del rival, salvo protegidas e inmortales).",
+  "params": [
+   [
+    "canHitUntargetable",
+    "También puede elegir intocables",
+    0,
+    0,
+    1
+   ]
+  ]
+ },
+ "coin-toss": {
+  "explain": "Lanza una moneda: eliges una carta del rival para eliminarla; si sale cruz, además te quedas sin dinero."
+ },
+ "law-swap": {
+  "explain": "Elige dos cartas vivas y intercambia sus equipos."
+ },
+ "minus1-rival-men": {
+  "explain": "Todos los hombres del equipo rival pierden estrellas.",
+  "desc": "Todos los hombres del equipo rival pierden {points} estrella(s).",
+  "params": [
+   [
+    "points",
+    "Estrellas que pierde cada uno",
+    1,
+    0,
+    10
+   ]
+  ]
+ },
+ "income-per-round-end": {
+  "explain": "Cada vez que termina una puja, ganas euros mientras esté en tu equipo.",
+  "desc": "Cada vez que termina una puja, ganas {euros} € mientras esté en tu equipo.",
+  "params": [
+   [
+    "euros",
+    "Euros por ronda",
+    1,
+    0,
+    10
+   ]
+  ]
+ },
+ "rent-per-round": {
+  "explain": "Al final de cada puja roba euros del rival mientras la carta esté viva en tu equipo.",
+  "desc": "Al final de cada puja, si está viva en tu equipo, roba {amount} € del saldo del rival.",
+  "params": [
+   [
+    "amount",
+    "Euros robados por ronda",
+    1,
+    0,
+    20
+   ]
+  ]
+ },
+ "point-per-round-end": {
+  "explain": "Al acabar cada puja, esta carta gana estrellas mientras esté en tu equipo. Si llega a 5★, consigue un escudo (una sola vez).",
+  "desc": "Al acabar cada puja ganas {points} estrella(s) para esta carta mientras esté en tu equipo. Si llega a 5★, consigue un escudo (una sola vez).",
+  "params": [
+   [
+    "points",
+    "Estrellas por ronda",
+    1,
+    0,
+    10
+   ]
+  ]
+ },
+ "chika-point": {
+  "explain": "Cada vez que tu equipo gana una carta nueva, Chika gana estrellas extra.",
+  "desc": "Cada vez que tu equipo gana una carta nueva, Chika gana +{points} estrella(s) (mientras esté en el equipo).",
+  "params": [
+   [
+    "points",
+    "Estrellas por carta nueva",
+    1,
+    0,
+    10
+   ]
+  ]
+ },
+ "saiyan-bonus": {
+  "explain": "Si destruyen a un compañero de tu equipo, Goku gana estrellas extra.",
+  "desc": "Si destruyen a un compañero de tu equipo, Goku gana +{points} estrellas.",
+  "params": [
+   [
+    "points",
+    "Estrellas extra",
+    10,
+    0,
+    50
+   ]
+  ]
+ },
+ "mana-regen-on-buy": {
+  "explain": "Al comprarla, recuperas maná (con tope).",
+  "desc": "Al comprarla, recuperas {amount} de maná (máx. {cap}).",
+  "params": [
+   [
+    "amount",
+    "Maná recuperado",
+    1,
+    0,
+    3
+   ],
+   [
+    "cap",
+    "Maná máximo",
+    3,
+    1,
+    3
+   ]
+  ]
+ },
+ "discard-delete-rival": {
+  "explain": "Te descartas a este personaje para eliminar una carta rival de pocas ★.",
+  "desc": "Cuando quieras: te descartas para eliminar una carta de {maxStars}★ o menos del equipo rival.",
+  "params": [
+   [
+    "maxStars",
+    "Estrellas máximas a eliminar",
+    4,
+    1,
+    5
+   ]
+  ]
+ },
+ "extend-slots": {
+  "explain": "La subasta gana huecos para cada jugador.",
+  "desc": "Cuando quieras: la subasta gana {slots} hueco(s) para cada jugador.",
+  "params": [
+   [
+    "slots",
+    "Huecos extra por jugador",
+    1,
+    0,
+    5
+   ]
+  ]
+ },
+ "expand-team-slot": {
+  "explain": "Tu equipo gana huecos extra y Mai se pone su traje de coneja.",
+  "desc": "Cuando quieras: tu equipo gana {slots} hueco(s) más y Mai se pone su traje de coneja.",
+  "params": [
+   [
+    "slots",
+    "Huecos extra de equipo",
+    1,
+    0,
+    5
+   ]
+  ]
+ },
+ "poison-rival-card": {
+  "explain": "Elige una carta del rival: si tiene pocas estrellas, la eliminas; si no, pierde estrellas para siempre.",
+  "desc": "Cuando quieras: elige una carta del rival; si tiene solo {killAt} estrella(s), la eliminas; si no, pierde {damage} estrella(s) para siempre.",
+  "params": [
+   [
+    "damage",
+    "Estrellas que quita",
+    1,
+    0,
+    10
+   ],
+   [
+    "killAt",
+    "Si tiene ≤ esto, se elimina",
+    1,
+    0,
+    5
+   ]
+  ]
+ },
+ "protect-all-destroy-self": {
+  "explain": "Protege todas tus cartas, pero Darkness se elimina.",
+  "desc": "Cuando quieras: protege todas tus cartas, pero Darkness se elimina<shield> y sale con escudo</shield>.",
+  "params": [
+   [
+    "shield",
+    "Sale con escudo (1=sí)",
+    0,
+    0,
+    1
+   ]
+  ]
+ },
+ "coin-steal-money": {
+  "explain": "Lanza una moneda: cara ganas euros; cruz pierdes euros (hasta lo que tengas).",
+  "desc": "Cuando quieras: lanzas una moneda; cara = ganas {amount} €, cruz = pierdes {loseAmount} € (hasta lo que tengas).",
+  "params": [
+   [
+    "amount",
+    "Euros si sale cara",
+    5,
+    0,
+    20
+   ],
+   [
+    "loseAmount",
+    "Euros que pierdes si sale cruz",
+    2,
+    0,
+    20
+   ]
+  ]
+ },
+ "pay5-delete-any": {
+  "explain": "Pagas euros y eliminas una carta no protegida del rival que elijas.",
+  "desc": "Cuando quieras: pagas {cost} € y eliminas una carta no protegida del rival que elijas.",
+  "params": [
+   [
+    "cost",
+    "Coste en euros",
+    5,
+    0,
+    20
+   ]
+  ]
+ },
+ "zenitsu-bonus": {
+  "explain": "Vale estrellas extra si el rival tiene una carta más cara que la que pagaste por Zenitsu.",
+  "desc": "Vale +{points} estrellas si el rival tiene una carta más cara que la que pagaste por Zenitsu.",
+  "params": [
+   [
+    "points",
+    "Estrellas extra",
+    5,
+    0,
+    50
+   ]
+  ]
+ },
+ "revive-own-destroyed": {
+  "explain": "Revive una de tus cartas destruidas con su precio original."
+ },
+ "ai-per-incorporation": {
+  "explain": "Vale estrellas por cada carta que entre en tu equipo además de ella.",
+  "desc": "Vale +{perCard} estrella(s) por cada carta que entre en tu equipo además de ella.",
+  "params": [
+   [
+    "perCard",
+    "Estrellas por carta de equipo",
+    1,
+    0,
+    10
+   ]
+  ]
+ },
+ "comeback-bonus": {
+  "explain": "Al final de la partida: si vas por detrás en estrellas, gana estrellas extra.",
+  "desc": "Al final de la partida: si vas por detrás en estrellas, vale +{points} estrellas.",
+  "params": [
+   [
+    "points",
+    "Estrellas extra si vas detrás",
+    3,
+    0,
+    20
+   ]
+  ]
+ },
+ "mikey-vengeance": {
+  "explain": "Vale {perDestroyed} estrella(s) por cada carta destruida en la partida, sin tope.",
+  "desc": "Vale +{perDestroyed} estrella(s) por cada carta destruida en la partida.",
+  "params": [
+   [
+    "perDestroyed",
+    "Estrellas por carta destruida",
+    1,
+    0,
+    10
+   ],
+   [
+    "maxBonus",
+    "Bonus máximo (99 = sin tope práctico)",
+    99,
+    0,
+    99
+   ]
+  ]
+ },
+ "half-fire-next": {
+  "explain": "Tu próxima carta ganada cuesta menos y vale estrellas extra.",
+  "desc": "Tu próxima carta ganada cuesta {discount} € menos y vale +{points} estrella(s) extra.",
+  "params": [
+   [
+    "discount",
+    "Descuento en euros",
+    1,
+    0,
+    10
+   ],
+   [
+    "points",
+    "Estrellas extra",
+    1,
+    0,
+    20
+   ]
+  ]
+ },
+ "todoroki-coin": {
+  "explain": "Al comprarla tira una moneda: cara ella gana {stars} estrellas; cruz el dueño gana +{maxGain} de maná máximo.",
+  "desc": "Al comprarla, tira una moneda: cara ganas +{stars} estrellas; cruz ganas +{maxGain} de maná máximo.",
+  "params": [
+   [
+    "stars",
+    "Estrellas si sale cara",
+    2,
+    0,
+    5
+   ],
+   [
+    "maxGain",
+    "Maná máximo si sale cruz",
+    1,
+    0,
+    3
+   ]
+  ]
+ },
+ "chrollo-copy": {
+  "explain": "Elige una carta rival y usa su habilidad manual gratis como si fuera tuya, una sola vez por partida.",
+  "desc": "Cuando quieras (solo 1 vez por partida): elige una carta rival y usa su habilidad manual gratis como si fuera tuya.",
+  "params": []
+ },
+ "untargetable": {
+  "explain": "Ninguna habilidad puede señalarte: ni los borrados al azar te eligen."
+ },
+ "rival-even-bids": {
+  "explain": "Tu rival solo puede pujar cantidades pares (con un mínimo) mientras esta carta esté en tu equipo.",
+  "desc": "Tu rival solo puede pujar cantidades pares (mínimo {minBid}) mientras esta carta esté en tu equipo.",
+  "params": [
+   [
+    "minBid",
+    "Puja mínima",
+    2,
+    2,
+    20
+   ]
+  ]
+ },
+ "immortal": {
+  "explain": "No puedes ser destruido por ninguna habilidad."
+ },
+ "steal-up-to-3-stars": {
+  "explain": "Envía una carta enemiga de pocas ★ a tus invocaciones (no protegida ni inmortal), sin pagar euros.",
+  "desc": "Cuando quieras: envía una carta enemiga de {maxStars}★ o menos a tus invocaciones (no protegida ni inmortal), sin pagar euros.",
+  "params": [
+   [
+    "maxStars",
+    "Estrellas máximas robables",
+    3,
+    1,
+    5
+   ]
+  ]
+ },
+ "send-last-won": {
+  "explain": "Una sola vez: envía al rival la última carta que ganaste después de comprar a Usopp. Ocupa hueco suyo y la sigues pagando tú."
+ },
+ "alluka-trade-revive": {
+  "explain": "Revive una carta destruida de tu equipo, pero otro aliado al azar muere."
+ },
+ "summon-next-meruem": {
+  "explain": "Al comprarla, la siguiente carta del mazo será Meruem."
+ },
+ "protect-random-ally": {
+  "explain": "Al comprarla, protege a un aliado al azar."
+ },
+ "switch-team-self": {
+  "explain": "Este personaje cambia al equipo rival."
+ },
+ "equalize-ally-points": {
+  "explain": "Elige un aliado; esta carta copia sus estrellas (pasan a ser las suyas)."
+ },
+ "copy-ability": {
+  "explain": "Copia la habilidad de un personaje vivo del equipo rival (también pasivas, con sus números)."
+ },
+ "move-up-to-3-stars": {
+  "explain": "Mueve una carta de pocas ★ de un equipo al otro.",
+  "desc": "Cuando quieras: mueve una carta de {maxStars}★ o menos al otro equipo.",
+  "params": [
+   [
+    "maxStars",
+    "Estrellas máximas movibles",
+    3,
+    1,
+    5
+   ]
+  ]
+ },
+ "summon-miyuki": {
+  "explain": "Al comprarla por el umbral o más, Miyuki se une a tu equipo; si no, al rival.",
+  "desc": "Si la compras por {threshold} € o más, Miyuki Shirogane se une a tu equipo; si no, al equipo rival (si no está ya en la partida).",
+  "params": [
+   [
+    "threshold",
+    "Umbral de precio (€)",
+    15,
+    0,
+    99
+   ]
+  ]
+ },
+ "minus-two-enemies": {
+  "explain": "Elige cartas del rival; cada una pierde estrellas (puede destruirse si llega a 0).",
+  "desc": "Cuando quieras: elige {count} cartas del rival; cada una pierde {damage} estrella(s).",
+  "params": [
+   [
+    "count",
+    "Cartas afectadas",
+    2,
+    1,
+    5
+   ],
+   [
+    "damage",
+    "Estrellas que pierde cada una",
+    1,
+    0,
+    5
+   ]
+  ]
+ },
+ "renji-roar": {
+  "explain": "Esta carta gana estrellas al instante y la carta rival que elijas pierde estrellas (si llega a 0, se destruye).",
+  "desc": "Cuando quieras: esta carta gana {gain} estrella(s) y la carta rival que elijas pierde {damage} estrella(s).",
+  "params": [
+   [
+    "gain",
+    "Estrellas que gana esta carta",
+    1,
+    0,
+    5
+   ],
+   [
+    "damage",
+    "Estrellas que pierde la carta rival",
+    1,
+    0,
+    5
+   ]
+  ]
+ },
+ "divide-stars": {
+  "explain": "La carta rival que elijas divide sus estrellas entre el divisor hacia abajo; si llega a 0, se destruye.",
+  "desc": "Cuando quieras (1 vez por ronda; sin límite en la ronda final): una carta rival elegida divide sus estrellas entre {divisor} (hacia abajo); si se queda en 0, se destruye.",
+  "params": [
+   [
+    "divisor",
+    "Divisor de estrellas",
+    2,
+    2,
+    5
+   ]
+  ]
+ },
+ "max-mana-up": {
+  "explain": "Al comprarla, tu maná máximo sube; además ganas el maná actual indicado (y € si el parámetro lo dice) para el resto de la partida.",
+  "desc": "Al comprarla, tu maná máximo aumenta en {amount} y ganas {current} de maná actual para toda la partida<euros>, y además ganas {euros} €</euros>.",
+  "params": [
+   [
+    "amount",
+    "Maná máximo extra",
+    1,
+    1,
+    3
+   ],
+   [
+    "current",
+    "Maná actual que ganas (0 = solo sube el máximo)",
+    1,
+    0,
+    3
+   ],
+   [
+    "euros",
+    "€ extra al comprarla",
+    0,
+    0,
+    10
+   ]
+  ]
+ },
+ "invoke-pikachu": {
+  "explain": "Invoca a Pikachu como carta amarilla (no ocupa hueco), una sola vez por partida.",
+  "desc": "Cuando quieras, una sola vez por partida: invoca a Pikachu (no ocupa hueco).",
+  "params": []
+ },
+ "purge-invoked": {
+  "explain": "Destruye de golpe todas las cartas invocadas o robadas del rival (las amarillas que no ocupan hueco).",
+  "desc": "Cuando quieras: destruye todas las cartas invocadas o robadas del rival (las que no ocupan hueco).",
+  "params": []
+ },
+ "final-flash": {
+  "explain": "Daño dirigido con salpicadura: una carta rival pierde más estrellas y el resto del equipo rival pierde menos (respeta protegidas, escudos e inmunidades; Marco no pierde estrellas). Solo 1 vez por partida.",
+  "desc": "Cuando quieras (solo 1 vez por partida): la carta rival que elijas pierde {targetDamage} estrella(s) y el resto de las cartas del rival pierde {splashDamage} estrella(s) (respeta protegidas, escudos e inmunes; Marco no pierde).",
+  "params": [
+   [
+    "targetDamage",
+    "Estrellas que pierde el objetivo",
+    2,
+    0,
+    5
+   ],
+   [
+    "splashDamage",
+    "Estrellas que pierde el resto del rival",
+    1,
+    0,
+    5
+   ]
+  ]
+ },
+ "steal-mana": {
+  "explain": "El rival pierde esa cantidad de su maná actual (su máximo no cambia).",
+  "desc": "Cuando quieras: roba {amount} de maná al rival.",
+  "params": [
+   [
+    "amount",
+    "Maná robado",
+    1,
+    1,
+    3
+   ]
+  ]
+ },
+ "silence-rival": {
+  "explain": "El rival no puede usar habilidades de maná hasta que termine su próximo turno.",
+  "desc": "Cuando quieras: el rival no puede usar habilidades de maná hasta que acabe su próximo turno.",
+  "params": []
+ },
+ "bankai": {
+  "explain": "Esta carta gana estrellas al instante: la primera vez la base, y cada uso suma el paso extra; el maná extra por uso lo fija el parámetro extraMana.",
+  "desc": "Cuando quieras: esta carta gana {start} estrella(s) la primera vez y {step} más cada vez siguiente.",
+  "params": [
+   [
+    "start",
+    "Estrellas la primera vez",
+    1,
+    0,
+    5
+   ],
+   [
+    "step",
+    "Estrellas extra por uso",
+    1,
+    0,
+    3
+   ],
+   [
+    "extraMana",
+    "Maná extra por cada uso anterior",
+    1,
+    0,
+    5
+   ]
+  ]
+ },
+ "koro-teach": {
+  "explain": "Eliges hasta {count} aliados con menos estrellas que esta carta y multiplicas sus estrellas x{mult}; el resto de aliados no se toca.",
+  "desc": "Cuando quieras: elige hasta {count} aliados con menos estrellas que esta carta y multiplican sus estrellas x{mult}.",
+  "params": [
+   [
+    "count",
+    "Aliados multiplicados",
+    2,
+    1,
+    4
+   ],
+   [
+    "mult",
+    "Multiplicador de estrellas",
+    2,
+    2,
+    4
+   ]
+  ]
+ },
+ "death-note": {
+  "explain": "Elimina la carta rival que elijas; las protegidas y con escudo no pueden ser objetivo.",
+  "desc": "Cuando quieras: eliges una carta del rival y la eliminas (respeta protecciones y escudos).",
+  "params": []
+ },
+ "pochita-bite": {
+  "explain": "Mordisco gratuito una sola vez por partida: la carta rival elegida pierde estrellas.",
+  "desc": "Cuando quieras (1 vez por partida): la carta rival elegida pierde {damage} estrella(s).",
+  "params": [
+   [
+    "damage",
+    "Daño en estrellas",
+    1,
+    0,
+    3
+   ]
+  ]
+ },
+ "transform-five": {
+  "explain": "Te transformas al azar en un personaje de 5 estrellas que aún no ha salido y ganas su habilidad.",
+  "desc": "Cuando quieras (1 vez por partida): te transformas en un 5★ al azar que no ha salido y ganas su habilidad.",
+  "params": []
+ },
+ "saitama-punch": {
+  "explain": "Elimina únicamente a la carta rival más fuerte (más estrellas actuales; desempate por precio).",
+  "desc": "Cuando quieras: eliminas solo a la carta más fuerte del rival.",
+  "params": []
+ },
+ "satan-gold": {
+  "explain": "Al comprarlo, ganas dinero al instante para tus próximas pujas.",
+  "desc": "Al comprar esta carta, ganas {amount} € al instante.",
+  "params": [
+   [
+    "amount",
+    "Euros ganados al comprar",
+    10,
+    0,
+    20
+   ]
+  ]
+ },
+ "buu-cookie": {
+  "explain": "Convierte una carta rival en galleta: no puede usar su habilidad, queda con 1 estrella y esta carta pierde una estrella.",
+  "desc": "Cuando quieras: conviertes en galleta una carta del rival: no puede usar su habilidad y se queda con {targetStars} estrella(s). Esta carta pierde {selfDamage} estrella(s).",
+  "params": [
+   [
+    "selfDamage",
+    "Estrella(s) que pierde esta carta",
+    1,
+    0,
+    3
+   ],
+   [
+    "targetStars",
+    "Estrellas con las que queda el objetivo",
+    1,
+    1,
+    5
+   ]
+  ]
+ },
+ "crush-below": {
+  "explain": "Elimina a todas las cartas enemigas que cumplan el umbral (un escudo lo absorbe y la carta se salva; las protegidas se saltan).",
+  "desc": "Cuando quieras: elimina a todas las cartas enemigas<starsLimit> de {starsLimit} estrellas o menos</starsLimit><starsLimit=0> con menos estrellas que esta carta</starsLimit=0>.",
+  "params": [
+   [
+    "starsLimit",
+    "Límite fijo de estrellas (0 = las de esta carta)",
+    0,
+    0,
+    99
+   ]
+  ]
+ },
+ "psychic-destroy-weaker": {
+  "explain": "Eliminación dirigida: elige una carta enemiga viva con menos estrellas que esta y destrúyela (respeta protegidas, escudos, inmortales e intocables).",
+  "desc": "Cuando quieras: elige una carta enemiga viva con menos estrellas que Saiki y destrúyela (respeta protegidas, escudos, inmortales e intocables).",
+  "params": []
+ },
+ "demon-hunt": {
+  "explain": "Daño dirigido: esta carta pierde 1★ y la carta enemiga elegida recibe 3★ de daño (si llega a 0★ se destruye).",
+  "desc": "Cuando quieras: elige una carta enemiga; Aki pierde 1★ y el objetivo recibe 3★ de daño (si llega a 0★ se destruye).",
+  "params": []
+ },
+ "flame-alchemy": {
+  "explain": "Daño dirigido: la carta enemiga elegida pierde 3★ y esta carta gana un escudo.",
+  "desc": "Cuando quieras: elige una carta enemiga; pierde 3★ y Roy gana un escudo.",
+  "params": []
+ },
+ "beerus-hakai": {
+  "explain": "Eliminación dirigida única: borra a la carta enemiga elegida, sea cual sea su estrella (ignora la protección; un escudo, una inmunidad o una carta inalcanzable lo bloquean).",
+  "desc": "Cuando quieras (solo 1 vez por partida): elimina a la carta enemiga que elijas, tenga las estrellas que tenga (ignora la protección, pero no un escudo ni una carta inmune).",
+  "params": []
+ },
+ "inuyasha-reflect": {
+  "explain": "Pasiva: cada vez que una habilidad le quite estrellas sin destruirle, devuelve {mult}× ese daño al emisor. No refleja si el escudo absorbe el golpe ni si el daño lo destruye.",
+  "desc": "Pasiva: cada vez que una habilidad le quite estrellas sin destruirle, devuelve el {mult}× de ese daño al emisor.",
+  "params": [
+   [
+    "mult",
+    "Multiplicador del daño devuelto",
+    2,
+    0,
+    5
+   ]
+  ]
+ },
+ "nagisa-observer": {
+  "explain": "Pasiva: cada activación manual pagada por tu equipo le da +{stars} estrella(s) a esta carta (esté en hueco o invocada).",
+  "desc": "Pasiva: cada vez que tu equipo activa una habilidad manual, gana {stars} estrella(s).",
+  "params": [
+   [
+    "stars",
+    "Estrellas por activación aliada",
+    1,
+    0,
+    5
+   ]
+  ]
+ },
+ "karasuma-drill": {
+  "explain": "Todas tus cartas vivas (hueco e invocadas) ganan {stars} estrella(s), incluida esta.",
+  "desc": "Cuando quieras: todas tus cartas vivas ganan {stars} estrella(s).",
+  "params": [
+   [
+    "stars",
+    "Estrellas para todo el equipo",
+    1,
+    0,
+    3
+   ]
+  ]
+ },
+ "irina-steal-max": {
+  "explain": "Al comprarla: el rival pierde {amount} de maná máximo (mínimo 0; su actual se recorta si lo supera) y tú ganas ese máximo extra; tu maná actual no cambia.",
+  "desc": "Al comprarla, roba {amount} de maná máximo al rival y lo ganas tú.",
+  "params": [
+   [
+    "amount",
+    "Maná máximo robado",
+    1,
+    0,
+    3
+   ]
+  ]
+ },
+ "retumbar": {
+  "explain": "Daño en área: todas las cartas vivas del rival pierden estrellas.",
+  "desc": "Cuando quieras: todas las cartas del rival pierden {damage} estrella(s).",
+  "params": [
+   [
+    "damage",
+    "Estrellas que pierde cada carta rival",
+    1,
+    0,
+    3
+   ]
+  ]
+ },
+ "geass-transfer": {
+  "explain": "Mueves estrellas a tu elección: una carta tuya gana y una del rival pierde.",
+  "desc": "Cuando quieras: una carta de tu equipo gana {gain} estrella(s) y una del rival pierde {damage}.",
+  "params": [
+   [
+    "gain",
+    "Estrella que gana tu aliado",
+    1,
+    0,
+    3
+   ],
+   [
+    "damage",
+    "Estrella que pierde el enemigo",
+    1,
+    0,
+    3
+   ]
+  ]
+ },
+ "rem-silence": {
+  "explain": "Inutiliza la habilidad manual de una carta enemiga viva (no protegida, no Marco) el resto de la partida, una sola vez por partida.",
+  "desc": "Cuando quieras (solo 1 vez por partida): inutiliza la habilidad manual de una carta enemiga viva el resto de la partida.",
+  "params": []
+ },
+ "asuka-rich": {
+  "explain": "Al final de la partida, si está viva y su precio pagado es el mayor de todas las cartas vivas (sin empates), su equipo gana {points} estrellas de forma permanente.",
+  "desc": "Pasiva: al final de la partida, si estás viva y eres la carta más cara de la partida, tu equipo gana {points} estrellas.",
+  "params": [
+   [
+    "points",
+    "Estrellas si es la más cara",
+    12,
+    0,
+    20
+   ]
+  ]
+ },
+ "shikamaru-aura": {
+  "explain": "Mientras Shikamaru esté vivo, las cartas rivales con {maxStars} estrellas actuales o menos no pueden usar su habilidad manual. A Shikamaru no le afecta.",
+  "desc": "Pasiva: mientras Shikamaru esté vivo, las cartas rivales de 1-2 estrellas actuales no pueden usar su habilidad manual.",
+  "params": [
+   [
+    "maxStars",
+    "Estrellas actuales máximas que bloquea",
+    2,
+    1,
+    3
+   ]
+  ]
+ },
+ "dazai-sacrifice": {
+  "explain": "Te eliminas junto a una carta enemiga elegida: ambos destruidos ocupando hueco, una sola vez por partida.",
+  "desc": "Cuando quieras (solo 1 vez por partida): te eliminas junto a una carta enemiga en hueco que elijas (ambos destruidos, ocupando hueco).",
+  "params": []
+ },
+ "bakugou-dice": {
+  "explain": "Tira 1d{sides}: con aoe activo, todas las cartas vivas del rival pierden ese número de estrellas; sin aoe, la carta enemiga elegida (respeta protección, escudo e inmunes).",
+  "desc": "Cuando quieras: tira 1d{sides} y<aoe> todas las cartas vivas del rival pierden ese número de estrellas</aoe><aoe=0> una carta enemiga que elijas pierde ese número de estrellas</aoe=0><shield> y sale con escudo</shield>.",
+  "params": [
+   [
+    "sides",
+    "Caras del dado",
+    2,
+    2,
+    20
+   ],
+   [
+    "shield",
+    "Sale con escudo (1=sí)",
+    0,
+    0,
+    1
+   ],
+   [
+    "aoe",
+    "Daño en área (1=sí)",
+    0,
+    0,
+    1
+   ]
+  ]
+ },
+ "ulquiorra-peek": {
+  "explain": "Al comprarla, ves la siguiente puja y puedes cambiarla gratis una vez en esa puja (solo si hay siguiente puja).",
+  "desc": "Al comprarla, ves la siguiente puja y puedes cambiarla gratis una vez en esa puja.",
+  "params": []
+ },
+ "invoke-zerotwo": {
+  "explain": "Al comprarla, invoca gratis a Zero Two en tu zona de invocadas (1 vez por partida).",
+  "desc": "Al comprarla, invoca gratis a Zero Two (1 vez por partida).",
+  "params": []
+ },
+ "zerotwo-coin-kill": {
+  "explain": "Al entrar en juego tira 1d{sides}; con cara elimina a una carta viva al azar que no sea ella. Si Hiro está vivo en tu equipo, gana {stars} estrella(s).",
+  "desc": "Al entrar en juego tira 1d{sides}: si sale {sides} (cara), elimina a una carta viva al azar que no seas tú. Si Hiro está vivo en tu equipo, ganas {stars} estrella(s).",
+  "params": [
+   [
+    "sides",
+    "Caras del dado",
+    2,
+    2,
+    20
+   ],
+   [
+    "stars",
+    "Estrellas si Hiro está vivo",
+    1,
+    0,
+    5
+   ]
+  ]
+ },
+ "ichigo-mana-drain": {
+  "explain": "Al comprarla consume {amount} de maná al rival, 1 vez por partida.",
+  "desc": "Al comprarla, consume {amount} de maná al rival (1 vez por partida).",
+  "params": [
+   [
+    "amount",
+    "Maná que consume al rival",
+    1,
+    0,
+    3
+   ]
+  ]
+ },
+ "invoke-puck": {
+  "explain": "Invoca a Puck como aliado extra que no ocupa hueco. Solo 1 vez por partida.",
+  "desc": "Cuando quieras (solo 1 vez por partida): invocas a Puck.",
+  "params": []
+ },
+ "mana-regen-turn": {
+  "explain": "Al terminar la puja recuperas maná, hasta tu máximo.",
+  "desc": "Al terminar la puja, recuperas {amount} de maná.",
+  "params": [
+   [
+    "amount",
+    "Maná recuperado por puja",
+    1,
+    0,
+    3
+   ]
+  ]
+ },
+ "steal-3-stars": {
+  "explain": "Roba estrellas de una carta rival: esta carta gana las que pierde el objetivo.",
+  "desc": "Cuando quieras: la carta rival que elijas pierde {amount} estrella(s) y esta carta gana las que pierda.",
+  "params": [
+   [
+    "amount",
+    "Estrellas robadas",
+    3,
+    0,
+    5
+   ]
+  ]
+ },
+ "unprotect": {
+  "explain": "Quita la protección a una carta enemiga para poder afectarla.",
+  "desc": "Cuando quieras: la carta enemiga que elijas pierde su protección.",
+  "params": []
+ },
+ "guts-shield": {
+  "explain": "Escudo pasivo: el primer daño contra esta carta se anula y gana estrellas.",
+  "desc": "La primera vez que algo dañe a esta carta, no le pasará nada y ganará {gain} estrellas.",
+  "params": [
+   [
+    "gain",
+    "Estrellas al romperse el escudo",
+    2,
+    0,
+    5
+   ]
+  ]
+ },
+ "team-plus-one": {
+  "explain": "Al comprarla, todo tu equipo gana estrellas al instante.",
+  "desc": "Al comprar esta carta, tus cartas ganan {gain} estrella(s) permanente.",
+  "params": [
+   [
+    "gain",
+    "Estrellas para todo tu equipo",
+    1,
+    0,
+    3
+   ]
+  ]
+ },
+ "invoke-sukuna": {
+  "explain": "Invoca a Sukuna como aliado extra que no ocupa hueco. Solo 1 vez por partida.",
+  "desc": "Cuando quieras (solo 1 vez por partida): invocas a Sukuna.",
+  "params": []
+ },
+ "sukuna-aura": {
+  "explain": "Al comprarla, destruye todas las demás invocaciones de ambos equipos.",
+  "desc": "Al comprarla, destruye todas las invocaciones menos Sukuna.",
+  "params": []
+ },
+ "pay5-invoke-ally": {
+  "explain": "Pagas euros e invocas un aliado aleatorio de pocas ★.",
+  "desc": "Cuando quieras: pagas {cost} € e invocas un aliado aleatorio de {maxStars}★ o menos.",
+  "params": [
+   [
+    "cost",
+    "Coste en euros",
+    5,
+    0,
+    20
+   ],
+   [
+    "maxStars",
+    "Estrellas máximas del invocado",
+    2,
+    1,
+    5
+   ]
+  ]
+ },
+ "split-money": {
+  "explain": "Reparte el dinero que queda entre ambos equipos por igual."
+ },
+ "leftover-to-points": {
+  "explain": "Al final de la partida: ganas puntos por cada euro que te sobre (no cuenta durante la partida).",
+  "desc": "Al final de la partida: ganas +{perEuro} punto(s) por cada euro que te sobre.",
+  "params": [
+   [
+    "perEuro",
+    "Estrellas por euro sobrante",
+    1,
+    0,
+    10
+   ]
+  ]
+ },
+ "galaxy-impact": {
+  "explain": "Daño en área: todas las cartas vivas del rival pierden estrellas (respeta protegidas, escudos e inmunes).",
+  "desc": "Cuando quieras: todas las cartas vivas del rival pierden {damage} estrella(s).",
+  "params": [
+   [
+    "damage",
+    "Estrellas que pierde cada carta rival",
+    3,
+    0,
+    5
+   ]
+  ]
+ },
+ "quint-to-invoked": {
+  "explain": "Al comprarla pasa a las invocaciones de su equipo (sin ocupar hueco) y vale 2★ base (estrellas horneadas); con las cinco vivas en un equipo, ese jugador gana la partida.",
+  "desc": "Al comprarla, pasa a tus invocaciones (no ocupa hueco) y vale 2★ base. Si un jugador tiene vivas a las cinco quintillizas, gana la partida.",
+  "params": []
+ },
+ "invoke-quints": {
+  "explain": "Al comprarlo invoca {count} quintilliza(s) al azar que aún no estén en juego.",
+  "desc": "Al comprarlo, invoca a {count} quintilliza(s) al azar que aún no estén en juego.",
+  "params": [
+   [
+    "count",
+    "Quintillizas invocadas",
+    2,
+    0,
+    5
+   ]
+  ]
+ },
+ "kamusari": {
+  "explain": "Entra con escudo (absorbe el primer daño sin ganar estrellas). Kamusari deja a una carta rival en 1 estrella, una sola vez.",
+  "desc": "Cuando quieras (solo 1 vez por partida): la carta del rival que elijas se queda con {targetStars} estrella(s). Esta carta entra con escudo.",
+  "params": [
+   [
+    "targetStars",
+    "Estrellas con las que queda el objetivo",
+    1,
+    1,
+    5
+   ]
+  ]
+ },
+ "marco-heal": {
+  "explain": "Esta carta no puede perder estrellas (sí puede ser eliminado). Cura a un aliado hasta sus estrellas base.",
+  "desc": "Esta carta nunca pierde estrellas. Cuando quieras: una carta de tu equipo vuelve a sus estrellas base.",
+  "params": []
+ },
+ "enter-as-invoked": {
+  "explain": "Al comprarla pasa a las invocaciones de su equipo sin ocupar hueco, pero cuenta estrellas y puntos y puede recibir escudos.",
+  "desc": "Al comprarla, pasa a tus invocaciones (no ocupa hueco).",
+  "params": []
+ },
+ "mana-surge": {
+  "explain": "Al comprarla, tu maná máximo sube y recuperas maná actual al instante.",
+  "desc": "Al comprarla, tu maná máximo aumenta en {maxMana} y recuperas {refill} de maná actual.",
+  "params": [
+   [
+    "maxMana",
+    "Maná máximo extra",
+    2,
+    0,
+    3
+   ],
+   [
+    "refill",
+    "Maná actual recuperado",
+    2,
+    0,
+    3
+   ]
+  ]
+ },
+ "absolute-defense": {
+  "explain": "Al comprarla, un aliado vivo al azar (él mismo si no hay otro) gana un escudo que absorbe el primer golpe.",
+  "params": []
+ },
+ "impossible-jump": {
+  "explain": "Al comprarla, invoca a Tetsuya Kuroko si no está ya en la partida.",
+  "params": []
+ },
+ "social-pressure": {
+  "explain": "El rival pierde 1 hueco de equipo el resto de la partida (mínimo 0); las cartas ya colocadas no se descartan.",
+  "params": []
+ },
+ "star-platinum": {
+  "explain": "Silencia al rival hasta el final de su siguiente turno y su próxima compra pierde 1 estrella (mínimo 1; solo compras, no invocadas). Los escudos no interactúan.",
+  "params": []
+ },
+ "anti-magic": {
+  "explain": "Las habilidades manuales del rival cuestan 1 maná más el resto de la partida.",
+  "params": []
+ },
+ "magic-donut": {
+  "explain": "Si tienes al menos 5 €, pagas 5 € y tiras 1d2: con 1 ganas +1 maná máximo y 1 de maná actual; con 2 ganas +1 estrella.",
+  "params": []
+ },
+ "cavalry-charge": {
+  "explain": "Elige 1 aliado vivo (puede ser Erwin) y 1 enemigo sin protección, inmortalidad ni intocabilidad: ambos quedan destruidos ocupando hueco; el escudo no salva del sacrificio.",
+  "params": []
+ },
+ "no-death-aura": {
+  "explain": "Pasiva global (mientras Anya esté viva, en cualquier equipo): ninguna carta baja de 1★; toda vía de destrucción deja la carta a 1★, también invocadas y ella misma.",
+  "params": []
+ },
+ "emperor-eye": {
+  "explain": "Al comprarla, reparte estrellas entre tus aliados vivos en orden de hueco.",
+  "desc": "Al comprarla, reparte {spread}★ entre tus aliados vivos (+1 a cada uno en orden de hueco hasta agotar).",
+  "params": [
+   [
+    "spread",
+    "Estrellas repartidas",
+    5,
+    0,
+    20
+   ]
+  ]
+ },
+ "zona": {
+  "explain": "La próxima carta que gane o invoque el rival entra con la mitad de sus estrellas finales (redondeo abajo, mínimo 1).",
+  "params": []
+ },
+ "perfect-copy": {
+  "explain": "Copia la próxima habilidad manual del rival: se lanza con objetivos nuevos, pagando el mismo maná efectivo y sin heredar sus límites.",
+  "params": []
+ },
+ "demon-blood": {
+  "explain": "Si una carta muere y esta carta está viva en tu equipo: gana estrellas y un aliado vivo al azar gana escudo.",
+  "desc": "Si una carta muere y esta carta está viva: gana {stars}★ y un aliado vivo al azar gana un escudo.",
+  "params": [
+   [
+    "stars",
+    "Estrellas ganadas",
+    6,
+    0,
+    20
+   ]
+  ]
+ }
+}

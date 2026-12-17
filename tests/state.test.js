@@ -191,6 +191,21 @@ test("puja a ciegas: ignora al jugador que ya no puede pujar", () => {
   });
 });
 
+test("la moneda de Kenpachi se conserva al registrar el ganador (normal y a ciegas)", () => {
+  const game = S.createGame(["Ana", "Beto"], 0, catalog, seeded(7));
+  game.bids[0][0] = 5;
+  game.results[0].kenpachiCoinFor = "909";
+  game.results[0].kenpachiCoinHeads = true;
+  assert.equal(S.recordWinner(game, 0, 0), true);
+  assert.equal(game.results[0].kenpachiCoinFor, "909");
+  assert.equal(game.results[0].kenpachiCoinHeads, true);
+  const blind = S.createGame(["Ana", "Beto"], 0, catalog, seeded(7), { mode: "blind" });
+  blind.results[0].kenpachiCoinFor = "909";
+  blind.results[0].kenpachiCoinHeads = true;
+  assert.equal(S.blindOutcome(blind, 0, [8, 5]).winner, 0);
+  assert.equal(S.blindOutcome(blind, 0, [8, 5]).kenpachiCoinHeads, true);
+});
+
 test("ninguno puede pujar si ambos están sin saldo", () => {
   const game = gameWith();
   game.results = [
@@ -273,4 +288,137 @@ test("orden pierde y abre: sin nadie que pueda pujar devuelve null", () => {
   game.bids[1][1] = 1;
   assert.equal(S.recordWinner(game, 1, 1), true);
   assert.equal(S.turnFor(game, 2), null);
+});
+
+test("fixedPoolActive deriva la pool fija desde las exclusiones guardadas", () => {
+  const catalogIds = [1, 2, 3, 4, 5, 6];
+  const pinkyIds = [1, 2, 3];
+  const fullPoolIds = [1, 2, 3, 4, 5, 6];
+
+  // Como tras recargar: solo quedan las exclusiones persistidas en localStorage.
+  assert.equal(S.fixedPoolActive(catalogIds, [4, 5, 6], pinkyIds, fullPoolIds), true);
+  assert.equal(S.fixedPoolActive(catalogIds, [], pinkyIds, fullPoolIds), true);
+  // Un tick más o menos rompe la igualdad exacta con la pool fija.
+  assert.equal(S.fixedPoolActive(catalogIds, [4, 5], pinkyIds, fullPoolIds), false);
+  assert.equal(S.fixedPoolActive(catalogIds, [1, 4, 5, 6], pinkyIds, fullPoolIds), false);
+  // Los ids mezclan números y cadenas (MAL vs AniList) sin romperse.
+  assert.equal(S.fixedPoolActive(["1", 2], [], [], [1, "2"]), true);
+  assert.equal(S.fixedPoolActive(catalogIds, [4, 5, 6], [], []), false);
+});
+
+test("starsForIndex aplica las bandas por posición en el catálogo", () => {
+  assert.equal(S.starsForIndex(0), 5);
+  assert.equal(S.starsForIndex(31), 5);
+  assert.equal(S.starsForIndex(32), 4);
+  assert.equal(S.starsForIndex(127), 4);
+  assert.equal(S.starsForIndex(128), 3);
+  assert.equal(S.starsForIndex(255), 3);
+  assert.equal(S.starsForIndex(256), 2);
+  assert.equal(S.starsForIndex(447), 2);
+  assert.equal(S.starsForIndex(448), 1);
+  assert.equal(S.starsForIndex(631), 1);
+  assert.equal(S.starsForIndex(-1), 5);
+});
+
+test("clampBid ilimitado permite pujar por encima del saldo", () => {
+  const game = gameWith();
+  assert.equal(S.setBid(game, 0, 0, 999, 1, true), 999);
+  const normal = gameWith();
+  assert.equal(S.setBid(normal, 0, 0, 999), S.STARTING_MONEY);
+});
+
+test("recordWinner free no descuenta saldo y guarda la puja real", () => {
+  const game = gameWith();
+  game.bids[0][0] = 999;
+  assert.equal(S.recordWinner(game, 0, 0, { free: true }), true);
+  assert.equal(game.results[0].price, 0);
+  assert.equal(game.results[0].bid, 999);
+  assert.equal(S.saldoBefore(game, 0, 1), S.STARTING_MONEY);
+  assert.equal(S.saldoBefore(game, 1, 1), S.STARTING_MONEY);
+});
+
+test("recordWinner normal sigue rechazando pujas por encima del saldo", () => {
+  const game = gameWith();
+  game.bids[0][0] = S.STARTING_MONEY + 1;
+  assert.equal(S.recordWinner(game, 0, 0), false);
+});
+
+test("moneyBonus suma al saldo (Leorio) y las robadas de Makima no amplían el cap", () => {
+  const game = gameWith();
+  assert.deepEqual(game.moneyBonus, [0, 0]);
+  game.moneyBonus[0] = 5;
+  assert.equal(S.saldoBefore(game, 0, 0), S.STARTING_MONEY + 5);
+  assert.equal(S.finalTotals(game)[0].saldo, S.STARTING_MONEY + 5);
+  assert.equal(S.maxItemsFor(game, 0), game.maxItems);
+  game.results[0] = { winner: 0, price: 1, unsold: false, stolenMakima: true };
+  assert.equal(S.maxItemsFor(game, 0), game.maxItems);
+  assert.equal(S.slotItemsBefore(game, 0, 1), 0);
+  assert.equal(S.maxItemsFor(game, 1), game.maxItems);
+});
+
+test("una destruida con slotFreed (Odokawa en invocadas) no ocupa hueco", () => {
+  const game = gameWith();
+  game.results[0] = { winner: null, price: null, unsold: true, destroyed: true, destroyedOwner: 0, movedFrom: 0, slotFreed: true };
+  assert.equal(S.slotItemsBefore(game, 0, 1), 0);
+  delete game.results[0].slotFreed;
+  assert.equal(S.slotItemsBefore(game, 0, 1), 1);
+});
+
+test("una carta movida de equipo la sigue pagando quien la compró (paidBy)", () => {
+  const game = gameWith();
+  game.results[0] = { winner: 1, price: 7, unsold: false, paidBy: 0, movedFrom: 0 };
+  assert.equal(S.saldoBefore(game, 0, 1), S.STARTING_MONEY - 7);
+  assert.equal(S.saldoBefore(game, 1, 1), S.STARTING_MONEY);
+  assert.equal(S.slotItemsBefore(game, 1, 1), 1);
+  assert.equal(S.slotItemsBefore(game, 0, 1), 0);
+  assert.equal(S.finalTotals(game)[0].saldo, S.STARTING_MONEY - 7);
+  assert.equal(S.finalTotals(game)[1].saldo, S.STARTING_MONEY);
+});
+
+test("createGame: maxItems explícito gana y sin él es la mitad de la baraja", () => {
+  const custom = S.createGame(["Ana", "Beto"], 0, catalog, seeded(7), { count: 20, maxItems: 2 });
+  assert.equal(custom.openings.length, 20);
+  assert.equal(custom.maxItems, 2);
+  const fallback = S.createGame(["Ana", "Beto"], 0, catalog, seeded(7), { count: 20 });
+  assert.equal(fallback.maxItems, 10);
+  const odd = S.createGame(["Ana", "Beto"], 0, catalog, seeded(7), { count: 7 });
+  assert.equal(odd.maxItems, 3);
+});
+
+test("auctionOver: finished o baraja agotada cierran la subasta", () => {
+  const game = gameWith();
+  assert.equal(S.auctionOver(game), false);
+  game.finished = true;
+  assert.equal(S.isComplete(game), false);
+  assert.equal(S.auctionOver(game), true);
+  const done = gameWith();
+  done.results.forEach((result) => { result.unsold = true; });
+  assert.equal(S.auctionOver(done), true);
+  // Baraja agotada: última carta resuelta aunque falten anteriores por cerrar
+  // en el array (no debe quedarse esperando una carta que ya no existe).
+  const last = gameWith();
+  last.index = last.openings.length - 1;
+  assert.equal(S.auctionOver(last), false);
+  last.results[last.index].unsold = true;
+  assert.equal(S.auctionOver(last), true);
+  assert.equal(typeof S.deckExhausted, "function");
+  assert.equal(S.deckExhausted(last), true);
+  const mid = gameWith();
+  mid.index = 0;
+  mid.results[0].unsold = true;
+  assert.equal(S.deckExhausted(mid), false);
+});
+
+test("una carta destruida sigue ocupando hueco, sin puntos ni precio", () => {
+  const game = S.createGame(["Ana", "Beto"], 0, catalog, seeded(7), { count: 4, maxItems: 1 });
+  game.bids[0][0] = 3;
+  assert.equal(S.recordWinner(game, 0, 0), true);
+  // Destroy player 0's card the way clearWonResult does in app.js.
+  game.results[0] = { winner: null, price: null, unsold: true, destroyed: true, destroyedOwner: 0 };
+  assert.equal(S.itemsBefore(game, 0, 1), 0);
+  assert.equal(S.slotItemsBefore(game, 0, 1), 1);
+  assert.equal(S.itemsFor(game, 0).length, 0);
+  assert.equal(S.canPlayerWin(game, 0, 1), false);
+  assert.equal(S.canPlayerWin(game, 1, 1), true);
+  assert.equal(S.saldoBefore(game, 0, 1), 20);
 });

@@ -27,7 +27,8 @@
           <span class="brand-mark">OA</span>
           <span class="brand-name">Opening Auction</span>
         </div>
-        <p class="eyebrow"><span></span> Anime auction</p>
+        <div class="results-head"><div>
+            <p class="eyebrow"><span></span> Anime auction</p>
         <h1 id="start-title" class="display display--hero">
           <span>SUBASTA</span>
           <span class="display--accent">DE ANIME</span>
@@ -40,7 +41,8 @@
           </button>
           <button id="btn-continue" class="btn btn--own btn--xl" type="button" hidden>Continuar partida</button>
           <button id="btn-gallery" class="btn btn--ghost btn--xl" type="button">Ver personajes</button>
-          <span class="start-meta"><b id="catalog-count">400</b> openings · <b>632</b> personajes en el catálogo</span>
+          <button id="btn-editor" class="btn btn--ghost btn--xl" type="button">Editar estrellas y habilidades</button>
+          <span class="start-meta"><b id="catalog-count">400</b> openings · <b id="characters-count">632</b> personajes en el catálogo</span>
         </div>
         <div class="start-foot">
           <span>2 jugadores</span>
@@ -80,6 +82,100 @@
         </div>
         <span class="float-chip float-chip--one">2–20</span>
         <span class="float-chip float-chip--two">sin ganador</span>
+      </div>
+    </section>
+
+    <section id="screen-editor" class="screen screen--editor" aria-labelledby="editor-title">
+      <header class="topbar">
+        <button id="btn-editor-back" class="icon-btn" type="button" aria-label="Volver al menú">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="brand-line brand-line--small">
+          <span class="brand-mark">OA</span>
+          <span class="brand-name">Editor</span>
+        </div>
+      </header>
+      <div class="editor-wrap">
+        <h2 id="editor-title" class="display">ESTRELLAS</h2>
+        <p id="editor-progress" class="muted">Con estrella propia: 0 / 632</p>
+        <figure class="editor-card">
+          <img id="editor-img" alt="" loading="lazy">
+          <figcaption>
+            <strong id="editor-name"></strong>
+            <span id="editor-anime" class="muted"></span>
+            <span id="editor-current"></span>
+          </figcaption>
+        </figure>
+        <label class="editor-field">Nombre
+          <input id="editor-name-input" type="text" maxlength="60" />
+        </label>
+        <div class="editor-row">
+          <button type="button" class="btn" id="btn-editor-name-save">Guardar nombre</button>
+          <button type="button" class="btn" id="btn-editor-name-restore">Restaurar original</button>
+        </div>
+        <div class="editor-stars">
+          <button type="button" class="btn editor-star-btn" data-stars="1">1★</button>
+          <button type="button" class="btn editor-star-btn" data-stars="2">2★</button>
+          <button type="button" class="btn editor-star-btn" data-stars="3">3★</button>
+          <button type="button" class="btn editor-star-btn" data-stars="4">4★</button>
+          <button type="button" class="btn editor-star-btn" data-stars="5">5★</button>
+        </div>
+        <div class="editor-row">
+          <button id="btn-editor-skip" type="button" class="btn">Siguiente</button>
+          <button type="button" class="btn" id="btn-editor-prev">Anterior</button>
+          <button id="btn-editor-undo" type="button" class="btn">Atrás (deshacer)</button>
+          <button id="btn-editor-reset" type="button" class="btn">Restablecer todo</button>
+        </div>
+        <h2 class="display">HABILIDADES</h2>
+        <label class="editor-field">Buscar personaje (nombre, anime o #número)
+          <input id="editor-ability-search" type="search" placeholder="Escribe un nombre, anime o número…">
+        </label>
+        <div class="editor-field">Personajes <span id="editor-list-count" class="muted"></span>
+          <div id="editor-ability-results" class="editor-list" role="listbox" aria-label="Lista de personajes"></div>
+        </div>
+        <p id="editor-ability-current" class="muted">Sin habilidad.</p>
+        <label class="editor-field">Efecto
+          <select id="editor-ability-effect"></select>
+        </label>
+        <label class="editor-field">Etiqueta
+          <input id="editor-ability-label" type="text">
+        </label>
+        <label class="editor-field">Descripción
+          <textarea id="editor-ability-desc" rows="3"></textarea>
+        </label>
+        <label class="editor-field">Maná
+          <input id="editor-ability-mana" type="number" min="0" max="9" value="1">
+        </label>
+        <label class="editor-field">Disparador (keyword)
+          <select id="editor-ability-trigger">
+            <option value="">Automático</option>
+            <option value="onBuy">Al comprar</option>
+            <option value="onInvoke">Al invocarlo</option>
+            <option value="onBuyOrInvoke">Al comprar o invocarlo</option>
+            <option value="onRoundEnd">Fin de puja</option>
+            <option value="duringBid">Durante una puja</option>
+            <option value="endOfGame">Final de partida</option>
+            <option value="onTurnEnd">Fin de turno</option>
+            <option value="manual">Cuando quieras</option>
+            <option value="passive">Pasiva</option>
+          </select>
+        </label>
+        <label class="editor-field">Límite (keyword)
+          <select id="editor-ability-limit">
+            <option value="">Automático</option>
+            <option value="oncePerGame">1×/partida</option>
+            <option value="oncePerRound">1×/ronda</option>
+            <option value="unlimited">Sin límite</option>
+          </select>
+        </label>
+        <p id="editor-ability-explain" class="muted"></p>
+        <div id="editor-ability-params"></div>
+        <div class="editor-row">
+          <button id="btn-editor-ability-save" type="button" class="btn btn--primary" title="Guarda nombre, estrellas y habilidad del personaje y descarga el juego con tus cambios">Guardar todo</button>
+          <p class="muted">«Guardar todo» guarda el personaje y descarga el juego con tus cambios horneados: reemplaza el archivo anterior por el descargado.</p>
+          <p id="editor-baked-info" class="muted"></p>
+          <button id="btn-editor-ability-remove" type="button" class="btn">Quitar la mía (vuelve la original)</button>
+        </div>
       </div>
     </section>
 
@@ -152,6 +248,15 @@
                 <option value="other">Otros</option>
               </select>
             </label>
+            <label class="config-field is-character-only" for="config-pool">
+              <span class="micro-label">Pool</span>
+              <select id="config-pool">
+                <option value="personalizada" selected>Personalizada</option>
+                <option value="pinky">Pinky · 481</option>
+                <option value="todos">Todos · 632</option>
+              </select>
+              <button class="btn btn--quiet btn--sm" id="config-pool-edit" type="button" hidden>Editar</button>
+            </label>
             <label class="config-field is-opening-only" for="config-era">
               <span class="micro-label">Época</span>
               <select id="config-era">
@@ -161,7 +266,11 @@
                 <option value="2020s">2020s</option>
               </select>
             </label>
-            <label class="config-field" for="config-count">
+            <label class="config-field" for="config-mana">
+          <span class="micro-label">Maná inicial</span>
+          <input id="config-mana" type="number" min="0" max="9" step="1" value="3" />
+        </label>
+        <label class="config-field" for="config-count">
               <span class="micro-label" id="config-count-label">Openings</span>
               <input id="config-count" type="number" min="2" max="20" step="1" value="8" inputmode="numeric">
             </label>
@@ -179,8 +288,9 @@
             <label class="config-field" for="config-mode">
               <span class="micro-label">Puja</span>
               <select id="config-mode">
-                <option value="spoken" selected>Hablada</option>
+                <option value="spoken" selected>Estándar</option>
                 <option value="blind">A ciegas</option>
+                <option value="abilities">Habilidades</option>
               </select>
             </label>
             <label class="config-field" for="config-order">
@@ -209,6 +319,7 @@
           <p id="setup-error" class="form-error" role="alert" hidden></p>
 
           <div class="setup-actions">
+            <button id="btn-competitive" class="btn btn--wide" type="button">Competitivo</button>
             <button id="btn-start" class="btn btn--primary btn--wide" type="button">
               Comenzar subasta
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
@@ -250,6 +361,20 @@
             <span class="micro-label">Saldo disponible</span>
             <strong class="saldo" id="saldo-0">20 €</strong>
           </div>
+          <div class="points-block" id="points-block-0" hidden>
+            <span class="micro-label">Puntos</span>
+            <strong class="points" id="points-0">0</strong>
+          </div>
+          <div class="mana-block" id="mana-block-0" hidden>
+            <span class="micro-label">Maná</span>
+            <strong class="mana" id="mana-0">◆◆◆</strong>
+          </div>
+          <div class="mana-block" id="mana-block-0" hidden>
+            <span class="micro-label">Maná</span>
+            <strong class="mana" id="mana-0">◆◆◆</strong>
+          </div>
+          <div class="abilities-block" id="abilities-0" hidden></div>
+          <div class="owned-strip" id="owned-0" hidden></div>
           <div class="bid-block">
             <span class="micro-label">Puja</span>
             <div class="bid-controls">
@@ -264,8 +389,10 @@
             </div>
           </div>
           <button class="btn btn--win" id="win-0" type="button" data-player="0">Ganó esta puja</button>
+          <button class="btn btn--pass" id="btn-pass-turn-0" type="button" data-player="0" hidden>Pasar turno</button>
           <p class="win-note" id="win-note-0"></p>
           <div class="item-dots" id="dots-0" aria-hidden="true"></div>
+          <div class="owned-moved-strip" id="owned-moved-0" hidden></div>
           <span class="panel-glow" aria-hidden="true"></span>
         </aside>
 
@@ -293,6 +420,9 @@
               <span class="title-reveal__kicker">OPENING REVELADO</span>
               <strong id="opening-title">—</strong>
               <span id="opening-subtitle" class="title-reveal__subtitle"></span>
+              <span id="opening-stars" class="opening-stars" hidden></span>
+              <span id="opening-ability-desc" class="opening-ability-desc" hidden></span>
+              <span id="peek-next" class="opening-peek" hidden></span>
             </div>
             <div class="stage-actions">
               <button class="btn btn--quiet btn--sm" id="btn-replay" type="button" hidden>↺ Repetir 10 s</button>
@@ -312,6 +442,20 @@
             <span class="micro-label">Saldo disponible</span>
             <strong class="saldo" id="saldo-1">20 €</strong>
           </div>
+          <div class="points-block" id="points-block-1" hidden>
+            <span class="micro-label">Puntos</span>
+            <strong class="points" id="points-1">0</strong>
+          </div>
+          <div class="mana-block" id="mana-block-1" hidden>
+            <span class="micro-label">Maná</span>
+            <strong class="mana" id="mana-1">◆◆◆</strong>
+          </div>
+          <div class="mana-block" id="mana-block-1" hidden>
+            <span class="micro-label">Maná</span>
+            <strong class="mana" id="mana-1">◆◆◆</strong>
+          </div>
+          <div class="abilities-block" id="abilities-1" hidden></div>
+          <div class="owned-strip" id="owned-1" hidden></div>
           <div class="bid-block">
             <span class="micro-label">Puja</span>
             <div class="bid-controls">
@@ -326,8 +470,10 @@
             </div>
           </div>
           <button class="btn btn--win" id="win-1" type="button" data-player="1">Ganó esta puja</button>
+          <button class="btn btn--pass" id="btn-pass-turn-1" type="button" data-player="1" hidden>Pasar turno</button>
           <p class="win-note" id="win-note-1"></p>
           <div class="item-dots" id="dots-1" aria-hidden="true"></div>
+          <div class="owned-moved-strip" id="owned-moved-1" hidden></div>
           <span class="panel-glow" aria-hidden="true"></span>
         </aside>
       </div>
@@ -342,12 +488,15 @@
           <button class="btn btn--primary btn--reveal" id="btn-reveal" type="button" hidden>Revelar pujas</button>
         </div>
         <div class="footer-actions">
+          <button class="btn btn--quiet" id="btn-history" type="button">Ver colección</button>
           <button class="btn btn--quiet" id="btn-clear" type="button" hidden>Cambiar resultado</button>
           <button class="btn btn--quiet" id="btn-unsold" type="button" hidden>Sin vender</button>
           <button class="btn btn--primary" id="btn-next" type="button" disabled>
             <span id="btn-next-label">Siguiente</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
           </button>
+        <button class="btn" id="btn-pass-turn" type="button" hidden>Pasar turno</button>
+        <div id="turn-banner" class="muted" hidden></div>
         </div>
       </footer>
     </section>
@@ -366,6 +515,22 @@
           <p class="eyebrow"><span></span> Fin de la subasta</p>
           <h2 id="results-title" class="display display--results">No hay ganador.<br><span class="display--accent">Eso lo decidís vosotros.</span></h2>
           <p class="muted" id="results-lead">Aquí están vuestros openings y lo que os queda en el bolsillo. El resto es cosa vuestra.</p>
+          </div>
+          <button class="btn btn--primary btn--xl btn--rematch" id="btn-rematch" type="button">
+            Jugar otra vez
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.5 12a8.5 8.5 0 1 1-2.49-6.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M20.5 4.5v6.5H14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10.2 8.6v6.8l5.4-3.4z" fill="currentColor"/>
+            </svg>
+          </button>
+          
+        </div>
+        <div class="results-actions">
+          
+          <button class="btn btn--primary" id="btn-final-points" type="button" hidden>🏆 Ver puntuación final</button>
+          <button class="btn btn--ghost" id="btn-results-start" type="button">Volver al menú</button>
+        </div>
           <p class="results-top" id="results-top"></p>
         </div>
 
@@ -379,9 +544,13 @@
               <div class="result-column__money">
                 <span class="micro-label">Le queda</span>
                 <strong id="results-saldo-0">20 €</strong>
+                <span class="results-mana" id="results-mana-0" hidden>Maná ◆◆◆</span>
+                <span class="results-points" id="results-points-0" hidden></span>
               </div>
             </header>
             <div class="result-items" id="results-items-0"></div>
+            <div class="results-abilities" id="results-abilities-0" hidden></div>
+            <button class="btn btn--pass" id="btn-pass-turn-results-0" data-player="0" type="button" hidden>Pasar turno</button>
           </section>
 
           <section class="result-column result-column--p2" id="results-1" aria-labelledby="results-name-1">
@@ -393,25 +562,23 @@
               <div class="result-column__money">
                 <span class="micro-label">Le queda</span>
                 <strong id="results-saldo-1">20 €</strong>
+                <span class="results-mana" id="results-mana-1" hidden>Maná ◆◆◆</span>
+                <span class="results-points" id="results-points-1" hidden></span>
               </div>
             </header>
             <div class="result-items" id="results-items-1"></div>
+            <div class="results-abilities" id="results-abilities-1" hidden></div>
+            <button class="btn btn--pass" id="btn-pass-turn-results-1" data-player="1" type="button" hidden>Pasar turno</button>
           </section>
         </div>
 
         <p class="unsold-note" id="unsold-note" hidden></p>
 
-        <div class="results-actions">
-          <button class="btn btn--primary btn--xl btn--rematch" id="btn-rematch" type="button">
-            Jugar otra vez
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20.5 12a8.5 8.5 0 1 1-2.49-6.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-              <path d="M20.5 4.5v6.5H14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M10.2 8.6v6.8l5.4-3.4z" fill="currentColor"/>
-            </svg>
-          </button>
-          <button class="btn btn--ghost" id="btn-results-start" type="button">Volver al menú</button>
+        <div class="results-history" id="results-history" hidden>
+          <h3>Registro de la partida</h3>
+          <ol class="history-log" id="results-history-log"></ol>
         </div>
+
         <p class="fineprint fineprint--center" id="results-note">El play de cada vídeo empieza en el drop. «Ver completo» lo reproduce desde el principio.</p>
       </div>
     </section>
@@ -447,6 +614,7 @@
             <option value="other">Otros</option>
           </select>
         </label>
+        <label class="gallery-only-abilities" for="gallery-only-abilities"><input id="gallery-only-abilities" type="checkbox"> Solo con habilidad</label>
         <span id="gallery-anime-filter" class="gallery-filter" hidden></span>
         <button class="btn btn--quiet btn--sm" id="gallery-anime-clear" type="button" hidden>Ver todos los animes</button>
         <span id="gallery-count"></span>
@@ -456,11 +624,12 @@
         <button class="btn btn--quiet btn--sm" id="gallery-select-none" type="button">Quitar todos</button>
         <button class="btn btn--quiet btn--sm" id="gallery-include-visible" type="button">Incluir visibles</button>
         <button class="btn btn--quiet btn--sm" id="gallery-exclude-visible" type="button">Quitar visibles</button>
-        <input id="gallery-pull-name" type="text" maxlength="40" placeholder="Nombre de la pull" autocomplete="off">
-        <button class="btn btn--primary btn--sm" id="gallery-save-pull" type="button">Guardar pull</button>
-        <button class="btn btn--quiet btn--sm" id="gallery-delete-pull" type="button">Borrar pull</button>
-        <label for="gallery-saved-pulls">Seleccionar pull
-          <select id="gallery-saved-pulls"><option value="">—</option></select>
+        <input id="gallery-pool-name" type="text" maxlength="40" placeholder="Nombre de la pool" autocomplete="off">
+        <button class="btn btn--primary btn--sm" id="gallery-save-pool" type="button">Guardar pool</button>
+        <button class="btn btn--quiet btn--sm" id="gallery-delete-pool" type="button">Borrar pool</button>
+        <button class="btn btn--quiet btn--sm" id="gallery-rename-pool" type="button">Renombrar pool</button>
+        <label for="gallery-saved-pools">Seleccionar pool
+          <select id="gallery-saved-pools"><option value="">—</option></select>
         </label>
         <button class="btn btn--quiet btn--sm" id="btn-export-data" type="button">Exportar datos</button>
         <button class="btn btn--quiet btn--sm" id="btn-import-data" type="button">Importar datos</button>
@@ -474,13 +643,44 @@
           <h3 id="detail-name"></h3>
           <p id="detail-anime"></p>
           <p id="detail-favorites" class="detail-meta" hidden></p>
+          <p id="detail-ability" class="detail-ability" hidden></p>
           <div id="detail-links" class="detail-links"></div>
           <div class="detail-images" id="detail-images"></div>
-          <label class="detail-pull"><input id="detail-in-pull" type="checkbox"> Incluir en la pull</label>
+          <label class="detail-pool"><input id="detail-in-pool" type="checkbox"> Incluir en la pool</label>
           <button class="btn btn--primary" id="detail-save" type="button">Guardar</button>
         </div>
       </div>
     </div>
+  </div>
+
+  <div class="history-modal" id="history-modal" hidden>
+    <div class="history-panel" role="dialog" aria-modal="true" aria-labelledby="history-title">
+      <header class="history-panel__head">
+        <h2 id="history-title">Colección e historial</h2>
+        <p class="history-target-hint" id="history-target-hint" hidden>
+          <span id="history-target-text"></span>
+          <button class="btn btn--ghost btn--sm" id="history-target-cancel" type="button">Cancelar</button>
+        </p>
+        <button class="btn btn--ghost" id="history-close" type="button">Cerrar</button>
+      </header>
+      <div class="history-columns">
+        <section class="history-column" aria-labelledby="history-name-0">
+          <h3 id="history-name-0"></h3>
+          <div class="history-items" id="history-items-0"></div>
+        </section>
+        <section class="history-column" aria-labelledby="history-name-1">
+          <h3 id="history-name-1"></h3>
+          <div class="history-items" id="history-items-1"></div>
+        </section>
+      </div>
+      <h3 class="history-log__title">Registro</h3>
+      <ol class="history-log" id="history-log"></ol>
+    </div>
+  </div>
+
+  <div class="ability-anim" id="ability-anim" hidden>
+    <div class="ability-anim__face" id="ability-anim-face"></div>
+    <div class="ability-anim__text" id="ability-anim-text"></div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -489,6 +689,7 @@
   <script src="openings.js"></script>
   <script src="characters.js"></script>
   <script src="pinky.js"></script>
+  <script src="abilities.js"></script>
   <script src="state.js"></script>
   <script src="app.js"></script>
 </body>

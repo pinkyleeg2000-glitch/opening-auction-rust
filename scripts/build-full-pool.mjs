@@ -3,8 +3,8 @@ import vm from "node:vm";
 
 const RESCUED_FILE =
   process.env.RESCUED_FILE || "data/personajes-rechazados-elegidos.json";
-const EXTRAS_FILE = "data/full-pull-extras.json";
-const CACHE_FILE = "data/anilist-full-pull.json";
+const EXTRAS_FILE = "data/full-pool-extras.json";
+const CACHE_FILE = "data/anilist-full-pool.json";
 const QUERY = `
   query ($search: String) {
     Page(page: 1, perPage: 25) {
@@ -573,7 +573,7 @@ async function main() {
   }
   for (const extra of extraResolved) fullSet.add(extra.id);
   if (fullSet.size !== 632) {
-    throw new Error(`Pull completa ${fullSet.size}, se esperaban 632 (colisiones: ${JSON.stringify(audit.duplicateTargets)})`);
+    throw new Error(`Pool completa ${fullSet.size}, se esperaban 632 (colisiones: ${JSON.stringify(audit.duplicateTargets)})`);
   }
 
   const fullCharacters = characters.filter((character) => fullSet.has(String(character.id)));
@@ -627,7 +627,7 @@ async function main() {
   const finalIds = fullCharacters.map((character) => String(character.id));
   if (new Set(finalIds).size !== finalIds.length) throw new Error("Hay ids duplicados en el catálogo final");
   for (const id of pinkyIds) {
-    if (!fullSet.has(id)) throw new Error(`Falta el id de Pinky ${id} en la pull completa`);
+    if (!fullSet.has(id)) throw new Error(`Falta el id de Pinky ${id} en la pool completa`);
     if (!fullCharacters.some((character) => String(character.id) === id)) {
       throw new Error(`Falta la ficha de Pinky ${id} en el catálogo final`);
     }
@@ -669,7 +669,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     catalog: fullCharacters.length,
     pinky: pinkyIds.length,
-    fullPull: fullSet.size,
+    fullPool: fullSet.size,
     rescued: rescued.length,
     rescuedMatchedExtra: audit.rescuedMatchedExtra.length,
     rescuedMatchedExtras: audit.rescuedMatchedExtra.map((item) => ({
@@ -696,11 +696,20 @@ async function main() {
     rescuedNewIds,
   };
 
-  const charactersOut = `/* Catálogo generado por scripts/build-full-pull.mjs. No editar a mano. */\nwindow.CHARACTERS = ${JSON.stringify(fullCharacters, null, 2)};\nwindow.CHARACTERS_META = ${JSON.stringify({ count: fullCharacters.length, pinky: pinkyIds.length, fullPull: fullSet.size, generatedAt: summary.generatedAt }, null, 2)};\n`;
+  // Pinky se escribe en orden de catálogo (mejor a peor). La lista guardada sigue el mismo
+  // orden para que sourceByPinkyId se mantenga posicional en pasadas futuras.
+  const pinkyOrdered = finalIds.filter((id) => pinkySet.has(id));
+  const pinkyKeptOrdered = pinkyOrdered.map((id) => sourceByPinkyId.get(id));
+  if (pinkyKeptOrdered.length !== pinkyIds.length || pinkyKeptOrdered.some((entry) => !entry)) {
+    throw new Error("No se pudo reordenar Pinky al orden de catálogo");
+  }
+
+  const charactersOut = `/* Catálogo generado por scripts/build-full-pool.mjs. No editar a mano. */\nwindow.CHARACTERS = ${JSON.stringify(fullCharacters, null, 2)};\nwindow.CHARACTERS_META = ${JSON.stringify({ count: fullCharacters.length, pinky: pinkyIds.length, fullPool: fullSet.size, generatedAt: summary.generatedAt }, null, 2)};\n`;
   await fs.writeFile("characters.js", charactersOut, "utf8");
-  const pinkyOut = `window.PINKY_IDS = ${JSON.stringify(pinkyIds, null, 2)};\nwindow.FULL_PULL_IDS = ${JSON.stringify(finalIds, null, 2)};\n`;
+  const pinkyOut = `window.PINKY_IDS = ${JSON.stringify(pinkyOrdered, null, 2)};\nwindow.FULL_POOL_IDS = ${JSON.stringify(finalIds, null, 2)};\n`;
   await fs.writeFile("pinky.js", pinkyOut, "utf8");
-  await fs.writeFile("data/full-pull-audit.json", JSON.stringify(summary, null, 2), "utf8");
+  await fs.writeFile("personajes-elegidos.json", JSON.stringify({ ...pinkyData, kept: pinkyKeptOrdered }, null, 2), "utf8");
+  await fs.writeFile("data/full-pool-audit.json", JSON.stringify(summary, null, 2), "utf8");
 
   console.log(JSON.stringify(summary, null, 2));
   console.log(`\nCatálogo ${fullCharacters.length}; Pinky ${pinkyIds.length}; Completa ${fullSet.size}`);

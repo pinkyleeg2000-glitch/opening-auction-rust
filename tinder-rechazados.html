@@ -85,6 +85,28 @@
     .btn--quiet { min-height: 40px; font-size: .76rem; font-weight: 500; color: var(--muted); }
     .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
     .hint { margin: 12px 0 0; color: var(--muted); font-size: .72rem; text-align: center; line-height: 1.5; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .search, .filter { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: var(--text); font: inherit; font-size: .85rem; }
+    .search { flex: 1 1 240px; }
+    .browser { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; margin-top: 18px; }
+    .char-list { list-style: none; margin: 0; padding: 6px; max-height: 72vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); display: flex; flex-direction: column; gap: 4px; }
+    .char-row { display: grid; grid-template-columns: 52px 44px minmax(0,1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .char-row:hover { background: rgba(255,255,255,.05); }
+    .char-row.is-selected { border-color: rgba(75,227,214,.5); background: rgba(75,227,214,.08); }
+    .char-row__num { color: var(--cyan); font-size: .75rem; font-weight: 800; }
+    .char-row__thumb { width: 44px; height: 56px; object-fit: cover; border-radius: 8px; background: #05040a; }
+    .char-row__name { display: block; font-size: .85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .char-row__anime { display: block; color: var(--muted); font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chip { font-size: .65rem; font-weight: 800; letter-spacing: .04em; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+    .chip--in { color: var(--cyan); border-color: rgba(75,227,214,.45); }
+    .chip--out { color: var(--pink); border-color: rgba(255,79,154,.42); }
+    .char-empty { padding: 18px; color: var(--muted); font-size: .82rem; text-align: center; }
+    .detail { width: 100%; margin: 0; position: sticky; top: 16px; }
+    .detail-meta { margin: 6px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+    .detail-meta a { color: var(--cyan); }
+    .detail-actions { flex-direction: row; padding: 0 18px 18px; }
+    .detail-actions .btn { flex: 1; }
+    @media (max-width: 860px) { .browser { grid-template-columns: 1fr; } .detail { position: static; } .char-list { max-height: 46vh; } }
     .summary {
       display: none;
       padding: 28px;
@@ -138,26 +160,37 @@
     </div>
     <div class="bar"><span id="bar"></span></div>
 
-    <section id="stage" class="stage">
-      <article class="card">
-        <img class="card__img" id="card-image" alt="">
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="Buscar por nombre, anime o #número…" aria-label="Buscar personaje">
+      <select class="filter" id="filter-status" aria-label="Filtrar por estado">
+        <option value="todos">Todos</option>
+        <option value="in">Dentro</option>
+        <option value="out">Fuera</option>
+        <option value="pending">Sin revisar</option>
+      </select>
+      <button class="btn btn--quiet" id="btn-finish" type="button">Ver lista definitiva</button>
+      <button class="btn btn--quiet" id="btn-reset" type="button">Reiniciar selección</button>
+    </div>
+    <p class="hint">Pulsa un personaje para verlo. Los no revisados quedan fuera de la lista definitiva.</p>
+
+    <section id="browser" class="browser">
+      <ul class="char-list" id="char-list" aria-label="Lista de personajes"></ul>
+
+      <article class="card detail">
+        <img class="card__img" id="detail-image" alt="">
         <div class="card__body">
-          <div class="rank" id="card-rank">#—</div>
-          <h2 class="name" id="card-name">Cargando…</h2>
-          <p class="anime" id="card-anime"></p>
+          <div class="rank" id="detail-rank">#—</div>
+          <h2 class="name" id="detail-name">Elige un personaje</h2>
+          <p class="anime" id="detail-anime">Pulsa un personaje de la lista para ver su información.</p>
+          <p class="detail-meta" id="detail-meta"></p>
+          <p class="detail-meta"><a id="detail-link" href="#" target="_blank" rel="noopener" hidden>Ver en MyAnimeList ↗</a></p>
+        </div>
+        <div class="controls detail-actions">
+          <button class="btn btn--in" id="btn-in" type="button">Entra</button>
+          <button class="btn btn--out" id="btn-out" type="button">Fuera</button>
         </div>
       </article>
-
-      <div class="controls">
-        <button class="btn btn--in" id="btn-in" type="button">Entra</button>
-        <button class="btn btn--out" id="btn-out" type="button">Fuera</button>
-        <button class="btn btn--quiet" id="btn-undo" type="button">Deshacer última</button>
-        <button class="btn btn--quiet" id="btn-finish" type="button">Terminar ahora</button>
-        <button class="btn btn--quiet" id="btn-reset" type="button">Reiniciar selección</button>
-        <p class="hint">Los no revisados quedan fuera si terminas antes.</p>
-      </div>
     </section>
-
     <section class="summary" id="summary">
       <h2>Lista definitiva</h2>
       <p><span class="big" id="summary-kept">0</span><br>personajes dentro de la partida</p>
@@ -189,14 +222,18 @@
         keptCount: document.getElementById("kept-count"),
         outCount: document.getElementById("out-count"),
         bar: document.getElementById("bar"),
-        stage: document.getElementById("stage"),
-        image: document.getElementById("card-image"),
-        rank: document.getElementById("card-rank"),
-        name: document.getElementById("card-name"),
-        anime: document.getElementById("card-anime"),
+        search: document.getElementById("search"),
+        filterStatus: document.getElementById("filter-status"),
+        charList: document.getElementById("char-list"),
+        browser: document.getElementById("browser"),
+        detailImage: document.getElementById("detail-image"),
+        detailRank: document.getElementById("detail-rank"),
+        detailName: document.getElementById("detail-name"),
+        detailAnime: document.getElementById("detail-anime"),
+        detailMeta: document.getElementById("detail-meta"),
+        detailLink: document.getElementById("detail-link"),
         btnIn: document.getElementById("btn-in"),
         btnOut: document.getElementById("btn-out"),
-        btnUndo: document.getElementById("btn-undo"),
         btnFinish: document.getElementById("btn-finish"),
         btnReset: document.getElementById("btn-reset"),
         summary: document.getElementById("summary"),
@@ -207,6 +244,8 @@
         btnResetFinal: document.getElementById("btn-reset-final"),
         toast: document.getElementById("toast"),
       };
+
+      let selectedId = "";
 
       let state = loadState();
       let toastTimer = 0;
@@ -260,8 +299,7 @@
         els.progress.textContent = String(done);
         els.keptCount.textContent = String(kept);
         els.outCount.textContent = String(out);
-        els.bar.style.width = characters.length ? `${(done / characters.length) * 100}%` : "0%";
-        els.btnUndo.disabled = done === 0;
+        els.bar.style.width = characters.length ? (done / characters.length * 100) + "%" : "0%";
       }
 
       function showToast(message) {
@@ -271,10 +309,126 @@
         toastTimer = window.setTimeout(() => els.toast.classList.remove("is-visible"), 2400);
       }
 
+      function statusOf(character) {
+        return state.decisions[String(character.id)] || "";
+      }
+
+      function filteredCharacters() {
+        const query = els.search.value.trim().toLowerCase();
+        const filter = els.filterStatus.value;
+        return characters.filter((character) => {
+          const status = statusOf(character);
+          if (filter === "in" && status !== "in") return false;
+          if (filter === "out" && status !== "out") return false;
+          if (filter === "pending" && status) return false;
+          if (!query) return true;
+          const needle = query.replace(/^#/, "");
+          return String(character.name || "").toLowerCase().includes(query)
+            || String(character.anime || "").toLowerCase().includes(query)
+            || String(character.rank) === needle;
+        });
+      }
+
+      function renderList() {
+        const scrollTop = els.charList.scrollTop;
+        const rows = filteredCharacters();
+        els.charList.replaceChildren();
+        if (!rows.length) {
+          const empty = document.createElement("li");
+          empty.className = "char-empty";
+          empty.textContent = "Ningún personaje coincide con la búsqueda.";
+          els.charList.append(empty);
+          return;
+        }
+        const fragment = document.createDocumentFragment();
+        for (const character of rows) {
+          const status = statusOf(character);
+          const row = document.createElement("li");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "char-row" + (String(character.id) === selectedId ? " is-selected" : "");
+          const num = document.createElement("span");
+          num.className = "char-row__num";
+          num.textContent = "#" + character.rank;
+          const thumb = document.createElement("img");
+          thumb.className = "char-row__thumb";
+          thumb.loading = "lazy";
+          thumb.src = character.image || "";
+          thumb.alt = "";
+          const texts = document.createElement("span");
+          const name = document.createElement("span");
+          name.className = "char-row__name";
+          name.textContent = character.name;
+          const anime = document.createElement("span");
+          anime.className = "char-row__anime";
+          anime.textContent = character.anime || "";
+          texts.append(name, anime);
+          const chip = document.createElement("span");
+          chip.className = "chip" + (status === "in" ? " chip--in" : status === "out" ? " chip--out" : "");
+          chip.textContent = status === "in" ? "Dentro" : status === "out" ? "Fuera" : "Sin revisar";
+          button.append(num, thumb, texts, chip);
+          button.addEventListener("click", () => selectCharacter(String(character.id)));
+          row.append(button);
+          fragment.append(row);
+        }
+        els.charList.append(fragment);
+        els.charList.scrollTop = scrollTop;
+      }
+
+      function selectCharacter(id) {
+        selectedId = id;
+        renderList();
+        renderDetail();
+      }
+
+      function renderDetail() {
+        const character = byId.get(selectedId);
+        els.btnIn.disabled = !character;
+        els.btnOut.disabled = !character;
+        if (!character) {
+          els.detailImage.removeAttribute("src");
+          els.detailImage.alt = "";
+          els.detailRank.textContent = "#—";
+          els.detailName.textContent = "Elige un personaje";
+          els.detailAnime.textContent = "Pulsa un personaje de la lista para ver su información.";
+          els.detailMeta.textContent = "";
+          els.detailLink.hidden = true;
+          return;
+        }
+        els.detailImage.src = character.image || "";
+        els.detailImage.alt = character.name;
+        els.detailImage.onerror = () => { els.detailImage.alt = character.name + " (imagen no disponible)"; };
+        els.detailRank.textContent = "#" + character.rank;
+        els.detailName.textContent = character.name;
+        els.detailAnime.textContent = character.anime || "";
+        const favs = Number(character.favorites) || 0;
+        els.detailMeta.textContent = "Favoritos en MyAnimeList: " + favs.toLocaleString("es-ES") + " · ID MAL " + character.id;
+        els.detailLink.href = "https://myanimelist.net/character/" + character.id;
+        els.detailLink.hidden = false;
+        const status = statusOf(character);
+        els.btnIn.textContent = status === "in" ? "Dentro ✓" : "Entra";
+        els.btnOut.textContent = status === "out" ? "Fuera ✓" : "Fuera";
+      }
+
+      function decide(value) {
+        const character = byId.get(selectedId);
+        if (!character) return;
+        const id = String(character.id);
+        if (state.decisions[id] !== value) {
+          state.decisions[id] = value;
+          state.history.push(id);
+          saveState();
+        }
+        updateHud();
+        renderList();
+        renderDetail();
+        showToast(value === "in" ? character.name + " entra en la lista." : character.name + " queda fuera.");
+      }
+
       function showSummary() {
         const kept = keptCharacters();
         localStorage.setItem(KEPT_KEY, JSON.stringify(kept));
-        els.stage.hidden = true;
+        els.browser.hidden = true;
         els.summary.classList.add("is-visible");
         els.summaryKept.textContent = String(kept.length);
         els.summaryDetail.textContent = kept.length
@@ -283,51 +437,21 @@
         updateHud();
       }
 
-      function showCard() {
+      function showList() {
         els.summary.classList.remove("is-visible");
-        els.stage.hidden = false;
-        state.cursor = nextIndex(state.cursor);
-        saveState();
+        els.browser.hidden = false;
         updateHud();
-        if (state.cursor >= characters.length) {
-          showSummary();
-          return;
-        }
-        const character = characters[state.cursor];
-        els.image.src = character.image || "";
-        els.image.alt = character.name;
-        els.image.onerror = () => { els.image.alt = `${character.name} (imagen no disponible)`; };
-        els.rank.textContent = `#${character.rank}`;
-        els.name.textContent = character.name;
-        els.anime.textContent = character.anime || "";
-      }
-
-      function decide(value) {
-        const character = characters[state.cursor];
-        if (!character) return;
-        state.decisions[String(character.id)] = value;
-        state.history.push(String(character.id));
-        state.cursor = nextIndex(state.cursor + 1);
-        saveState();
-        showCard();
-      }
-
-      function undo() {
-        const lastId = state.history.pop();
-        if (!lastId) return;
-        delete state.decisions[lastId];
-        const index = characters.findIndex((character) => String(character.id) === lastId);
-        if (index >= 0) state.cursor = index;
-        saveState();
-        showCard();
+        renderList();
+        renderDetail();
       }
 
       function reset() {
-        if (!window.confirm("¿Borrar todas las decisiones del Tinder?")) return;
+        if (!window.confirm("¿Borrar todas las decisiones?")) return;
         state = defaultState();
+        selectedId = "";
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(KEPT_KEY);
-        showCard();
+        showList();
         showToast("Selección reiniciada.");
       }
 
@@ -358,30 +482,25 @@
         URL.revokeObjectURL(url);
         showToast("Lista descargada.");
       }
-
       els.btnIn.addEventListener("click", () => decide("in"));
       els.btnOut.addEventListener("click", () => decide("out"));
-      els.btnUndo.addEventListener("click", undo);
       els.btnFinish.addEventListener("click", finish);
       els.btnReset.addEventListener("click", reset);
       els.btnDownload.addEventListener("click", download);
-      els.btnEdit.addEventListener("click", showCard);
+      els.btnEdit.addEventListener("click", showList);
       els.btnResetFinal.addEventListener("click", reset);
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "ArrowRight" || event.key === "1") decide("in");
-        else if (event.key === "ArrowLeft" || event.key === "2") decide("out");
-        else if (event.key === "Backspace") { event.preventDefault(); undo(); }
-      });
+      els.search.addEventListener("input", renderList);
+      els.filterStatus.addEventListener("change", renderList);
 
       if (!characters.length) {
-        els.name.textContent = "No se pudo cargar el catálogo.";
-        els.anime.textContent = "Abre esta página junto a mal-top.js.";
+        els.detailName.textContent = "No se pudo cargar el catálogo.";
+        els.detailAnime.textContent = "Los datos están incluidos en esta misma página.";
         els.btnIn.disabled = true;
         els.btnOut.disabled = true;
+        renderList();
         return;
       }
-      showCard();
-    })();
+      showList();    })();
   </script>
 </body>
 </html>

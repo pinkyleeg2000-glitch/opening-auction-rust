@@ -1,0 +1,144 @@
+{
+ "ally-random-buff": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "dice-money": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "dice-stars": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "izuku-coin": {
+  "trigger": "onTurnEnd"
+ },
+ "income-per-round-end": {
+  "trigger": "onRoundEnd"
+ },
+ "rent-per-round": {
+  "trigger": "onRoundEnd"
+ },
+ "point-per-round-end": {
+  "trigger": "onRoundEnd"
+ },
+ "reroll-current": {
+  "trigger": "duringBid"
+ },
+ "discard-refund": {
+  "trigger": "duringBid"
+ },
+ "comeback-bonus": {
+  "trigger": "endOfGame"
+ },
+ "leftover-to-points": {
+  "trigger": "endOfGame"
+ },
+ "titan-form": {
+  "limit": "oncePerGame"
+ },
+ "odokawa-discard": {
+  "limit": "oncePerGame"
+ },
+ "hancock-stone": {
+  "limit": "oncePerGame"
+ },
+ "netero-sacrifice": {
+  "limit": "oncePerGame"
+ },
+ "rem-silence": {
+  "limit": "oncePerGame"
+ },
+ "nobara-sting": {
+  "limit": "oncePerGame"
+ },
+ "dazai-sacrifice": {
+  "limit": "oncePerGame"
+ },
+ "askeladd-double": {
+  "limit": "oncePerGame"
+ },
+ "kuroko-discount": {
+  "limit": "oncePerGame"
+ },
+ "senku-mana-round": {
+  "trigger": "onRoundEnd"
+ },
+ "law-swap": {
+  "limit": "oncePerGame"
+ },
+ "extend-slots": {
+  "limit": "oncePerGame"
+ },
+ "steal-one-star-men": {
+  "limit": "oncePerGame"
+ },
+ "beerus-hakai": {
+  "limit": "oncePerGame",
+  "ignoresProtection": true
+ },
+ "pochita-bite": {
+  "limit": "oncePerGame",
+  "ignoresProtection": true
+ },
+ "transform-five": {
+  "limit": "oncePerGame"
+ },
+ "galaxy-impact": {
+  "limit": "oncePerGame"
+ },
+ "kamusari": {
+  "limit": "oncePerGame"
+ },
+ "final-flash": {
+  "limit": "oncePerGame"
+ },
+ "invoke-pikachu": {
+  "limit": "oncePerGame"
+ },
+ "invoke-puck": {
+  "limit": "oncePerGame"
+ },
+ "invoke-sukuna": {
+  "limit": "oncePerGame"
+ },
+ "send-last-won": {
+  "limit": "oncePerGame"
+ },
+ "steal-mana": {
+  "limit": "oncePerRound"
+ },
+ "divide-stars": {
+  "limit": "oncePerRound",
+  "ignoresProtection": true
+ },
+ "zerotwo-coin-kill": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "ichigo-mana-drain": {
+  "limit": "oncePerGame"
+ },
+ "invoke-zerotwo": {
+  "limit": "oncePerGame"
+ },
+ "steal-3-stars": {
+  "limit": "oncePerRound",
+  "ignoresProtection": true
+ },
+ "geass-transfer": {
+  "ignoresProtection": true
+ },
+ "poison-rival-card": {
+  "ignoresProtection": true
+ },
+ "minus-two-enemies": {
+  "ignoresProtection": true
+ },
+ "renji-roar": {
+  "ignoresProtection": true
+ },
+ "buu-cookie": {
+  "ignoresProtection": true
+ },
+ "retumbar": {
+  "ignoresProtection": true
+ }
+}

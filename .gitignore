@@ -1,3 +1,4 @@
 tmp/
 node_modules/
-data/anilist-full-pull.json
+data/anilist-full-pool.json
+opening-auction-rust/target/
