@@ -708,9 +708,11 @@
   "desc": "Pasiva: si una carta muere, Nezuko gana +6★ y un aliado vivo al azar gana escudo."
  },
  "127691": {
-  "effect": "infinite-next",
+  "effect": "win-current-auction",
+  "mana": 1,
+  "limit": "oncePerGame",
   "label": "Infinito",
-  "desc": "Al comprarla: la próxima ronda pujas sin límite de dinero y, si ganas, la carta sale gratis (0 € ∞)."
+  "desc": "Cuando quieras, durante una puja sin resolver: ganas la puja actual sin pagar nada (0 €). 1 vez por partida."
  },
  "128106": {
   "effect": "rent-per-round",
@@ -785,13 +787,13 @@
   "effect": "steal-one-star-men",
   "mana": 1,
   "label": "Control",
-  "desc": "Cuando quieras: roba las cartas del rival de 2★ o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú. 1 vez por partida."
+  "desc": "Cuando quieras: roba las cartas del rival de 2★ base o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú. 1 vez por partida."
  },
  "137081": {
   "effect": "demon-hunt",
   "mana": 0,
   "label": "Caza de demonios",
-  "desc": "Cuando quieras: elige una carta enemiga (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★); Aki pierde 1★ y el objetivo recibe 3★ de daño (se destruye a 0★)."
+  "desc": "Cuando quieras: elige una carta enemiga (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★); Aki pierde 1★ y el objetivo recibe 2★ de daño (se destruye a 0★)."
  },
  "138100": {
   "effect": "no-death-aura",
@@ -884,8 +886,11 @@
  "mal-2455": {
   "effect": "transform-own",
   "mana": 2,
+  "params": {
+   "minStars": 3
+  },
   "label": "Cuerpo robado",
-  "desc": "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de 1★ o más que no esté en la partida."
+  "desc": "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de 3★ base o más con habilidad que no esté en la partida."
  },
  "mal-144582": {
   "effect": "invoke-random",
@@ -950,7 +955,7 @@
   "effect": "alluka-trade-revive",
   "mana": 1,
   "label": "Nanika",
-  "desc": "Cuando quieras: revive una carta destruida de tu equipo, pero otro aliado al azar muere."
+  "desc": "Cuando quieras: revive una carta destruida de tu equipo, pero muere una carta viva al azar de cualquiera de los dos equipos."
  },
  "mal-14313": {
   "effect": "summon-next-meruem",
@@ -1156,5 +1161,10 @@
   "limit": "oncePerGame",
   "label": "Perfect Copy",
   "desc": "Al comprarla: copia la próxima habilidad manual del rival y lánzala pagando su mismo maná efectivo. 1 vez por partida."
+ },
+ "mal-187463": {
+  "effect": "clean-destroyed",
+  "label": "Limpia eliminados",
+  "desc": "Al comprarla: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse."
  }
 }

@@ -24,6 +24,7 @@ function makeEl() {
       if (prop === "checked" || prop === "disabled" || prop === "hidden" || prop === "open") return false;
       if (prop === "querySelectorAll") return () => [];
       if (prop === "querySelector") return () => makeEl();
+      if (prop === "parentElement") return makeEl();
       if (prop === "getBoundingClientRect") return () => ({ width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0 });
       if (prop === "closest") return () => makeEl();
       return () => makeEl();
@@ -58,7 +59,9 @@ function loadApp() {
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
     requestAnimationFrame: () => 0,
     cancelAnimationFrame() {},
-    setTimeout, clearTimeout, setInterval, clearInterval,
+    setTimeout: (fn, _ms, ...args) => { if (typeof fn === "function") fn(...args); return 0; },
+    clearTimeout() {},
+    setInterval, clearInterval,
     alert() {}, confirm: () => true, prompt: () => null, scrollTo() {},
   };
   sandbox.window = sandbox;
@@ -197,7 +200,10 @@ while (!S.auctionOver(game) && steps < 500) {
 }
 
 // Snapshot espejo de snap_all + datos extra de los tests Rust.
+// pointsForPlayer puede mutar estrellas (comeback-bonus): se evalúa antes del snapshot
+// igual que en los tests Rust (points_for_player antes de snap_all).
 const data = { characters: catalog };
+const points = [api.pointsForPlayer(0), api.pointsForPlayer(1)];
 const ids = game.openings.map((c) => String(c.id));
 const stars = [];
 const destroyed = [];
@@ -216,5 +222,5 @@ console.log(JSON.stringify({
   moneyBonus: game.moneyBonus,
   mana: game.mana, maxMana: game.maxMana, maxItems: game.maxItems,
   saldos: [S.saldoBefore(game, 0, game.results.length), S.saldoBefore(game, 1, game.results.length)],
-  points: [api.pointsForPlayer(0), api.pointsForPlayer(1)],
+  points,
 }, null, 1));

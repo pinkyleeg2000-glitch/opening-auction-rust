@@ -416,14 +416,14 @@ test("Kusuo destruye una invocada enemiga", () => {
   assert.equal(api.ui.invoked[1][0].destroyed, true);
 });
 
-test("Aki pierde 1★ y el objetivo 3★", () => {
+test("Aki pierde 1★ y el objetivo 2★", () => {
   const game = freshGame();
   put(game, 0, "137081", { winner: 0, price: 1, stars: 2 });
   put(game, 1, "cat-1", { winner: 1, price: 1, stars: 5 });
   assert.ok(startManual(0, "137081", "demon-hunt"));
   api.resolveTarget(1);
   assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 1);
-  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 2);
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 3);
 });
 
 test("Roy quita 3★ y gana escudo", () => {
@@ -1069,4 +1069,161 @@ test("copy-ability: no copia pasivas, solo habilidades activables", () => {
   api.resolveTarget(1);
   assert.ok(api.ui.targeting && api.ui.targeting.effect === "copy-ability", "la pasiva se rechaza y sigue eligiendo");
   assert.equal(api.ui.pendingAbilities[0].filter((p) => p.effect === "conditional-triple-komugi").length, 0, "no se copia la pasiva");
+});
+
+test("Gojou gana la puja actual gratis, 1 vez por partida y solo con la puja sin resolver", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.pendingAbilities = [[], []];
+  api.ui.abilitySnapshots = [];
+  put(game, 0, "127691", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "cat-1", { winner: null, price: null, unsold: false });
+  put(game, 2, "cat-2", { winner: null, price: null, unsold: false });
+  game.index = 1;
+  game.mana = [3, 3];
+  game.moneyBonus = [0, 0];
+  game.bids[1] = [2, 1];
+  api.ui.turnActive = 0;
+  api.ui.turnRound = 1;
+  const pending = { id: "127691", effect: "win-current-auction", label: "Infinito", desc: "", params: {}, mana: 1, limit: "oncePerGame", trigger: "manual" };
+  api.ui.pendingAbilities[0] = [{ ...pending }];
+  api.activateManualAbility(0, 0);
+  assert.equal(game.results[1].winner, 0);
+  assert.equal(game.results[1].price, 0);
+  assert.equal(game.results[1].unsold, false);
+  assert.equal(game.results[1].bid, 2, "conserva la puja registrada");
+  assert.equal(game.mana[0], 2);
+  assert.equal(game.results[0]["once_win-current-auction"], true);
+  assert.equal(api.ui.historyLog.some((e) => e.type === "buy" && e.round === 2 && e.pid === 0 && e.price === 0), true);
+
+  // 1/partida: otra puja abierta no deja volver a usarlo ni cobra maná.
+  game.index = 2;
+  game.mana = [9, 9];
+  api.ui.turnRound = 2;
+  api.ui.pendingAbilities[0] = [{ ...pending }];
+  api.activateManualAbility(0, 0);
+  assert.equal(game.results[2].winner, null);
+  assert.equal(game.mana[0], 9);
+
+  // Ronda ya resuelta o fase de resultados: no se usa ni se cobra.
+  const game2 = freshGame();
+  resetComplexState();
+  api.ui.pendingAbilities = [[], []];
+  put(game2, 0, "127691", { winner: 0, price: 1, stars: 2 });
+  put(game2, 1, "cat-1", { winner: 1, price: 1, stars: 2 });
+  game2.index = 1;
+  game2.mana = [3, 3];
+  api.ui.turnActive = 0;
+  api.ui.turnRound = 1;
+  api.ui.pendingAbilities[0] = [{ ...pending }];
+  api.activateManualAbility(0, 0);
+  assert.equal(game2.mana[0], 3);
+  assert.equal(game2.results[1].winner, 1);
+  assert.equal(game2.results[0]["once_win-current-auction"], undefined);
+
+  api.ui.screen = "results";
+  api.ui.turnActive = 1;
+  game2.finished = true;
+  game2.index = 2;
+  game2.mana = [3, 3];
+  api.ui.pendingAbilities[0] = [{ ...pending }];
+  api.activateManualAbility(0, 0);
+  assert.equal(game2.mana[0], 3);
+  api.ui.screen = "start";
+  game2.finished = false;
+});
+
+test("Makima roba por estrellas base: 2★ base mejorada entra y 3★ base dañada no", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.pendingAbilities = [[], []];
+  put(game, 0, "137080", { winner: 0, price: 1, stars: 2 });
+  const lowIdx = api.characterCatalog.findIndex((c, i) => api.baseStarsForIndex(i) <= 2);
+  const highIdx = api.characterCatalog.findIndex((c, i) => api.baseStarsForIndex(i) === 3);
+  assert.ok(lowIdx >= 0 && highIdx >= 0);
+  const low = api.characterCatalog[lowIdx];
+  const high = api.characterCatalog[highIdx];
+  put(game, 1, String(low.id), { winner: 1, price: 1, stars: 5 }); // base 2★, actual 5★
+  put(game, 2, String(high.id), { winner: 1, price: 1, stars: 1 }); // base 3★, actual 1★
+  game.index = 0;
+  game.mana = [3, 3];
+  api.ui.turnActive = 0;
+  api.ui.turnRound = 0;
+  api.ui.pendingAbilities[0] = [{ id: "137080", effect: "steal-one-star-men", label: "Control", desc: "", params: { maxStars: 2 }, mana: 1, limit: "oncePerGame", trigger: "manual" }];
+  api.activateManualAbility(0, 0);
+  assert.equal(game.results[1].winner, 0);
+  assert.equal(game.results[1].stolenMakima, true);
+  assert.equal(game.results[2].winner, 1);
+  assert.equal(game.results[2].stolenMakima, undefined);
+});
+
+test("Alluka revive y puede matar a una carta viva del rival (ambos equipos en el sorteo)", () => {
+  const game = freshGame();
+  resetComplexState();
+  put(game, 0, "mal-52425", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "cat-1", { winner: null, price: null, unsold: true, destroyed: true, destroyedOwner: 0, destroyedPrice: 3 });
+  put(game, 2, "cat-2", { winner: 1, price: 1, stars: 2 });
+  api.ui.turnActive = 0;
+  api.ui.turnRound = 0;
+  const targeting = startManual(0, "mal-52425", "alluka-trade-revive");
+  assert.ok(targeting && targeting.effect === "alluka-trade-revive");
+  api.resolveTarget(1);
+  assert.equal(game.results[1].winner, 0);
+  assert.equal(game.results[1].destroyed, undefined);
+  assert.equal(game.results[2].destroyed, true, "muere la rival");
+  assert.equal(game.results[2].destroyedOwner, 1);
+  assert.equal(game.results[0].destroyed, undefined);
+});
+
+test("Kafka limpia las cartas eliminadas de ambos equipos al comprarla", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.pendingAbilities = [[], []];
+  put(game, 0, "mal-187463", { winner: 0, price: 4, stars: 2 });
+  put(game, 1, "cat-1", { winner: null, price: null, unsold: true, destroyed: true, destroyedOwner: 0, destroyedPrice: 3 });
+  put(game, 2, "cat-2", { winner: null, price: null, unsold: true, destroyed: true, destroyedOwner: 1, destroyedPrice: 2 });
+  api.ui.invoked = [[{ id: "cat-8", name: "Invocada muerta", destroyed: true }], [{ id: "cat-9", name: "Otra", destroyed: true }]];
+  api.ui.negateArmed = [false, false];
+  api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
+  assert.equal(Boolean(game.results[1].destroyed), false);
+  assert.equal(game.results[1].unsold, true);
+  assert.equal(game.results[1].winner, null);
+  assert.equal(Boolean(game.results[2].destroyed), false);
+  assert.equal(game.results[2].unsold, true);
+  assert.equal(api.ui.invoked[0].length, 0);
+  assert.equal(api.ui.invoked[1].length, 0);
+  assert.equal(AuctionState.slotItemsBefore(game, 0, 3), 1, "solo cuenta Kafka: las eliminadas liberan su hueco");
+});
+
+test("Orochimaru transforma en un personaje de 3★ base o más", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.pendingAbilities = [[], []];
+  put(game, 0, "mal-2455", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "cat-1", { winner: 0, price: 1, stars: 2 });
+  const lowIdx = api.characterCatalog.findIndex((c, i) => api.baseStarsForIndex(i) < 3 && api.abilityFor(c));
+  const highIdx = api.characterCatalog.findIndex((c, i) => api.baseStarsForIndex(i) >= 3 && api.abilityFor(c) && String(c.id) !== "mal-2455");
+  assert.ok(lowIdx >= 0 && highIdx >= 0);
+  const low = api.characterCatalog[lowIdx];
+  const high = api.characterCatalog[highIdx];
+  put(game, 2, String(low.id), { winner: null, price: null, unsold: true });
+  put(game, 3, String(high.id), { winner: null, price: null, unsold: true });
+  put(game, 4, "cat-4", { winner: 0, price: 1, stars: 2 });
+  game.index = 4;
+  game.mana = [3, 3];
+  api.ui.turnActive = 0;
+  api.ui.turnRound = 4;
+  const ability = api.abilityFor(game.openings[0]);
+  assert.equal(ability.effect, "transform-own");
+  assert.equal(ability.params.minStars, 3);
+  assert.ok(ability.desc.includes("3★ base o más"), `la ficha indica el mínimo real: ${ability.desc}`);
+  api.ui.pendingAbilities[0] = [{ id: "mal-2455", effect: "transform-own", label: ability.label, desc: ability.desc, params: { ...ability.params }, mana: 2, limit: "unlimited", trigger: "manual" }];
+  api.setRandom(() => 0);
+  try {
+    api.activateManualAbility(0, 0);
+  } finally {
+    api.resetRandom();
+  }
+  assert.equal(String(game.openings[1].id), String(high.id), "el candidato de 1-2★ base se descarta");
+  assert.deepEqual([...game.mana], [1, 3]);
 });

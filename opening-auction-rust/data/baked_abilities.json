@@ -1,0 +1,8 @@
+{
+ "mal-123868": {
+  "effect": "pay5-invoke-ally",
+  "label": "Tienda de magia",
+  "desc": "Cuando quieras: pagas 5 € e invocas un aliado aleatorio de 2★ o menos.",
+  "mana": 1
+ }
+}

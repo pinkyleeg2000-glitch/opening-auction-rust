@@ -2,6 +2,11 @@
  "infinite-next": {
   "explain": "La próxima ronda se puja sin límite de dinero y, si ganas, la carta sale gratis (0 €)."
  },
+ "win-current-auction": {
+  "explain": "Durante una puja sin resolver, ganas la puja actual sin pagar euros (1 vez por partida).",
+  "desc": "Cuando quieras, durante una puja sin resolver: ganas la puja actual sin pagar nada (0 €). 1 vez por partida.",
+  "params": []
+ },
  "double-points-next": {
   "explain": "La próxima carta que ganes vale el multiplicador de estrellas indicado y queda protegida.",
   "desc": "Al comprarla: la próxima carta que ganes vale ×{mult} estrellas y queda protegida.",
@@ -508,8 +513,8 @@
   "explain": "Anula la siguiente habilidad que gane el rival (incluidas las manuales ya listas)."
  },
  "transform-own": {
-  "explain": "Una carta tuya al azar se convierte en un personaje aleatorio con habilidad que no está en la partida.",
-  "desc": "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de {minStars}★ o más con habilidad que no esté en la partida.",
+  "explain": "Una carta tuya al azar se convierte en un personaje aleatorio con habilidad, de al menos las estrellas base indicadas, que no está en la partida.",
+  "desc": "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de {minStars}★ base o más con habilidad que no esté en la partida.",
   "params": [
    [
     "minStars",
@@ -547,12 +552,12 @@
   ]
  },
  "steal-one-star-men": {
-  "explain": "Roba todas las cartas del rival de pocas ★: van a tus huecos amarillos sin ocupar hueco normal.",
-  "desc": "Cuando quieras: roba las cartas del rival de {maxStars}★ o menos; van a tus huecos amarillos, sin ocupar hueco ni pagarlas tú. 1 vez por partida.",
+  "explain": "Roba todas las cartas del rival de 2★ base o menos: van a tus huecos amarillos sin ocupar hueco normal.",
+  "desc": "Cuando quieras: roba las cartas del rival de {maxStars}★ base o menos; van a tus huecos amarillos, sin ocupar hueco ni pagarlas tú. 1 vez por partida.",
   "params": [
    [
     "maxStars",
-    "Estrellas máximas robables",
+    "Estrellas base máximas robables",
     2,
     1,
     5
@@ -999,7 +1004,7 @@
   "explain": "Una sola vez: envía al rival la última carta que ganaste después de Usopp; ocupa hueco suyo y la sigues pagando tú."
  },
  "alluka-trade-revive": {
-  "explain": "Revive una carta destruida de tu equipo, pero otro aliado al azar muere."
+  "explain": "Revive una carta destruida de tu equipo, pero muere una carta viva al azar de cualquiera de los dos equipos (salvo Alluka, la revivida, protegidas e inmortales)."
  },
  "summon-next-meruem": {
   "explain": "Al comprarla, la siguiente carta del mazo será Meruem."
@@ -1130,6 +1135,11 @@
  "purge-invoked": {
   "explain": "Destruye de golpe todas las cartas invocadas o robadas del rival (las amarillas que no ocupan hueco).",
   "desc": "Cuando quieras: destruye todas las cartas invocadas o robadas del rival (las que no ocupan hueco).",
+  "params": []
+ },
+ "clean-destroyed": {
+  "explain": "Al comprarla, las cartas eliminadas de ambos equipos salen del tablero y dejan de contar (liberan su hueco).",
+  "desc": "Al comprarla: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse.",
   "params": []
  },
  "final-flash": {
@@ -1297,8 +1307,8 @@
   "params": []
  },
  "demon-hunt": {
-  "explain": "Daño dirigido: esta carta pierde 1★ y la carta enemiga elegida recibe 3★ de daño (si llega a 0★ se destruye).",
-  "desc": "Cuando quieras: elige una carta enemiga; Aki pierde 1★ y el objetivo recibe 3★ de daño (se destruye a 0★).",
+  "explain": "Daño dirigido: esta carta pierde 1★ y la carta enemiga elegida recibe 2★ de daño (si llega a 0★ se destruye).",
+  "desc": "Cuando quieras: elige una carta enemiga; Aki pierde 1★ y el objetivo recibe 2★ de daño (se destruye a 0★).",
   "params": []
  },
  "flame-alchemy": {

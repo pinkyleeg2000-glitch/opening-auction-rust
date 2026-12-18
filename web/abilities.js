@@ -1,7 +1,7 @@
 // Curated abilities for the "Habilidades" mode, by character id.
 // Effects auto-apply when the character is won (see applyAutoAbility in app.js).
 window.ABILITIES = {
-  "127691": { effect: "infinite-next", label: "Infinito", desc: "Al comprarla: la próxima ronda pujas sin límite de dinero y, si ganas, la carta sale gratis (0 € ∞)." },
+  "127691": { effect: "win-current-auction", mana: 1, limit: "oncePerGame", label: "Infinito", desc: "Cuando quieras, durante una puja sin resolver: ganas la puja actual sin pagar nada (0 €). 1 vez por partida." },
   "40": { effect: "double-points-next", label: "Gomu Gomu", desc: "Al comprarla: la próxima carta que ganes vale ×2 estrellas y queda protegida." },
   "mal-10138": { effect: "dice-stars", params: { sides: 6 }, label: "Instinto de batalla", desc: "Al comprarla o invocarla: tira 1d6 y gana ese número de estrellas; si sale 6, consigue un escudo." },
   "45627": { effect: "delete-random-rival", mana: 2, label: "Corte limpio", desc: "Cuando quieras: borra una carta aleatoria del rival (la protegida se salva con aviso y la que tiene escudo lo pierde)." },
@@ -24,12 +24,12 @@ window.ABILITIES = {
   "66171": { effect: "ally-stars-bonus", params: { partnerId: 66173, bonus: 5 }, label: "Delantal", desc: "Pasiva: +5★ mientras Izumi Miyamura esté vivo en tu equipo." },
   "71121": { effect: "titan-curiosity", params: { thresholdStars: 10, bonus: 5 }, label: "Curiosidad titánica", desc: "Pasiva: +5★ mientras alguna carta viva de la partida tenga más de 10★." },
   "mal-22253": { effect: "precision-shot", params: { bonusPer: 3 }, label: "Tiro de precisión", desc: "Pasiva: +3★ por cada personaje vivo de Kuroko's Basketball en la partida (ambos equipos, incluida ella)." },
-  "137081": { effect: "demon-hunt", mana: 0, label: "Caza de demonios", desc: "Cuando quieras: elige una carta enemiga (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★); Aki pierde 1★ y el objetivo recibe 3★ de daño (se destruye a 0★)." },
+  "137081": { effect: "demon-hunt", mana: 0, label: "Caza de demonios", desc: "Cuando quieras: elige una carta enemiga (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★); Aki pierde 1★ y el objetivo recibe 2★ de daño (se destruye a 0★)." },
   "126635": { effect: "invoke-random-1star", label: "Ritual de las sombras", desc: "Al comprarla: invoca a un personaje aleatorio de 1★ base que no esté ya en la partida." },
   "mal-3331": { effect: "negate-rival-ability", label: "Oscuridad", desc: "Al comprarla: anula la siguiente habilidad que gane el rival." },
-  "mal-2455": { effect: "transform-own", mana: 2, label: "Cuerpo robado", desc: "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de 1★ o más que no esté en la partida." },
+  "mal-2455": { effect: "transform-own", mana: 2, params: { minStars: 3 }, label: "Cuerpo robado", desc: "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de 3★ base o más con habilidad que no esté en la partida." },
   "9377": { effect: "satan-gold", label: "Campeón del pueblo", desc: "Al comprarla: ganas 10 € al instante." },
-  "137080": { effect: "steal-one-star-men", mana: 1, label: "Control", desc: "Cuando quieras: roba las cartas del rival de 2★ o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú. 1 vez por partida." },
+  "137080": { effect: "steal-one-star-men", mana: 1, label: "Control", desc: "Cuando quieras: roba las cartas del rival de 2★ base o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú. 1 vez por partida." },
   "133704": { effect: "discard-refund", label: "Trabajo duro", desc: "Durante una puja o en tu turno: Nanami se descarta y te devuelven lo que pagaste por él." },
   "mal-144582": { effect: "invoke-random", label: "Fiesta", desc: "Al comprarla: invoca gratis a un personaje aleatorio que no esté ya en la partida." },
   "mal-144581": { effect: "invoke-random", label: "Trago de bienvenida", desc: "Al comprarla: invoca gratis a un personaje aleatorio que no esté ya en la partida." },
@@ -84,7 +84,7 @@ window.ABILITIES = {
   "909": { effect: "immortal", label: "Monstruo inmortal", desc: "Pasiva: no puedes ser destruido por ninguna habilidad. Al aparecer en la puja: lanza una moneda; cara = vale 5★ en esa puja." },
   "31": { effect: "steal-up-to-3-stars", mana: 2, params: { maxStars: 2 }, label: "Bungee Gum", desc: "Cuando quieras: envía una carta enemiga de 2★ o menos a tus invocaciones (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★), sin pagar euros." },
   "724": { effect: "send-last-won", mana: 0, label: "Te lo regalo", desc: "Cuando quieras: regala al rival la última carta que ganaste después de Usopp; ocupa su hueco y la sigues pagando tú. 1 vez por partida." },
-  "mal-52425": { effect: "alluka-trade-revive", mana: 1, label: "Nanika", desc: "Cuando quieras: revive una carta destruida de tu equipo, pero otro aliado al azar muere." },
+  "mal-52425": { effect: "alluka-trade-revive", mana: 1, label: "Nanika", desc: "Cuando quieras: revive una carta destruida de tu equipo, pero muere una carta viva al azar de cualquiera de los dos equipos." },
   "mal-14313": { effect: "summon-next-meruem", label: "Te aguardo", desc: "Al comprarla: la siguiente carta del mazo será Meruem." },
   "mal-7": { effect: "protect-random-ally", label: "Escudo celestial", desc: "Al comprarla: protege a un aliado al azar." },
   "13": { effect: "switch-team-self", mana: 1, label: "Cambio de equipo", desc: "Cuando quieras: Sasuke cambia al equipo rival." },
@@ -178,6 +178,7 @@ window.ABILITIES = {
   "36820": { effect: "zona", limit: "oncePerGame", label: "Zona", desc: "Al comprarla: la próxima carta que gane o invoque el rival entra con la mitad de sus ★ (redondeo abajo, mínimo 1). 1 vez por partida." },
   "mal-21332": { effect: "perfect-copy", limit: "oncePerGame", label: "Perfect Copy", desc: "Al comprarla: copia la próxima habilidad manual del rival y lánzala pagando su mismo maná efectivo. 1 vez por partida." },
   "127518": { effect: "demon-blood", label: "Sangre de demonio", desc: "Pasiva: si una carta muere, Nezuko gana +6★ y un aliado vivo al azar gana escudo." },
+  "mal-187463": { effect: "clean-destroyed", label: "Limpia eliminados", desc: "Al comprarla: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse." },
 };
 
 // Balance parameters per effect (editor-editable, global per character via customAbilities[id].params).
@@ -185,6 +186,7 @@ window.ABILITIES = {
 // desc templates use {key} placeholders filled with the current parameter values.
 window.EFFECT_INFO = {
   "infinite-next": { explain: "La próxima ronda se puja sin límite de dinero y, si ganas, la carta sale gratis (0 €)." },
+  "win-current-auction": { explain: "Durante una puja sin resolver, ganas la puja actual sin pagar euros (1 vez por partida).", desc: "Cuando quieras, durante una puja sin resolver: ganas la puja actual sin pagar nada (0 €). 1 vez por partida.", params: [] },
   "double-points-next": { explain: "La próxima carta que ganes vale el multiplicador de estrellas indicado y queda protegida.", desc: "Al comprarla: la próxima carta que ganes vale ×{mult} estrellas y queda protegida.", params: [["mult", "Multiplicador de estrellas", 2, 1, 5]] },
   "delete-random-rival": { explain: "Borra una carta al azar del rival: la protegida se salva con aviso y la que tiene escudo lo pierde; inmortales e intocables no entran en el sorteo." },
   "delete-cheapest-rival": { explain: "Borra la carta más barata del rival (la que pagó menos €)." },
@@ -227,10 +229,10 @@ window.EFFECT_INFO = {
   "combo-five": { explain: "Si su compañero de combo está en tu equipo, ambos ganan estrellas extra sobre su base.", desc: "Pasiva: si su compañero de combo está en tu equipo, ambos ganan +{bonus}★ sobre su base.", params: [["bonus", "Estrellas extra del combo", 3, 0, 9]] },
   "kaguya-five-stars": { explain: "Vale al menos 5★ mientras Kaguya esté viva en la partida.", desc: "Pasiva: vale al menos {stars}★ mientras Kaguya esté viva en la partida.", params: [["stars", "Estrellas", 5, 1, 5]] },
   "negate-rival-ability": { explain: "Anula la siguiente habilidad que gane el rival (incluidas las manuales ya listas)." },
-  "transform-own": { explain: "Una carta tuya al azar se convierte en un personaje aleatorio con habilidad que no está en la partida.", desc: "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de {minStars}★ o más con habilidad que no esté en la partida.", params: [["minStars", "Estrellas mínimas del nuevo personaje", 1, 1, 5]] },
+  "transform-own": { explain: "Una carta tuya al azar se convierte en un personaje aleatorio con habilidad, de al menos las estrellas base indicadas, que no está en la partida.", desc: "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de {minStars}★ base o más con habilidad que no esté en la partida.", params: [["minStars", "Estrellas mínimas del nuevo personaje", 1, 1, 5]] },
   "steal-1-euro": { explain: "Roba euros del saldo del rival al comprarla.", desc: "Al comprarla: roba {amount} € al rival.", params: [["amount", "Euros robados", 1, 0, 20]] },
   "steal-5-euros": { explain: "Roba euros del saldo del rival al comprarla.", desc: "Al comprarla: roba {amount} € al rival.", params: [["amount", "Euros robados", 5, 0, 20]] },
-  "steal-one-star-men": { explain: "Roba todas las cartas del rival de pocas ★: van a tus huecos amarillos sin ocupar hueco normal.", desc: "Cuando quieras: roba las cartas del rival de {maxStars}★ o menos; van a tus huecos amarillos, sin ocupar hueco ni pagarlas tú. 1 vez por partida.", params: [["maxStars", "Estrellas máximas robables", 2, 1, 5]] },
+  "steal-one-star-men": { explain: "Roba todas las cartas del rival de 2★ base o menos: van a tus huecos amarillos sin ocupar hueco normal.", desc: "Cuando quieras: roba las cartas del rival de {maxStars}★ base o menos; van a tus huecos amarillos, sin ocupar hueco ni pagarlas tú. 1 vez por partida.", params: [["maxStars", "Estrellas base máximas robables", 2, 1, 5]] },
   "discard-refund": { explain: "En tu turno o durante una puja: se elimina esta carta y te devuelven todo lo que pagaste por ella." },
   "invoke-random": { explain: "Invoca gratis un personaje aleatorio que no esté ya en la partida (hueco amarillo, sin repetir)." },
   "invoke-random-1star": { explain: "Invoca para tu equipo un personaje aleatorio de 1★ base que no esté ya en la partida (hueco amarillo)." },
@@ -271,7 +273,7 @@ window.EFFECT_INFO = {
   "immortal": { explain: "No puedes ser destruido por ninguna habilidad." },
   "steal-up-to-3-stars": { explain: "Envía una carta enemiga de pocas ★ a tus invocaciones (no protegida, inmortal ni intocable), sin pagar euros.", desc: "Cuando quieras: envía una carta enemiga de {maxStars}★ o menos a tus invocaciones (no protegida, inmortal ni intocable), sin pagar euros.", params: [["maxStars", "Estrellas máximas robables", 3, 1, 5]] },
   "send-last-won": { explain: "Una sola vez: envía al rival la última carta que ganaste después de Usopp; ocupa hueco suyo y la sigues pagando tú." },
-  "alluka-trade-revive": { explain: "Revive una carta destruida de tu equipo, pero otro aliado al azar muere." },
+  "alluka-trade-revive": { explain: "Revive una carta destruida de tu equipo, pero muere una carta viva al azar de cualquiera de los dos equipos (salvo Alluka, la revivida, protegidas e inmortales)." },
   "summon-next-meruem": { explain: "Al comprarla, la siguiente carta del mazo será Meruem." },
   "protect-random-ally": { explain: "Al comprarla, protege a un aliado al azar." },
   "switch-team-self": { explain: "Este personaje cambia al equipo rival." },
@@ -285,6 +287,7 @@ window.EFFECT_INFO = {
   "max-mana-up": { explain: "Al comprarla, tu maná máximo sube; además ganas el maná actual indicado (y € si el parámetro lo dice) para el resto de la partida.", desc: "Al comprarla: +{amount} de maná máximo y +{current} de maná actual para el resto de la partida<euros>, y +{euros} €</euros>.", params: [["amount", "Maná máximo extra", 1, 1, 3], ["current", "Maná actual que ganas (0 = solo sube el máximo)", 1, 0, 3], ["euros", "€ extra al comprarla", 0, 0, 10]] },
   "invoke-pikachu": { explain: "Invoca a Pikachu como carta amarilla (no ocupa hueco), 1 vez por partida.", desc: "Cuando quieras: invoca a Pikachu (no ocupa hueco). 1 vez por partida.", params: [] },
   "purge-invoked": { explain: "Destruye de golpe todas las cartas invocadas o robadas del rival (las amarillas que no ocupan hueco).", desc: "Cuando quieras: destruye todas las cartas invocadas o robadas del rival (las que no ocupan hueco).", params: [] },
+  "clean-destroyed": { explain: "Al comprarla, las cartas eliminadas de ambos equipos salen del tablero y dejan de contar (liberan su hueco).", desc: "Al comprarla: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse.", params: [] },
   "final-flash": { explain: "Daño dirigido con salpicadura: una carta rival pierde más estrellas y el resto del equipo rival pierde menos (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida.", desc: "Cuando quieras: una carta rival elegida pierde {targetDamage}★ y el resto de sus cartas vivas pierde {splashDamage}★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida.", params: [["targetDamage", "Estrellas que pierde el objetivo", 2, 0, 5], ["splashDamage", "Estrellas que pierde el resto del rival", 1, 0, 5]] },
   "steal-mana": { explain: "El rival pierde esa cantidad de su maná actual (su máximo no cambia).", desc: "Cuando quieras: roba {amount} de maná al rival.", params: [["amount", "Maná robado", 1, 1, 3]] },
   "silence-rival": { explain: "El rival no puede usar habilidades de maná hasta que termine su próximo turno.", desc: "Cuando quieras: el rival no puede usar habilidades de maná hasta acabar su próximo turno.", params: [] },
@@ -298,7 +301,7 @@ window.EFFECT_INFO = {
   "buu-cookie": { explain: "Convierte una carta rival en galleta: no puede usar su habilidad, queda con las estrellas indicadas y esta carta pierde estrellas.", desc: "Cuando quieras: convierte en galleta una carta del rival (no usa su habilidad y queda a {targetStars}★) y esta carta pierde {selfDamage}★.", params: [["selfDamage", "Estrella(s) que pierde esta carta", 1, 0, 3], ["targetStars", "Estrellas con las que queda el objetivo", 1, 1, 5]] },
   "crush-below": { explain: "Elimina a todas las cartas enemigas que cumplan el umbral (el escudo o la protección lo absorben y la carta se salva).", desc: "Cuando quieras: elimina a todas las cartas enemigas<starsLimit> de {starsLimit}★ o menos</starsLimit><starsLimit=0> con menos ★ que esta carta</starsLimit=0> (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★).", params: [["starsLimit", "Límite fijo de estrellas (0 = las de esta carta)", 0, 0, 99]] },
   "psychic-destroy-weaker": { explain: "Eliminación dirigida: elige una carta enemiga viva con menos estrellas que esta y destrúyela (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocable).", desc: "Cuando quieras: destruye una carta enemiga viva con menos ★ que Saiki (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocable).", params: [] },
-  "demon-hunt": { explain: "Daño dirigido: esta carta pierde 1★ y la carta enemiga elegida recibe 3★ de daño (si llega a 0★ se destruye).", desc: "Cuando quieras: elige una carta enemiga; Aki pierde 1★ y el objetivo recibe 3★ de daño (se destruye a 0★).", params: [] },
+  "demon-hunt": { explain: "Daño dirigido: esta carta pierde 1★ y la carta enemiga elegida recibe 2★ de daño (si llega a 0★ se destruye).", desc: "Cuando quieras: elige una carta enemiga; Aki pierde 1★ y el objetivo recibe 2★ de daño (se destruye a 0★).", params: [] },
   "flame-alchemy": { explain: "Daño dirigido: la carta enemiga elegida pierde 3★ y esta carta gana un escudo.", desc: "Cuando quieras: una carta enemiga elegida pierde 3★ y Roy gana un escudo.", params: [] },
   "beerus-hakai": { explain: "Eliminación dirigida única: borra a la carta enemiga elegida, sea cual sea su estrella (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan).", desc: "Cuando quieras: elimina una carta enemiga tenga las ★ que tenga (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan). 1 vez por partida.", params: [] },
   "inuyasha-reflect": { explain: "Pasiva: cada vez que una habilidad le quite estrellas sin destruirle, devuelve {mult}× ese daño al emisor. No refleja si el escudo absorbe el golpe ni si el daño lo destruye.", desc: "Pasiva: cuando una habilidad le quite ★ sin destruirle, devuelve el {mult}× de ese daño al emisor.", params: [["mult", "Multiplicador del daño devuelto", 2, 0, 5]] },

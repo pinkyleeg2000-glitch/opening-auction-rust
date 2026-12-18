@@ -139,7 +139,7 @@ fn can_use_now(g: &oa_core::state::Game, st: &oa_core::engine::AbilityState, pid
     // hace pasar el turno.
     if g.finished { return st.turn_active == pid; }
     let resolved = g.results.get(g.index).map(|r| r.winner.is_some() || r.unsold).unwrap_or(false);
-    if !resolved { return matches!(effect, "peek-next" | "reroll-current" | "extend-slots" | "discard-nanami" | "ulquiorra-peek"); }
+    if !resolved { return matches!(effect, "peek-next" | "reroll-current" | "extend-slots" | "discard-nanami" | "ulquiorra-peek" | "win-current-auction"); }
     pid == st.turn_active
 }
 

@@ -3177,6 +3177,8 @@ p {
 .history-panel__head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
 .history-panel__head h2 { margin: 0; font-size: 1.3rem; }
 .history-target-hint { display: flex; align-items: center; gap: 10px; margin: 0; color: #ffe9a8; font-weight: 700; }
+.history-target-hint.is-give { color: #7ee2a8; }
+.history-target-hint.is-take { color: #f87171; }
 .history-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
 .history-column h3 { margin: 0 0 10px; }
 .history-items { display: grid; gap: 10px; }
@@ -3265,7 +3267,9 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
 /* Final resolution: expanded collection + play again. */
 .resolution { display: grid; gap: 12px; margin: 12px 0 18px; }
 .resolution-collection { width: 100%; max-height: none; }
-.opening-ability-desc { display: block; margin-top: 0.3rem; color: #7ee2a8; font-size: 0.85rem; line-height: 1.45; }
+.opening-ability-desc { display: flex; flex-direction: column; gap: 0.15rem; margin-top: 0.3rem; color: #7ee2a8; font-size: 0.85rem; line-height: 1.45; }
+.opening-ability-head { font-weight: 700; }
+.opening-ability-text { display: block; text-align: justify; text-justify: inter-word; }
 /* Coin/dice animations (Saitama coin-toss, Naruto/Gon 1d6). */
 .ability-anim { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; background: rgba(10, 8, 20, 0.55); z-index: 120; pointer-events: none; }
 .ability-anim[hidden] { display: none; }

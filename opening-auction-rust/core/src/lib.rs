@@ -89,13 +89,25 @@ pub struct GameData {
     pub effect_info: HashMap<String, EffectInfo>,
     pub keyword_defaults: HashMap<String, KeywordDef>,
     pub baked_stars: HashMap<String, i64>,
+    pub baked_abilities: HashMap<String, AbilityDef>,
 }
 
 impl GameData {
     pub fn load() -> Self {
-        let characters: Vec<CardData> =
+        let mut characters: Vec<CardData> =
             serde_json::from_str(include_str!("../../data/characters.json"))
                 .expect("characters.json válido (regenerar con tools/convert-data.mjs)");
+        let baked_names: HashMap<String, String> =
+            serde_json::from_str(include_str!("../../data/baked_names.json"))
+                .expect("baked_names.json válido");
+        for (id, name) in &baked_names {
+            let trimmed = name.trim();
+            if trimmed.is_empty() { continue; }
+            let cleaned: String = trimmed.chars().take(60).collect();
+            if let Some(card) = characters.iter_mut().find(|c| c.id_string() == *id) {
+                card.name = cleaned;
+            }
+        }
         let abilities: HashMap<String, AbilityDef> =
             serde_json::from_str(include_str!("../../data/abilities.json"))
                 .expect("abilities.json válido");
@@ -108,12 +120,16 @@ impl GameData {
         let baked_stars: HashMap<String, i64> =
             serde_json::from_str(include_str!("../../data/baked_stars.json"))
                 .expect("baked_stars.json válido");
+        let baked_abilities: HashMap<String, AbilityDef> =
+            serde_json::from_str(include_str!("../../data/baked_abilities.json"))
+                .expect("baked_abilities.json válido");
         Self {
             characters,
             abilities,
             effect_info,
             keyword_defaults,
             baked_stars,
+            baked_abilities,
         }
     }
 
@@ -139,6 +155,7 @@ impl GameData {
         }
         for (id, a) in abilities {
             self.abilities.insert(id.clone(), a.clone());
+            self.baked_abilities.remove(id);
         }
     }
 
@@ -201,5 +218,17 @@ mod tests {
         assert_eq!(data.characters.len(), 633);
         assert!(!data.abilities.is_empty());
         assert_eq!(data.base_stars("73935"), Some(5));
+        assert_eq!(data.base_stars("mal-2455"), Some(3));
+        assert_eq!(data.base_stars("mal-12300"), Some(3));
+        let name = |id: &str| data.characters.iter().find(|c| c.id_string() == id).unwrap().name.clone();
+        assert_eq!(name("mal-16412"), "Mark Evans");
+        assert_eq!(name("127691"), "Satoru Gojo");
+        assert_eq!(name("246"), "Son Goku");
+        assert_eq!(name("mal-137541"), "Puck");
+        assert_eq!(name("mal-141729"), "Goku Black");
+        let wiz = data.characters.iter().find(|c| c.id_string() == "mal-123868").unwrap();
+        let wiz_ab = crate::engine::ability_for(&data, wiz, None).unwrap();
+        assert_eq!(wiz_ab.mana, Some(1), "el override horneado de Wiz baja el coste a 1");
+        assert!(wiz_ab.desc.contains("Cuesta 1 ◆"), "desc: {}", wiz_ab.desc);
     }
 }

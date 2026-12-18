@@ -94,7 +94,7 @@ test("modo Habilidades e historial están en HTML, build y archivo único", () =
   assert.ok(abilities.includes("negate-rival-ability"), "Teach debe anular habilidades rivales");
   assert.ok(abilities.includes("steal-one-star-men"), "Makima debe robar todas las cartas de 1★ del rival");
   assert.ok(!app.includes('opening.gender === "Male" && starsForOpening(opening) === 1'), "Makima ya no filtra por género");
-  assert.ok(abilities.includes("0 € ∞"), "Gojou debe mostrar el símbolo ∞ al pagar gratis");
+  assert.ok(abilities.includes("0 €"), "Gojou debe mostrar que la puja sale gratis (0 €)");
   assert.ok(abilities.includes("swap-one-anime"), "Edward debe intercambiar de 1 en 1");
   assert.ok(abilities.includes("explosion-both"), "Megumin debe explotar en ambos equipos");
   assert.ok(abilities.includes("coin-toss"), "Saitama debe lanzar la moneda al llegar");
@@ -271,4 +271,10 @@ test("la última página muestra el maná junto al dinero que queda", () => {
   assert.ok(rr.includes("resultsManas[pid]"), "renderResults rellena el maná al entrar en la última página");
   assert.ok(rr.includes("abilitiesActive()"), "el contador solo se muestra en modo Habilidades");
   assert.ok(read("styles.css").includes(".results-mana"), "el contador de la última página tiene estilo");
+});
+
+test("editor-data hornea las nuevas estrellas base de Orochimaru y Neferpitou", () => {
+  const data = JSON.parse(read("editor-data.json"));
+  assert.equal(data.stars["mal-2455"], 3);
+  assert.equal(data.stars["mal-12300"], 3);
 });

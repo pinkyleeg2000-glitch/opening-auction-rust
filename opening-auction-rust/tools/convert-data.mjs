@@ -30,4 +30,6 @@ writeJson("abilities.json", abilitiesWin.ABILITIES || {});
 writeJson("effect_info.json", abilitiesWin.EFFECT_INFO || {});
 writeJson("keyword_defaults.json", abilitiesWin.KEYWORD_DEFAULTS || {});
 writeJson("baked_stars.json", editorData.stars || {});
+writeJson("baked_names.json", editorData.names || {});
+writeJson("baked_abilities.json", editorData.abilities || {});
 console.log("convert-data OK");
