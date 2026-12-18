@@ -6151,6 +6151,29 @@ mod tests {
         assert_eq!(crate::state::slot_items_before(&game, 0, 1), 0);
     }
 
+    // La quintilliza comprada queda como resultado movido (franja aparte en el
+    // cliente), no como invocada real de `game.invoked` y sin ocupar hueco.
+    #[test]
+    fn onbuy_quint_is_moved_not_a_team_slot() {
+        let data = GameData::load();
+        let quint = card_by_id(&data, "126373");
+        let other = card_by_id(&data, "94");
+        let mut game = small_game(&data, vec![quint, other]);
+        game.results[0].winner = Some(0);
+        game.results[0].price = Some(1);
+        let mut state = AbilityState::new();
+        let mut rng = || 0.5f64;
+        assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
+        let entries = collection_entries(&game, 0);
+        let entry = entries.iter().find(|e| e.opening.id_string() == "126373").expect("sigue en la colección de su dueño");
+        assert_eq!(entry.index, Some(0));
+        assert_eq!(entry.result.winner, Some(0));
+        assert_eq!(entry.result.moved_from, Some(0));
+        assert!(entry.result.slot_freed);
+        assert_eq!(crate::state::slot_items_before(&game, 0, game.results.len()), 0);
+        assert!(game.invoked[0].is_empty(), "quint-to-invoked no crea una InvokedCard");
+    }
+
     #[test]
     fn todoroki_coin_tails_and_heads() {
         let data = GameData::load();

@@ -12,15 +12,82 @@ use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 use web_sys::{MessageEvent, WebSocket};
 
-fn show_fx(set_fx: WriteSignal<Option<String>>, text: String) {
-    // Como el JS: la moneda/dado duran poco y el toast de texto se queda ~2,8 s.
-    let anim = text.contains("🎲") || text.contains("🪙");
-    set_fx.set(Some(text));
+// Efecto visual: tirada animada (dado/moneda) o toast de texto.
+#[derive(Clone, PartialEq)]
+struct FxAnim {
+    kind: &'static str, // "dice" | "coin" | "toast"
+    face: String,
+    text: String,
+}
+
+// Generación del efecto actual: las animaciones viejas no pisan a las nuevas.
+thread_local! { static FX_GEN: Cell<u64> = Cell::new(0); }
+
+fn next_fx_gen() -> u64 {
+    FX_GEN.with(|c| { let v = c.get() + 1; c.set(v); v })
+}
+
+// Cara de dado: glifos de d6 (como DICE_FACES del JS) o el número en otros dados.
+fn dice_face(roll: i64, sides: i64) -> String {
+    const D6: [&str; 6] = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+    if sides == 6 && (1..=6).contains(&roll) { D6[(roll - 1) as usize].to_string() } else { roll.to_string() }
+}
+
+// Cara intermedia de la animación (determinista: no consume el RNG del juego).
+fn cycle_face(kind: &str, sides: i64, step: i32) -> String {
+    if kind == "coin" {
+        return if step % 2 == 0 { "cara".to_string() } else { "cruz".to_string() };
+    }
+    let sides = sides.max(2);
+    dice_face(((step as i64) * 7 + 3).rem_euclid(sides) + 1, sides)
+}
+
+// Un paso de la animación: pinta una cara y programa el siguiente; al llegar a
+// 0 pinta la cara final, la deja ~1,1 s y la oculta.
+fn fx_tick(gen: u64, set_fx: WriteSignal<Option<FxAnim>>, kind: &'static str, sides: i64, final_face: String, text: String, left: i32) {
+    if FX_GEN.with(|c| c.get()) != gen { return; }
+    let face = if left == 0 { final_face.clone() } else { cycle_face(kind, sides, left) };
+    set_fx.set(Some(FxAnim { kind, face, text: text.clone() }));
+    let Some(window) = web_sys::window() else { return; };
+    let cb = Closure::wrap(Box::new(move || {
+        if left == 0 { set_fx.set(None); } else { fx_tick(gen, set_fx, kind, sides, final_face.clone(), text.clone(), left - 1); }
+    }) as Box<dyn FnMut()>);
+    let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(cb.as_ref().unchecked_ref(), if left == 0 { 1100 } else { 70 });
+    cb.forget();
+}
+
+fn show_roll_fx(set_fx: WriteSignal<Option<FxAnim>>, kind: &'static str, sides: i64, final_face: String, text: String) {
+    fx_tick(next_fx_gen(), set_fx, kind, sides, final_face, text, 10);
+}
+
+fn show_fx(set_fx: WriteSignal<Option<FxAnim>>, text: String) {
+    // Como el JS: el toast de texto se queda ~2,8 s.
+    let gen = next_fx_gen();
+    set_fx.set(Some(FxAnim { kind: "toast", face: String::new(), text }));
     if let Some(window) = web_sys::window() {
-        let timeout = Closure::wrap(Box::new(move || set_fx.set(None)) as Box<dyn FnMut()>);
-        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(timeout.as_ref().unchecked_ref(), if anim { 1200 } else { 2800 });
+        let timeout = Closure::wrap(Box::new(move || if FX_GEN.with(|c| c.get()) == gen { set_fx.set(None); }) as Box<dyn FnMut()>);
+        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(timeout.as_ref().unchecked_ref(), 2800);
         timeout.forget();
     }
+}
+
+// Tirada ya resuelta que se puede animar leyendo el historial del motor:
+// (tipo, caras, cara final). No vuelve a tirar nada.
+fn roll_fx(entry: &HistoryEntry) -> Option<(&'static str, i64, String)> {
+    if entry.typ == "izuku-coin" || entry.typ == "todoroki-coin" {
+        return Some(("coin", 2, if entry.heads { "cara" } else { "cruz" }.to_string()));
+    }
+    if entry.typ == "zerotwo-coin" {
+        let sides = entry.sides.unwrap_or(2).max(2);
+        let roll = entry.amount.unwrap_or(1);
+        return Some(("coin", sides, if roll == sides { "cara" } else { "cruz" }.to_string()));
+    }
+    if let Some(coin) = &entry.coin {
+        return Some(("coin", 2, coin.clone()));
+    }
+    let sides = entry.sides?;
+    let roll = entry.roll.or(entry.amount)?;
+    Some(("dice", sides, dice_face(roll, sides)))
 }
 
 fn ws_url() -> String {
@@ -394,6 +461,7 @@ where
         let mut class = String::from("history-card");
         if e.result.destroyed { class.push_str(" is-destroyed"); }
         if e.result.shield { class.push_str(" is-shielded"); }
+        if is_moved_result(&e.result) { class.push_str(" is-moved"); }
         if targetable { class.push_str(" is-targetable"); }
         let mut badges: Vec<(&'static str, &'static str)> = Vec::new();
         if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo")); }
@@ -512,6 +580,7 @@ where
         let mut class = String::from("history-card");
         if e.result.destroyed { class.push_str(" is-destroyed"); }
         if e.result.shield { class.push_str(" is-shielded"); }
+        if is_moved_result(&e.result) { class.push_str(" is-moved"); }
         if targetable { class.push_str(" is-targetable"); }
         let mut badges: Vec<(&'static str, &'static str)> = Vec::new();
         if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo")); }
@@ -752,11 +821,13 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let (bid_inf1, set_bid_inf1) = create_signal(false);
     let (bid_stage, set_bid_stage) = create_signal(0i64);
     let (log, set_log) = create_signal(Vec::<String>::new());
-    let (fx, set_fx) = create_signal(Option::<String>::None);
+    let (fx, set_fx) = create_signal(Option::<FxAnim>::None);
     let (show_collection, set_show_collection) = create_signal(false);
     // «Ver puntuación final»: señal de UI (como ui.finalPoints del JS), se
     // reinicia al empezar una partida nueva o al retroceder.
     let (final_points, set_final_points) = create_signal(false);
+    // Deshacer provisional de un paso en local (ver undo_local más abajo).
+    let (undo_snap, set_undo_snap) = create_signal(Option::<(Game, AbilityState, u64)>::None);
     // Historial fiel: vuelca al registro las entradas que emite el motor (mismo
     // texto que el JS), igual que la vista online hace con el snapshot.
     let (prev_history_len, set_prev_history_len) = create_signal(0usize);
@@ -765,12 +836,41 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let prev = prev_history_len.get_untracked();
         if st.history.len() > prev {
             let names: Vec<String> = game.get_untracked().map(|g| g.players.iter().map(|p| p.name.clone()).collect()).unwrap_or_default();
-            let lines: Vec<String> = st.history[prev..].iter().map(|e| history_text(e, &names)).collect();
+            let fresh = &st.history[prev..];
+            let lines: Vec<String> = fresh.iter().map(|e| history_text(e, &names)).collect();
             set_log.update(|l| l.extend(lines));
+            // Anima la última tirada nueva de dado/moneda con su valor ya calculado.
+            if let Some(entry) = fresh.iter().rev().find(|e| roll_fx(e).is_some()) {
+                if let Some((kind, sides, face)) = roll_fx(entry) {
+                    show_roll_fx(set_fx, kind, sides, face, history_text(entry, &names));
+                }
+            }
         }
         set_prev_history_len.set(st.history.len());
         None::<()>
     });
+
+    // Deshacer provisional (solo partida local): foto de juego + AbilityState +
+    // semilla del RNG antes de cada acción del jugador; el botón restaura la
+    // última. Límites: un solo paso, sin online, y no repone la UI de pujas
+    // (importes/etapa), el objetivo abierto ni las animaciones en curso.
+    let save_undo = move || {
+        if let Some(g) = game.get_untracked() {
+            set_undo_snap.set(Some((g, astate.get_untracked(), seed.get_value().get())));
+        }
+    };
+    let undo_local = move |_| {
+        let Some((g, st, s)) = undo_snap.get_untracked() else { return };
+        seed.set_value(Cell::new(s));
+        set_game.set(Some(g));
+        set_astate.set(st);
+        set_targeting.set(None);
+        set_undo_snap.set(None);
+        set_bid0.set(1); set_bid1.set(1);
+        set_bid_inf0.set(false); set_bid_inf1.set(false);
+        set_bid_stage.set(0);
+        set_log.update(|l| l.push("Deshecho el último paso.".to_string()));
+    };
 
     // Crea (o reinicia) la partida local con los ajustes de la preparación.
     let start_game = move || {
@@ -823,6 +923,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let coin_targeting = st.auto_targeting.take();
         let show = |pid: usize, c: i64| if pid == 0 && un0 && bid_inf0.get_untracked() || pid == 1 && un1 && bid_inf1.get_untracked() { "∞".to_string() } else { format!("{c}€") };
         set_log.update(|l| l.push(format!("Puja {idx}: J1={} · J2={}", show(0, c0), show(1, c1))));
+        save_undo();
         set_game.set(Some(g));
         set_astate.set(st);
         set_targeting.set(coin_targeting);
@@ -861,6 +962,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         oa_core::engine::end_of_round(&data, &mut g, &mut st);
         oa_core::engine::refresh_manual_pendings(&data, &g, &mut st);
         let coin_targeting = st.auto_targeting.take();
+        save_undo();
         set_game.set(Some(g));
         set_astate.set(st);
         set_targeting.set(coin_targeting);
@@ -873,12 +975,13 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
         let mut rng = rand_with(seed);
         match activate_manual_ability(&data, &mut g, &mut st, pid, pending_index, &mut rng) {
-            Ok(ActivationOutcome::Direct) => { set_log.update(|l| l.push("Habilidad aplicada.".to_string())); show_fx(set_fx, "⚡ Habilidad aplicada".to_string()); }
+            Ok(ActivationOutcome::Direct) => { set_log.update(|l| l.push("Habilidad aplicada.".to_string())); show_fx(set_fx, "⚡ Habilidad aplicada".to_string()); save_undo(); }
             Ok(ActivationOutcome::NeedsTargeting(t)) => {
                 set_log.update(|l| l.push(format!("«{}»: elige objetivo en la franja.", t.label)));
                 set_targeting.set(Some(t));
                 // Como el JS: el menú de colección es la mesa de objetivos.
                 set_show_collection.set(true);
+                save_undo();
             }
             Err(e) => set_log.update(|l| l.push(format!("No se puede: {e}"))),
         }
@@ -901,6 +1004,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 }
                 set_targeting.set(next);
                 set_log.update(|l| l.push("Objetivo resuelto.".to_string()));
+                save_undo();
             }
             Err(e) => {
                 set_targeting.set(Some(t));
@@ -926,6 +1030,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 }
                 set_targeting.set(next);
                 set_log.update(|l| l.push("Invocada resuelta.".to_string()));
+                save_undo();
             }
             Err(e) => set_log.update(|l| l.push(format!("Invocada no válida: {e}"))),
         }
@@ -941,6 +1046,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             if let (Some(mut g), st) = (game.get_untracked(), astate.get_untracked()) {
                 if !st.is_unlimited[t.pid] {
                     g.mana[t.pid] = (g.mana[t.pid] + t.mana_cost).min(g.max_mana[t.pid].max(1));
+                    save_undo();
                     set_game.set(Some(g));
                 }
             }
@@ -954,7 +1060,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
         let mut rng = rand_with(seed);
         match discard_nanami(&data, &mut g, &mut st, pid, &mut rng) {
-            Some(paid) => { set_log.update(|l| l.push(format!("Nanami descartada: te devuelven {paid}€."))); show_fx(set_fx, "🪙 Nanami descartada".to_string()); }
+            Some(paid) => { set_log.update(|l| l.push(format!("Nanami descartada: te devuelven {paid}€."))); show_fx(set_fx, "🪙 Nanami descartada".to_string()); save_undo(); }
             None => set_log.update(|l| l.push("Ese jugador no tiene a Nanami.".to_string())),
         }
         set_game.set(Some(g));
@@ -967,6 +1073,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let idx = g.index;
         let mut rng = rand_with(seed);
         if !oa_core::engine::pass_turn_phase(&data, &mut g, &mut st, pid, &mut rng) { return; }
+        save_undo();
         set_log.update(|l| l.push(format!("Turno pasado por {}.", g.players[pid].name)));
         if g.index != idx || g.finished {
             set_log.update(|l| l.push(format!("Ambos pasaron turno: {}",
@@ -983,7 +1090,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let resolved_current = g.results.get(idx).map(|r| oa_core::state::is_resolved(r)).unwrap_or(false) && !g.finished;
         let ok = if resolved_current { oa_core::engine::rollback_to(&mut g, &mut st, idx) } else { rollback_current(&mut g, &mut st) };
         match ok {
-            true => { set_final_points.set(false); set_log.update(|l| l.push("Resultado borrado: la ronda vuelve a estar en juego.".to_string())); set_targeting.set(None); set_bid0.set(1); set_bid1.set(1); set_bid_stage.set(0); }
+            true => { save_undo(); set_final_points.set(false); set_log.update(|l| l.push("Resultado borrado: la ronda vuelve a estar en juego.".to_string())); set_targeting.set(None); set_bid0.set(1); set_bid1.set(1); set_bid_stage.set(0); }
             false => set_log.update(|l| l.push("No hay foto de ronda para borrar todavía.".to_string())),
         }
         set_game.set(Some(g));
@@ -1088,33 +1195,33 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                         <footer class="game-footer"><div class="footer-center">{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus ⚡ y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }</div></footer>
                         <p>
                             <button class="btn btn--quiet btn--sm" on:click=rollback_local>"Borrar resultado"</button>
+                            <button class="btn btn--quiet btn--sm" disabled=move || undo_snap.get().is_none() on:click=undo_local>"Deshacer"</button>
                             {(!oa_core::state::is_resolved(&g.results[idx]) && g.mode != "blind").then(|| view! {
                                 <button class="btn btn--quiet btn--sm" on:click=move |_| close_auction(None)>"Sin vender"</button>
                             })}
                         </p>
-                        {move || fx.get().map(|t| {
-                            let anim = t.contains("🎲") || t.contains("🪙");
-                            if anim {
-                                let cls = if t.contains("🎲") { "ability-anim is-dice" } else { "ability-anim is-coin" };
-                                let face = t.chars().next().unwrap_or('?').to_string();
-                                view! { <div class=cls><div class="ability-anim__face">{face}</div><div class="ability-anim__text">{t}</div></div> }.into_view()
+                        {move || fx.get().map(|a| {
+                            if a.kind == "toast" {
+                                view! { <div class="toast is-visible">{a.text}</div> }.into_view()
                             } else {
-                                view! { <div class="toast is-visible">{t}</div> }.into_view()
+                                view! { <div class=format!("ability-anim is-{}", a.kind)><div class="ability-anim__face">{a.face}</div><div class="ability-anim__text">{a.text}</div></div> }.into_view()
                             }
                         })}
                         {target_hint.map(|h| view! { <p>{h}</p> })}
                         {[0usize, 1].iter().map(|&pid| {
                             let pendings = st.pending[pid].clone();
-                            let won_rows: Vec<_> = g.results.iter().enumerate()
+                            let rows: Vec<_> = g.results.iter().enumerate()
                                 .filter(|(_, r)| r.winner == Some(pid) || (r.destroyed && r.destroyed_owner == Some(pid)))
                                 .filter_map(|(i, r)| g.openings.get(i).map(|o| {
                                     let mut tags = String::new();
                                     if r.shield { tags.push('🛡'); }
                                     if r.protected { tags.push('🔒'); }
                                     if oa_core::engine::is_immortal(&data, o, r) { tags.push('♾'); }
-                                    (i, o.clone(), r.destroyed, tags)
+                                    (i, o.clone(), r.destroyed, tags, is_moved_result(r))
                                 }))
                                 .collect();
+                            // Las movidas/invocadas no ocupan hueco ni van en la franja del equipo.
+                            let (moved_rows, won_rows): (Vec<_>, Vec<_>) = rows.into_iter().partition(|row| row.4);
                             let inv_rows: Vec<_> = g.invoked[pid].iter().enumerate().map(|(i, inv)| (i, inv.card.clone(), inv.destroyed, inv.star_delta, inv.shield)).collect();
                             let won_count = won_rows.len() as i64;
                             let has_inv = !inv_rows.is_empty();
@@ -1186,7 +1293,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                         view! { <span class="micro-label">"Puja confirmada ✓"</span> }.into_view()
                                     }}</div>
                                     <div class="owned-strip team-slots">
-                                        {won_rows.into_iter().map(|(i, o, destroyed, tags)| {
+                                        {won_rows.into_iter().map(|(i, o, destroyed, tags, _)| {
                                             let ab = card_ability(&data, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
                                             let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
                                             view! {
@@ -1214,6 +1321,13 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                                     <span>{if destroyed { "✖" } else { "" }}</span>
                                                 </button>
                                             }
+                                        }).collect_view()}
+                                    </div> })}
+                                    {(!moved_rows.is_empty()).then(|| view! { <div class="owned-moved-strip">
+                                        {moved_rows.into_iter().map(|(_, o, destroyed, _, _)| {
+                                            let ab = card_ability(&data, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
+                                            let title = if ab.is_empty() { format!("{} · regalada/movida", o.name) } else { format!("{} · regalada/movida · {}", o.name, ab) };
+                                            view! { <img class=if destroyed { "is-moved is-destroyed" } else { "is-moved" } src=o.image.clone() alt="" title=title /> }
                                         }).collect_view()}
                                     </div> })}
                                     {let resolved = oa_core::state::is_resolved(&g.results[idx]);
@@ -1431,7 +1545,7 @@ fn App() -> impl IntoView {
     let (snap_state, set_snap_state) = create_signal(Option::<AbilityState>::None);
     let (snap_targetings, set_snap_targetings) = create_signal(Vec::<Option<Targeting>>::new());
     let (history, set_history) = create_signal(Vec::<String>::new());
-    let (fx, set_fx) = create_signal(Option::<String>::None);
+    let (fx, set_fx) = create_signal(Option::<FxAnim>::None);
     let (show_collection, set_show_collection) = create_signal(false);
     // Clave del objetivo que ya abrió el menú solo (no reabrir por snapshot).
     let (auto_target_key, set_auto_target_key) = create_signal(Option::<String>::None);
@@ -1573,8 +1687,14 @@ fn App() -> impl IntoView {
                                 let prev_hl = prev_history_len.get_untracked();
                                 if st2.history.len() > prev_hl {
                                     let players_h: Vec<String> = snap.game.as_ref().map(|g| g.players.iter().map(|p| p.name.clone()).collect()).unwrap_or_else(|| vec!["Jugador 1".to_string(), "Jugador 2".to_string()]);
-                                    let new_lines: Vec<String> = st2.history[prev_hl..].iter().map(|e| history_text(e, &players_h)).collect();
+                                    let fresh_h = &st2.history[prev_hl..];
+                                    let new_lines: Vec<String> = fresh_h.iter().map(|e| history_text(e, &players_h)).collect();
                                     set_history.update(|h| h.extend(new_lines));
+                                    if let Some(entry_h) = fresh_h.iter().rev().find(|e| roll_fx(e).is_some()) {
+                                        if let Some((kind_h, sides_h, face_h)) = roll_fx(entry_h) {
+                                            show_roll_fx(set_fx, kind_h, sides_h, face_h, history_text(entry_h, &players_h));
+                                        }
+                                    }
                                 }
                                 set_prev_history_len.set(st2.history.len());
                             }
@@ -1914,16 +2034,13 @@ set_snap_targetings.set(snap.targetings.clone());
                         <ol class="history-log">
                             {move || log.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}
                         </ol>
-{move || fx.get().map(|t| {
-                            let anim = t.contains("🎲") || t.contains("🪙");
-                            if anim {
-                                let cls = if t.contains("🎲") { "ability-anim is-dice" } else { "ability-anim is-coin" };
-                                let face = t.chars().next().unwrap_or('?').to_string();
-                                view! { <div class=cls><div class="ability-anim__face">{face}</div><div class="ability-anim__text">{t}</div></div> }.into_view()
-                            } else {
-                                view! { <div class="toast is-visible">{t}</div> }.into_view()
-                            }
-                        })}
+{move || fx.get().map(|a| {
+    if a.kind == "toast" {
+        view! { <div class="toast is-visible">{a.text}</div> }.into_view()
+    } else {
+        view! { <div class=format!("ability-anim is-{}", a.kind)><div class="ability-anim__face">{a.face}</div><div class="ability-anim__text">{a.text}</div></div> }.into_view()
+    }
+})}
                         {move || {
                             let Some(g) = snap_game.get() else {
                                 return view! { <div>
@@ -2017,16 +2134,18 @@ set_snap_targetings.set(snap.targetings.clone());
                                     <p>{ { let sa = send_action_sv.get_value(); view! { <span><button class="btn btn--quiet btn--sm" on:click=move |_| sa("rollback", room_code.get_untracked(), None)>"Borrar resultado"</button></span> } } }</p>
                                     {(0..2usize).map(|pid| {
                                         let pendings = if pid == my_slot { st.pending[pid].clone() } else { Vec::new() };
-                                        let won_rows: Vec<_> = g.results.iter().enumerate()
+                                        let rows: Vec<_> = g.results.iter().enumerate()
                                             .filter(|(_, r)| r.winner == Some(pid) || (r.destroyed && r.destroyed_owner == Some(pid)))
                                             .filter_map(|(i, r)| g.openings.get(i).map(|o| {
                                                 let mut tags = String::new();
                                                 if r.shield { tags.push('🛡'); }
                                                 if r.protected { tags.push('🔒'); }
                                                 if oa_core::engine::is_immortal(&data_clone, o, r) { tags.push('♾'); }
-                                                (i, o.clone(), r.destroyed, tags)
+                                                (i, o.clone(), r.destroyed, tags, is_moved_result(r))
                                             }))
                                             .collect();
+                                        // Las movidas/invocadas no ocupan hueco ni van en la franja del equipo.
+                                        let (moved_rows, won_rows): (Vec<_>, Vec<_>) = rows.into_iter().partition(|row| row.4);
                                         let inv_rows: Vec<_> = g.invoked[pid].iter().enumerate().map(|(i, inv)| (i, inv.card.clone(), inv.destroyed, inv.star_delta, inv.shield)).collect();
                             let won_count = won_rows.len() as i64;
                             let has_inv = !inv_rows.is_empty();
@@ -2055,7 +2174,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 </div> }.into_view()
                                             }}</div>
                                             <div class="owned-strip team-slots">
-                                                    {won_rows.into_iter().map(|(i, o, destroyed, tags)| { let sa = send_action_sv.get_value();
+                                                    {won_rows.into_iter().map(|(i, o, destroyed, tags, _)| { let sa = send_action_sv.get_value();
                                                         let ab = card_ability(&data_clone, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
                                                         let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
                                                         view! { <button title=title class=if destroyed { "is-destroyed" } else { "" } on:click=move |_| { if has_tgt { sa("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } }>
@@ -2079,6 +2198,13 @@ set_snap_targetings.set(snap.targetings.clone());
                                                             {(shield || immortal).then(|| view! { <span class="strip-shield">{format!("{}{}", if shield { "🛡️" } else { "" }, if immortal { "♾" } else { "" })}</span> })}
                                                             <span>{if destroyed { "✖" } else { "" }}</span>
                                                         </button> }
+                                                    }).collect_view()}
+                                                </div> })}
+                                                {(!moved_rows.is_empty()).then(|| view! { <div class="owned-moved-strip">
+                                                    {moved_rows.into_iter().map(|(_, o, destroyed, _, _)| {
+                                                        let ab = card_ability(&data_clone, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
+                                                        let title = if ab.is_empty() { format!("{} · regalada/movida", o.name) } else { format!("{} · regalada/movida · {}", o.name, ab) };
+                                                        view! { <img class=if destroyed { "is-moved is-destroyed" } else { "is-moved" } src=o.image.clone() alt="" title=title /> }
                                                     }).collect_view()}
                                                 </div> })}
                                                 {let resolved = oa_core::state::is_resolved(&g.results[idx]);
