@@ -200,14 +200,38 @@ test("star-drain-all-enemies: Inosuke baja 1★ a todos los rivales vivos", () =
   put(game, 1, "cat-1", { winner: 1, stars: 3 });
   put(game, 2, "cat-2", { winner: 1, stars: 3 }); // protegida
   put(game, 3, "cat-3", { winner: 1, stars: 1 }); // muere
-  put(game, 4, "cat-4", { winner: 1, stars: 2, shield: true }); // el escudo absorbe
+  put(game, 4, "cat-4", { winner: 1, stars: 2, shield: true }); // el escudo absorbe y da +2 estrellas
   api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
   assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 2);
   assert.equal(api.cardStars(game.openings[2], 1, game.results[2]), 3);
   assert.equal(game.results[3].destroyed, true);
-  assert.equal(game.results[4].stars, 2);
+  assert.equal(game.results[4].stars, 4);
   assert.equal(game.results[4].shield, false);
   assert.equal(api.ui.invoked[1][0].stars, 1);
+});
+
+test("renji-roar contra una carta con escudo: el escudo absorbe y el maná queda gastado", () => {
+  const game = freshGame();
+  put(game, 0, "mal-906", { winner: 0, price: 1, stars: 3 });
+  put(game, 1, "422", { winner: 1, price: 1, stars: 4, shield: true });
+  armManual(0, "mal-906", "renji-roar", { params: { damage: 1, gain: 1 }, cardMana: 2 });
+  assert.equal(game.mana[0], 7, "el maná se paga al activar");
+  api.resolveTarget(1);
+  assert.equal(game.results[1].shield, false, "el escudo se consume");
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 6, "Guts gana +2 estrellas y no pierde");
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 4, "Renji gana 1 estrella");
+  assert.equal(game.mana[0], 7, "el maná gastado no se devuelve");
+});
+
+test("un efecto dirigido sin daño sigue bloqueado por el escudo", () => {
+  const game = freshGame();
+  put(game, 0, "13767", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "cat-1", { winner: 1, price: 1, stars: 2, shield: true });
+  armManual(0, "13767", "law-swap", { cardMana: 0 });
+  api.resolveTarget(1);
+  assert.equal(game.results[1].shield, true, "el escudo no se toca");
+  assert.equal(game.results[1].destroyed, undefined, "la carta sobrevive");
+  assert.equal(api.ui.targeting && api.ui.targeting.phase, "first", "no avanza a la segunda fase");
 });
 
 test("explosion-both: con canHitUntargetable puede borrar una carta intocable del rival", () => {
@@ -475,7 +499,7 @@ test("Hitagi entra como invocada sin ocupar hueco", () => {
   put(game, 1, "129130", { winner: 1, price: 1 });
   api.applyAutoAbility(1, game.openings[1], 1, game.results[1]);
   assert.equal(game.results[0].shield, false);
-  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), expected);
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), expected + 2, "el escudo da +2 estrellas");
 });
 
 test("Hinata sube maná máximo y actual", () => {

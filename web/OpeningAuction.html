@@ -18926,6 +18926,9 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     "no-death-aura", "emperor-eye", "zona", "perfect-copy", "demon-blood",
   ]);
   const MANUAL_EFFECTS = new Set(["coin-toss", "law-swap", "swap-one-anime", "transform-own", "delete-cheapest-rival", "delete-random-rival", "peek-next", "reroll-current", "protect-choice", "discard-delete-rival", "extend-slots", "explosion-both", "poison-rival-card", "protect-all-destroy-self", "coin-steal-money", "pay5-delete-any", "revive-own-destroyed", "steal-up-to-3-stars", "send-last-won", "alluka-trade-revive", "switch-team-self", "equalize-ally-points", "manual-dice-money", "copy-ability", "move-up-to-3-stars", "minus-two-enemies", "renji-roar", "pay5-invoke-ally", "split-money", "expand-team-slot", "divide-stars", "invoke-pikachu", "purge-invoked", "steal-mana", "silence-rival", "bankai", "retumbar", "geass-transfer", "invoke-puck", "steal-3-stars", "unprotect", "invoke-sukuna", "crush-below", "psychic-destroy-weaker", "demon-hunt", "flame-alchemy", "beerus-hakai", "buu-cookie", "death-note", "pochita-bite", "transform-five", "saitama-punch", "steal-one-star-men", "koro-teach", "galaxy-impact", "kamusari", "marco-heal", "final-flash", "protect-buff", "garou-hunt", "titan-form", "odokawa-discard", "askeladd-double", "karma-sting", "hancock-stone", "kuroko-discount", "netero-sacrifice", "rem-silence", "dazai-sacrifice", "bakugou-dice", "karasuma-drill", "ulquiorra-peek", "nobara-sting", "yumeko-roll", "chrollo-copy", "social-pressure", "star-platinum", "anti-magic", "magic-donut", "cavalry-charge"]);
+  // Efectos dirigidos que golpean las estrellas del objetivo: el escudo no
+  // bloquea la elección, lo consume damageCardStars (absorbe el golpe y da su +★).
+  const STAR_DAMAGE_EFFECTS = new Set(["bakugou-dice", "beerus-hakai", "buu-cookie", "demon-hunt", "divide-stars", "final-flash", "flame-alchemy", "garou-hunt", "karma-sting", "kamusari", "minus-two-enemies", "odokawa-discard", "pochita-bite", "poison-rival-card", "psychic-destroy-weaker", "renji-roar", "steal-3-stars"]);
   function abilitySymbol(ability) {
     return ability && PASSIVE_EFFECTS.has(ability.effect) ? "✦" : "⚡";
   }
@@ -19479,7 +19482,6 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         S.itemsFor(ui.game, rival).slice().forEach(({ opening, result: rivalResult }) => {
           if (rivalResult.destroyed || isImmortal(opening, rivalResult) || isUntargetable(opening, rivalResult)) return;
           if (ui.protectedIds[rival].includes(String(opening.id)) || rivalResult.protected || isMarcoCard(opening)) return;
-          if (rivalResult.shield) { rivalResult.shield = false; return; }
           damageCardStars(opening, rival, rivalResult, 1);
         });
         (ui.invoked[rival] || []).slice().forEach((entryInv) => {
@@ -22603,7 +22605,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         ? Boolean(result && (result.winner === 0 || result.winner === 1))
         : Boolean(result && result.winner === owner);
     if (!result || !entry || !validTarget) return;
-    if (effect !== "revive-own-destroyed" && effect !== "alluka-trade-revive" && effect !== "copy-ability" && effect !== "marco-heal" && effect !== "protect-buff" && (isImmortal(entry, result) || isUntargetable(entry, result) || (result.shield && effect !== "unprotect"))) {
+    if (effect !== "revive-own-destroyed" && effect !== "alluka-trade-revive" && effect !== "copy-ability" && effect !== "marco-heal" && effect !== "protect-buff" && (isImmortal(entry, result) || isUntargetable(entry, result) || (result.shield && effect !== "unprotect" && !STAR_DAMAGE_EFFECTS.has(effect)))) {
       showToast(`«${name}» no puede ser objetivo de habilidades.`);
       return;
     }
@@ -22680,7 +22682,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     } else if (effect === "poison-rival-card") {
       const starsNow = cardStars(entry, owner, result);
       const dmgNow = targetingParam("damage", 1);
-      if (starsNow <= targetingParam("killAt", 1)) {
+      if (starsNow <= targetingParam("killAt", 1) && !result.shield) {
         clearWonResult(result);
         logHistory({ type: "akame-kill", pid, targetPid: owner, name, anime: entry.anime || "", round: index + 1, label, amount: targetingParam("killAt", 1) });
         ui.targeting = null;
