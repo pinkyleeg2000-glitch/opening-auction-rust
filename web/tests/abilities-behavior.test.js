@@ -71,7 +71,7 @@ function loadApp() {
   assert.ok(tail.test(app), "la inyecciÃ³n espera la cola `init(); })();` de app.js");
   const patched = app.replace(
     tail,
-    "window.__OA_API = { ui, applyAutoAbility, activateManualAbility, resolveTarget, resolveInvokedTarget, characterCatalog, baseStarsForIndex, onRoundResolved, cardStars, customAbilities, pointsForPlayer, snapshotAbilities, restoreAbilitySnapshot, pushInvoked, setRandom: (fn) => { Math.random = fn; }, resetRandom: () => { Math.random = __oaOrigRandom; } };\n  const __oaOrigRandom = Math.random;\n  init();\n})();"
+    "window.__OA_API = { ui, applyAutoAbility, activateManualAbility, resolveTarget, resolveInvokedTarget, characterCatalog, baseStarsForIndex, onRoundResolved, cardStars, customAbilities, pointsForPlayer, snapshotAbilities, restoreAbilitySnapshot, pushInvoked, abilityFor, abilityManaCost, setRandom: (fn) => { Math.random = fn; }, resetRandom: () => { Math.random = __oaOrigRandom; } };\n  const __oaOrigRandom = Math.random;\n  init();\n})();"
   );
   vm.runInContext(patched, ctx, { filename: "app.js" });
   return sandbox.__OA_API;
@@ -860,4 +860,49 @@ test("Kise copia coin-toss sin adelantarse al objetivo del rival", () => {
   assert.equal(game.results[2].destroyed, true);
   assert.equal(game.results[3].destroyed, true);
   assert.equal(rolls, 2, "una tirada por cada moneda");
+});
+
+// Paridad lote 68: coste declarado y parámetros como fuente de verdad.
+test("Makima Control declara 1 de maná: la ficha y el cobro coinciden", () => {
+  resetComplexState();
+  const game = freshGame();
+  put(game, 0, "137080", { winner: 0, price: 1, stars: 2 });
+  const ability = api.abilityFor(game.openings[0]);
+  assert.equal(ability.mana, 1, "Control debe declarar su maná explícito");
+  assert.ok(ability.desc.includes("Cuesta 1"), `la ficha muestra el coste real: ${ability.desc}`);
+  assert.equal(api.abilityManaCost(0, "137080", "steal-one-star-men", ability.params, ability.mana), 1);
+});
+
+test("bakugou-dice: el área depende del parámetro aoe, no del id de la carta", () => {
+  const game = freshGame();
+  put(game, 0, "test-baku", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "cat-1", { winner: 1, price: 1, stars: 3 });
+  put(game, 2, "cat-2", { winner: 1, price: 1, stars: 3 });
+  api.setRandom(() => 0); // 1d2 = 1
+  try {
+    armManual(0, "test-baku", "bakugou-dice", { params: { sides: 2, aoe: 1 }, cardMana: 0 });
+  } finally {
+    api.resetRandom();
+  }
+  assert.equal(api.ui.targeting, null, "con aoe resuelve en área sin pedir objetivo");
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 2);
+  assert.equal(api.cardStars(game.openings[2], 1, game.results[2]), 2);
+});
+
+test("coin-toss automático: cruz no abre objetivo ni drena el dinero", () => {
+  api.customAbilities["test-coin"] = { effect: "coin-toss", label: "Moneda" };
+  resetComplexState();
+  const game = freshGame();
+  put(game, 0, "test-coin", { winner: 0, price: 4 });
+  put(game, 1, "cat-1", { winner: 1, price: 3 });
+  game.moneyBonus = [0, 0];
+  api.ui.targeting = null;
+  api.setRandom(() => 0.9); // cruz
+  try {
+    api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
+  } finally {
+    api.resetRandom();
+  }
+  assert.equal(api.ui.targeting, null, "cruz no abre targeting");
+  assert.deepEqual([...game.moneyBonus], [0, 0], "cruz no toca el dinero");
 });

@@ -29,7 +29,7 @@ window.ABILITIES = {
   "mal-3331": { effect: "negate-rival-ability", label: "Oscuridad", desc: "Al comprarla: anula la siguiente habilidad que gane el rival." },
   "mal-2455": { effect: "transform-own", mana: 2, label: "Cuerpo robado", desc: "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de 1★ o más que no esté en la partida." },
   "9377": { effect: "satan-gold", label: "Campeón del pueblo", desc: "Al comprarla: ganas 10 € al instante." },
-  "137080": { effect: "steal-one-star-men", label: "Control", desc: "Cuando quieras: roba las cartas del rival de 2★ o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú. 1 vez por partida." },
+  "137080": { effect: "steal-one-star-men", mana: 1, label: "Control", desc: "Cuando quieras: roba las cartas del rival de 2★ o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú. 1 vez por partida." },
   "133704": { effect: "discard-refund", label: "Trabajo duro", desc: "Durante una puja o en tu turno: Nanami se descarta y te devuelven lo que pagaste por él." },
   "mal-144582": { effect: "invoke-random", label: "Fiesta", desc: "Al comprarla: invoca gratis a un personaje aleatorio para tu equipo." },
   "mal-144581": { effect: "invoke-random", label: "Trago de bienvenida", desc: "Al comprarla: invoca gratis a un personaje aleatorio para tu equipo." },

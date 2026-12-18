@@ -2941,7 +2941,7 @@ fn activate_manual_ability_inner(
             game.team_bonus_slots[pid] += p("slots", 1);
             Ok(ActivationOutcome::Direct)
         }
-        "bakugou-dice" if pending.id == "88892" => {
+        "bakugou-dice" if p("aoe", 0) > 0 => {
             // Bakugou: daño en área (una tirada para todos los enemigos vivos).
             let Some(si) = source_idx else { return Err("Bakugou ya no está en tu equipo.".to_string()) };
             let sides = p("sides", 2).max(2);
@@ -3892,26 +3892,24 @@ fn apply_auto_ability_at(
             true
         }
         "coin-toss" => {
-            // Espejo JS app.js:1353-1366: cara conserva el dinero, cruz drena el saldo; en ambos casos abre targeting coin-delete.
+            // Espejo de la manual y de la descripción: cara abre targeting coin-delete; cruz no hace nada.
             let heads = rng() < 0.5;
-            if !heads {
-                let saldo = crate::state::saldo_before(game, pid, game.results.len());
-                game.money_bonus[pid] -= saldo.max(0);
-            }
-            state.auto_targeting = Some(Targeting {
-                pid,
-                effect: "coin-delete".to_string(),
-                label: ability.label.clone().unwrap_or_default(),
-                desc: ability.desc.clone(),
-                source_id: None,
-                phase: None,
-                params: std::collections::HashMap::new(),
-                mana_cost: 0,
-                first_index: None,
-                remaining: 0,
-                picks: Vec::new(),
-            });
             log_hist(state, HistoryEntry { typ: "coin".to_string(), coin: Some(if heads { "cara".to_string() } else { "cruz".to_string() }), ..base.clone() });
+            if heads {
+                state.auto_targeting = Some(Targeting {
+                    pid,
+                    effect: "coin-delete".to_string(),
+                    label: ability.label.clone().unwrap_or_default(),
+                    desc: ability.desc.clone(),
+                    source_id: None,
+                    phase: None,
+                    params: std::collections::HashMap::new(),
+                    mana_cost: 0,
+                    first_index: None,
+                    remaining: 0,
+                    picks: Vec::new(),
+                });
+            }
             true
         }
         "explosion-both" => {
@@ -8174,6 +8172,15 @@ mod batch5_tests {
         assert!(game.results[2].stolen_makima);
         assert_eq!(game.mana, [2, 3]);
     }
+
+    #[test]
+    fn batch_steal_one_star_men_declares_mana() {
+        let data = GameData::load();
+        let entry = card(&data, "137080");
+        let ability = ability_for(&data, &entry, None).unwrap();
+        assert_eq!(ability.mana, Some(1), "Control declara su maná explícito");
+        assert!(ability.desc.contains("Cuesta 1 ◆"), "la ficha muestra el coste real: {}", ability.desc);
+    }
 }
 
 #[cfg(test)]
@@ -9571,6 +9578,26 @@ mod batch12_tests {
     }
 
     #[test]
+    fn batch_bakugou_aoe_follows_param() {
+        let data = GameData::load();
+        // aoe: 1 en una carta que no es 88892 -> daño en área sin targeting.
+        let (mut game, mut state, seed_state) = setup(&data, vec![(card(&data, "72921"), Some(0), 5, false), (card(&data, "94"), Some(1), 5, false)], 7);
+        game.mana = [5, 5];
+        pendp(&mut state, "72921", "bakugou-dice", 2, vec![("sides", 6), ("aoe", 1)], "unlimited");
+        let mut rng = lcg(seed_state);
+        let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).unwrap();
+        assert!(matches!(out, ActivationOutcome::Direct), "con aoe debe resolver en área");
+
+        // 88892 sin aoe -> daño dirigido (pide objetivo).
+        let (mut game2, mut state2, seed2) = setup(&data, vec![(card(&data, "88892"), Some(0), 2, false), (card(&data, "94"), Some(1), 4, false)], 7);
+        game2.mana = [5, 5];
+        pendp(&mut state2, "88892", "bakugou-dice", 4, vec![("sides", 2)], "unlimited");
+        let mut rng2 = lcg(seed2);
+        let out2 = activate_manual_ability(&data, &mut game2, &mut state2, 0, 0, &mut rng2).unwrap();
+        assert!(matches!(out2, ActivationOutcome::NeedsTargeting(_)), "sin aoe debe pedir objetivo");
+    }
+
+    #[test]
     fn batch_galaxy_garp() {
         let data = GameData::load();
         let (mut game, mut state, seed_state) = setup(&data, vec![(card(&data, "mal-8064"), Some(0), 3, false), (card(&data, "94"), Some(1), 4, false), (card(&data, "40"), Some(1), 3, false)], 7);
@@ -10279,13 +10306,8 @@ mod batch16_tests {
         let (mut game, mut state, seed_state) = setup(&data, vec![(card(&data, "40"), Some(0), Some(2), false), (card(&data, "94"), Some(1), Some(3), false)], 7);
         let mut rng = lcg(seed_state);
         assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
-        let mut t = state.auto_targeting.take().expect("coin-delete targeting");
-        assert_eq!(t.effect, "coin-delete");
-        assert_eq!(game.money_bonus, [-19, 0]);
-        assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
-        let (_stars, destroyed, _w, money) = snap(&data, &game);
-        assert_eq!(destroyed, vec![false, true]);
-        assert_eq!(money, vec![-19, -1]);
+        assert!(state.auto_targeting.is_none(), "cruz no abre targeting");
+        assert_eq!(game.money_bonus, [0, 0], "cruz no drena el dinero");
     }
 
     #[test]

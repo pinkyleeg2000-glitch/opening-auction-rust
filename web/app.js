@@ -1550,16 +1550,14 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       }
       case "coin-toss": {
         const heads = Math.random() < 0.5;
-        if (!heads && Array.isArray(ui.game.moneyBonus)) {
-          const saldo = S.saldoBefore(ui.game, pid, ui.game.results.length);
-          ui.game.moneyBonus[pid] -= Math.max(0, saldo);
-        }
-        ui.targeting = { pid, effect: "coin-delete", label: ability.label, desc: ability.desc || "", coin: heads ? "cara" : "cruz" };
         logHistory({ ...base, type: "coin", coin: heads ? "cara" : "cruz" });
-        showToast(heads
-          ? "🪙 Cara: elige una carta del rival para eliminarla."
-          : "🪙 Cruz: elige una carta del rival para eliminarla, ¡pero te quedas sin dinero!");
-        openHistory();
+        if (heads) {
+          ui.targeting = { pid, effect: "coin-delete", label: ability.label, desc: ability.desc || "", coin: "cara" };
+          showToast("🪙 Cara: elige una carta del rival para eliminarla.");
+          openHistory();
+        } else {
+          showToast("🪙 Cruz: no pasa nada.");
+        }
         break;
       }
       case "emperor-eye": {
@@ -4036,7 +4034,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       showToast("Elige una carta rival cuya habilidad manual quieres usar.");
       openHistory();
     } else if (ability.effect === "bakugou-dice") {
-      if (String(ability.id) === "88892") {
+      if (Number(P("aoe", 0)) > 0) {
         const bakugouItem = findSourceItem(pid, ability.id);
         if (!bakugouItem) return;
         const bakugouSides = Math.max(2, Math.floor(P("sides", 2)) || 2);

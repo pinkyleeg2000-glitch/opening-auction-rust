@@ -17230,7 +17230,7 @@ window.ABILITIES = {
   "mal-3331": { effect: "negate-rival-ability", label: "Oscuridad", desc: "Al comprarla: anula la siguiente habilidad que gane el rival." },
   "mal-2455": { effect: "transform-own", mana: 2, label: "Cuerpo robado", desc: "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de 1★ o más que no esté en la partida." },
   "9377": { effect: "satan-gold", label: "Campeón del pueblo", desc: "Al comprarla: ganas 10 € al instante." },
-  "137080": { effect: "steal-one-star-men", label: "Control", desc: "Cuando quieras: roba las cartas del rival de 2★ o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú. 1 vez por partida." },
+  "137080": { effect: "steal-one-star-men", mana: 1, label: "Control", desc: "Cuando quieras: roba las cartas del rival de 2★ o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú. 1 vez por partida." },
   "133704": { effect: "discard-refund", label: "Trabajo duro", desc: "Durante una puja o en tu turno: Nanami se descarta y te devuelven lo que pagaste por él." },
   "mal-144582": { effect: "invoke-random", label: "Fiesta", desc: "Al comprarla: invoca gratis a un personaje aleatorio para tu equipo." },
   "mal-144581": { effect: "invoke-random", label: "Trago de bienvenida", desc: "Al comprarla: invoca gratis a un personaje aleatorio para tu equipo." },
@@ -19527,16 +19527,14 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       }
       case "coin-toss": {
         const heads = Math.random() < 0.5;
-        if (!heads && Array.isArray(ui.game.moneyBonus)) {
-          const saldo = S.saldoBefore(ui.game, pid, ui.game.results.length);
-          ui.game.moneyBonus[pid] -= Math.max(0, saldo);
-        }
-        ui.targeting = { pid, effect: "coin-delete", label: ability.label, desc: ability.desc || "", coin: heads ? "cara" : "cruz" };
         logHistory({ ...base, type: "coin", coin: heads ? "cara" : "cruz" });
-        showToast(heads
-          ? "🪙 Cara: elige una carta del rival para eliminarla."
-          : "🪙 Cruz: elige una carta del rival para eliminarla, ¡pero te quedas sin dinero!");
-        openHistory();
+        if (heads) {
+          ui.targeting = { pid, effect: "coin-delete", label: ability.label, desc: ability.desc || "", coin: "cara" };
+          showToast("🪙 Cara: elige una carta del rival para eliminarla.");
+          openHistory();
+        } else {
+          showToast("🪙 Cruz: no pasa nada.");
+        }
         break;
       }
       case "emperor-eye": {
@@ -22013,7 +22011,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       showToast("Elige una carta rival cuya habilidad manual quieres usar.");
       openHistory();
     } else if (ability.effect === "bakugou-dice") {
-      if (String(ability.id) === "88892") {
+      if (Number(P("aoe", 0)) > 0) {
         const bakugouItem = findSourceItem(pid, ability.id);
         if (!bakugouItem) return;
         const bakugouSides = Math.max(2, Math.floor(P("sides", 2)) || 2);

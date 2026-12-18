@@ -782,6 +782,7 @@
  },
  "137080": {
   "effect": "steal-one-star-men",
+  "mana": 1,
   "label": "Control",
   "desc": "Cuando quieras: roba las cartas del rival de 2★ o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú. 1 vez por partida."
  },
