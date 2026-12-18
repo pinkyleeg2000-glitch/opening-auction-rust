@@ -17225,7 +17225,7 @@ window.ABILITIES = {
   "66171": { effect: "ally-stars-bonus", params: { partnerId: 66173, bonus: 5 }, label: "Delantal", desc: "Pasiva: +5★ mientras Izumi Miyamura esté vivo en tu equipo." },
   "71121": { effect: "titan-curiosity", params: { thresholdStars: 10, bonus: 5 }, label: "Curiosidad titánica", desc: "Pasiva: +5★ mientras alguna carta viva de la partida tenga más de 10★." },
   "mal-22253": { effect: "precision-shot", params: { bonusPer: 3 }, label: "Tiro de precisión", desc: "Pasiva: +3★ por cada personaje vivo de Kuroko's Basketball en la partida (ambos equipos, incluida ella)." },
-  "137081": { effect: "demon-hunt", mana: 0, label: "Caza de demonios", desc: "Cuando quieras: elige una carta enemiga (no protegida, con escudo, inmortal ni intocable); Aki pierde 1★ y el objetivo recibe 3★ de daño (se destruye a 0★)." },
+  "137081": { effect: "demon-hunt", mana: 0, label: "Caza de demonios", desc: "Cuando quieras: elige una carta enemiga (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★); Aki pierde 1★ y el objetivo recibe 3★ de daño (se destruye a 0★)." },
   "126635": { effect: "invoke-random-1star", label: "Ritual de las sombras", desc: "Al comprarla: invoca a un personaje aleatorio de 1★ base que no esté ya en la partida." },
   "mal-3331": { effect: "negate-rival-ability", label: "Oscuridad", desc: "Al comprarla: anula la siguiente habilidad que gane el rival." },
   "mal-2455": { effect: "transform-own", mana: 2, label: "Cuerpo robado", desc: "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de 1★ o más que no esté en la partida." },
@@ -17240,7 +17240,7 @@ window.ABILITIES = {
   "13767": { effect: "law-swap", mana: 3, label: "Intercambio de posición", desc: "Cuando quieras: elige dos cartas vivas e intercambia sus equipos. 1 vez por partida." },
   "58": { effect: "chrollo-copy", mana: 0, limit: "oncePerGame", label: "Cazador de habilidades", desc: "Cuando quieras: usa gratis la habilidad manual de una carta rival elegida. 1 vez por partida." },
   "28": { effect: "conditional-double-chrollo", label: "Juramento", desc: "Pasiva: vale ×2 estrellas mientras Chrollo esté en el equipo rival." },
-  "16342": { effect: "hancock-stone", mana: 2, params: { points: 1, targetStars: 1 }, label: "Reina pirata", desc: "Al comprarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda a 1★ y petrificado (no protegido, con escudo, inmortal ni Marco). 1 vez por partida." },
+  "16342": { effect: "hancock-stone", mana: 2, params: { points: 1, targetStars: 1 }, label: "Reina pirata", desc: "Al comprarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda a 1★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida." },
   "mal-14489": { effect: "netero-sacrifice", mana: 2, label: "Corazón del cazador", desc: "Cuando quieras: elimina a Netero y a una carta enemiga con más ★ que él (ambos ocupan hueco). 1 vez por partida." },
   "90169": { effect: "untargetable", label: "Intocable", desc: "Pasiva: ninguna habilidad puede elegirte, ni los borrados al azar." },
   "137079": { effect: "geass-transfer", mana: 1, label: "Pacto de sangre", desc: "Cuando quieras: una carta de tu equipo gana 1★ y una del rival pierde 1★." },
@@ -17271,9 +17271,9 @@ window.ABILITIES = {
   "89362": { effect: "income-per-round-end", params: { euros: 2 }, label: "Capricho de diosa", desc: "Al final de ronda: ganas 2 € mientras esté en tu equipo." },
   "89363": { effect: "protect-all-destroy-self", mana: 1, params: { shield: 1 }, label: "Muro de escudo", desc: "Al comprarla: entra con escudo. Cuando quieras: protege todas tus cartas, pero Darkness se elimina." },
   "148740": { effect: "coin-steal-money", mana: 1, params: { amount: 5, loseAmount: 2 }, label: "Bomba", desc: "Cuando quieras: lanza una moneda; cara = ganas 5 €, cruz = pierdes 2 € (hasta lo que tengas)." },
-  "138102": { effect: "pay5-delete-any", mana: 2, label: "Espinas", desc: "Cuando quieras: paga 5 € y elimina una carta no protegida del rival." },
+  "138102": { effect: "pay5-delete-any", mana: 2, label: "Espinas", desc: "Cuando quieras: paga 5 € y elimina una carta del rival (el escudo o la protección absorben el golpe)." },
   "129131": { effect: "zenitsu-bonus", label: "Trueno", desc: "Pasiva: +5★ si el rival tiene una carta más cara que la que pagaste por Zenitsu. 1 vez por partida." },
-  "129130": { effect: "star-drain-all-enemies", label: "Poder del jabalí", desc: "Al comprarla: todas las cartas enemigas vivas pierden 1★, incluidas las invocadas; el escudo absorbe el golpe y las protegidas no se tocan." },
+  "129130": { effect: "star-drain-all-enemies", label: "Poder del jabalí", desc: "Al comprarla: todas las cartas enemigas vivas pierden 1★, incluidas las invocadas; el escudo o la protección absorben su golpe (el resto sí lo recibe)." },
   "126071": { effect: "revive-own-destroyed", mana: 2, label: "Respiración", desc: "Cuando quieras: revive una de tus cartas destruidas con su precio original." },
   "172759": { effect: "ai-per-incorporation", label: "Las mentiras son amor", desc: "Pasiva: +1★ por cada carta que entre en tu equipo además de ella." },
   "123212": { effect: "comeback-bonus", label: "Plan maestro", desc: "Al final de la partida: si vas por detrás en estrellas, gana +3★." },
@@ -17283,7 +17283,7 @@ window.ABILITIES = {
   "14": { effect: "rival-even-bids", label: "Tsukuyomi", desc: "Pasiva: el rival solo puede pujar cantidades pares (mínimo 2) mientras esta carta esté en tu equipo." },
   "88573": { effect: "immortal", label: "Retorno por muerte", desc: "Pasiva: no puedes ser destruido por ninguna habilidad." },
   "909": { effect: "immortal", label: "Monstruo inmortal", desc: "Pasiva: no puedes ser destruido por ninguna habilidad. Al aparecer en la puja: lanza una moneda; cara = vale 5★ en esa puja." },
-  "31": { effect: "steal-up-to-3-stars", mana: 2, params: { maxStars: 2 }, label: "Bungee Gum", desc: "Cuando quieras: envía una carta enemiga de 2★ o menos a tus invocaciones (no protegida, con escudo, inmortal ni intocable), sin pagar euros." },
+  "31": { effect: "steal-up-to-3-stars", mana: 2, params: { maxStars: 2 }, label: "Bungee Gum", desc: "Cuando quieras: envía una carta enemiga de 2★ o menos a tus invocaciones (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★), sin pagar euros." },
   "724": { effect: "send-last-won", mana: 0, label: "Te lo regalo", desc: "Cuando quieras: regala al rival la última carta que ganaste después de Usopp; ocupa su hueco y la sigues pagando tú. 1 vez por partida." },
   "mal-52425": { effect: "alluka-trade-revive", mana: 1, label: "Nanika", desc: "Cuando quieras: revive una carta destruida de tu equipo, pero otro aliado al azar muere." },
   "mal-14313": { effect: "summon-next-meruem", label: "Te aguardo", desc: "Al comprarla: la siguiente carta del mazo será Meruem." },
@@ -17301,30 +17301,30 @@ window.ABILITIES = {
   "mal-906": { effect: "renji-roar", mana: 1, label: "Ruge Zabimaru!", desc: "Cuando quieras: Renji gana 1★ y una carta rival elegida pierde 1★." },
   "5": { effect: "bankai", mana: 1, limit: "oncePerRound", params: { extraMana: 0 }, label: "Bankai", desc: "Cuando quieras: Ichigo gana 1★ la primera vez y 1★ más cada uso siguiente. 1 vez por ronda." },
   "mal-245": { effect: "silence-rival", mana: 2, label: "Silencio helado", desc: "Cuando quieras: el rival no puede usar habilidades de maná hasta acabar su próximo turno." },
-  "913": { effect: "final-flash", mana: 3, params: { targetDamage: 2, splashDamage: 1 }, label: "Final Flash", desc: "Cuando quieras: una carta rival elegida pierde 2★ y el resto de sus cartas vivas pierde 1★ (respeta protección, escudo e inmortalidad; Marco no pierde). 1 vez por partida." },
+  "913": { effect: "final-flash", mana: 3, params: { targetDamage: 2, splashDamage: 1 }, label: "Final Flash", desc: "Cuando quieras: una carta rival elegida pierde 2★ y el resto de sus cartas vivas pierde 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida." },
   "mal-2473": { effect: "invoke-pikachu", mana: 0, label: "¡Pikachu, yo te elijo!", desc: "Cuando quieras: invoca a Pikachu (no ocupa hueco). 1 vez por partida." },
   "133676": { effect: "steal-mana", mana: 1, limit: "oncePerGame", params: { amount: 2 }, label: "Cosplay Enjoyer", desc: "Cuando quieras: roba 2 de maná al rival. 1 vez por partida." },
   "mal-3891": { effect: "max-mana-up", label: "Batería", desc: "Al comprarla o invocarla: +1 de maná máximo y +1 de maná actual." },
   "1012": { effect: "buu-cookie", mana: 2, label: "Transformar en galleta", desc: "Cuando quieras: convierte en galleta una carta del rival (no usa su habilidad y queda a 1★) y Majin Buu pierde 1★." },
   "65643": { effect: "koro-teach", mana: 2, label: "Clase 3-E", desc: "Cuando quieras: elige hasta 2 aliados con menos ★ que Koro-sensei y duplica sus estrellas." },
-  "170266": { effect: "pochita-bite", mana: 0, label: "Mordisco", desc: "Cuando quieras: una carta rival elegida pierde 1★ (ignora protección). 1 vez por partida." },
+  "170266": { effect: "pochita-bite", mana: 0, label: "Mordisco", desc: "Cuando quieras: una carta rival elegida pierde 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida." },
   "672": { effect: "transform-five", mana: 2, label: "Transformación", desc: "Cuando quieras: transfórmate en un personaje de 5★ que aún no haya salido y gana su habilidad. 1 vez por partida." },
   "257562": { effect: "max-mana-up", label: "Presentación en directo", params: { amount: 1, current: 1, euros: 1 }, desc: "Al comprarla: +1 de maná máximo, +1 de maná actual y +1 €." },
   "mal-16412": { effect: "protect-choice", mana: 1, label: "Mano celestial", desc: "Cuando quieras: protege una carta de tu equipo." },
-  "90107": { effect: "psychic-destroy-weaker", mana: 2, label: "Desintegración psíquica", desc: "Cuando quieras: destruye una carta enemiga viva con menos ★ que Saiki (respeta protección, escudo, inmortalidad e intocable)." },
-  "68": { effect: "flame-alchemy", mana: 2, label: "Alquimia de llama", desc: "Cuando quieras: una carta enemiga elegida pierde 3★ y Roy gana un escudo (no protegida, con escudo, inmortal ni intocable)." },
-  "123962": { effect: "crush-below", mana: 5, label: "Depredador", desc: "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Rimuru (no protegidas, inmortales ni intocables; el escudo absorbe)." },
-  "134167": { effect: "crush-below", mana: 4, label: "Restricción celestial", desc: "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Maki (no protegidas, inmortales ni intocables; el escudo absorbe)." },
-  "424": { effect: "crush-below", mana: 4, label: "Mano de Dios", desc: "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Griffith (no protegidas, inmortales ni intocables; el escudo absorbe)." },
-  "53901": { effect: "crush-below", mana: 5, params: { starsLimit: 3 }, label: "Lluvia de meteoros", desc: "Cuando quieras: destruye todas las cartas enemigas de 3★ o menos (no protegidas, inmortales ni intocables; el escudo absorbe)." },
-  "89277": { effect: "garou-hunt", mana: 2, params: { starsLimit: 3 }, label: "Evolución del monstruo", desc: "Cuando quieras: destruye una carta enemiga de 3★ o menos (no protegida, con escudo, inmortal ni intocable)." },
-  "81929": { effect: "crush-below", mana: 5, params: { starsLimit: 2 }, label: "Tornado", desc: "Cuando quieras: destruye todas las cartas enemigas de 2★ o menos (no protegidas, inmortales ni intocables; el escudo absorbe)." },
-  "mal-118741": { effect: "crush-below", mana: 5, label: "Juicio de Reid", desc: "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Reinhard (no protegidas, inmortales ni intocables; el escudo absorbe)." },
-  "mal-115175": { effect: "crush-below", mana: 5, label: "Maldición eterna", desc: "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Orsted (no protegidas, inmortales ni intocables; el escudo absorbe)." },
-  "mal-151156": { effect: "crush-below", mana: 5, label: "Tormenta de sangre", desc: "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Muzan (no protegidas, inmortales ni intocables; el escudo absorbe)." },
-  "mal-76348": { effect: "beerus-hakai", mana: 2, label: "Hakai", desc: "Cuando quieras: elimina una carta enemiga tenga las ★ que tenga (ignora protección, pero no escudo, inmortalidad ni intocable). 1 vez por partida." },
+  "90107": { effect: "psychic-destroy-weaker", mana: 2, label: "Desintegración psíquica", desc: "Cuando quieras: destruye una carta enemiga viva con menos ★ que Saiki (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocable)." },
+  "68": { effect: "flame-alchemy", mana: 2, label: "Alquimia de llama", desc: "Cuando quieras: una carta enemiga elegida pierde 3★ y Roy gana un escudo (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★)." },
+  "123962": { effect: "crush-below", mana: 5, label: "Depredador", desc: "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Rimuru (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)." },
+  "134167": { effect: "crush-below", mana: 4, label: "Restricción celestial", desc: "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Maki (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)." },
+  "424": { effect: "crush-below", mana: 4, label: "Mano de Dios", desc: "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Griffith (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)." },
+  "53901": { effect: "crush-below", mana: 5, params: { starsLimit: 3 }, label: "Lluvia de meteoros", desc: "Cuando quieras: destruye todas las cartas enemigas de 3★ o menos (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)." },
+  "89277": { effect: "garou-hunt", mana: 2, params: { starsLimit: 3 }, label: "Evolución del monstruo", desc: "Cuando quieras: destruye una carta enemiga de 3★ o menos (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★)." },
+  "81929": { effect: "crush-below", mana: 5, params: { starsLimit: 2 }, label: "Tornado", desc: "Cuando quieras: destruye todas las cartas enemigas de 2★ o menos (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)." },
+  "mal-118741": { effect: "crush-below", mana: 5, label: "Juicio de Reid", desc: "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Reinhard (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)." },
+  "mal-115175": { effect: "crush-below", mana: 5, label: "Maldición eterna", desc: "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Orsted (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)." },
+  "mal-151156": { effect: "crush-below", mana: 5, label: "Tormenta de sangre", desc: "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Muzan (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)." },
+  "mal-76348": { effect: "beerus-hakai", mana: 2, label: "Hakai", desc: "Cuando quieras: elimina una carta enemiga tenga las ★ que tenga (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan). 1 vez por partida." },
   "89334": { effect: "unprotect", mana: 1, label: "Al descubierto", desc: "Cuando quieras: la carta del rival que elijas pierde su protección o su escudo." },
-  "422": { effect: "guts-shield", label: "Furia contenida", desc: "Pasiva: el primer daño que reciba se anula y gana 2★." },
+  "422": { effect: "guts-shield", label: "Furia contenida", desc: "Pasiva: absorbe la siguiente habilidad dirigida contra ella y gana 2★." },
   "34470": { effect: "max-mana-up", params: { amount: 3, current: 3 }, label: "Reserva", desc: "Al comprarla: +3 de maná máximo y +3 de maná actual para el resto de la partida." },
   "127212": { effect: "invoke-sukuna", mana: 2, label: "Sukuna, ven", desc: "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye las demás invocaciones. 1 vez por partida." },
   "mal-137541": { effect: "mana-regen-turn", label: "Puck", desc: "Al final de ronda: recuperas 1 de maná (hasta tu máximo)." },
@@ -17341,7 +17341,7 @@ window.ABILITIES = {
   "mal-678": { effect: "manual-dice-money", mana: 1, label: "¡Dinero!", desc: "Cuando quieras: tira 1d6 y gana ese dinero en €." },
   "128106": { effect: "rent-per-round", params: { amount: 1 }, label: "Alquiler", desc: "Al final de ronda: si está viva en tu equipo, roba 1 € al rival." },
   "127222": { effect: "expand-team-slot", mana: 2, limit: "oncePerGame", label: "Bunny Girl", desc: "Cuando quieras: tu equipo gana 1 hueco más y Mai se pone su traje de coneja. 1 vez por partida.", altImage: "https://cdn.myanimelist.net/images/characters/15/442481.jpg" },
-  "mal-8064": { effect: "galaxy-impact", mana: 5, params: { damage: 3 }, label: "Galaxy Impact", desc: "Cuando quieras: todas las cartas vivas del rival pierden 3★ (respeta protección, escudo e inmortalidad). 1 vez por partida." },
+  "mal-8064": { effect: "galaxy-impact", mana: 5, params: { damage: 3 }, label: "Galaxy Impact", desc: "Cuando quieras: todas las cartas vivas del rival pierden 3★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida." },
   "727": { effect: "kamusari", mana: 2, params: { targetStars: 1 }, label: "Kamusari", desc: "Al comprarla: entra con escudo. Cuando quieras: una carta rival elegida queda a 1★. 1 vez por partida." },
   "mal-9323": { effect: "marco-heal", mana: 3, label: "Llamarada curativa", desc: "Pasiva: Marco nunca pierde estrellas (pero puede ser eliminado). Cuando quieras: una carta de tu equipo vuelve a sus ★ base." },
   "mal-138312": { effect: "invoke-same-anime", label: "Sintonía", desc: "Al comprarla: invoca a un personaje al azar del mismo anime que no esté en la partida." },
@@ -17361,9 +17361,9 @@ window.ABILITIES = {
   "46494": { effect: "titan-form", mana: 3, params: { mult: 3 }, label: "Titán Colosal", desc: "Cuando quieras: multiplica tus ★ actuales ×3. 1 vez por partida." },
   "124142": { effect: "senku-mana-round", params: { amount: 1, cost: 2 }, label: "Mente científica", desc: "Al final de ronda: si está viva en tu equipo, gana 1 de maná máximo y actual pagando 2 € (no genera sin saldo)." },
   "mal-191215": { effect: "odokawa-discard", mana: 0, params: { euros: 10 }, label: "Último viaje", desc: "Cuando quieras: paga 10 €; Odokawa y otra aliada elegida van a tus invocaciones y se eliminan allí. 1 vez por partida." },
-  "mal-141729": { effect: "immortal", label: "Dios inmortal", desc: "Pasiva: no puede ser destruida ni elegida como objetivo por habilidades." },
+  "mal-141729": { effect: "immortal", label: "Dios inmortal", desc: "Pasiva: no puede ser destruida y sus estrellas nunca bajan de 1." },
   "89028": { effect: "izuku-coin", label: "Plus Ultra", desc: "Al final de tu turno: lanza una moneda; cara = gana 1★." },
-  "71933": { effect: "karma-sting", mana: 1, params: { damage: 1 }, label: "Ataque sorpresa", desc: "Cuando quieras: inflige 1 de daño a una carta enemiga con menos ★ que Karma (no protegida, con escudo, inmortal ni intocable)." },
+  "71933": { effect: "karma-sting", mana: 1, params: { damage: 1 }, label: "Ataque sorpresa", desc: "Cuando quieras: inflige 1 de daño a una carta enemiga con menos ★ que Karma (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★)." },
   "13020": { effect: "askeladd-double", mana: 0, params: { mult: 2, euros: 5 }, label: "Guerrero elegido", desc: "Cuando quieras: paga 5 € y un aliado con menos ★ que Askeladd duplica sus estrellas. 1 vez por partida." },
   "22037": { effect: "enter-as-invoked", label: "Peso de cangrejo", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco), cuenta ★ y puntos y puede recibir escudos." },
   "64769": { effect: "mana-surge", params: { maxMana: 2, refill: 2 }, label: "Remate", desc: "Al comprarla: +2 de maná máximo y recupera 2 de maná actual." },
@@ -17395,12 +17395,12 @@ window.EFFECT_INFO = {
   "titan-form": { explain: "Multiplica tus estrellas actuales ×{mult} (1 vez por partida).", desc: "Cuando quieras: multiplica tus ★ actuales ×{mult}. 1 vez por partida.", params: [["mult", "Multiplicador de estrellas", 3, 1, 9]] },
   "senku-mana-round": { explain: "Al final de cada puja, si está viva: +{amount} de maná (actual y máximo) a cambio de gastar {cost} € (sin saldo suficiente no genera).", desc: "Al final de ronda: si está viva en tu equipo, gana {amount} de maná máximo y actual pagando {cost} € (no genera sin saldo).", params: [["amount", "Maná generado (actual y máximo)", 1, 0, 9], ["cost", "Monedas gastadas", 1, 0, 9]] },
   "odokawa-discard": { explain: "Pagas {euros} €; esta carta y otra aliada elegida van a tus invocaciones y se eliminan allí (no ocupan hueco).", desc: "Cuando quieras: paga {euros} €; esta carta y otra aliada elegida van a tus invocaciones y se eliminan allí. 1 vez por partida.", params: [["euros", "Euros pagados", 10, 0, 99]] },
-  "hancock-stone": { explain: "Al comprarla, los hombres del rival pierden {points}★. Cuando quieras (1 vez por partida): un hombre rival queda a {targetStars}★ y petrificado (no protegido, con escudo, inmortal ni Marco).", desc: "Al comprarla: los hombres del rival pierden {points}★. Cuando quieras: un hombre rival queda a {targetStars}★ y petrificado (no protegido, con escudo, inmortal ni Marco). 1 vez por partida.", params: [["points", "Estrellas que pierden los hombres rivales al comprarla", 1, 0, 3], ["targetStars", "Estrellas con las que queda el objetivo", 1, 1, 5]] },
+  "hancock-stone": { explain: "Al comprarla, los hombres del rival pierden {points}★. Cuando quieras (1 vez por partida): un hombre rival queda a {targetStars}★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★).", desc: "Al comprarla: los hombres del rival pierden {points}★. Cuando quieras: un hombre rival queda a {targetStars}★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida.", params: [["points", "Estrellas que pierden los hombres rivales al comprarla", 1, 0, 3], ["targetStars", "Estrellas con las que queda el objetivo", 1, 1, 5]] },
   "netero-sacrifice": { explain: "Te eliminas junto a una carta enemiga con más estrellas que Netero (ambos ocupan hueco), 1 vez por partida.", desc: "Cuando quieras: elimina a Netero y a una carta enemiga con más ★ que él (ambos ocupan hueco). 1 vez por partida.", params: [] },
   "exodia-pair": { explain: "Al final de ronda, si dos aliados comparten anime, ganas {stars}★ (1 vez por partida).", desc: "Al final de ronda: si dos aliados comparten anime, ganas {stars}★. 1 vez por partida.", params: [["stars", "Estrellas ganadas", 10, 0, 99]] },
   "kuroko-discount": { explain: "Una habilidad aliada de 2 o más maná cuesta {amount} menos el resto de la partida (1 vez por partida).", desc: "Cuando quieras: una habilidad aliada de 2 o más maná cuesta {amount} menos el resto de la partida. 1 vez por partida.", params: [["amount", "Maná rebajado", 1, 1, 3]] },
   "askeladd-double": { explain: "Pagas {euros} € y un aliado con menos estrellas que Askeladd multiplica las suyas ×{mult} (1 vez por partida).", desc: "Cuando quieras: paga {euros} € y un aliado con menos ★ que Askeladd multiplica sus estrellas ×{mult}. 1 vez por partida.", params: [["mult", "Multiplicador de estrellas", 2, 1, 9], ["euros", "Euros pagados", 5, 0, 99]] },
-  "garou-hunt": { explain: "Elimina la carta enemiga elegida si tiene {starsLimit}★ o menos (no protegida, con escudo, inmortal ni intocable).", desc: "Cuando quieras: elimina una carta enemiga de {starsLimit}★ o menos (no protegida, con escudo, inmortal ni intocable).", params: [["starsLimit", "Máximo de estrellas del objetivo", 3, 0, 9]] },
+  "garou-hunt": { explain: "Elimina la carta enemiga elegida si tiene {starsLimit}★ o menos (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★).", desc: "Cuando quieras: elimina una carta enemiga de {starsLimit}★ o menos (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★).", params: [["starsLimit", "Máximo de estrellas del objetivo", 3, 0, 9]] },
   "reroll-current": { explain: "Durante una puja, descarta la carta actual y sale otra al azar; las pujas se reinician." },
   "peek-next": { explain: "Ves quién es la siguiente carta antes de pujar." },
   "bonus2-next": { explain: "Tu próxima carta ganada gana estrellas extra.", desc: "Al comprarla: tu próxima carta ganada gana +{points}★ extra.", params: [["points", "Estrellas extra", 2, 0, 20]] },
@@ -17412,7 +17412,7 @@ window.EFFECT_INFO = {
   "dice-money": { explain: "Tira un dado y gana ese dinero en €.", desc: "Al comprarla o invocarla: tira 1d{sides} y gana ese dinero en €.", params: [["sides", "Caras del dado", 6, 2, 20]] },
   "dice-stars": { explain: "Tira un dado y gana ese número de estrellas; con la tirada máxima consigue un escudo.", desc: "Al comprarla o invocarla: tira 1d{sides} y gana ese número de estrellas; si sale {sides}, consigue un escudo.", params: [["sides", "Caras del dado", 6, 2, 20]] },
   "izuku-coin": { explain: "Al acabar tu turno tira una moneda: si sale cara, esta carta gana 1★.", desc: "Al final de tu turno: lanza una moneda; cara = gana 1★.", params: [] },
-  "karma-sting": { explain: "Inflige {damage} de daño a una carta enemiga con menos estrellas que Karma (no protegida, con escudo, inmortal ni intocable).", desc: "Cuando quieras: inflige {damage} de daño a una carta enemiga con menos ★ que Karma (no protegida, con escudo, inmortal ni intocable).", params: [["damage", "Daño infligido", 1, 0, 5]] },
+  "karma-sting": { explain: "Inflige {damage} de daño a una carta enemiga con menos estrellas que Karma (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★).", desc: "Cuando quieras: inflige {damage} de daño a una carta enemiga con menos ★ que Karma (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★).", params: [["damage", "Daño infligido", 1, 0, 5]] },
   "manual-dice-money": { explain: "Tira un dado y gana ese dinero en €.", desc: "Cuando quieras: tira 1d{sides} y gana ese dinero en €.", params: [["sides", "Caras del dado", 6, 2, 20]] },
   "invoke-same-anime": { explain: "Al comprarla, invoca a un personaje al azar del mismo anime que aún no esté en la partida.", desc: "Al comprarla: invoca a un personaje al azar del mismo anime que aún no esté en la partida.", params: [] },
   "ally-random-buff": { explain: "Al comprarla o invocarla, una carta aliada viva al azar (puede ser la misma) gana estrellas extra.", desc: "Al comprarla o invocarla: una carta aliada al azar (puede ser la misma) gana +{stars}★.", params: [["stars", "Estrellas extra", 2, 0, 5]] },
@@ -17435,7 +17435,7 @@ window.EFFECT_INFO = {
   "discard-refund": { explain: "En tu turno o durante una puja: se elimina esta carta y te devuelven todo lo que pagaste por ella." },
   "invoke-random": { explain: "Invoca gratis un personaje aleatorio para tu equipo (hueco amarillo)." },
   "invoke-random-1star": { explain: "Invoca para tu equipo un personaje aleatorio de 1★ base que no esté ya en la partida (hueco amarillo)." },
-  "star-drain-all-enemies": { explain: "Todas las cartas enemigas vivas (invocadas incluidas) pierden 1★: el escudo absorbe el golpe y las protegidas no se tocan." },
+  "star-drain-all-enemies": { explain: "Todas las cartas enemigas vivas (invocadas incluidas) pierden 1★: el escudo o la protección absorben su golpe (el resto sí lo recibe)." },
   "invoke-pochita": { explain: "Al comprarlo, Pochita se une a tu equipo si aún no está en la partida." },
   "double-money": { explain: "Duplica el dinero que te queda tras esta compra." },
   "refund-on-win": { explain: "Al comprarla, la siguiente carta que compres devuelve el porcentaje indicado de su precio.", desc: "Al comprarla: la siguiente carta que compres te devuelve el {percent} % de su precio.", params: [["percent", "Porcentaje devuelto de la siguiente compra", 50, 0, 100]] },
@@ -17458,7 +17458,7 @@ window.EFFECT_INFO = {
   "poison-rival-card": { explain: "Elige una carta del rival: si tiene pocas estrellas la eliminas; si no, pierde estrellas para siempre.", desc: "Cuando quieras: una carta del rival con {killAt} punto o menos se elimina; si no, pierde {damage}★ para siempre.", params: [["damage", "Estrellas que quita", 1, 0, 10], ["killAt", "Si tiene ≤ esto, se elimina", 1, 0, 5]] },
   "protect-all-destroy-self": { explain: "Protege todas tus cartas, pero Darkness se elimina.", desc: "Cuando quieras: protege todas tus cartas, pero Darkness se elimina.<shield> Entra con escudo.</shield>", params: [["shield", "Sale con escudo (1=sí)", 0, 0, 1]] },
   "coin-steal-money": { explain: "Lanza una moneda: cara ganas euros; cruz pierdes euros (hasta lo que tengas).", desc: "Cuando quieras: lanza una moneda; cara = ganas {amount} €, cruz = pierdes {loseAmount} € (hasta lo que tengas).", params: [["amount", "Euros si sale cara", 5, 0, 20], ["loseAmount", "Euros que pierdes si sale cruz", 2, 0, 20]] },
-  "pay5-delete-any": { explain: "Pagas euros y eliminas una carta no protegida del rival que elijas.", desc: "Cuando quieras: paga {cost} € y elimina una carta no protegida del rival.", params: [["cost", "Coste en euros", 5, 0, 20]] },
+  "pay5-delete-any": { explain: "Pagas euros y eliminas una carta del rival que elijas (el escudo o la protección absorben el golpe).", desc: "Cuando quieras: paga {cost} € y elimina una carta del rival (el escudo o la protección absorben el golpe).", params: [["cost", "Coste en euros", 5, 0, 20]] },
   "zenitsu-bonus": { explain: "Vale estrellas extra si el rival tiene una carta más cara que la que pagaste por Zenitsu.", desc: "Pasiva: +{points}★ si el rival tiene una carta más cara que la que pagaste por Zenitsu. 1 vez por partida.", params: [["points", "Estrellas extra", 5, 0, 50]] },
   "revive-own-destroyed": { explain: "Revive una de tus cartas destruidas con su precio original." },
   "ai-per-incorporation": { explain: "Vale estrellas por cada carta que entre en tu equipo además de ella.", desc: "Pasiva: +{perCard}★ por cada carta que entre en tu equipo además de ella.", params: [["perCard", "Estrellas por carta de equipo", 1, 0, 10]] },
@@ -17486,22 +17486,22 @@ window.EFFECT_INFO = {
   "max-mana-up": { explain: "Al comprarla, tu maná máximo sube; además ganas el maná actual indicado (y € si el parámetro lo dice) para el resto de la partida.", desc: "Al comprarla: +{amount} de maná máximo y +{current} de maná actual para el resto de la partida<euros>, y +{euros} €</euros>.", params: [["amount", "Maná máximo extra", 1, 1, 3], ["current", "Maná actual que ganas (0 = solo sube el máximo)", 1, 0, 3], ["euros", "€ extra al comprarla", 0, 0, 10]] },
   "invoke-pikachu": { explain: "Invoca a Pikachu como carta amarilla (no ocupa hueco), 1 vez por partida.", desc: "Cuando quieras: invoca a Pikachu (no ocupa hueco). 1 vez por partida.", params: [] },
   "purge-invoked": { explain: "Destruye de golpe todas las cartas invocadas o robadas del rival (las amarillas que no ocupan hueco).", desc: "Cuando quieras: destruye todas las cartas invocadas o robadas del rival (las que no ocupan hueco).", params: [] },
-  "final-flash": { explain: "Daño dirigido con salpicadura: una carta rival pierde más estrellas y el resto del equipo rival pierde menos (respeta protección, escudo e inmortalidad; Marco no pierde). 1 vez por partida.", desc: "Cuando quieras: una carta rival elegida pierde {targetDamage}★ y el resto de sus cartas vivas pierde {splashDamage}★ (respeta protección, escudo e inmortalidad; Marco no pierde). 1 vez por partida.", params: [["targetDamage", "Estrellas que pierde el objetivo", 2, 0, 5], ["splashDamage", "Estrellas que pierde el resto del rival", 1, 0, 5]] },
+  "final-flash": { explain: "Daño dirigido con salpicadura: una carta rival pierde más estrellas y el resto del equipo rival pierde menos (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida.", desc: "Cuando quieras: una carta rival elegida pierde {targetDamage}★ y el resto de sus cartas vivas pierde {splashDamage}★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida.", params: [["targetDamage", "Estrellas que pierde el objetivo", 2, 0, 5], ["splashDamage", "Estrellas que pierde el resto del rival", 1, 0, 5]] },
   "steal-mana": { explain: "El rival pierde esa cantidad de su maná actual (su máximo no cambia).", desc: "Cuando quieras: roba {amount} de maná al rival.", params: [["amount", "Maná robado", 1, 1, 3]] },
   "silence-rival": { explain: "El rival no puede usar habilidades de maná hasta que termine su próximo turno.", desc: "Cuando quieras: el rival no puede usar habilidades de maná hasta acabar su próximo turno.", params: [] },
   "bankai": { explain: "Esta carta gana estrellas al instante: la primera vez la base, y cada uso suma el paso extra; el maná extra por uso lo fija el parámetro extraMana.", desc: "Cuando quieras: esta carta gana {start}★ la primera vez y {step}★ más cada uso siguiente.", params: [["start", "Estrellas la primera vez", 1, 0, 5], ["step", "Estrellas extra por uso", 1, 0, 3], ["extraMana", "Maná extra por cada uso anterior", 1, 0, 5]] },
   "koro-teach": { explain: "Eliges hasta {count} aliados con menos estrellas que esta carta y multiplicas sus estrellas ×{mult}; el resto de aliados no se toca.", desc: "Cuando quieras: elige hasta {count} aliados con menos ★ que Koro-sensei y multiplica sus estrellas ×{mult}.", params: [["count", "Aliados multiplicados", 2, 1, 4], ["mult", "Multiplicador de estrellas", 2, 2, 4]] },
-  "death-note": { explain: "Elimina la carta rival que elijas; las protegidas y con escudo no pueden ser objetivo.", desc: "Cuando quieras: elimina una carta del rival que no sea protegida, con escudo, inmortal ni intocable.", params: [] },
-  "pochita-bite": { explain: "Mordisco gratuito 1 vez por partida: la carta rival elegida pierde estrellas (ignora protección).", desc: "Cuando quieras: una carta rival elegida pierde {damage}★ (ignora protección). 1 vez por partida.", params: [["damage", "Daño en estrellas", 1, 0, 3]] },
+  "death-note": { explain: "Elimina la carta rival que elijas; el escudo o la protección absorben el golpe y la inmortalidad impide destruirla.", desc: "Cuando quieras: elimina una carta del rival que no sea intocable (el escudo o la protección absorben el golpe; la inmortalidad impide destruirla).", params: [] },
+  "pochita-bite": { explain: "Mordisco gratuito 1 vez por partida: la carta rival elegida pierde estrellas (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).", desc: "Cuando quieras: una carta rival elegida pierde {damage}★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida.", params: [["damage", "Daño en estrellas", 1, 0, 3]] },
   "transform-five": { explain: "Te transformas al azar en un personaje de 5 estrellas que aún no ha salido y ganas su habilidad.", desc: "Cuando quieras: transfórmate en un personaje de 5★ que aún no haya salido y gana su habilidad. 1 vez por partida.", params: [] },
   "saitama-punch": { explain: "Elimina únicamente a la carta rival más fuerte (más estrellas actuales; desempate por precio).", desc: "Cuando quieras: elimina a la carta más fuerte del rival (más ★, desempate por precio).", params: [] },
   "satan-gold": { explain: "Al comprarlo, ganas dinero al instante para tus próximas pujas.", desc: "Al comprarla: gana {amount} € al instante.", params: [["amount", "Euros ganados al comprar", 10, 0, 20]] },
   "buu-cookie": { explain: "Convierte una carta rival en galleta: no puede usar su habilidad, queda con las estrellas indicadas y esta carta pierde estrellas.", desc: "Cuando quieras: convierte en galleta una carta del rival (no usa su habilidad y queda a {targetStars}★) y esta carta pierde {selfDamage}★.", params: [["selfDamage", "Estrella(s) que pierde esta carta", 1, 0, 3], ["targetStars", "Estrellas con las que queda el objetivo", 1, 1, 5]] },
-  "crush-below": { explain: "Elimina a todas las cartas enemigas que cumplan el umbral (un escudo lo absorbe y la carta se salva; las protegidas se saltan).", desc: "Cuando quieras: elimina a todas las cartas enemigas<starsLimit> de {starsLimit}★ o menos</starsLimit><starsLimit=0> con menos ★ que esta carta</starsLimit=0> (no protegidas, inmortales ni intocables; el escudo absorbe).", params: [["starsLimit", "Límite fijo de estrellas (0 = las de esta carta)", 0, 0, 99]] },
-  "psychic-destroy-weaker": { explain: "Eliminación dirigida: elige una carta enemiga viva con menos estrellas que esta y destrúyela (respeta protección, escudo, inmortalidad e intocable).", desc: "Cuando quieras: destruye una carta enemiga viva con menos ★ que Saiki (respeta protección, escudo, inmortalidad e intocable).", params: [] },
+  "crush-below": { explain: "Elimina a todas las cartas enemigas que cumplan el umbral (el escudo o la protección lo absorben y la carta se salva).", desc: "Cuando quieras: elimina a todas las cartas enemigas<starsLimit> de {starsLimit}★ o menos</starsLimit><starsLimit=0> con menos ★ que esta carta</starsLimit=0> (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★).", params: [["starsLimit", "Límite fijo de estrellas (0 = las de esta carta)", 0, 0, 99]] },
+  "psychic-destroy-weaker": { explain: "Eliminación dirigida: elige una carta enemiga viva con menos estrellas que esta y destrúyela (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocable).", desc: "Cuando quieras: destruye una carta enemiga viva con menos ★ que Saiki (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocable).", params: [] },
   "demon-hunt": { explain: "Daño dirigido: esta carta pierde 1★ y la carta enemiga elegida recibe 3★ de daño (si llega a 0★ se destruye).", desc: "Cuando quieras: elige una carta enemiga; Aki pierde 1★ y el objetivo recibe 3★ de daño (se destruye a 0★).", params: [] },
   "flame-alchemy": { explain: "Daño dirigido: la carta enemiga elegida pierde 3★ y esta carta gana un escudo.", desc: "Cuando quieras: una carta enemiga elegida pierde 3★ y Roy gana un escudo.", params: [] },
-  "beerus-hakai": { explain: "Eliminación dirigida única: borra a la carta enemiga elegida, sea cual sea su estrella (ignora protección; un escudo, la inmortalidad o intocable lo bloquean).", desc: "Cuando quieras: elimina una carta enemiga tenga las ★ que tenga (ignora protección, pero no escudo, inmortalidad ni intocable). 1 vez por partida.", params: [] },
+  "beerus-hakai": { explain: "Eliminación dirigida única: borra a la carta enemiga elegida, sea cual sea su estrella (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan).", desc: "Cuando quieras: elimina una carta enemiga tenga las ★ que tenga (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan). 1 vez por partida.", params: [] },
   "inuyasha-reflect": { explain: "Pasiva: cada vez que una habilidad le quite estrellas sin destruirle, devuelve {mult}× ese daño al emisor. No refleja si el escudo absorbe el golpe ni si el daño lo destruye.", desc: "Pasiva: cuando una habilidad le quite ★ sin destruirle, devuelve el {mult}× de ese daño al emisor.", params: [["mult", "Multiplicador del daño devuelto", 2, 0, 5]] },
   "nagisa-observer": { explain: "Pasiva: cada activación manual pagada por tu equipo le da estrellas a esta carta (esté en hueco o invocada).", desc: "Pasiva: cada vez que tu equipo activa una habilidad manual, gana {stars}★.", params: [["stars", "Estrellas por activación aliada", 1, 0, 5]] },
   "karasuma-drill": { explain: "Todas tus cartas vivas (hueco e invocadas) ganan estrellas, incluida esta.", desc: "Cuando quieras: todas tus cartas vivas (hueco e invocadas) ganan {stars}★.", params: [["stars", "Estrellas para todo el equipo", 1, 0, 3]] },
@@ -17512,7 +17512,7 @@ window.EFFECT_INFO = {
   "asuka-rich": { explain: "Al final de la partida, si está viva y su precio es el mayor de todas las cartas vivas (sin empates), su equipo gana estrellas.", desc: "Pasiva: al final de la partida, si estás viva y eres la carta viva más cara (sin empates), tu equipo gana {points}★.", params: [["points", "Estrellas si es la más cara", 12, 0, 20]] },
   "shikamaru-aura": { explain: "Mientras Shikamaru esté vivo, las cartas rivales con {maxStars} estrellas actuales o menos no pueden usar su habilidad manual. A Shikamaru no le afecta.", desc: "Pasiva: las cartas rivales de {maxStars}★ o menos no pueden usar su habilidad manual.", params: [["maxStars", "Estrellas actuales máximas que bloquea", 2, 1, 3]] },
   "dazai-sacrifice": { explain: "Te eliminas junto a una carta enemiga elegida: ambos destruidos ocupando hueco (1 vez por partida).", desc: "Cuando quieras: elimina a Dazai y a una carta enemiga en hueco (ambos ocupan hueco). 1 vez por partida.", params: [] },
-  "bakugou-dice": { explain: "Tira un dado: con área, todas las cartas vivas del rival pierden ese número de estrellas; sin área, la carta enemiga elegida (respeta protección, escudo e inmortalidad).", desc: "<shield>Al comprarla entra con escudo. </shield>Cuando quieras: tira 1d{sides} y<aoe> todas las cartas vivas del rival pierden ese número de ★</aoe><aoe=0> una carta enemiga elegida pierde ese número de ★</aoe=0>.", params: [["sides", "Caras del dado", 2, 2, 20], ["shield", "Sale con escudo (1=sí)", 0, 0, 1], ["aoe", "Daño en área (1=sí)", 0, 0, 1]] },
+  "bakugou-dice": { explain: "Tira un dado: con área, todas las cartas vivas del rival pierden ese número de estrellas; sin área, la carta enemiga elegida (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).", desc: "<shield>Al comprarla entra con escudo. </shield>Cuando quieras: tira 1d{sides} y<aoe> todas las cartas vivas del rival pierden ese número de ★</aoe><aoe=0> una carta enemiga elegida pierde ese número de ★</aoe=0>.", params: [["sides", "Caras del dado", 2, 2, 20], ["shield", "Sale con escudo (1=sí)", 0, 0, 1], ["aoe", "Daño en área (1=sí)", 0, 0, 1]] },
   "ulquiorra-peek": { explain: "Al comprarla, ves la siguiente puja y puedes cambiarla gratis una vez en esa puja (solo si hay siguiente puja).", desc: "Al comprarla: ves la siguiente puja y puedes cambiarla gratis una vez en esa puja.", params: [] },
   "invoke-zerotwo": { explain: "Al comprarla, invoca gratis a Zero Two en tu zona de invocadas (1 vez por partida).", desc: "Al comprarla: invoca gratis a Zero Two si no está ya en la partida. 1 vez por partida.", params: [] },
   "zerotwo-coin-kill": { explain: "Al entrar en juego tira un dado: con cara elimina a una carta viva al azar que no sea ella; si Hiro está vivo en tu equipo, gana estrellas.", desc: "Al comprarla o invocarla: tira 1d{sides}; si sale {sides} (cara), elimina una carta viva al azar que no seas tú y, si Hiro está vivo en tu equipo, gana {stars}★.", params: [["sides", "Caras del dado", 2, 2, 20], ["stars", "Estrellas si Hiro está vivo", 1, 0, 5]] },
@@ -17521,14 +17521,14 @@ window.EFFECT_INFO = {
   "mana-regen-turn": { explain: "Al terminar la puja recuperas maná, hasta tu máximo.", desc: "Al final de ronda: recupera {amount} de maná (hasta tu máximo).", params: [["amount", "Maná recuperado por puja", 1, 0, 3]] },
   "steal-3-stars": { explain: "Roba estrellas de una carta rival: esta carta gana las que pierda el objetivo.", desc: "Cuando quieras: una carta rival elegida pierde {amount}★ y esta carta gana las que pierda.", params: [["amount", "Estrellas robadas", 3, 0, 5]] },
   "unprotect": { explain: "Quita la protección o el escudo a una carta enemiga para poder afectarla.", desc: "Cuando quieras: la carta del rival que elijas pierde su protección o su escudo.", params: [] },
-  "guts-shield": { explain: "Escudo pasivo: el primer daño contra esta carta se anula y gana estrellas.", desc: "Pasiva: el primer daño que reciba se anula y gana {gain}★.", params: [["gain", "Estrellas al romperse el escudo", 2, 0, 5]] },
+  "guts-shield": { explain: "Escudo pasivo: absorbe la siguiente habilidad dirigida a esta carta y gana estrellas.", desc: "Pasiva: absorbe la siguiente habilidad dirigida a esta carta y gana {gain}★.", params: [["gain", "Estrellas al romperse el escudo", 2, 0, 5]] },
   "team-plus-one": { explain: "Al comprarla, todo tu equipo gana estrellas al instante.", desc: "Al comprarla: todas tus cartas ganan {gain}★ permanente.", params: [["gain", "Estrellas para todo tu equipo", 1, 0, 3]] },
   "invoke-sukuna": { explain: "Invoca a Sukuna como aliado extra que no ocupa hueco (1 vez por partida).", desc: "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye las demás invocaciones. 1 vez por partida.", params: [] },
   "sukuna-aura": { explain: "Al comprarla, destruye todas las demás invocaciones de ambos equipos.", desc: "Al comprarla: destruye todas las demás invocaciones de ambos equipos.", params: [] },
   "pay5-invoke-ally": { explain: "Pagas euros e invocas un aliado aleatorio de pocas ★.", desc: "Cuando quieras: paga {cost} € e invoca un aliado aleatorio de {maxStars}★ o menos.", params: [["cost", "Coste en euros", 5, 0, 20], ["maxStars", "Estrellas máximas del invocado", 2, 1, 5]] },
   "split-money": { explain: "Reparte el dinero que queda entre ambos equipos por igual." },
   "leftover-to-points": { explain: "Al final de la partida: ganas puntos por cada euro que te sobre.", desc: "Al final de la partida: gana +{perEuro} punto(s) por cada euro que te sobre.", params: [["perEuro", "Estrellas por euro sobrante", 1, 0, 10]] },
-  "galaxy-impact": { explain: "Daño en área: todas las cartas vivas del rival pierden estrellas (respeta protección, escudo e inmortalidad).", desc: "Cuando quieras: todas las cartas vivas del rival pierden {damage}★ (respeta protección, escudo e inmortalidad).", params: [["damage", "Estrellas que pierde cada carta rival", 3, 0, 5]] },
+  "galaxy-impact": { explain: "Daño en área: todas las cartas vivas del rival pierden estrellas (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).", desc: "Cuando quieras: todas las cartas vivas del rival pierden {damage}★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).", params: [["damage", "Estrellas que pierde cada carta rival", 3, 0, 5]] },
   "quint-to-invoked": { explain: "Al comprarla pasa a las invocaciones de su equipo (sin ocupar hueco) y vale 2★ base; con las cinco vivas en un equipo, ese jugador gana la partida.", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida.", params: [] },
   "invoke-quints": { explain: "Al comprarlo invoca las quintillizas indicadas al azar que aún no estén en juego.", desc: "Al comprarla: invoca a {count} quintillizas al azar que no estén ya en juego.", params: [["count", "Quintillizas invocadas", 2, 0, 5]] },
   "kamusari": { explain: "Entra con escudo. Kamusari deja a una carta rival en las estrellas indicadas (1 vez por partida).", desc: "Al comprarla: entra con escudo. Cuando quieras: una carta rival elegida queda a {targetStars}★. 1 vez por partida.", params: [["targetStars", "Estrellas con las que queda el objetivo", 1, 1, 5]] },
@@ -18374,6 +18374,11 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
   const hasEffect = (entry, effect) => { const ability = abilityFor(entry); return Boolean(ability && ability.effect === effect); };
   const isImmortal = (entry, result) => hasEffect(entry, "immortal") || Boolean(result && result.copiedPassive === "immortal");
   const isUntargetable = (entry, result) => hasEffect(entry, "untargetable") || Boolean(result && result.copiedPassive === "untargetable");
+  const isProtectedCard = (owner, entry, result) => Boolean(result && result.protected)
+    || ((owner === 0 || owner === 1) && Array.isArray(ui.protectedIds[owner]) && ui.protectedIds[owner].includes(String(entry && entry.id)));
+  // Escudo/protección absorben el siguiente efecto dirigido a su portador: la
+  // protección no se gasta, el escudo sí, y el portador recibe su bono gain★.
+  const absorbsDirected = (owner, entry, result) => Boolean(result) && (Boolean(result.shield) || isProtectedCard(owner, entry, result));
   // Yellow-slot cards: invoked, Makima-stolen or moved between teams.
   // They render below the team slots, unlimited, and occupy no normal slot.
   const isMovedResult = (result) => Boolean(result && (result.invoked || result.stolenMakima || result.movedFrom !== undefined));
@@ -18543,7 +18548,13 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       const five = paramForId(ID.miyuki, "kaguya-five-stars", "stars") || 5;
       value = Math.max(value, five + (result.starDelta || 0) + legacy);
     }
-    return Math.max(0, value + dynamicPassiveStars(entry, pid));
+    return Math.max(0, value + dynamicPassiveStars(entry, pid, result));
+  }
+  function asukaEffectPoints(entry, result) {
+    if (result && result.copiedPassive === "asuka-rich") {
+      return result.copiedParams && result.copiedParams.points !== undefined ? Number(result.copiedParams.points) : 12;
+    }
+    return paramForEntry(entry, "points") ?? 12;
   }
   function characterAnime(entry) {
     const index = entry ? characterIndexById.get(String(entry.id)) : undefined;
@@ -18551,8 +18562,17 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
   }
   // Dynamic passives recompute on every query: they never touch result.stars.
   let titanScanning = false;
-  function dynamicPassiveStars(entry, pid) {
+  function dynamicPassiveStars(entry, pid, result) {
     let bonus = 0;
+    const asukaEffect = hasEffect(entry, "asuka-rich") || Boolean(result && result.copiedPassive === "asuka-rich");
+    if (asukaEffect && (pid === 0 || pid === 1) && ui.game) {
+      // Vive y su precio es estrictamente el mayor de las cartas vivas (sin empates).
+      const price = Number(result && result.price || 0);
+      const strictly = [0, 1].every((owner) => S.itemsFor(ui.game, owner)
+        .filter(({ result: r }) => !r.destroyed)
+        .every(({ opening, result: r }) => String(opening.id) === String(entry.id) || Number(r.price || 0) < price));
+      if (strictly) bonus += asukaEffectPoints(entry, result);
+    }
     if (hasEffect(entry, "ally-stars-bonus") && (pid === 0 || pid === 1)) {
       const partnerId = paramForEntry(entry, "partnerId");
       if (partnerId !== undefined && collectionIds(pid).has(String(partnerId))) bonus += paramForEntry(entry, "bonus") ?? 5;
@@ -18587,6 +18607,38 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     if (isSanjiCard(entry, result)) result.starDelta = (result.starDelta || 0) + delta;
     else result.stars += delta;
   }
+  // Absorbe un golpe dirigido con escudo o protección. Devuelve true si absorbió.
+  function absorbDirectedHit(owner, entry, result, gainOverride) {
+    if (!absorbsDirected(owner, entry, result)) return false;
+    const protectedNow = isProtectedCard(owner, entry, result);
+    if (result.shield && !protectedNow) result.shield = false;
+    const gain = gainOverride !== undefined ? gainOverride : (paramForEntry(entry, "gain") ?? (abilityFor(entry) && abilityFor(entry).effect === "kamusari" ? 0 : 2));
+    addCardStars(entry, owner, result, gain);
+    if (ui.game) logHistory({ type: protectedNow ? "protected-shield" : (gain > 0 ? "guts-shield" : "shanks-shield"), pid: owner, targetPid: owner, name: entry.name || entry.title || "", anime: entry.anime || "", round: ui.game.index + 1, amount: gain });
+    const stateName = protectedNow ? "protección" : "escudo";
+    showToast(gain > 0 ? `🛡️ La ${stateName} de «${entry.name || entry.title || ""}» absorbe el golpe: gana ${gain} estrella(s).` : `🛡️ La ${stateName} de «${entry.name || entry.title || ""}» absorbe el golpe.`);
+    return true;
+  }
+  // Misma absorción para una invocada (escudo en la entrada, protección en protectedIds).
+  function absorbInvokedHit(owner, idx) {
+    const entry = (ui.invoked[owner] || [])[idx];
+    if (!entry || entry.destroyed) return false;
+    const protectedNow = ui.protectedIds[owner].includes(String(entry.id));
+    if (!protectedNow && !entry.shield) return false;
+    if (entry.shield && !protectedNow) ui.invoked[owner][idx] = { ...entry, shield: false };
+    const gain = paramForEntry(entry, "gain") ?? (abilityFor(entry) && abilityFor(entry).effect === "kamusari" ? 0 : 2);
+    if (gain) {
+      const current = ui.invoked[owner][idx];
+      const pseudo = { price: 0, unsold: false, invoked: true, bonusPoints: Number(current.bonusPoints || 0), stars: Number.isInteger(current.stars) ? current.stars : undefined, starDelta: Number(current.starDelta || 0) };
+      if (isSanjiCard(entry, pseudo)) ui.invoked[owner][idx] = { ...current, starDelta: Number(current.starDelta || 0) + gain };
+      else ui.invoked[owner][idx] = { ...current, stars: (Number.isInteger(current.stars) ? current.stars : winStarsValue(entry, owner, pseudo)) + gain };
+      delete ui.invoked[owner][idx].hp;
+    }
+    if (ui.game) logHistory({ type: protectedNow ? "protected-shield" : (gain > 0 ? "guts-shield" : "shanks-shield"), pid: owner, targetPid: owner, name: entry.name || entry.title || "", anime: entry.anime || "", round: ui.game.index + 1, amount: gain });
+    const stateName = protectedNow ? "protección" : "escudo";
+    showToast(gain > 0 ? `🛡️ La ${stateName} de «${entry.name || entry.title || ""}» absorbe el golpe: gana ${gain} estrella(s).` : `🛡️ La ${stateName} de «${entry.name || entry.title || ""}» absorbe el golpe.`);
+    return true;
+  }
   // Returns true when the damage destroys the card (stars reach 0).
   function sukunaPurgeOthers() {
     if (!ui.invoked) return 0;
@@ -18617,13 +18669,14 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
   function damageCardStars(entry, pid, result, amount, force, source) {
     if (!result || result.destroyed || !amount) return false;
     if (amount > 0 && !force && isMarcoCard(entry)) return false; // Marco nunca pierde estrellas (Hakai sí puede borrarlo)
-    if (result.shield && amount > 0) {
-      result.shield = false;
-      const shieldGain = paramForEntry(entry, "gain") ?? (abilityFor(entry) && abilityFor(entry).effect === "kamusari" ? 0 : 2);
-      addCardStars(entry, pid, result, shieldGain);
-      if (ui.game) logHistory({ type: shieldGain > 0 ? "guts-shield" : "shanks-shield", pid, targetPid: pid, name: entry.name || entry.title || "", anime: entry.anime || "", round: ui.game.index + 1, amount: shieldGain });
-      showToast(shieldGain > 0 ? `🛡️ ¡El escudo de «${entry.name || entry.title || ""}» se rompe: gana ${shieldGain} estrella(s)!` : `🛡️ ¡El escudo de «${entry.name || entry.title || ""}» se rompe y absorbe el daño!`);
-      return false;
+    if (amount > 0) {
+      if (absorbDirectedHit(pid, entry, result)) return false;
+      // Inmortal: nunca se destruye y sus estrellas no bajan de 1.
+      if (isImmortal(entry, result)) {
+        const nowStars = cardStars(entry, pid, result);
+        if (nowStars > 1) addCardStars(entry, pid, result, -Math.min(amount, nowStars - 1));
+        return false;
+      }
     }
     if (cardStars(entry, pid, result) - amount <= 0) {
       if (!result.invoked) return clearWonResult(result);
@@ -18728,17 +18781,6 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         own = rawPoints(pid);
       }
     }
-    const asukaItem = S.itemsFor(ui.game, pid).find(({ opening, result }) => !result.destroyed && (((abilityFor(opening) || {}).effect === "asuka-rich") || result.copiedPassive === "asuka-rich"));
-    if (asukaItem && !asukaItem.result.asukaGranted) {
-      const asukaPrice = Number(asukaItem.result.price || 0);
-      const strictlyHighest = [0, 1].flatMap((owner) => S.itemsFor(ui.game, owner).filter(({ result }) => !result.destroyed)).every(({ opening, result }) => (opening === asukaItem.opening && result === asukaItem.result) || Number(result.price || 0) < asukaPrice);
-      if (strictlyHighest) {
-        asukaItem.result.asukaGranted = true;
-        const asukaPoints = asukaItem.result.copiedPassive === "asuka-rich" ? (asukaItem.result.copiedParams && asukaItem.result.copiedParams.points !== undefined ? Number(asukaItem.result.copiedParams.points) : 12) : (paramForEntry(asukaItem.opening, "points") ?? 12);
-        addCardStars(asukaItem.opening, pid, asukaItem.result, asukaPoints);
-        own = rawPoints(pid);
-      }
-    }
     const leftoverItem = S.itemsFor(ui.game, pid).find(({ opening, result }) => !result.destroyed && (((abilityFor(opening) || {}).effect === "leftover-to-points") || result.copiedPassive === "leftover-to-points"));
     if (leftoverItem) {
       const perEuro = leftoverItem.result.copiedPassive === "leftover-to-points" ? (leftoverItem.result.copiedParams && leftoverItem.result.copiedParams.perEuro !== undefined ? leftoverItem.result.copiedParams.perEuro : 1) : (paramForEntry(leftoverItem.opening, "perEuro") ?? 1);
@@ -18822,6 +18864,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
   function destroyInvokedAt(owner, invokedIndex, starsNow) {
     const entry = (ui.invoked[owner] || [])[invokedIndex];
     if (!entry || entry.destroyed) return false;
+    if (isImmortal(entry)) return false; // la inmortalidad nunca se destruye
     if (anyaAlive()) {
       ui.invoked[owner][invokedIndex] = { ...entry, stars: 1, starDelta: 0, bonusPoints: 0, destroyed: false };
       showToast(`🔮 Leer la mente: «${entry.name || entry.title || ""}» se queda a 1★.`);
@@ -18855,6 +18898,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
   function clearWonResult(result) {
     const dyingOwner = result.winner; const dyingIdx = ui.game ? ui.game.results.indexOf(result) : -1; const dyingId = dyingIdx >= 0 ? String((ui.game.openings[dyingIdx] || {}).id) : "";
     const wasAlive = result.winner === 0 || result.winner === 1;
+    if (dyingIdx >= 0 && ui.game.openings[dyingIdx] && isImmortal(ui.game.openings[dyingIdx], result)) return false;
     if (dyingIdx >= 0 && anyaBlocksDeath(ui.game.openings[dyingIdx], dyingOwner, result)) return false;
     if (result.winner === 0 || result.winner === 1) grantOnCardDestroyed(result.winner);
     if (dyingId === "1012") restoreCookies(dyingOwner);
@@ -19480,15 +19524,14 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       }
       case "star-drain-all-enemies": {
         S.itemsFor(ui.game, rival).slice().forEach(({ opening, result: rivalResult }) => {
-          if (rivalResult.destroyed || isImmortal(opening, rivalResult) || isUntargetable(opening, rivalResult)) return;
-          if (ui.protectedIds[rival].includes(String(opening.id)) || rivalResult.protected || isMarcoCard(opening)) return;
+          if (rivalResult.destroyed || isUntargetable(opening, rivalResult) || isMarcoCard(opening)) return;
           damageCardStars(opening, rival, rivalResult, 1);
         });
         (ui.invoked[rival] || []).slice().forEach((entryInv) => {
           const idxNow = (ui.invoked[rival] || []).indexOf(entryInv);
           if (idxNow < 0 || entryInv.destroyed || isImmortal(entryInv) || isUntargetable(entryInv)) return;
-          if (ui.protectedIds[rival].includes(String(entryInv.id)) || isMarcoCard(entryInv)) return;
-          if (entryInv.shield) { ui.invoked[rival][idxNow] = { ...entryInv, shield: false }; return; }
+          if (isMarcoCard(entryInv)) return;
+          if (absorbInvokedHit(rival, idxNow)) return;
           const pseudo = { price: 0, unsold: false, invoked: true, bonusPoints: Number(entryInv.bonusPoints || 0), stars: Number.isInteger(entryInv.stars) ? entryInv.stars : undefined, starDelta: Number(entryInv.starDelta || 0) };
           const starsNow = cardStars(entryInv, rival, pseudo);
           if (starsNow - 1 <= 0) destroyInvokedAt(rival, idxNow, starsNow);
@@ -21064,8 +21107,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       const karmaItemNow = findSourceItem(pid, ability.id, true);
       if (!karmaItemNow) { showToast("Karma ya no está en tu equipo."); return; }
       const karmaStarsNow = cardStars(karmaItemNow.opening, pid, karmaItemNow.result);
-      const karmaTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isMovedResult(result) && !result.shield && !ui.protectedIds[1 - pid].includes(String(opening.id)) && !result.protected && !isImmortal(opening, result) && !isUntargetable(opening, result) && !isMarcoCard(opening) && cardStars(opening, 1 - pid, result) < karmaStarsNow);
-      if (!karmaTargetNow) { showToast("Karma: el rival no tiene cartas vivas con menos estrellas que él (sin protección)."); return; }
+      const karmaTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isMovedResult(result) && !isUntargetable(opening, result) && !isMarcoCard(opening) && cardStars(opening, 1 - pid, result) < karmaStarsNow);
+      if (!karmaTargetNow) { showToast("Karma: el rival no tiene cartas vivas con menos estrellas que él."); return; }
     }
     if (ability.effect === "steal-up-to-3-stars" && !S.itemsFor(ui.game, 1 - pid).some(({ opening }) => {
       const charIndex = characterIndexById.get(String(opening.id));
@@ -21113,7 +21156,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     }
     if (ability.effect === "move-up-to-3-stars" && ![0, 1].some((ownerPid) => S.itemsFor(ui.game, ownerPid).some(({ opening, result }) => {
       const charIndex = characterIndexById.get(String(opening.id));
-      return !result.destroyed && !result.shield && !result.protected && charIndex !== undefined && baseStarsForIndex(charIndex) <= P("maxStars", 3) && !ui.protectedIds[ownerPid].includes(String(opening.id)) && !isImmortal(opening) && !isUntargetable(opening);
+      return !result.destroyed && charIndex !== undefined && baseStarsForIndex(charIndex) <= P("maxStars", 3) && !isUntargetable(opening);
     }))) {
       showToast(`No hay cartas de ${P("maxStars", 3)}★ o menos movibles: guarda la habilidad.`);
       return;
@@ -21215,24 +21258,24 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       const crushLimitNow = paramOf(ability, "starsLimit") ?? 0;
       const crushHolderStarsNow = cardStars(holderItem.opening, pid, holderItem.result);
       const crushQualifiesNow = (starsNow) => (crushLimitNow > 0 ? starsNow <= crushLimitNow : starsNow < crushHolderStarsNow);
-      const crushTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isImmortal(opening, result) && !isUntargetable(opening, result) && !ui.protectedIds[1 - pid].includes(String(opening.id)) && !result.protected && !isMarcoCard(opening) && crushQualifiesNow(cardStars(opening, 1 - pid, result)))
-        || (ui.invoked[1 - pid] || []).some((entryInv) => !entryInv.destroyed && !isImmortal(entryInv) && !isUntargetable(entryInv) && !ui.protectedIds[1 - pid].includes(String(entryInv.id)) && !isMarcoCard(entryInv) && crushQualifiesNow(cardStars(entryInv, 1 - pid, { price: 0, unsold: false, invoked: true, bonusPoints: Number(entryInv.bonusPoints || 0), stars: Number.isInteger(entryInv.stars) ? entryInv.stars : undefined, starDelta: Number(entryInv.starDelta || 0) })));
+      const crushTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isUntargetable(opening, result) && !isMarcoCard(opening) && crushQualifiesNow(cardStars(opening, 1 - pid, result)))
+        || (ui.invoked[1 - pid] || []).some((entryInv) => !entryInv.destroyed && !isUntargetable(entryInv) && !isMarcoCard(entryInv) && crushQualifiesNow(cardStars(entryInv, 1 - pid, { price: 0, unsold: false, invoked: true, bonusPoints: Number(entryInv.bonusPoints || 0), stars: Number.isInteger(entryInv.stars) ? entryInv.stars : undefined, starDelta: Number(entryInv.starDelta || 0) })));
       if (!crushTargetNow) { showToast("El rival no tiene cartas elegibles a las que aplastar: guarda la habilidad."); return; }
     }
     if (ability.effect === "psychic-destroy-weaker") {
       const holderItem = findSourceItem(pid, ability.id);
       if (!holderItem) { showToast("Kusuo ya no está en tu equipo."); return; }
       const holderStarsNow = cardStars(holderItem.opening, pid, holderItem.result);
-      const slotOk = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !result.shield && !ui.protectedIds[1 - pid].includes(String(opening.id)) && !result.protected && !isImmortal(opening, result) && !isUntargetable(opening, result) && !isMarcoCard(opening) && cardStars(opening, 1 - pid, result) < holderStarsNow);
-      const invOk = (ui.invoked[1 - pid] || []).some((entryInv) => !entryInv.destroyed && !entryInv.shield && !ui.protectedIds[1 - pid].includes(String(entryInv.id)) && !isImmortal(entryInv) && !isUntargetable(entryInv) && !isMarcoCard(entryInv) && cardStars(entryInv, 1 - pid, { price: 0, unsold: false, invoked: true, bonusPoints: Number(entryInv.bonusPoints || 0), stars: Number.isInteger(entryInv.stars) ? entryInv.stars : undefined, starDelta: Number(entryInv.starDelta || 0) }) < holderStarsNow);
+      const slotOk = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isUntargetable(opening, result) && !isMarcoCard(opening) && cardStars(opening, 1 - pid, result) < holderStarsNow);
+      const invOk = (ui.invoked[1 - pid] || []).some((entryInv) => !entryInv.destroyed && !isUntargetable(entryInv) && !isMarcoCard(entryInv) && cardStars(entryInv, 1 - pid, { price: 0, unsold: false, invoked: true, bonusPoints: Number(entryInv.bonusPoints || 0), stars: Number.isInteger(entryInv.stars) ? entryInv.stars : undefined, starDelta: Number(entryInv.starDelta || 0) }) < holderStarsNow);
       if (!slotOk && !invOk) { showToast("Kusuo: el rival no tiene cartas elegibles con menos estrellas que él (sin protección ni escudo)."); return; }
     }
     if (ability.effect === "demon-hunt" || ability.effect === "flame-alchemy") {
       const holderItem = findSourceItem(pid, ability.id);
       if (!holderItem) { showToast(`${ability.label}: ya no está en tu equipo.`); return; }
-      const slotOk = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !result.shield && !ui.protectedIds[1 - pid].includes(String(opening.id)) && !result.protected && !isImmortal(opening, result) && !isUntargetable(opening, result) && !isMarcoCard(opening));
-      const invOk = (ui.invoked[1 - pid] || []).some((entryInv) => !entryInv.destroyed && !entryInv.shield && !ui.protectedIds[1 - pid].includes(String(entryInv.id)) && !isImmortal(entryInv) && !isUntargetable(entryInv) && !isMarcoCard(entryInv));
-      if (!slotOk && !invOk) { showToast(`${ability.label}: el rival no tiene cartas elegibles (sin protección ni escudo).`); return; }
+      const slotOk = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isUntargetable(opening, result) && !isMarcoCard(opening));
+      const invOk = (ui.invoked[1 - pid] || []).some((entryInv) => !entryInv.destroyed && !isUntargetable(entryInv) && !isMarcoCard(entryInv));
+      if (!slotOk && !invOk) { showToast(`${ability.label}: el rival no tiene cartas elegibles.`); return; }
     }
     if (ability.effect === "beerus-hakai") {
       const beerusItem = findSourceItem(pid, ability.id);
@@ -21271,9 +21314,9 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     if (ability.effect === "galaxy-impact") {
       const garpItemNow = findSourceItem(pid, ability.id);
       if (!garpItemNow || (ability.limit === "oncePerGame" && hasUsedOnce(garpItemNow.result, "galaxy-impact"))) { showToast(garpItemNow ? "Galaxy Impact: solo 1 vez por partida." : "Garp ya no está en tu equipo."); return; }
-      const galaxyTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isImmortal(opening, result) && !isUntargetable(opening, result) && !ui.protectedIds[1 - pid].includes(String(opening.id)) && !result.protected && !isMarcoCard(opening))
-        || (ui.invoked[1 - pid] || []).some((entryInv) => !entryInv.destroyed && !isImmortal(entryInv) && !isUntargetable(entryInv) && !ui.protectedIds[1 - pid].includes(String(entryInv.id)) && !isMarcoCard(entryInv));
-      if (!galaxyTargetNow) { showToast("El rival no tiene cartas elegibles para Galaxy Impact (vivas, sin protección)."); return; }
+      const galaxyTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isUntargetable(opening, result) && !isMarcoCard(opening))
+        || (ui.invoked[1 - pid] || []).some((entryInv) => !entryInv.destroyed && !isUntargetable(entryInv) && !isMarcoCard(entryInv));
+      if (!galaxyTargetNow) { showToast("El rival no tiene cartas elegibles para Galaxy Impact (vivas)."); return; }
     }
     if (ability.effect === "kamusari") {
       const shanksItemNow = findSourceItem(pid, ability.id);
@@ -21290,16 +21333,16 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     if (ability.effect === "bakugou-dice") {
       const bakugouItemNow = findSourceItem(pid, ability.id, true);
       if (!bakugouItemNow) { showToast("Bakugou ya no está en tu equipo."); return; }
-      const bakugouTargetsNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !result.shield && !ui.protectedIds[1 - pid].includes(String(opening.id)) && !result.protected && !isImmortal(opening, result) && !isUntargetable(opening, result) && !isMarcoCard(opening))
-        || (ui.invoked[1 - pid] || []).some((entryInv) => !entryInv.destroyed && !entryInv.shield && !ui.protectedIds[1 - pid].includes(String(entryInv.id)) && !isImmortal(entryInv) && !isUntargetable(entryInv) && !isMarcoCard(entryInv));
-      if (!bakugouTargetsNow) { showToast("Bakugou: ninguna carta del rival es elegible (viva, sin protección ni escudo)."); return; }
+      const bakugouTargetsNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isUntargetable(opening, result) && !isMarcoCard(opening))
+        || (ui.invoked[1 - pid] || []).some((entryInv) => !entryInv.destroyed && !isUntargetable(entryInv) && !isMarcoCard(entryInv));
+      if (!bakugouTargetsNow) { showToast("Bakugou: ninguna carta del rival es elegible (viva)."); return; }
     }
     if (ability.effect === "garou-hunt") {
       const garouItemNow = findSourceItem(pid, ability.id, true);
       if (!garouItemNow) { showToast("Garou ya no está en tu equipo."); return; }
       const garouLimitNow = paramOf(ability, "starsLimit") ?? 3;
-      const garouTargetsNow = S.itemsFor(ui.game, 1 - pid).filter(({ opening, result }) => !result.destroyed && !result.shield && !ui.protectedIds[1 - pid].includes(String(opening.id)) && !result.protected && !isImmortal(opening, result) && !isUntargetable(opening, result) && !isMarcoCard(opening) && cardStars(opening, 1 - pid, result) <= garouLimitNow);
-      if (!garouTargetsNow.length) { showToast(`Garou: ninguna carta del rival cumple los requisitos (viva, sin protección y de ${garouLimitNow}★ o menos).`); return; }
+      const garouTargetsNow = S.itemsFor(ui.game, 1 - pid).filter(({ opening, result }) => !result.destroyed && !isUntargetable(opening, result) && !isMarcoCard(opening) && cardStars(opening, 1 - pid, result) <= garouLimitNow);
+      if (!garouTargetsNow.length) { showToast(`Garou: ninguna carta del rival cumple los requisitos (viva y de ${garouLimitNow}★ o menos).`); return; }
     }
     if (ability.effect === "titan-form") {
       const titanItemNow = findSourceItem(pid, ability.id, true);
@@ -21316,8 +21359,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     if (ability.effect === "final-flash") {
       const vegetaItemNow = findSourceItem(pid, ability.id);
       if (!vegetaItemNow || (ability.limit === "oncePerGame" && hasUsedOnce(vegetaItemNow.result, "final-flash"))) { showToast(vegetaItemNow ? "Final Flash: solo 1 vez por partida." : "Vegeta ya no está en tu equipo."); return; }
-      const finalFlashTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !result.shield && !ui.protectedIds[1 - pid].includes(String(opening.id)) && !result.protected && !isImmortal(opening, result) && !isUntargetable(opening, result) && !isMarcoCard(opening));
-      if (!finalFlashTargetNow) { showToast("El rival no tiene cartas elegibles para Final Flash (sin protección)."); return; }
+      const finalFlashTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isUntargetable(opening, result) && !isMarcoCard(opening));
+      if (!finalFlashTargetNow) { showToast("El rival no tiene cartas elegibles para Final Flash."); return; }
     }
     if (ability.effect === "marco-heal") {
       const marcoItemNow = findSourceItem(pid, ability.id);
@@ -21345,8 +21388,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       if (!hancockItemNow) { showToast("Hancock ya no está en tu equipo."); return; }
       if (ability.limit === "oncePerGame" && hasUsedOnce(hancockItemNow.result, "hancock-stone")) { showToast("Mero Mero: solo 1 vez por partida."); return; }
       const hancockTargetStarsNow = paramOf(ability, "targetStars") ?? 1;
-      const hancockTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => opening.gender === "Male" && !result.destroyed && !isMovedResult(result) && !result.shield && !ui.protectedIds[1 - pid].includes(String(opening.id)) && !result.protected && !isImmortal(opening, result) && !isUntargetable(opening, result) && !isMarcoCard(opening) && cardStars(opening, 1 - pid, result) > hancockTargetStarsNow);
-      if (!hancockTargetNow) { showToast("Hancock: el rival no tiene hombres vivos con más de " + hancockTargetStarsNow + " estrella(s) (sin protección)."); return; }
+      const hancockTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => opening.gender === "Male" && !result.destroyed && !isMovedResult(result) && !isUntargetable(opening, result) && !isMarcoCard(opening) && cardStars(opening, 1 - pid, result) > hancockTargetStarsNow);
+      if (!hancockTargetNow) { showToast("Hancock: el rival no tiene hombres vivos con más de " + hancockTargetStarsNow + " estrella(s)."); return; }
     }
     if (ability.effect === "kuroko-discount") {
       const kurokoItemNow = findSourceItem(pid, ability.id, true);
@@ -21364,15 +21407,15 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       if (!neteroItemNow) { showToast("Netero ya no está en tu equipo."); return; }
       if (ability.limit === "oncePerGame" && hasUsedOnce(neteroItemNow.result, "netero-sacrifice")) { showToast("Corazón del cazador: solo 1 vez por partida."); return; }
       const neteroStarsNow = cardStars(neteroItemNow.opening, pid, neteroItemNow.result);
-      const neteroTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isMovedResult(result) && !result.shield && !ui.protectedIds[1 - pid].includes(String(opening.id)) && !result.protected && !isImmortal(opening, result) && !isUntargetable(opening, result) && !isMarcoCard(opening) && cardStars(opening, 1 - pid, result) > neteroStarsNow);
-      if (!neteroTargetNow) { showToast("Netero: el rival no tiene cartas vivas con más estrellas que él (sin protección)."); return; }
+      const neteroTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isMovedResult(result) && !isUntargetable(opening, result) && !isMarcoCard(opening) && cardStars(opening, 1 - pid, result) > neteroStarsNow);
+      if (!neteroTargetNow) { showToast("Netero: el rival no tiene cartas vivas con más estrellas que él."); return; }
     }
     if (ability.effect === "dazai-sacrifice") {
       const dazaiItemNow = findSourceItem(pid, ability.id, true);
       if (!dazaiItemNow) { showToast("Dazai ya no está en tu equipo."); return; }
       if (ability.limit === "oncePerGame" && hasUsedOnce(dazaiItemNow.result, "dazai-sacrifice")) { showToast("Indigno de ser humano: solo 1 vez por partida."); return; }
-      const dazaiTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isMovedResult(result) && !result.shield && !ui.protectedIds[1 - pid].includes(String(opening.id)) && !result.protected && !isImmortal(opening, result) && !isUntargetable(opening, result) && !isMarcoCard(opening));
-      if (!dazaiTargetNow) { showToast("Dazai: el rival no tiene cartas vivas elegibles (sin protección)."); return; }
+      const dazaiTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isMovedResult(result) && !isUntargetable(opening, result) && !isMarcoCard(opening));
+      if (!dazaiTargetNow) { showToast("Dazai: el rival no tiene cartas vivas elegibles."); return; }
     }
     if (ability.effect === "social-pressure" || ability.effect === "star-platinum" || ability.effect === "anti-magic" || ability.effect === "magic-donut" || ability.effect === "cavalry-charge") {
       const stateItemNow = findSourceItem(pid, ability.id, true);
@@ -21390,8 +21433,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       const remItemNow = findSourceItem(pid, ability.id, true);
       if (!remItemNow) { showToast("Rem ya no está en tu equipo."); return; }
       if (ability.limit === "oncePerGame" && hasUsedOnce(remItemNow.result, "rem-silence")) { showToast(`${ability.label}: solo 1 vez por partida.`); return; }
-      const remTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isMovedResult(result) && !result.shield && !ui.protectedIds[1 - pid].includes(String(opening.id)) && !result.protected && !isImmortal(opening, result) && !isUntargetable(opening, result) && !isMarcoCard(opening) && !result.abilityDisabled && !result.hancockBlocked && abilityFor(opening) && MANUAL_EFFECTS.has(abilityFor(opening).effect));
-      if (!remTargetNow) { showToast("Rem: el rival no tiene cartas vivas con habilidad manual disponibles (sin protección)."); return; }
+      const remTargetNow = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isMovedResult(result) && !isUntargetable(opening, result) && !isMarcoCard(opening) && !result.abilityDisabled && !result.hancockBlocked && abilityFor(opening) && MANUAL_EFFECTS.has(abilityFor(opening).effect));
+      if (!remTargetNow) { showToast("Rem: el rival no tiene cartas vivas con habilidad manual disponibles."); return; }
     }
     if (ability.effect === "koro-teach") {
       const koroItemNow = findSourceItem(pid, ability.id);
@@ -21717,8 +21760,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         showToast("⚡ " + label + ": " + pikachu.name + " entra en tu equipo (no ocupa hueco).");
       }
     } else if (ability.effect === "purge-invoked") {
-      const purged = (ui.invoked[1 - pid] || []).filter((c) => !c.destroyed);
-      ui.invoked[1 - pid] = (ui.invoked[1 - pid] || []).filter((c) => c.destroyed);
+      const purged = (ui.invoked[1 - pid] || []).filter((c) => !c.destroyed && !isImmortal(c));
+      ui.invoked[1 - pid] = (ui.invoked[1 - pid] || []).filter((c) => c.destroyed || isImmortal(c)); // la inmortalidad nunca se destruye
       logHistory({ type: "purge", pid, targetPid: 1 - pid, round, label, count: purged.length, names: purged.map((c) => c.name || c.title || "").join(", ") });
       showToast("💥 " + label + ": destruyes " + purged.length + " carta(s) invocada(s) o robada(s) del rival.");
     } else if (ability.effect === "titan-form") {
@@ -21897,22 +21940,23 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       let destroyedCount = 0;
       let shieldSaved = 0;
       S.itemsFor(ui.game, 1 - pid).slice().forEach(({ opening, result: targetResult }) => {
-        if (targetResult.destroyed || isImmortal(opening, targetResult) || isUntargetable(opening, targetResult)) return;
-        if (ui.protectedIds[1 - pid].includes(String(opening.id)) || targetResult.protected) return; // la proteccion frena el area de Dominio
+        if (targetResult.destroyed || isUntargetable(opening, targetResult)) return;
         const targetStars = cardStars(opening, 1 - pid, targetResult);
         const qualifies = limitParam > 0 ? targetStars <= limitParam : targetStars < holderStars;
         if (!qualifies) return;
-        const hadShield = Boolean(targetResult.shield);
+        const hadAbsorb = absorbsDirected(1 - pid, opening, targetResult);
         if (damageCardStars(opening, 1 - pid, targetResult, Math.max(1, targetStars), false, { entry: holderItem.opening, pid, result: holderItem.result })) destroyedCount += 1;
-        else if (hadShield) shieldSaved += 1;
+        else if (hadAbsorb) shieldSaved += 1;
       });
       (ui.invoked[1 - pid] || []).slice().forEach((entryInv) => {
-        if (isImmortal(entryInv) || isUntargetable(entryInv)) return;
-        if (ui.protectedIds[1 - pid].includes(String(entryInv.id))) return; // la proteccion frena el area de Dominio
+        if (isImmortal(entryInv) || isUntargetable(entryInv)) return; // la inmortalidad nunca se destruye
         if (isMarcoCard(entryInv)) return; // Marco nunca pierde estrellas
         const idxNow = (ui.invoked[1 - pid] || []).indexOf(entryInv);
         if (idxNow < 0 || entryInv.destroyed) return;
-        if (entryInv.shield) { ui.invoked[1 - pid][idxNow] = { ...entryInv, shield: false }; shieldSaved += 1; return; }
+        if (absorbInvokedHit(1 - pid, idxNow)) {
+          shieldSaved += 1;
+          return;
+        }
         const pseudo = { price: 0, unsold: false, invoked: true, bonusPoints: Number(entryInv.bonusPoints || 0), stars: Number.isInteger(entryInv.stars) ? entryInv.stars : undefined, starDelta: Number(entryInv.starDelta || 0) };
         const targetStars = cardStars(entryInv, 1 - pid, pseudo);
         const qualifies = limitParam > 0 ? targetStars <= limitParam : targetStars < holderStars;
@@ -21966,20 +22010,22 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       const dmg = P("damage", 3);
       let hits = 0; let destroyedCount = 0; let shieldSaved = 0;
       S.itemsFor(ui.game, 1 - pid).slice().forEach(({ opening, result: targetResult }) => {
-        if (targetResult.destroyed || isImmortal(opening, targetResult) || isUntargetable(opening, targetResult)) return;
-        if (ui.protectedIds[1 - pid].includes(String(opening.id)) || targetResult.protected) return; // la proteccion frena el area de Dominio
+        if (targetResult.destroyed || isUntargetable(opening, targetResult)) return;
         if (isMarcoCard(opening)) return; // Marco nunca pierde estrellas
-        const hadShield = Boolean(targetResult.shield);
+        const hadAbsorb = absorbsDirected(1 - pid, opening, targetResult);
         if (damageCardStars(opening, 1 - pid, targetResult, dmg, false, garpItem ? { entry: garpItem.opening, pid, result: garpItem.result } : null)) { destroyedCount += 1; hits += 1; }
-        else if (hadShield) shieldSaved += 1;
+        else if (hadAbsorb) shieldSaved += 1;
         else hits += 1;
       });
       (ui.invoked[1 - pid] || []).slice().forEach((entryInv) => {
-        if (isImmortal(entryInv) || isUntargetable(entryInv)) return;
-        if (ui.protectedIds[1 - pid].includes(String(entryInv.id))) return; // la proteccion frena el area de Dominio
+        if (isImmortal(entryInv) || isUntargetable(entryInv)) return; // la inmortalidad nunca se destruye
         if (isMarcoCard(entryInv)) return; // Marco nunca pierde estrellas
         const idxNow = (ui.invoked[1 - pid] || []).indexOf(entryInv);
         if (idxNow < 0 || entryInv.destroyed) return;
+        if (absorbInvokedHit(1 - pid, idxNow)) {
+          shieldSaved += 1;
+          return;
+        }
         const pseudo = { price: 0, unsold: false, invoked: true, bonusPoints: Number(entryInv.bonusPoints || 0), stars: Number.isInteger(entryInv.stars) ? entryInv.stars : undefined, starDelta: Number(entryInv.starDelta || 0) };
         const starsNow = cardStars(entryInv, 1 - pid, pseudo);
         hits += 1;
@@ -22020,19 +22066,22 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         const bakugouRoll = 1 + Math.floor(Math.random() * bakugouSides);
         let hits = 0; let destroyedCount = 0; let shieldSaved = 0;
         S.itemsFor(ui.game, 1 - pid).forEach(({ opening: targetOpening, result: targetResult }) => {
-          if (targetResult.destroyed || isImmortal(targetOpening, targetResult) || isUntargetable(targetOpening, targetResult)) return;
-          if (ui.protectedIds[1 - pid].includes(String(targetOpening.id)) || targetResult.protected) return;
+          if (targetResult.destroyed || isUntargetable(targetOpening, targetResult)) return;
           if (isMarcoCard(targetOpening)) return;
-          const hadShield = Boolean(targetResult.shield);
+          const hadAbsorb = absorbsDirected(1 - pid, targetOpening, targetResult);
           if (damageCardStars(targetOpening, 1 - pid, targetResult, bakugouRoll, false, { entry: bakugouItem.opening, pid, result: bakugouItem.result })) destroyedCount += 1;
-          if (hadShield && !targetResult.shield) shieldSaved += 1;
-          hits += 1;
+          if (hadAbsorb) shieldSaved += 1;
+          else hits += 1;
         });
         (ui.invoked[1 - pid] || []).slice().forEach((entryInv) => {
-          if (entryInv.destroyed || isImmortal(entryInv) || isUntargetable(entryInv)) return;
-          if (ui.protectedIds[1 - pid].includes(String(entryInv.id)) || isMarcoCard(entryInv)) return;
+          if (entryInv.destroyed || isImmortal(entryInv) || isUntargetable(entryInv)) return; // la inmortalidad nunca se destruye
+          if (isMarcoCard(entryInv)) return;
           const idxNow = (ui.invoked[1 - pid] || []).indexOf(entryInv);
           if (idxNow < 0) return;
+          if (absorbInvokedHit(1 - pid, idxNow)) {
+            shieldSaved += 1;
+            return;
+          }
           const pseudo = { price: 0, unsold: false, invoked: true, destroyed: false, bonusPoints: Number(entryInv.bonusPoints || 0), stars: Number.isInteger(entryInv.stars) ? entryInv.stars : undefined, starDelta: Number(entryInv.starDelta || 0) };
           const starsNow = cardStars(entryInv, 1 - pid, pseudo);
           hits += 1;
@@ -22210,7 +22259,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     if (!entry) return;
     const name = entry.name || entry.title || "";
     if (entry.destroyed && !isReviveInvoked) return;
-    if (isImmortal(entry) || isUntargetable(entry)) {
+    if (isUntargetable(entry)) {
       showToast(`«${name}» no puede ser objetivo de habilidades.`);
       return;
     }
@@ -22369,8 +22418,12 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
   function resolveTargetInner(index) {
     if (!ui.game || !ui.targeting) return;
     const { pid, effect, label } = ui.targeting;
-    const owner = targetOwnerPid();
     const result = ui.game.results[index];
+    // Efectos que aceptan cualquier dueño (Rust usa el dueño real, no 1-pid).
+    const owner = (effect === "law-swap" || effect === "move-up-to-3-stars" || effect === "copy-ability")
+      && result && (result.winner === 0 || result.winner === 1)
+      ? result.winner
+      : targetOwnerPid();
     const entry = ui.game.openings[index];
     const name = entry ? (entry.name || entry.title || "") : "";
     if (effect === "chrollo-copy") {
@@ -22416,8 +22469,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       return;
     }
     if (effect === "hancock-stone") {
-      if (ui.protectedIds[owner].includes(String(entry.id)) || result.protected) { showToast(`«${name}» está protegida y «${label}» no puede sobre ella.`); return; }
-      if (result.shield) { showToast(`«${name}» tiene escudo y «${label}» no puede sobre ella.`); return; }
       if (isMarcoCard(entry)) { showToast(`«${name}» es Marco: nunca pierde estrellas.`); return; }
       if (String(entry.gender || "") !== "Male") { showToast(`«${name}» no es un hombre: Mero Mero solo afecta a hombres.`); return; }
       const hancockItem = findSourceItem(pid, ui.targeting.sourceId || "16342");
@@ -22425,12 +22476,14 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       const hancockTargetStars = targetingParam("targetStars", 1);
       const hancockStarsNow = cardStars(entry, owner, result);
       if (hancockStarsNow <= hancockTargetStars) { showToast(`«${name}» ya tiene ${hancockStarsNow} estrella(s).`); return; }
+      const hancockAbsorbed = absorbsDirected(owner, entry, result);
       markUsedOnce(hancockItem.result, "hancock-stone");
-      damageCardStars(entry, owner, result, hancockStarsNow - hancockTargetStars);
-      result.hancockBlocked = true;
+      if (hancockAbsorbed) absorbDirectedHit(owner, entry, result);
+      else damageCardStars(entry, owner, result, hancockStarsNow - hancockTargetStars);
+      if (!hancockAbsorbed) result.hancockBlocked = true;
       logHistory({ type: "hancock-stone", pid, targetPid: owner, name, anime: entry.anime || "", round: index + 1, label, amount: hancockStarsNow, to: hancockTargetStars });
       ui.targeting = null;
-      showToast(`🗿 ${label}: «${name}» queda a ${hancockTargetStars} estrella(s) y petrificado (no puede usar su habilidad).`);
+      showToast(hancockAbsorbed ? `🗿 ${label}: «${name}» absorbe la petrificación con su escudo/protección.` : `🗿 ${label}: «${name}» queda a ${hancockTargetStars} estrella(s) y petrificado (no puede usar su habilidad).`);
       renderHistory();
       if (!refreshAfterAbility()) { updateChrome(); saveGame(); }
       return;
@@ -22457,8 +22510,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       return;
     }
     if (effect === "netero-sacrifice") {
-      if (ui.protectedIds[owner].includes(String(entry.id)) || result.protected) { showToast(`«${name}» está protegida y «${label}» no puede sobre ella.`); return; }
-      if (result.shield) { showToast(`«${name}» tiene escudo y «${label}» no puede sobre ella.`); return; }
       if (isMarcoCard(entry)) { showToast(`«${name}» es Marco: nunca pierde estrellas.`); return; }
       const neteroSourceId = String(ui.targeting.sourceId || "mal-14489");
       const neteroItem = S.itemsFor(ui.game, pid).find(({ opening }) => String(opening.id) === neteroSourceId);
@@ -22466,37 +22517,37 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       const neteroStarsNow = cardStars(neteroItem.opening, pid, neteroItem.result);
       const neteroTargetStars = cardStars(entry, owner, result);
       if (neteroTargetStars <= neteroStarsNow) { showToast(`«${name}» tiene ${neteroTargetStars}★: solo puedes eliminar a quien tenga más que Netero (${neteroStarsNow}★).`); return; }
+      const neteroAbsorbed = absorbsDirected(owner, entry, result);
       markUsedOnce(neteroItem.result, "netero-sacrifice");
-      damageCardStars(entry, owner, result, 999, true);
+      if (neteroAbsorbed) absorbDirectedHit(owner, entry, result);
+      else damageCardStars(entry, owner, result, 999, true);
       damageCardStars(neteroItem.opening, pid, neteroItem.result, 999, true);
       logHistory({ type: "netero-sacrifice", pid, targetPid: owner, name, anime: entry.anime || "", round: index + 1, label, amount: neteroTargetStars, from: neteroStarsNow });
       ui.targeting = null;
-      showToast(`💥 ${label}: Netero y «${name}» eliminados.`);
+      showToast(neteroAbsorbed ? `💥 ${label}: el escudo/protección de «${name}» absorbe el golpe; Netero se sacrifica.` : `💥 ${label}: Netero y «${name}» eliminados.`);
       renderHistory();
       if (!refreshAfterAbility()) { updateChrome(); saveGame(); }
       return;
     }
     if (effect === "dazai-sacrifice") {
-      if (ui.protectedIds[owner].includes(String(entry.id)) || result.protected) { showToast(`«${name}» está protegida y «${label}» no puede sobre ella.`); return; }
-      if (result.shield) { showToast(`«${name}» tiene escudo y «${label}» no puede sobre ella.`); return; }
       if (isMarcoCard(entry)) { showToast(`«${name}» es Marco: nunca pierde estrellas.`); return; }
       const dazaiSourceId = String(ui.targeting.sourceId || "89198");
       const dazaiItem = S.itemsFor(ui.game, pid).find(({ opening }) => String(opening.id) === dazaiSourceId);
       if (!dazaiItem || dazaiItem.result.destroyed) { showToast("Dazai ya no está en tu equipo."); return; }
       const dazaiTargetStars = cardStars(entry, owner, result);
+      const dazaiAbsorbed = absorbsDirected(owner, entry, result);
       markUsedOnce(dazaiItem.result, "dazai-sacrifice");
-      damageCardStars(entry, owner, result, 999, true);
+      if (dazaiAbsorbed) absorbDirectedHit(owner, entry, result);
+      else damageCardStars(entry, owner, result, 999, true);
       damageCardStars(dazaiItem.opening, pid, dazaiItem.result, 999, true);
       logHistory({ type: "dazai-sacrifice", pid, targetPid: owner, name, anime: entry.anime || "", round: index + 1, label, amount: dazaiTargetStars });
       ui.targeting = null;
-      showToast(`💥 ${label}: Dazai y «${name}» eliminados.`);
+      showToast(dazaiAbsorbed ? `💥 ${label}: el escudo/protección de «${name}» absorbe el golpe; Dazai se sacrifica.` : `💥 ${label}: Dazai y «${name}» eliminados.`);
       renderHistory();
       if (!refreshAfterAbility()) { updateChrome(); saveGame(); }
       return;
     }
     if (effect === "rem-silence") {
-      if (ui.protectedIds[owner].includes(String(entry.id)) || result.protected) { showToast(`«${name}» está protegida y «${label}» no puede sobre ella.`); return; }
-      if (result.shield) { showToast(`«${name}» tiene escudo y «${label}» no puede sobre ella.`); return; }
       if (isMarcoCard(entry)) { showToast(`«${name}» es Marco: nunca pierde estrellas.`); return; }
       const remSourceId = String(ui.targeting.sourceId || "88575");
       const remItem = S.itemsFor(ui.game, pid).find(({ opening }) => String(opening.id) === remSourceId);
@@ -22504,6 +22555,13 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       const remEnemyAbility = abilityFor(entry);
       if (result.destroyed || isMovedResult(result) || result.abilityDisabled || result.hancockBlocked || !remEnemyAbility || !MANUAL_EFFECTS.has(remEnemyAbility.effect)) { showToast(`«${name}» no tiene una habilidad manual disponible que inutilizar.`); return; }
       markUsedOnce(remItem.result, "rem-silence");
+      if (absorbDirectedHit(owner, entry, result)) {
+        logHistory({ type: "rem-silence", pid, targetPid: owner, name, anime: entry.anime || "", round: index + 1, label });
+        ui.targeting = null;
+        renderHistory();
+        if (!refreshAfterAbility()) { updateChrome(); saveGame(); }
+        return;
+      }
       result.abilityDisabled = true;
       logHistory({ type: "rem-silence", pid, targetPid: owner, name, anime: entry.anime || "", round: index + 1, label });
       ui.targeting = null;
@@ -22552,7 +22610,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         return;
       }
       if (result.winner !== 1 - pid || result.destroyed) { showToast("Elige una carta viva del rival."); return; }
-      if (isImmortal(entry, result) || isUntargetable(entry, result) || result.shield) { showToast(`«${entry.name || entry.title || ""}» no puede ser objetivo de habilidades.`); return; }
+      if (isUntargetable(entry, result)) { showToast(`«${entry.name || entry.title || ""}» no puede ser objetivo de habilidades.`); return; }
       const allyResult = ui.game.results[ui.targeting.allyIndex];
       const allyEntry = ui.game.openings[ui.targeting.allyIndex];
       const gainNow = targetingParam("gain", 1);
@@ -22586,7 +22644,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       }
       if (!result || result.winner !== 1 - pid || result.destroyed) { showToast("Elige 1 enemigo vivo."); return; }
       if (ui.protectedIds[1 - pid].includes(String(entry.id)) || result.protected) { showToast(`«${name}» está protegida y «${label}» no puede sobre ella.`); return; }
-      if (isImmortal(entry, result) || isUntargetable(entry, result)) { showToast(`«${name}» no puede ser objetivo de habilidades.`); return; }
+      if (isUntargetable(entry, result)) { showToast(`«${name}» no puede ser objetivo de habilidades.`); return; }
       if (isMarcoCard(entry)) { showToast(`«${name}» es Marco: nunca pierde estrellas.`); return; }
       const chargeSource = findSourceItem(pid, ui.targeting.sourceId || "46496");
       if (chargeSource) markUsedOnce(chargeSource.result, "cavalry-charge");
@@ -22605,9 +22663,25 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         ? Boolean(result && (result.winner === 0 || result.winner === 1))
         : Boolean(result && result.winner === owner);
     if (!result || !entry || !validTarget) return;
-    if (effect !== "revive-own-destroyed" && effect !== "alluka-trade-revive" && effect !== "copy-ability" && effect !== "marco-heal" && effect !== "protect-buff" && (isImmortal(entry, result) || isUntargetable(entry, result) || (result.shield && effect !== "unprotect" && !STAR_DAMAGE_EFFECTS.has(effect)))) {
-      showToast(`«${name}» no puede ser objetivo de habilidades.`);
-      return;
+    if (effect !== "revive-own-destroyed" && effect !== "alluka-trade-revive" && effect !== "copy-ability" && effect !== "marco-heal" && effect !== "protect-buff") {
+      // Invulnerabilidad (untargetable) excluye; inmortal ya no: solo frena la
+      // destrucción y el suelo de estrellas.
+      if (isUntargetable(entry, result)) {
+        showToast(`«${name}» no puede ser objetivo de habilidades.`);
+        return;
+      }
+      // Escudo/protección absorben el efecto dirigido (el escudo se gasta y el
+      // portador gana su bono). Los efectos de daño lo hacen en damageCardStars.
+      if (effect !== "unprotect" && !STAR_DAMAGE_EFFECTS.has(effect) && owner !== pid && absorbDirectedHit(owner, entry, result)) {
+        // La habilidad queda absorbida pero se consume como una activación normal.
+        const srcItem = ui.targeting.sourceId ? findSourceItem(pid, ui.targeting.sourceId) : null;
+        if (srcItem) markUsedOnce(srcItem.result, effect);
+        if (effect === "pay5-delete-any" && Array.isArray(ui.game.moneyBonus)) ui.game.moneyBonus[pid] -= targetingParam("cost", 5);
+        ui.targeting = null;
+        renderHistory();
+        if (!refreshAfterAbility()) { updateChrome(); saveGame(); }
+        return;
+      }
     }
 
     if (effect === "coin-delete") {
@@ -22721,7 +22795,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       ui.targeting = null;
       showToast(`💚 ${label}: «${name}» vuelve a tu equipo.`);
     } else if (effect === "karma-sting") {
-      if (ui.protectedIds[owner].includes(String(entry.id)) || result.protected) { showToast(`«${name}» está protegida y «${label}» no puede sobre ella.`); return; }
       if (isMarcoCard(entry)) { showToast(`«${name}» es Marco: nunca pierde estrellas.`); return; }
       const karmaItem = findSourceItem(pid, ui.targeting.sourceId || "71933");
       if (!karmaItem || karmaItem.result.destroyed) { showToast("Karma ya no está en tu equipo."); return; }
@@ -22852,10 +22925,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       ui.targeting = null;
       showToast(`🍪 ${label}: «${name}» es una galleta: no puede usar su habilidad y se queda con ${targetStarsNow} estrella(s).`);
     } else if (effect === "kamusari") {
-      if (ui.protectedIds[owner].includes(String(entry.id)) || result.protected) {
-        showToast(`«${name}» está protegida y Kamusari no puede sobre ella.`);
-        return;
-      }
       if (isMarcoCard(entry)) {
         showToast(`«${name}» es Marco: nunca pierde estrellas.`);
         return;
@@ -22874,10 +22943,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       ui.targeting = null;
       showToast(`⚔️ ${label}: «${name}» se queda con ${kamusariTargetStars} estrella(s).`);
     } else if (effect === "bakugou-dice") {
-      if (ui.protectedIds[owner].includes(String(entry.id)) || result.protected) {
-        showToast(`«${name}» está protegida y ${label} no puede sobre ella.`);
-        return;
-      }
       if (isMarcoCard(entry)) {
         showToast(`«${name}» es Marco: nunca pierde estrellas.`);
         return;
@@ -22891,10 +22956,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       ui.targeting = null;
       showToast(`💥 ${label}: 1d${bakugouSides} = ${bakugouRoll}. «${name}» pierde ${bakugouRoll} estrella(s).`);
     } else if (effect === "garou-hunt") {
-      if (ui.protectedIds[owner].includes(String(entry.id)) || result.protected) {
-        showToast(`«${name}» está protegida y ${label} no puede sobre ella.`);
-        return;
-      }
       if (isMarcoCard(entry)) {
         showToast(`«${name}» es Marco: nunca pierde estrellas.`);
         return;
@@ -22912,10 +22973,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       ui.targeting = null;
       showToast(`💀 ${label}: «${name}» eliminada.`);
     } else if (effect === "psychic-destroy-weaker") {
-      if (ui.protectedIds[owner].includes(String(entry.id)) || result.protected) {
-        showToast(`«${name}» está protegida y ${label} no puede sobre ella.`);
-        return;
-      }
       if (isMarcoCard(entry)) {
         showToast(`«${name}» es Marco: nunca pierde estrellas.`);
         return;
@@ -22933,10 +22990,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       ui.targeting = null;
       showToast(`💥 ${label}: «${name}» queda destruida.`);
     } else if (effect === "demon-hunt") {
-      if (ui.protectedIds[owner].includes(String(entry.id)) || result.protected) {
-        showToast(`«${name}» está protegida y ${label} no puede sobre ella.`);
-        return;
-      }
       if (isMarcoCard(entry)) {
         showToast(`«${name}» es Marco: nunca pierde estrellas.`);
         return;
@@ -22950,10 +23003,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       ui.targeting = null;
       showToast(`😈 ${label}: Aki pierde 1★ y «${name}» recibe 3★ de daño.`);
     } else if (effect === "flame-alchemy") {
-      if (ui.protectedIds[owner].includes(String(entry.id)) || result.protected) {
-        showToast(`«${name}» está protegida y ${label} no puede sobre ella.`);
-        return;
-      }
       if (isMarcoCard(entry)) {
         showToast(`«${name}» es Marco: nunca pierde estrellas.`);
         return;
@@ -22986,10 +23035,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       ui.targeting = null;
       showToast(`🚕 ${label}: Odokawa y «${name}» van a tus invocaciones y se eliminan. Pagas ${odokawaEuros} €.`);
     } else if (effect === "final-flash") {
-      if (ui.protectedIds[owner].includes(String(entry.id)) || result.protected) {
-        showToast(`«${name}» está protegida y Final Flash no puede sobre ella.`);
-        return;
-      }
       if (isMarcoCard(entry)) {
         showToast(`«${name}» es Marco: nunca pierde estrellas.`);
         return;
@@ -23003,21 +23048,23 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       let ffSplashHits = 0; let ffDestroyed = ffMainDied ? 1 : 0; let ffShieldSaved = 0;
       S.itemsFor(ui.game, owner).slice().forEach(({ opening: splashOpening, result: splashResult }) => {
         if (String(splashOpening.id) === String(entry.id)) return;
-        if (splashResult.destroyed || isImmortal(splashOpening, splashResult) || isUntargetable(splashOpening, splashResult)) return;
-        if (ui.protectedIds[owner].includes(String(splashOpening.id)) || splashResult.protected) return; // la proteccion frena el area
+        if (splashResult.destroyed || isUntargetable(splashOpening, splashResult)) return;
         if (isMarcoCard(splashOpening)) return; // Marco nunca pierde estrellas
-        const hadShieldSplash = Boolean(splashResult.shield);
+        const hadAbsorbSplash = absorbsDirected(owner, splashOpening, splashResult);
         if (damageCardStars(splashOpening, owner, splashResult, ffSplashDmg)) { ffDestroyed += 1; ffSplashHits += 1; }
-        else if (hadShieldSplash) ffShieldSaved += 1;
+        else if (hadAbsorbSplash) ffShieldSaved += 1;
         else ffSplashHits += 1;
       });
       (ui.invoked[owner] || []).slice().forEach((entryInv) => {
         if (entryInv.destroyed) return;
-        if (isImmortal(entryInv) || isUntargetable(entryInv)) return;
-        if (ui.protectedIds[owner].includes(String(entryInv.id))) return; // la proteccion frena el area
+        if (isImmortal(entryInv) || isUntargetable(entryInv)) return; // la inmortalidad nunca se destruye
         if (isMarcoCard(entryInv)) return; // Marco nunca pierde estrellas
         const idxSplash = (ui.invoked[owner] || []).indexOf(entryInv);
         if (idxSplash < 0) return;
+        if (absorbInvokedHit(owner, idxSplash)) {
+          ffShieldSaved += 1;
+          return;
+        }
         const pseudoSplash = { price: 0, unsold: false, invoked: true, bonusPoints: Number(entryInv.bonusPoints || 0), stars: Number.isInteger(entryInv.stars) ? entryInv.stars : undefined, starDelta: Number(entryInv.starDelta || 0) };
         const splashStarsNow = cardStars(entryInv, owner, pseudoSplash);
         ffSplashHits += 1;
@@ -23304,6 +23351,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         return `Ronda ${entry.round} · ${who} roba ${entry.amount ?? 0} estrella(s) a ${entry.name} de ${targetWho} con «${entry.label}»`;
       case "unprotect":
         return `Ronda ${entry.round} · ${who} desprotege a ${entry.name} de ${targetWho} con «${entry.label}»`;
+      case "protected-shield":
+        return `Ronda ${entry.round} · la protección de ${entry.name} absorbe el golpe${entry.amount ? `: gana ${entry.amount}★` : ""}`;
       case "guts-shield":
         return `Ronda ${entry.round} · el escudo de ${entry.name} se rompe: gana ${entry.amount ?? 2}★`;
       case "shanks-shield":
@@ -23446,30 +23495,29 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         const kurokoBlocked = ui.targeting && ui.targeting.effect === "kuroko-discount"
           && (String(opening.id) === String(ui.targeting.sourceId || "mal-18769") || isMovedResult(result) || result.kurokoDiscount || !abilityFor(opening) || !MANUAL_EFFECTS.has(abilityFor(opening).effect) || abilityManaCost(pid, opening.id, abilityFor(opening).effect, abilityFor(opening).params, abilityFor(opening).mana) < 2);
         const neteroBlocked = ui.targeting && ui.targeting.effect === "netero-sacrifice"
-          && (neteroStarsRender === null || String(opening.id) === String(ui.targeting.sourceId || "mal-14489") || isMovedResult(result) || result.shield || cardStars(opening, pid, result) <= neteroStarsRender);
+          && (neteroStarsRender === null || String(opening.id) === String(ui.targeting.sourceId || "mal-14489") || isMovedResult(result) || cardStars(opening, pid, result) <= neteroStarsRender);
         const hancockBlocked = ui.targeting && ui.targeting.effect === "hancock-stone"
-          && (String(opening.id) === String(ui.targeting.sourceId || "16342") || opening.gender !== "Male" || isMovedResult(result) || result.shield || result.hancockBlocked || cardStars(opening, pid, result) <= targetingParam("targetStars", 1));
+          && (String(opening.id) === String(ui.targeting.sourceId || "16342") || opening.gender !== "Male" || isMovedResult(result) || result.hancockBlocked || cardStars(opening, pid, result) <= targetingParam("targetStars", 1));
         const remBlocked = ui.targeting && ui.targeting.effect === "rem-silence"
-          && (String(opening.id) === String(ui.targeting.sourceId || "88575") || isMovedResult(result) || result.shield || result.abilityDisabled || result.hancockBlocked || !abilityFor(opening) || !MANUAL_EFFECTS.has(abilityFor(opening).effect));
+          && (String(opening.id) === String(ui.targeting.sourceId || "88575") || isMovedResult(result) || result.abilityDisabled || result.hancockBlocked || !abilityFor(opening) || !MANUAL_EFFECTS.has(abilityFor(opening).effect));
         const dazaiBlocked = ui.targeting && ui.targeting.effect === "dazai-sacrifice"
-          && (String(opening.id) === String(ui.targeting.sourceId || "89198") || isMovedResult(result) || result.shield || isProtected || result.protected);
+          && (String(opening.id) === String(ui.targeting.sourceId || "89198") || isMovedResult(result) || isProtected || result.protected);
         const odokawaBlocked = ui.targeting && ui.targeting.effect === "odokawa-discard"
           && (String(opening.id) === String(ui.targeting.sourceId || "mal-191215") || isMovedResult(result));
         const bakugouBlocked = ui.targeting && ui.targeting.effect === "bakugou-dice"
-          && (result.shield || isProtected || result.protected);
+          && (isProtected || result.protected);
         const starTargetBlocked = ui.targeting && (ui.targeting.effect === "psychic-destroy-weaker" || ui.targeting.effect === "demon-hunt" || ui.targeting.effect === "flame-alchemy")
-          && (isProtected || result.protected || result.shield
+          && (isProtected || result.protected
             || (ui.targeting.effect === "psychic-destroy-weaker" && (kusuoStarsRender === null || cardStars(opening, pid, result) >= kusuoStarsRender)));
         const cavalryBlocked = ui.targeting && ui.targeting.effect === "cavalry-charge" && ui.targeting.phase === "enemy" && (isProtected || result.protected);
       const rukiaBlocked = ui.targeting && ui.targeting.effect === "protect-buff" && String(opening.id) === String(ui.targeting.sourceId || "319");
         const reviveTarget = ui.targeting && (ui.targeting.effect === "revive-own-destroyed" || ui.targeting.effect === "alluka-trade-revive") && result.destroyed && result.destroyedOwner === pid;
         const copyTarget = ui.targeting && ui.targeting.effect === "copy-ability" && !result.destroyed && abilityFor(opening) && String(opening.id) !== ID.kakashi && !isUntargetable(opening, result) && result.winner === 1 - ui.targeting.pid;
-        const moveTarget = ui.targeting && ui.targeting.effect === "move-up-to-3-stars" && index >= 0 && !result.destroyed && !isProtected && !isImmortal(opening, result) && !isUntargetable(opening, result)
+        const moveTarget = ui.targeting && ui.targeting.effect === "move-up-to-3-stars" && index >= 0 && !result.destroyed && !isUntargetable(opening, result)
           && characterIndexById.get(String(opening.id)) !== undefined && baseStarsForIndex(characterIndexById.get(String(opening.id))) <= targetingParam("maxStars", 3);
-        const chrolloTarget = ui.targeting && ui.targeting.effect === "chrollo-copy" && !result.destroyed && result.winner === 1 - ui.targeting.pid && abilityFor(opening) && MANUAL_EFFECTS.has(abilityFor(opening).effect) && abilityFor(opening).effect !== "chrollo-copy" && !result.abilityDisabled && !result.hancockBlocked && !isImmortal(opening, result) && !isUntargetable(opening, result);
-        const lawTarget = ui.targeting && ui.targeting.effect === "law-swap" && !result.destroyed && !ui.protectedIds[pid].includes(String(opening.id)) && !result.protected;
-        const targetable = lawTarget || chrolloTarget || copyTarget || moveTarget || (ui.targeting && owner === pid && !pitouBlocked && !swapBlocked && !koroBlocked && !askeladdBlocked && !kurokoBlocked && !neteroBlocked && !remBlocked && !dazaiBlocked && !odokawaBlocked && !bakugouBlocked && !hancockBlocked && !rukiaBlocked && !starTargetBlocked && !cavalryBlocked && (reviveTarget || !result.destroyed) && (index >= 0 || ui.targeting.effect === "poison-rival-card" || ui.targeting.effect === "bakugou-dice" || ui.targeting.effect === "revive-own-destroyed" || ui.targeting.effect === "alluka-trade-revive" || ui.targeting.effect === "nobara-sting" || ui.targeting.effect === "psychic-destroy-weaker" || ui.targeting.effect === "demon-hunt" || ui.targeting.effect === "flame-alchemy") && !isImmortal(opening) && !isUntargetable(opening)
-          && !((ui.targeting.effect === "delete-rival-card" || ui.targeting.effect === "coin-delete" || ui.targeting.effect === "law-swap" || ui.targeting.effect === "pay5-delete-any") && isProtected));
+        const chrolloTarget = ui.targeting && ui.targeting.effect === "chrollo-copy" && !result.destroyed && result.winner === 1 - ui.targeting.pid && abilityFor(opening) && MANUAL_EFFECTS.has(abilityFor(opening).effect) && abilityFor(opening).effect !== "chrollo-copy" && !result.abilityDisabled && !result.hancockBlocked && !isUntargetable(opening, result);
+        const lawTarget = ui.targeting && ui.targeting.effect === "law-swap" && !result.destroyed;
+        const targetable = lawTarget || chrolloTarget || copyTarget || moveTarget || (ui.targeting && owner === pid && !pitouBlocked && !swapBlocked && !koroBlocked && !askeladdBlocked && !kurokoBlocked && !neteroBlocked && !remBlocked && !dazaiBlocked && !odokawaBlocked && !bakugouBlocked && !hancockBlocked && !rukiaBlocked && !starTargetBlocked && !cavalryBlocked && (reviveTarget || !result.destroyed) && (index >= 0 || ui.targeting.effect === "poison-rival-card" || ui.targeting.effect === "bakugou-dice" || ui.targeting.effect === "revive-own-destroyed" || ui.targeting.effect === "alluka-trade-revive" || ui.targeting.effect === "nobara-sting" || ui.targeting.effect === "psychic-destroy-weaker" || ui.targeting.effect === "demon-hunt" || ui.targeting.effect === "flame-alchemy") && !isUntargetable(opening));
         if (targetable) card.classList.add("is-targetable");
 
         const image = document.createElement("img");

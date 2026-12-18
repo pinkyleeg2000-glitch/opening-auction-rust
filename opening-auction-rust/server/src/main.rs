@@ -169,9 +169,12 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                 let room_data = (*state.data).clone();
                 let pool_cards: Vec<_> = room_data.characters.iter().filter(|c| room_data.abilities.contains_key(&c.id_string())).cloned().collect();
                 let room_data = Arc::new(room_data);
-                // Formato competitivo fijo (lote 55): se ignora cualquier config del payload.
+                // Formato competitivo: todo el pool en la baraja (sin corte a 10)
+                // y 5 huecos base por jugador; los huecos extra de habilidades
+                // alargan la subasta mientras queden cartas.
                 let options = GameOptions {
-                    count: Some(10),
+                    count: Some(pool_cards.len()),
+                    max_items: Some(5),
                     starting_money: Some(30),
                     starting_mana: Some(5),
                     mode: Some("blind".to_string()),

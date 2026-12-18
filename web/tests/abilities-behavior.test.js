@@ -203,7 +203,7 @@ test("star-drain-all-enemies: Inosuke baja 1★ a todos los rivales vivos", () =
   put(game, 4, "cat-4", { winner: 1, stars: 2, shield: true }); // el escudo absorbe y da +2 estrellas
   api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
   assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 2);
-  assert.equal(api.cardStars(game.openings[2], 1, game.results[2]), 3);
+  assert.equal(api.cardStars(game.openings[2], 1, game.results[2]), 5, "la protección absorbe y da +2★");
   assert.equal(game.results[3].destroyed, true);
   assert.equal(game.results[4].stars, 4);
   assert.equal(game.results[4].shield, false);
@@ -223,15 +223,114 @@ test("renji-roar contra una carta con escudo: el escudo absorbe y el maná queda
   assert.equal(game.mana[0], 7, "el maná gastado no se devuelve");
 });
 
-test("un efecto dirigido sin daño sigue bloqueado por el escudo", () => {
+test("un efecto dirigido sin daño es absorbido por el escudo (se gasta y da +2★)", () => {
   const game = freshGame();
   put(game, 0, "13767", { winner: 0, price: 1, stars: 2 });
   put(game, 1, "cat-1", { winner: 1, price: 1, stars: 2, shield: true });
   armManual(0, "13767", "law-swap", { cardMana: 0 });
   api.resolveTarget(1);
-  assert.equal(game.results[1].shield, true, "el escudo no se toca");
+  assert.equal(game.results[1].shield, false, "el escudo se consume");
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 4, "el portador gana su bono de +2★");
   assert.equal(game.results[1].destroyed, undefined, "la carta sobrevive");
-  assert.equal(api.ui.targeting && api.ui.targeting.phase, "first", "no avanza a la segunda fase");
+  assert.equal(api.ui.targeting, null, "la habilidad queda absorbida y se cierra");
+});
+
+test("una invocada con escudo o protección absorbe con su bono", () => {
+  const game = freshGame();
+  api.ui.invoked = [[], [{ id: "cat-9", name: "Invocada", stars: 2, shield: true }, { id: "cat-10", name: "Protegida", stars: 2 }]];
+  api.ui.protectedIds = [[], ["cat-10"]];
+  api.ui.negateArmed = [false, false];
+  put(game, 0, "129130", { winner: 0, price: 5 });
+  api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
+  assert.equal(api.ui.invoked[1][0].shield, false, "el escudo se gasta");
+  assert.equal(api.ui.invoked[1][0].stars, 4, "absorbe y gana +2★");
+  assert.equal(api.ui.invoked[1][1].stars, 4, "la protección también absorbe y da +2★");
+  assert.ok(api.ui.protectedIds[1].includes("cat-10"), "la protección permanece");
+});
+
+test("law-swap sobre una carta propia con escudo no lo consume (dueño real)", () => {
+  const game = freshGame();
+  put(game, 0, "13767", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "cat-1", { winner: 0, price: 1, stars: 2, shield: true });
+  armManual(0, "13767", "law-swap", { cardMana: 0 });
+  api.resolveTarget(1);
+  assert.equal(game.results[1].shield, true, "no se absorbe un efecto propio");
+  assert.equal(api.ui.targeting && api.ui.targeting.phase, "second", "la habilidad continúa");
+});
+
+test("pay5-delete-any: la protección absorbe pero el coste se paga", () => {
+  const game = freshGame();
+  game.moneyBonus = [0, 0];
+  put(game, 0, "138102", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "cat-1", { winner: 1, price: 1, stars: 3 });
+  armManual(0, "138102", "pay5-delete-any", { cardMana: 0 });
+  api.ui.protectedIds = [[], ["cat-1"]];
+  api.resolveTarget(1);
+  assert.equal(game.results[1].destroyed, undefined, "la protección lo salva");
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 5, "y gana +2★");
+  assert.equal(game.moneyBonus[0], -5, "el coste se paga igualmente");
+});
+
+test("purge-invoked respeta la inmortalidad de las invocadas", () => {
+  const game = freshGame();
+  const immortalChar = api.characterCatalog.find((c) => (api.abilityFor(c) || {}).effect === "immortal");
+  assert.ok(immortalChar, "hay una carta inmortal en el catálogo");
+  put(game, 0, "40", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "cat-1", { winner: 1, price: 1, stars: 2 });
+  startManual(0, "40", "purge-invoked", [[], [{ id: "cat-9", name: "Normal", stars: 2 }, { id: String(immortalChar.id), name: "Inmortal", stars: 2 }]]);
+  assert.equal(api.ui.invoked[1].length, 1, "solo sobrevive la inmortal");
+  assert.equal(String(api.ui.invoked[1][0].id), String(immortalChar.id));
+});
+
+test("protección: absorbe el golpe siempre y nunca se gasta", () => {
+  const game = freshGame();
+  api.ui.invoked = [[], []];
+  api.ui.protectedIds = [[], ["cat-1"]];
+  api.ui.negateArmed = [false, false];
+  put(game, 0, "129130", { winner: 0, price: 5 });
+  put(game, 1, "cat-1", { winner: 1, stars: 3 });
+  put(game, 2, "cat-2", { winner: 1, stars: 3 });
+  api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 5, "protección absorbe y da +2★");
+  assert.equal(api.cardStars(game.openings[2], 1, game.results[2]), 2, "el resto del barrido sí recibe el daño");
+  assert.ok(api.ui.protectedIds[1].includes("cat-1"), "la protección permanece");
+  api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 7, "vuelve a absorber");
+});
+
+test("inmortal: no muere y sus estrellas nunca bajan de 1", () => {
+  const game = freshGame();
+  api.ui.invoked = [[], []];
+  api.ui.protectedIds = [[], []];
+  api.ui.negateArmed = [false, false];
+  const immortalChar = api.characterCatalog.find((c) => (api.abilityFor(c) || {}).effect === "immortal");
+  assert.ok(immortalChar, "hay una carta inmortal en el catálogo");
+  put(game, 0, "129130", { winner: 0, price: 5 });
+  put(game, 1, String(immortalChar.id), { winner: 1, stars: 1 });
+  api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
+  assert.equal(game.results[1].destroyed, undefined, "no muere");
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 1, "se queda en el suelo de 1★");
+  game.results[1].stars = 3;
+  api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 2, "por encima del suelo sí pierde estrellas");
+});
+
+test("invulnerable: no se puede elegir como objetivo", () => {
+  const game = freshGame();
+  api.ui.invoked = [[], []];
+  api.ui.protectedIds = [[], []];
+  api.ui.negateArmed = [false, false];
+  const untargetableChar = api.characterCatalog.find((c) => (api.abilityFor(c) || {}).effect === "untargetable");
+  assert.ok(untargetableChar, "hay una carta invulnerable en el catálogo");
+  put(game, 0, "90107", { winner: 0, price: 1, stars: 4 });
+  put(game, 1, String(untargetableChar.id), { winner: 1, stars: 2 });
+  put(game, 2, "cat-2", { winner: 1, stars: 2 });
+  armManual(0, "90107", "psychic-destroy-weaker", { cardMana: 0 });
+  api.resolveTarget(1);
+  assert.equal(game.results[1].destroyed, undefined, "la invulnerable no es elegible");
+  assert.ok(api.ui.targeting, "sigue esperando un objetivo válido");
+  api.resolveTarget(2);
+  assert.equal(game.results[2].destroyed, true, "el resto sí es elegible");
 });
 
 test("explosion-both: con canHitUntargetable puede borrar una carta intocable del rival", () => {
@@ -886,18 +985,18 @@ test("Kise copia coin-toss sin adelantarse al objetivo del rival", () => {
   assert.equal(rolls, 2, "una tirada por cada moneda");
 });
 
-// Paridad lote 68: coste declarado y par�metros como fuente de verdad.
-test("Makima Control declara 1 de man�: la ficha y el cobro coinciden", () => {
+// Paridad lote 68: coste declarado y parámetros como fuente de verdad.
+test("Makima Control declara 1 de maná: la ficha y el cobro coinciden", () => {
   resetComplexState();
   const game = freshGame();
   put(game, 0, "137080", { winner: 0, price: 1, stars: 2 });
   const ability = api.abilityFor(game.openings[0]);
-  assert.equal(ability.mana, 1, "Control debe declarar su man� expl�cito");
+  assert.equal(ability.mana, 1, "Control debe declarar su maná explícito");
   assert.ok(ability.desc.includes("Cuesta 1"), `la ficha muestra el coste real: ${ability.desc}`);
   assert.equal(api.abilityManaCost(0, "137080", "steal-one-star-men", ability.params, ability.mana), 1);
 });
 
-test("bakugou-dice: el �rea depende del par�metro aoe, no del id de la carta", () => {
+test("bakugou-dice: el área depende del parámetro aoe, no del id de la carta", () => {
   const game = freshGame();
   put(game, 0, "test-baku", { winner: 0, price: 1, stars: 2 });
   put(game, 1, "cat-1", { winner: 1, price: 1, stars: 3 });
@@ -908,12 +1007,12 @@ test("bakugou-dice: el �rea depende del par�metro aoe, no del id de la carta", (
   } finally {
     api.resetRandom();
   }
-  assert.equal(api.ui.targeting, null, "con aoe resuelve en �rea sin pedir objetivo");
+  assert.equal(api.ui.targeting, null, "con aoe resuelve en área sin pedir objetivo");
   assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 2);
   assert.equal(api.cardStars(game.openings[2], 1, game.results[2]), 2);
 });
 
-test("coin-toss autom�tico: cruz no abre objetivo ni drena el dinero", () => {
+test("coin-toss automático: cruz no abre objetivo ni drena el dinero", () => {
   api.customAbilities["test-coin"] = { effect: "coin-toss", label: "Moneda" };
   resetComplexState();
   const game = freshGame();
@@ -930,3 +1029,15 @@ test("coin-toss autom�tico: cruz no abre objetivo ni drena el dinero", () => {
   assert.equal(api.ui.targeting, null, "cruz no abre targeting");
   assert.deepEqual([...game.moneyBonus], [0, 0], "cruz no toca el dinero");
 });
+
+test("Asuka: el bono de la más cara se ve en las estrellas de la carta", () => {
+  const game = freshGame();
+  put(game, 0, "94", { winner: 0, price: 10, stars: 2 });
+  put(game, 1, "cat-1", { winner: 1, price: 3, stars: 5 });
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 14, "2★ + 12 del bono");
+  assert.equal(api.pointsForPlayer(0), 14);
+  assert.equal(game.results[0].stars, 2, "el bono no se escribe en las estrellas guardadas");
+  game.results[1].price = 11;
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 2, "sin ser la más cara no hay bono");
+});
+

@@ -623,6 +623,29 @@ mod tests {
     }
 
     #[test]
+    fn standard_auction_keeps_offering_past_ten_while_space_allows() {
+        // Formato competitivo: baraja completa (30) y 5 huecos base por jugador.
+        // Con huecos extra la subasta pasa de 10 cartas mientras queden en la baraja.
+        let (mut game, _) = game_with(GameOptions { count: Some(30), max_items: Some(6), ..Default::default() });
+        for i in 0..11 {
+            game.bids[i] = [1, 1];
+            assert!(record_winner(&mut game, i % 2, i, false), "carta {i} adjudicada");
+        }
+        assert_eq!(slot_items_before(&game, 0, 11), 6);
+        assert_eq!(slot_items_before(&game, 1, 11), 5);
+        assert!(can_player_win(&game, 1, 11), "el jugador con hueco sigue pujando pasada la décima");
+        assert!(!auction_over(&game), "quedan cartas en la baraja");
+        // Sin huecos extra, la subasta competitiva se cierra a las 10 cartas.
+        let (mut base, _) = game_with(GameOptions { count: Some(30), max_items: Some(5), ..Default::default() });
+        for i in 0..10 {
+            base.bids[i] = [1, 1];
+            assert!(record_winner(&mut base, i % 2, i, false));
+        }
+        assert!(!can_player_win(&base, 0, 10));
+        assert!(!can_player_win(&base, 1, 10));
+    }
+
+    #[test]
     fn record_winner_rejects_over_saldo() {
         let (mut game, _) = game_with(GameOptions::default());
         game.bids[0] = [STARTING_MONEY + 1, 0];

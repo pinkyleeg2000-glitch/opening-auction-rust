@@ -206,12 +206,15 @@ fn rand_with(seed: StoredValue<Cell<u64>>) -> impl FnMut() -> f64 {
     }
 }
 
-// Formato competitivo fijo (lote 55): 10 pujas, 30 €, 5 de maná,
-// pierde-y-abre y pool Solo habilidades (cartas con habilidad). `mode` elige
-// puja estándar ("spoken") o a ciegas ("blind").
-fn competitive_options(mode: &str) -> GameOptions {
+// Formato competitivo (lote 55, ajustado en el 68): la baraja es todo el pool
+// (la subasta no se corta a 10 cartas; sigue mientras queden cartas y alguien
+// tenga hueco o saldo), 5 huecos base por jugador (los extra de habilidades
+// suman), 30 €, 5 de maná, pierde-y-abre y pool Solo habilidades.
+// `mode` elige puja estándar ("spoken") o a ciegas ("blind").
+fn competitive_options(mode: &str, pool_len: usize) -> GameOptions {
     GameOptions {
-        count: Some(10),
+        count: Some(pool_len),
+        max_items: Some(5),
         starting_money: Some(30),
         starting_mana: Some(5),
         mode: Some(if mode == "spoken" { "spoken".to_string() } else { "blind".to_string() }),
@@ -316,6 +319,48 @@ fn mana_desc(desc: &str) -> impl IntoView {
 
 fn card_base_stars(data: &GameData, card: &CardData) -> i64 {
     data.characters.iter().position(|c| c.id_string() == card.id_string()).map(|pos| oa_core::state::base_stars_for_index(data, pos)).unwrap_or(0)
+}
+
+// Quién posee las cartas que toca el objetivo abierto (targetOwnerPid del JS).
+fn target_owner_pid(t: &Targeting) -> usize {
+    match t.effect.as_str() {
+        "cavalry-charge" | "geass-transfer" => if t.phase.as_deref() == Some("enemy") { 1 - t.pid } else { t.pid },
+        "protect-choice" | "swap-one-anime" | "revive-own-destroyed" | "alluka-trade-revive" | "equalize-ally-points"
+        | "marco-heal" | "koro-teach" | "protect-buff" | "odokawa-discard" | "askeladd-double" | "kuroko-discount" => t.pid,
+        _ => 1 - t.pid,
+    }
+}
+
+// Cabecera del modo objetivo: qué habilidad está pendiente y qué hará el
+// próximo click (misma idea que el hint del historial del JS).
+fn targeting_hint_text(g: &Game, t: &Targeting) -> String {
+    let owner = target_owner_pid(t);
+    let name = g.players.get(owner).map(|p| p.name.clone()).unwrap_or_else(|| format!("Jugador {}", owner + 1));
+    format!("Usas «{}» · tu próximo click: elige una carta de {}.", t.label, name)
+}
+
+// Identidad del objetivo abierto: evita reabrir el menú mientras siga el mismo.
+fn target_key(t: &Targeting) -> String {
+    format!("{}|{}|{}|{}|{}|{}", t.pid, t.effect, t.label, t.phase.clone().unwrap_or_default(), t.remaining, t.picks.len())
+}
+
+// Banner compartido por local y online (historial y resultados): habilidad en
+// curso, acción del próximo click y botón de cancelar.
+fn target_banner<F>(g: &Game, t: &Targeting, cancel_label: &'static str, on_cancel: F) -> impl IntoView
+where
+    F: Fn() + Clone + 'static,
+{
+    let hint = targeting_hint_text(g, t);
+    let desc = t.desc.trim().strip_prefix("Cuando quieras:").unwrap_or(t.desc.trim()).trim().to_string();
+    view! {
+        <div class="history-target">
+            <p class="history-target-hint">
+                <span>{hint}</span>
+                <button class="btn btn--ghost btn--sm" type="button" on:click=move |_| on_cancel()>{cancel_label}</button>
+            </p>
+            {(!desc.is_empty()).then(|| view! { <p class="history-target-desc">{desc}</p> })}
+        </div>
+    }
 }
 
 // Columna de colección del jugador `pid`. Si `targetable`, cada carta se puede
@@ -609,7 +654,7 @@ fn results_screen<FP, FA, FN, FW, FI, FV>(
     st: &AbilityState,
     my_slot: Option<usize>,
     final_points: bool,
-    targeting_label: Option<String>,
+    targeting: Option<Targeting>,
     history: Vec<String>,
     on_pass: FP,
     on_ability: FA,
@@ -629,7 +674,8 @@ where
     let both = both_passed(st);
     let has_usable = has_usable_abilities(g, st);
     let fps = final_points || both || !has_usable;
-    let targetable = targeting_label.is_some();
+    let targetable = targeting.is_some();
+    let target_hint = targeting.as_ref().map(|t| targeting_hint_text(g, t));
     let (p0, p1) = if fps {
         let mut g0 = g.clone();
         let p0 = oa_core::engine::points_for_player(data, &mut g0, 0);
@@ -668,7 +714,7 @@ where
                 <p class="eyebrow"><span></span>"Fin de la subasta"</p>
                 <h2 class="display display--results">{winner_text}</h2>
                 <p class="muted">"Aquí están vuestros personajes y lo que os queda en el bolsillo. El resto es cosa vuestra."</p>
-                {targeting_label.map(|label| view! { <p class="history-target-hint">{format!("Objetivo para «{label}»: pulsa una carta de las columnas.")}</p> })}
+                {target_hint.map(|hint| view! { <p class="history-target-hint">{hint}</p> })}
                 <div class="results-actions">{final_btn}</div>
                 <p class="results-top">{pool_line}</p>
             </div>
@@ -737,7 +783,8 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let m = mode.get_untracked();
         let n0 = name0.get_untracked();
         let n1 = name1.get_untracked();
-        if let Ok(g) = create_game(&[n0.as_str(), n1.as_str()], starter_pid, &competitive_pool(&d), &mut rng, &competitive_options(&m)) {
+        let pool = competitive_pool(&d);
+        if let Ok(g) = create_game(&[n0.as_str(), n1.as_str()], starter_pid, &pool, &mut rng, &competitive_options(&m, pool.len())) {
             set_game.set(Some(g));
             set_astate.set(AbilityState::new());
             set_targeting.set(None);
@@ -745,7 +792,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             set_bid_inf0.set(false); set_bid_inf1.set(false);
             set_bid_stage.set(0);
             set_prev_history_len.set(0);
-            set_log.set(vec![format!("Partida local: 10 pujas {}, 30 €, maná 5.", if m == "blind" { "a ciegas" } else { "estándar" })]);
+            set_log.set(vec![format!("Partida local: 5 huecos por jugador (los extra suman), 30 €, maná 5, puja {}.", if m == "blind" { "a ciegas" } else { "estándar" })]);
             set_show_collection.set(false);
             set_final_points.set(false);
             set_fx.set(None);
@@ -830,6 +877,8 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             Ok(ActivationOutcome::NeedsTargeting(t)) => {
                 set_log.update(|l| l.push(format!("«{}»: elige objetivo en la franja.", t.label)));
                 set_targeting.set(Some(t));
+                // Como el JS: el menú de colección es la mesa de objetivos.
+                set_show_collection.set(true);
             }
             Err(e) => set_log.update(|l| l.push(format!("No se puede: {e}"))),
         }
@@ -884,6 +933,22 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         set_astate.set(st);
     };
 
+    // Cancelar el objetivo (cancelTargeting del JS): devuelve el maná pagado y
+    // cierra la selección. La habilidad ya se consumió al abrirse el objetivo.
+    let cancel_local = move || {
+        let Some(t) = targeting.get_untracked() else { return };
+        if t.mana_cost > 0 {
+            if let (Some(mut g), st) = (game.get_untracked(), astate.get_untracked()) {
+                if !st.is_unlimited[t.pid] {
+                    g.mana[t.pid] = (g.mana[t.pid] + t.mana_cost).min(g.max_mana[t.pid].max(1));
+                    set_game.set(Some(g));
+                }
+            }
+        }
+        set_log.update(|l| l.push(format!("«{}» cancelada.", t.label)));
+        set_targeting.set(None);
+    };
+
     let discard_local = move |pid: usize| {
         let data = data.get_value();
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
@@ -935,7 +1000,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                             <div class="setup-card">
                                 <p class="eyebrow"><span></span>"Preparación local"</p>
                                 <h2 class="display display--section">"¿Quién entra " <span class="display--accent">"en la sala?"</span></h2>
-                                <p class="muted">"Formato competitivo: 10 pujas, 30 €, 5 de maná y clip drop."</p>
+                                <p class="muted">"Formato competitivo: 5 huecos por jugador (los extra suman), 30 €, 5 de maná y clip drop."</p>
                                 <div class="name-grid">
                                     <label class="name-card name-card--p1">
                                         <span class="name-card__tag"><i></i>"Jugador 1"</span>
@@ -987,12 +1052,13 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 let cur = g.openings.get(idx).cloned();
                 let next = g.openings.get(idx + 1).cloned();
                 let show_next = next.is_some() && (st.peek_next.iter().any(|x| *x) || st.ulquiorra_peek.iter().any(|p| *p == Some(idx + 1)));
+                let target_hint = targeting.get().map(|t| targeting_hint_text(&g, &t));
                 view! {
                     <div>
                         {finished.then(|| {
                             let names: Vec<String> = g.players.iter().map(|p| p.name.clone()).collect();
                             let hist: Vec<String> = st.history.iter().map(|e| history_text(e, &names)).filter(|s| !s.is_empty()).collect();
-                            let results = results_screen(&data, &g, &st, None, final_points.get(), targeting.get().map(|t| t.label.clone()), hist,
+                            let results = results_screen(&data, &g, &st, None, final_points.get(), targeting.get(), hist,
                                 pass_local.clone(), use_pending.clone(), discard_local.clone(), click_won.clone(), click_invoked.clone(),
                                 move || set_final_points.set(true));
                             view! {
@@ -1036,10 +1102,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                 view! { <div class="toast is-visible">{t}</div> }.into_view()
                             }
                         })}
-                        {move || match targeting.get() {
-                            Some(t) => view! { <p>"Objetivo para «" {t.label.clone()} "»: pulsa una carta de la franja."</p> }.into_view(),
-                            None => view! { <span></span> }.into_view(),
-                        }}
+                        {target_hint.map(|h| view! { <p>{h}</p> })}
                         {[0usize, 1].iter().map(|&pid| {
                             let pendings = st.pending[pid].clone();
                             let won_rows: Vec<_> = g.results.iter().enumerate()
@@ -1178,12 +1241,13 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             {move || if show_collection.get() {
                 let dc = data.get_value();
                 let Some(gc) = game.get() else { return view! { <span></span> }.into_view(); };
-                let targetable = targeting.get().is_some();
+                let pending_target = targeting.get();
+                let targetable = pending_target.is_some();
                 view! {
                     <div class="history-modal">
                         <div class="history-panel">
                             <div class="history-panel__head"><h2>"Colección e historial"</h2><button class="btn btn--quiet btn--sm" on:click=move |_| set_show_collection.set(false)>"Cerrar"</button></div>
-                            {targetable.then(|| view! { <p class="history-target-hint">"Objetivo pendiente: pulsa una carta para resolverlo."</p> })}
+                            {pending_target.map(|t| target_banner(&gc, &t, "Cancelar", cancel_local.clone()))}
                             <div class="history-columns">
                                 {collection_column(&dc, &gc, 0, targetable, move |i| click_won(i), move |j| click_invoked(0, j))}
                                 {collection_column(&dc, &gc, 1, targetable, move |i| click_won(i), move |j| click_invoked(1, j))}
@@ -1369,6 +1433,8 @@ fn App() -> impl IntoView {
     let (history, set_history) = create_signal(Vec::<String>::new());
     let (fx, set_fx) = create_signal(Option::<String>::None);
     let (show_collection, set_show_collection) = create_signal(false);
+    // Clave del objetivo que ya abrió el menú solo (no reabrir por snapshot).
+    let (auto_target_key, set_auto_target_key) = create_signal(Option::<String>::None);
     let (show_gallery, set_show_gallery) = create_signal(false);
     let (prev_index, set_prev_index) = create_signal(-1i64);
     let (online_bid, set_online_bid) = create_signal(1i64);
@@ -1544,7 +1610,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                             let seed_u = payload.get("seed").and_then(|v| v.as_u64()).unwrap_or(88172645463325252);
                                             host_seed.set_value(Cell::new(seed_u ^ 0xA5A512345678u64));
                                             let mut rng_h = rand_with(host_seed);
-                                            match create_game(&["Jugador 1", "Jugador 2"], 0, &competitive_pool(&room_data), &mut rng_h, &competitive_options("blind")) {
+                                            let host_pool = competitive_pool(&room_data);
+                                            match create_game(&["Jugador 1", "Jugador 2"], 0, &host_pool, &mut rng_h, &competitive_options("blind", host_pool.len())) {
                                                 Ok(g) => {
                                                     let st0 = AbilityState::new();
                                                     let tg0: [Option<Targeting>; 2] = [None, None];
@@ -1744,6 +1811,23 @@ set_snap_targetings.set(snap.targetings.clone());
     });
     let send_action_sv = StoredValue::new(send_action.clone());
 
+    // Al llegar un objetivo nuevo para mí (click en ⚡), abre la colección sola.
+    // La clave evita reabrirla en cada snapshot mientras siga el mismo objetivo.
+    create_effect(move |_| {
+        let my = player.get().map(|p| p as usize).unwrap_or(0);
+        let key = snap_targetings.get().get(my).cloned().flatten().as_ref().map(target_key);
+        match key {
+            None => set_auto_target_key.set(None),
+            Some(k) => {
+                if auto_target_key.get_untracked().as_deref() != Some(k.as_str()) {
+                    set_auto_target_key.set(Some(k));
+                    set_show_collection.set(true);
+                }
+            }
+        }
+    });
+
+
     view! {
         <main id="app">
             {move || if screen.get() == "home" {
@@ -1753,7 +1837,7 @@ set_snap_targetings.set(snap.targetings.clone());
                     <div class="brand-line"><span class="brand-mark">"OA"</span><span class="brand-name">"Opening Auction"</span></div>
                     <p class="eyebrow"><span></span>" Anime auction"</p>
                     <h1 class="display display--hero"><span>"SUBASTA"</span><span class="display--accent">"DE ANIME"</span></h1>
-                    <p class="lead">"Formato competitivo fijo: 10 pujas a ciegas, 30 € y 5 de maná con los personajes que tienen habilidad. Online con amigos o en esta pantalla."</p>
+                    <p class="lead">"Formato competitivo: 5 huecos por jugador (los extra suman), 30 € y 5 de maná con los personajes que tienen habilidad. Online con amigos o en esta pantalla."</p>
                     <div class="start-actions">
                         <button class="btn btn--primary btn--xl" on:click=move |_| set_screen.set("room".to_string())>"Online (salas)"</button>
                         <button class="btn btn--ghost btn--xl" on:click=move |_| set_screen.set("local".to_string())>"Jugar local"</button>
@@ -1907,7 +1991,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                         } else {
                                             view! { <p><button class="btn btn--quiet" disabled=true>"Esperando al anfitrión…"</button></p> }.into_view()
                                         };
-                                        let results = results_screen(&data_clone, &g, &st, Some(my_slot), online_final_points.get(), my_targeting.as_ref().map(|t| t.label.clone()), history.get(),
+                                        let results = results_screen(&data_clone, &g, &st, Some(my_slot), online_final_points.get(), my_targeting.clone(), history.get(),
                                             r_on_pass, r_on_ability, r_on_nanami, r_on_won, r_on_inv, r_on_final);
                                         view! { <div>{results}{restart}</div> }
                                     })}
@@ -1929,7 +2013,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                         {show_next.then(|| { let n = next.clone().unwrap(); view! { <span class="opening-peek">"Siguiente: " {n.name.clone()}</span> } })}
                                     </section>
                                     <span></span>
-                                    {my_targeting.clone().map(|t| view! { <p>"Objetivo para «" {t.label.clone()} "»: pulsa una carta de la franja."</p> })}
+                                    {my_targeting.clone().map(|t| view! { <p>{targeting_hint_text(&g, &t)}</p> })}
                                     <p>{ { let sa = send_action_sv.get_value(); view! { <span><button class="btn btn--quiet btn--sm" on:click=move |_| sa("rollback", room_code.get_untracked(), None)>"Borrar resultado"</button></span> } } }</p>
                                     {(0..2usize).map(|pid| {
                                         let pendings = if pid == my_slot { st.pending[pid].clone() } else { Vec::new() };
@@ -2023,7 +2107,8 @@ set_snap_targetings.set(snap.targetings.clone());
                         {move || if show_collection.get() {
                             let dc = data.get_value();
                             let Some(gc) = snap_game.get() else { return view! { <span></span> }.into_view(); };
-                            let targetable = snap_targetings.get().get(player.get().map(|p| p as usize).unwrap_or(0)).cloned().flatten().is_some();
+                            let my_target = snap_targetings.get().get(player.get().map(|p| p as usize).unwrap_or(0)).cloned().flatten();
+                            let targetable = my_target.is_some();
                             let sa = send_action_sv.get_value();
                             let sa_w = sa.clone();
                             let on_won = move |i: usize| { if targetable { sa_w("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } };
@@ -2033,7 +2118,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                 <div class="history-modal">
                                     <div class="history-panel">
                                         <div class="history-panel__head"><h2>"Colección e historial"</h2><button class="btn btn--quiet btn--sm" on:click=move |_| set_show_collection.set(false)>"Cerrar"</button></div>
-                                        {targetable.then(|| view! { <p class="history-target-hint">"Objetivo pendiente: pulsa una carta para resolverlo."</p> })}
+                                        {my_target.map(|t| target_banner(&gc, &t, "Cerrar", move || set_show_collection.set(false)))}
                                         <div class="history-columns">
                                             {collection_column(&dc, &gc, 0, targetable, on_won.clone(), on_inv.clone())}
                                             {collection_column(&dc, &gc, 1, targetable, on_won, on_inv)}
@@ -2057,7 +2142,36 @@ fn main() {
 
 #[cfg(test)]
 mod gallery_tests {
-    use super::{collate_key, search_key, thousands};
+    use super::{collate_key, search_key, target_owner_pid, thousands};
+    use oa_core::engine::Targeting;
+
+    fn tgt(effect: &str, phase: Option<&str>) -> Targeting {
+        Targeting {
+            pid: 0,
+            effect: effect.to_string(),
+            label: String::new(),
+            desc: String::new(),
+            source_id: None,
+            phase: phase.map(|p| p.to_string()),
+            params: Default::default(),
+            mana_cost: 0,
+            first_index: None,
+            remaining: 0,
+            picks: Vec::new(),
+        }
+    }
+
+    // Mismo dueño que targetOwnerPid del JS: casi todo golpea al rival; las
+    // cartas propias (proteger, curar, enseñar…) se eligen en tu columna.
+    #[test]
+    fn target_owner_matches_web_rules() {
+        assert_eq!(target_owner_pid(&tgt("death-note", None)), 1);
+        assert_eq!(target_owner_pid(&tgt("protect-choice", None)), 0);
+        assert_eq!(target_owner_pid(&tgt("koro-teach", None)), 0);
+        assert_eq!(target_owner_pid(&tgt("cavalry-charge", Some("ally"))), 0);
+        assert_eq!(target_owner_pid(&tgt("cavalry-charge", Some("enemy"))), 1);
+        assert_eq!(target_owner_pid(&tgt("geass-transfer", Some("enemy"))), 1);
+    }
 
     // Mismo criterio que searchKey del JS: "Satoru Gojō" -> "satoru gojo".
     #[test]

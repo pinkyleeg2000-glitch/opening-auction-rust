@@ -71,7 +71,7 @@
    "maxStars": 2
   },
   "label": "Bungee Gum",
-  "desc": "Cuando quieras: envía una carta enemiga de 2★ o menos a tus invocaciones (no protegida, con escudo, inmortal ni intocable), sin pagar euros."
+  "desc": "Cuando quieras: envía una carta enemiga de 2★ o menos a tus invocaciones (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★), sin pagar euros."
  },
  "40": {
   "effect": "double-points-next",
@@ -101,7 +101,7 @@
   "effect": "flame-alchemy",
   "mana": 2,
   "label": "Alquimia de llama",
-  "desc": "Cuando quieras: una carta enemiga elegida pierde 3★ y Roy gana un escudo (no protegida, con escudo, inmortal ni intocable)."
+  "desc": "Cuando quieras: una carta enemiga elegida pierde 3★ y Roy gana un escudo (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★)."
  },
  "71": {
   "effect": "protect-choice",
@@ -149,13 +149,13 @@
  "422": {
   "effect": "guts-shield",
   "label": "Furia contenida",
-  "desc": "Pasiva: el primer daño que reciba se anula y gana 2★."
+  "desc": "Pasiva: absorbe la siguiente habilidad dirigida contra ella y gana 2★."
  },
  "424": {
   "effect": "crush-below",
   "mana": 4,
   "label": "Mano de Dios",
-  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Griffith (no protegidas, inmortales ni intocables; el escudo absorbe)."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Griffith (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)."
  },
  "672": {
   "effect": "transform-five",
@@ -196,7 +196,7 @@
    "splashDamage": 1
   },
   "label": "Final Flash",
-  "desc": "Cuando quieras: una carta rival elegida pierde 2★ y el resto de sus cartas vivas pierde 1★ (respeta protección, escudo e inmortalidad; Marco no pierde). 1 vez por partida."
+  "desc": "Cuando quieras: una carta rival elegida pierde 2★ y el resto de sus cartas vivas pierde 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida."
  },
  "1012": {
   "effect": "buu-cookie",
@@ -272,7 +272,7 @@
    "targetStars": 1
   },
   "label": "Reina pirata",
-  "desc": "Al comprarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda a 1★ y petrificado (no protegido, con escudo, inmortal ni Marco). 1 vez por partida."
+  "desc": "Al comprarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda a 1★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida."
  },
  "22037": {
   "effect": "enter-as-invoked",
@@ -354,7 +354,7 @@
    "starsLimit": 3
   },
   "label": "Lluvia de meteoros",
-  "desc": "Cuando quieras: destruye todas las cartas enemigas de 3★ o menos (no protegidas, inmortales ni intocables; el escudo absorbe)."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas de 3★ o menos (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)."
  },
  "63351": {
   "effect": "poison-rival-card",
@@ -416,7 +416,7 @@
    "damage": 1
   },
   "label": "Ataque sorpresa",
-  "desc": "Cuando quieras: inflige 1 de daño a una carta enemiga con menos ★ que Karma (no protegida, con escudo, inmortal ni intocable)."
+  "desc": "Cuando quieras: inflige 1 de daño a una carta enemiga con menos ★ que Karma (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★)."
  },
  "72921": {
   "effect": "bakugou-dice",
@@ -447,7 +447,7 @@
    "starsLimit": 2
   },
   "label": "Tornado",
-  "desc": "Cuando quieras: destruye todas las cartas enemigas de 2★ o menos (no protegidas, inmortales ni intocables; el escudo absorbe)."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas de 2★ o menos (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)."
  },
  "87275": {
   "effect": "steal-3-stars",
@@ -509,7 +509,7 @@
    "starsLimit": 3
   },
   "label": "Evolución del monstruo",
-  "desc": "Cuando quieras: destruye una carta enemiga de 3★ o menos (no protegida, con escudo, inmortal ni intocable)."
+  "desc": "Cuando quieras: destruye una carta enemiga de 3★ o menos (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★)."
  },
  "89334": {
   "effect": "unprotect",
@@ -562,7 +562,7 @@
   "effect": "psychic-destroy-weaker",
   "mana": 2,
   "label": "Desintegración psíquica",
-  "desc": "Cuando quieras: destruye una carta enemiga viva con menos ★ que Saiki (respeta protección, escudo, inmortalidad e intocable)."
+  "desc": "Cuando quieras: destruye una carta enemiga viva con menos ★ que Saiki (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocable)."
  },
  "90169": {
   "effect": "untargetable",
@@ -618,7 +618,7 @@
   "effect": "crush-below",
   "mana": 5,
   "label": "Depredador",
-  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Rimuru (no protegidas, inmortales ni intocables; el escudo absorbe)."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Rimuru (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)."
  },
  "124142": {
   "effect": "senku-mana-round",
@@ -722,7 +722,7 @@
  "129130": {
   "effect": "star-drain-all-enemies",
   "label": "Poder del jabalí",
-  "desc": "Al comprarla: todas las cartas enemigas vivas pierden 1★, incluidas las invocadas; el escudo absorbe el golpe y las protegidas no se tocan."
+  "desc": "Al comprarla: todas las cartas enemigas vivas pierden 1★, incluidas las invocadas; el escudo o la protección absorben su golpe (el resto sí lo recibe)."
  },
  "129131": {
   "effect": "zenitsu-bonus",
@@ -762,7 +762,7 @@
   "effect": "crush-below",
   "mana": 4,
   "label": "Restricción celestial",
-  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Maki (no protegidas, inmortales ni intocables; el escudo absorbe)."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Maki (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)."
  },
  "136837": {
   "effect": "leftover-to-points",
@@ -790,7 +790,7 @@
   "effect": "demon-hunt",
   "mana": 0,
   "label": "Caza de demonios",
-  "desc": "Cuando quieras: elige una carta enemiga (no protegida, con escudo, inmortal ni intocable); Aki pierde 1★ y el objetivo recibe 3★ de daño (se destruye a 0★)."
+  "desc": "Cuando quieras: elige una carta enemiga (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★); Aki pierde 1★ y el objetivo recibe 3★ de daño (se destruye a 0★)."
  },
  "138100": {
   "effect": "no-death-aura",
@@ -801,7 +801,7 @@
   "effect": "pay5-delete-any",
   "mana": 2,
   "label": "Espinas",
-  "desc": "Cuando quieras: paga 5 € y elimina una carta no protegida del rival."
+  "desc": "Cuando quieras: paga 5 € y elimina una carta del rival (el escudo o la protección absorben el golpe)."
  },
  "145341": {
   "effect": "mikey-vengeance",
@@ -826,7 +826,7 @@
   "effect": "pochita-bite",
   "mana": 0,
   "label": "Mordisco",
-  "desc": "Cuando quieras: una carta rival elegida pierde 1★ (ignora protección). 1 vez por partida."
+  "desc": "Cuando quieras: una carta rival elegida pierde 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida."
  },
  "172759": {
   "effect": "ai-per-incorporation",
@@ -1005,25 +1005,25 @@
   "effect": "crush-below",
   "mana": 5,
   "label": "Juicio de Reid",
-  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Reinhard (no protegidas, inmortales ni intocables; el escudo absorbe)."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Reinhard (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)."
  },
  "mal-115175": {
   "effect": "crush-below",
   "mana": 5,
   "label": "Maldición eterna",
-  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Orsted (no protegidas, inmortales ni intocables; el escudo absorbe)."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Orsted (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)."
  },
  "mal-151156": {
   "effect": "crush-below",
   "mana": 5,
   "label": "Tormenta de sangre",
-  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Muzan (no protegidas, inmortales ni intocables; el escudo absorbe)."
+  "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Muzan (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)."
  },
  "mal-76348": {
   "effect": "beerus-hakai",
   "mana": 2,
   "label": "Hakai",
-  "desc": "Cuando quieras: elimina una carta enemiga tenga las ★ que tenga (ignora protección, pero no escudo, inmortalidad ni intocable). 1 vez por partida."
+  "desc": "Cuando quieras: elimina una carta enemiga tenga las ★ que tenga (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan). 1 vez por partida."
  },
  "mal-137541": {
   "effect": "mana-regen-turn",
@@ -1078,7 +1078,7 @@
    "damage": 3
   },
   "label": "Galaxy Impact",
-  "desc": "Cuando quieras: todas las cartas vivas del rival pierden 3★ (respeta protección, escudo e inmortalidad). 1 vez por partida."
+  "desc": "Cuando quieras: todas las cartas vivas del rival pierden 3★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida."
  },
  "mal-9323": {
   "effect": "marco-heal",
@@ -1130,7 +1130,7 @@
  "mal-141729": {
   "effect": "immortal",
   "label": "Dios inmortal",
-  "desc": "Pasiva: no puede ser destruida ni elegida como objetivo por habilidades."
+  "desc": "Pasiva: no puede ser destruida y sus estrellas nunca bajan de 1."
  },
  "mal-36976": {
   "effect": "absolute-defense",

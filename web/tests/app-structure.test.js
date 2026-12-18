@@ -253,7 +253,8 @@ test("Mafuyu Satou (136844) sube el maná máximo al comprarla y el contador mue
 
 test("auditoría 2026-12: guardas de escudo y snapshot ampliado están cableados", () => {
   const app = read("app.js");
-  assert.ok((app.match(/tiene escudo y/g) || []).length >= 4, "Hancock/Netero/Dazai/Rem rechazan objetivos con escudo en el caso");
+  assert.ok(app.includes("function absorbDirectedHit(") && app.includes("const absorbsDirected ="), "escudo/protección se absorben en una guarda unificada, no por caso");
+  assert.ok(app.includes("absorbDirectedHit(owner, entry, result)") && app.includes("if (hancockAbsorbed)") && app.includes("if (neteroAbsorbed)") && app.includes("if (dazaiAbsorbed)"), "Hancock/Netero/Dazai usan la absorción compartida");
   assert.ok(app.includes('ui.targeting.effect !== "bakugou-dice"'), "Bakugou puede apuntar invocadas");
   assert.ok(app.includes("maxItems: game ? game.maxItems"), "el snapshot guarda maxItems para rebobinar a Frieren");
   assert.ok(app.includes("delete result.movedFrom;"), "revivir limpia la marca de movida/invocada");

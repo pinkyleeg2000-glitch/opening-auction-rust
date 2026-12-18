@@ -649,7 +649,7 @@ pub fn card_stars(data: &GameData, game: &Game, entry: &CardData, pid: usize, re
         let five = param_for_id(data, id::MIYUKI, "kaguya-five-stars", "stars").filter(|v| *v != 0).unwrap_or(5);
         value = value.max(five + result.star_delta + legacy);
     }
-    (value + dynamic_passive_stars(data, game, entry, pid)).max(0)
+    (value + dynamic_passive_stars(data, game, entry, pid, result)).max(0)
 }
 
 thread_local! {
@@ -658,8 +658,22 @@ thread_local! {
 }
 
 // Pasivas dinámicas: se recalculan en cada consulta, nunca se escriben en result.stars.
-fn dynamic_passive_stars(data: &GameData, game: &Game, entry: &CardData, pid: usize) -> i64 {
+fn dynamic_passive_stars(data: &GameData, game: &Game, entry: &CardData, pid: usize, result: &RoundResult) -> i64 {
     let mut bonus = 0;
+    let asuka_effect = has_effect(data, entry, "asuka-rich") || result.copied_passive.as_deref() == Some("asuka-rich");
+    if asuka_effect {
+        // Vive y su precio es estrictamente el mayor de las cartas vivas (sin empates).
+        let price = result.price.unwrap_or(0);
+        let strictly = game.results.iter().enumerate().all(|(i, r)| {
+            r.winner.is_none()
+                || r.destroyed
+                || game.openings.get(i).map(|o| o.id_string() == entry.id_string()).unwrap_or(false)
+                || r.price.unwrap_or(0) < price
+        });
+        if strictly {
+            bonus += asuka_effect_points(data, entry, result);
+        }
+    }
     if has_effect(data, entry, "ally-stars-bonus") {
         if let Some(partner) = param_for_entry(data, entry, "partnerId") {
             if collection_ids(game, pid).contains(&partner.to_string()) {
@@ -696,6 +710,14 @@ fn dynamic_passive_stars(data: &GameData, game: &Game, entry: &CardData, pid: us
         }
     }
     bonus
+}
+
+fn asuka_effect_points(data: &GameData, entry: &CardData, result: &RoundResult) -> i64 {
+    if result.copied_passive.as_deref() == Some("asuka-rich") {
+        result.copied_params.as_ref().and_then(|p| p.get("points").copied()).unwrap_or(12)
+    } else {
+        param_for_entry(data, entry, "points").unwrap_or_else(|| param_default(data, "asuka-rich", "points", 12))
+    }
 }
 
 pub fn add_card_stars(data: &GameData, game: &Game, entry: &CardData, pid: usize, result: &mut RoundResult, delta: i64) {
@@ -768,6 +790,9 @@ fn destroy_invoked(data: &GameData, game: &mut Game, owner: usize, idx: usize, s
     if entry.destroyed {
         return false;
     }
+    if is_immortal(data, &entry.card, &RoundResult::default()) {
+        return false; // la inmortalidad nunca se destruye
+    }
     if no_death_aura_active(data, game) {
         let inv = &mut game.invoked[owner][idx];
         inv.stars = Some(1);
@@ -831,6 +856,9 @@ pub fn clear_won_result(data: &GameData, game: &mut Game, index: usize, rng: &mu
     if index >= game.results.len() {
         return false;
     }
+    if game.openings.get(index).map(|o| is_immortal(data, o, &game.results[index])).unwrap_or(false) {
+        return false;
+    }
     if anya_blocks_death(data, game, index) {
         return false;
     }
@@ -882,6 +910,93 @@ pub struct ReflectSource {
     pub reflecting: bool,
 }
 
+fn protected_card(protected_ids: &[Vec<String>], owner: usize, entry: &CardData, result: &RoundResult) -> bool {
+    result.protected
+        || protected_ids.get(owner).map(|v| v.iter().any(|x| x == &entry.id_string())).unwrap_or(false)
+}
+
+fn absorbs_directed(protected_ids: &[Vec<String>], owner: usize, entry: &CardData, result: &RoundResult) -> bool {
+    result.shield || protected_card(protected_ids, owner, entry, result)
+}
+
+// Absorbe un golpe dirigido con escudo o protección: la protección no se gasta,
+// el escudo sí, y el portador recibe su bono gain★. Devuelve true si absorbió.
+fn absorb_directed_hit(data: &GameData, game: &mut Game, protected_ids: &[Vec<String>], index: usize) -> bool {
+    if index >= game.results.len() || index >= game.openings.len() {
+        return false;
+    }
+    let entry = game.openings[index].clone();
+    let owner = match game.results[index].winner {
+        Some(w) => w,
+        None => return false,
+    };
+    let protected_now = protected_card(protected_ids, owner, &entry, &game.results[index]);
+    let shielded = game.results[index].shield;
+    if !protected_now && !shielded {
+        return false;
+    }
+    if shielded && !protected_now {
+        game.results[index].shield = false;
+    }
+    let gain = param_for_entry(data, &entry, "gain")
+        .unwrap_or(if has_effect(data, &entry, "kamusari") { 0 } else { 2 });
+    game.pending_history.push(HistoryEntry {
+        typ: if protected_now { "protected-shield".to_string() } else if gain > 0 { "guts-shield".to_string() } else { "shanks-shield".to_string() },
+        pid: Some(owner),
+        target_pid: Some(owner),
+        round: game.index as i64 + 1,
+        name: Some(entry.name.clone()),
+        anime: Some(entry.anime.clone()),
+        amount: Some(gain),
+        ..Default::default()
+    });
+    let mut result = game.results[index].clone();
+    add_card_stars(data, game, &entry, owner, &mut result, gain);
+    game.results[index] = result;
+    true
+}
+
+// Misma absorción para una invocada (escudo en la entrada, protección en protected_ids).
+fn absorb_invoked_hit(data: &GameData, game: &mut Game, state: &AbilityState, owner: usize, idx: usize) -> bool {
+    let inv = match game.invoked.get(owner).and_then(|v| v.get(idx)).cloned() {
+        Some(i) => i,
+        None => return false,
+    };
+    if inv.destroyed {
+        return false;
+    }
+    let protected_now = state.protected_ids.get(owner).map(|v| v.contains(&inv.card.id_string())).unwrap_or(false);
+    if !protected_now && !inv.shield {
+        return false;
+    }
+    if inv.shield && !protected_now {
+        game.invoked[owner][idx].shield = false;
+    }
+    let gain = param_for_entry(data, &inv.card, "gain")
+        .unwrap_or(if has_effect(data, &inv.card, "kamusari") { 0 } else { 2 });
+    if gain != 0 {
+        let inv_now = game.invoked[owner][idx].clone();
+        let mut pseudo = RoundResult { invoked: true, stars: inv_now.stars, star_delta: inv_now.star_delta, bonus_points: inv_now.bonus_points, shield: inv_now.shield, ..Default::default() };
+        if is_sanji_card(data, &inv_now.card, &pseudo) {
+            game.invoked[owner][idx].star_delta += gain;
+        } else {
+            let base = pseudo.stars.unwrap_or_else(|| win_stars_value(data, Some(game), &inv_now.card, owner, Some(&pseudo)));
+            game.invoked[owner][idx].stars = Some(base + gain);
+        }
+    }
+    game.pending_history.push(HistoryEntry {
+        typ: if protected_now { "protected-shield".to_string() } else if gain > 0 { "guts-shield".to_string() } else { "shanks-shield".to_string() },
+        pid: Some(owner),
+        target_pid: Some(owner),
+        round: game.index as i64 + 1,
+        name: Some(inv.card.name.clone()),
+        anime: Some(inv.card.anime.clone()),
+        amount: Some(gain),
+        ..Default::default()
+    });
+    true
+}
+
 pub fn damage_card_stars(
     data: &GameData,
     game: &mut Game,
@@ -909,24 +1024,23 @@ pub fn damage_card_stars(
     if is_marco(data, &entry) && !force {
         return false;
     }
-    if game.results[index].shield {
-        let gain = param_for_entry(data, &entry, "gain").unwrap_or(if has_effect(data, &entry, "kamusari") { 0 } else { 2 });
-        game.pending_history.push(HistoryEntry {
-            typ: if gain > 0 { "guts-shield".to_string() } else { "shanks-shield".to_string() },
-            pid: Some(owner),
-            target_pid: Some(owner),
-            round: game.index as i64 + 1,
-            name: Some(entry.name.clone()),
-            anime: Some(entry.anime.clone()),
-            amount: Some(gain),
-            ..Default::default()
-        });
-        game.results[index].shield = false;
-        let (data2, game2) = (data, game);
-        let mut result = game2.results[index].clone();
-        add_card_stars(data2, game2, &entry, owner, &mut result, gain);
-        game2.results[index] = result;
-        return false;
+    if amount > 0 {
+        if absorb_directed_hit(data, game, protected_ids, index) {
+            return false;
+        }
+        // Inmortal: nunca se destruye y sus estrellas no bajan de 1.
+        if is_immortal(data, &entry, &game.results[index]) {
+            let now = {
+                let mut result = game.results[index].clone();
+                card_stars(data, game, &entry, owner, &mut result)
+            };
+            if now > 1 {
+                let mut result = game.results[index].clone();
+                add_card_stars(data, game, &entry, owner, &mut result, -(amount.min(now - 1)));
+                game.results[index] = result;
+            }
+            return false;
+        }
     }
     let current = {
         let mut result = game.results[index].clone();
@@ -1475,6 +1589,7 @@ pub fn history_text(entry: &HistoryEntry, players: &[String]) -> String {
         "buu-cookie" => format!("Ronda {r} · {who} convierte en galleta a {name} de {target_who} con «{label}»: sin usar su habilidad y queda con {} estrella(s) (Buu pierde {}★)", entry.target_amount.unwrap_or(1), entry.amount.unwrap_or(1)),
         "steal-3" => format!("Ronda {r} · {who} roba {} estrella(s) a {name} de {target_who} con «{label}»", entry.amount.unwrap_or(0)),
         "unprotect" => format!("Ronda {r} · {who} desprotege a {name} de {target_who} con «{label}»"),
+        "protected-shield" => format!("Ronda {r} · la protección de {name} absorbe el golpe{}", entry.amount.filter(|a| *a != 0).map(|a| format!(": gana {a}★")).unwrap_or_default()),
         "guts-shield" => format!("Ronda {r} · el escudo de {name} se rompe: gana {}★", entry.amount.unwrap_or(2)),
         "shanks-shield" => format!("Ronda {r} · el escudo de {name} se rompe y absorbe el daño"),
         "team-plus" => format!("Ronda {r} · {who} usa «{label}» ({name}): todo su equipo gana {}★", entry.amount.unwrap_or(1)),
@@ -1626,10 +1741,11 @@ fn stars_now(data: &GameData, game: &Game, i: usize, owner: usize) -> i64 {
     card_stars(data, game, &o, owner, &mut rc)
 }
 
-fn rival_target_ok(data: &GameData, game: &Game, state: &AbilityState, owner: usize, i: usize, r: &RoundResult) -> bool {
+// Escudo/protección ya no excluyen: absorben en la resolución; la inmortalidad
+// solo frena la destrucción y el suelo de estrellas.
+fn rival_target_ok(data: &GameData, game: &Game, _state: &AbilityState, owner: usize, i: usize, r: &RoundResult) -> bool {
     r.winner == Some(owner) && !r.destroyed && r.moved_from.is_none() && !r.invoked && !r.stolen_makima
-        && !r.shield && !state.protected_ids[owner].contains(&game.openings[i].id_string()) && !r.protected
-        && game.openings.get(i).map(|o| !is_immortal(data, o, r) && !is_untargetable(data, o, r) && !is_marco(data, o)).unwrap_or(false)
+        && game.openings.get(i).map(|o| !is_untargetable(data, o, r) && !is_marco(data, o)).unwrap_or(false)
 }
 
 fn deletable_ok(data: &GameData, game: &Game, state: &AbilityState, owner: usize, i: usize, r: &RoundResult) -> bool {
@@ -1647,11 +1763,9 @@ fn has_own(game: &Game, pid: usize) -> bool {
     game.results.iter().any(|r| r.winner == Some(pid))
 }
 
-fn invoked_slot_ok(data: &GameData, state: &AbilityState, owner: usize, inv: &InvokedCard, check_shield: bool) -> bool {
+// Escudo/protección de las invocadas absorben en la resolución, no aquí.
+fn invoked_slot_ok(data: &GameData, inv: &InvokedCard) -> bool {
     !inv.destroyed
-        && (!check_shield || !inv.shield)
-        && !state.protected_ids[owner].contains(&inv.card.id_string())
-        && !is_immortal(data, &inv.card, &RoundResult::default())
         && !is_untargetable(data, &inv.card, &RoundResult::default())
         && !is_marco(data, &inv.card)
 }
@@ -1899,10 +2013,10 @@ fn activate_manual_ability_inner(
         let once_used = |si: usize| -> bool {
             pending.limit == "oncePerGame" && has_used_once(&game.results[si], eff)
         };
-        let slot_rival_ok = |i: usize, r: &RoundResult, check_shield: bool| -> bool {
-            r.winner == Some(rival) && !r.destroyed && (!check_shield || !r.shield)
-                && !state.protected_ids[rival].contains(&game.openings[i].id_string()) && !r.protected
-                && game.openings.get(i).map(|o| !is_immortal(data, o, r) && !is_untargetable(data, o, r) && !is_marco(data, o)).unwrap_or(false)
+        // Escudo/protección absorben en la resolución; la inmortalidad no excluye.
+        let slot_rival_ok = |i: usize, r: &RoundResult| -> bool {
+            r.winner == Some(rival) && !r.destroyed
+                && game.openings.get(i).map(|o| !is_untargetable(data, o, r) && !is_marco(data, o)).unwrap_or(false)
         };
         match eff {
             "discard-delete-rival" => {
@@ -2007,10 +2121,9 @@ fn activate_manual_ability_inner(
             "move-up-to-3-stars" => {
                 let has = [0usize, 1].iter().any(|&owner| {
                     game.results.iter().enumerate().any(|(i, r)| {
-                        r.winner == Some(owner) && !r.destroyed && !r.shield && !r.protected
+                        r.winner == Some(owner) && !r.destroyed
                             && catalog_base_stars(data, &game.openings[i]).map(|b| b <= pp("maxStars", 3)).unwrap_or(false)
-                            && !state.protected_ids[owner].contains(&game.openings[i].id_string())
-                            && game.openings.get(i).map(|o| !is_immortal(data, o, r) && !is_untargetable(data, o, r)).unwrap_or(false)
+                            && game.openings.get(i).map(|o| !is_untargetable(data, o, r)).unwrap_or(false)
                     })
                 });
                 if !has { return Err("Shigeo: no hay cartas vivas de 3★ o menos sin protección.".to_string()); }
@@ -2084,8 +2197,8 @@ fn activate_manual_ability_inner(
                 let limit = pp("starsLimit", 0);
                 let holder_stars = stars_now(data, game, si, pid);
                 let qualifies = |s: i64| if limit > 0 { s <= limit } else { s < holder_stars };
-                let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r, false) && qualifies(stars_now(data, game, i, rival)));
-                let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, state, rival, inv, false) && qualifies(invoked_stars_now(data, game, inv, rival)));
+                let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r) && qualifies(stars_now(data, game, i, rival)));
+                let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, inv) && qualifies(invoked_stars_now(data, game, inv, rival)));
                 if !has_slot && !has_inv { return Err("Crush: el rival no tiene cartas por debajo del límite.".to_string()); }
             }
             "beerus-hakai" => {
@@ -2119,8 +2232,8 @@ fn activate_manual_ability_inner(
             "galaxy-impact" => {
                 let Some(si) = source_idx else { return Err("Garp ya no está en tu equipo.".to_string()) };
                 if once_used(si) { return Err("Onda Hamon/Galp: revisa el límite de la carta.".to_string()); }
-                let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r, false));
-                let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, state, rival, inv, false));
+                let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r));
+                let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, inv));
                 if !has_slot && !has_inv { return Err("El rival no tiene cartas elegibles.".to_string()); }
             }
             "kamusari" => {
@@ -2133,15 +2246,15 @@ fn activate_manual_ability_inner(
                     return Err("Nobara ya no está en tu equipo.".to_string());
                 };
                 if once_used(si) { return Err("Aguijón de resonancia: solo 1 vez por partida.".to_string()); }
-                let has = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, state, rival, inv, false));
+                let has = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, inv));
                 if !has { return Err("Nobara: el rival no tiene invocadas elegibles.".to_string()); }
             }
             "bakugou-dice" => {
                 if find_source_item(game, pid, &pending.id, true).is_none() {
                     return Err("La fuente ya no está en tu equipo.".to_string());
                 }
-                let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r, true));
-                let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, state, rival, inv, true));
+                let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r));
+                let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, inv));
                 if !has_slot && !has_inv { return Err("El rival no tiene cartas elegibles.".to_string()); }
             }
             "garou-hunt" => {
@@ -2149,7 +2262,7 @@ fn activate_manual_ability_inner(
                     return Err("Garou ya no está en tu equipo.".to_string());
                 }
                 let limit = pp("starsLimit", 3);
-                let has = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r, true) && stars_now(data, game, i, rival) <= limit);
+                let has = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r) && stars_now(data, game, i, rival) <= limit);
                 if !has { return Err("Garou: el rival no tiene cartas de ese nivel o menos.".to_string()); }
             }
             "psychic-destroy-weaker" => {
@@ -2157,17 +2270,17 @@ fn activate_manual_ability_inner(
                     return Err("Kusuo ya no está en tu equipo.".to_string());
                 };
                 let holder_stars = stars_now(data, game, si, pid);
-                let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r, true) && stars_now(data, game, i, rival) < holder_stars);
-                let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, state, rival, inv, true) && invoked_stars_now(data, game, inv, rival) < holder_stars);
+                let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r) && stars_now(data, game, i, rival) < holder_stars);
+                let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, inv) && invoked_stars_now(data, game, inv, rival) < holder_stars);
                 if !has_slot && !has_inv { return Err("Kusuo: el rival no tiene cartas elegibles con menos estrellas.".to_string()); }
             }
             "demon-hunt" | "flame-alchemy" => {
                 if find_source_item(game, pid, &pending.id, false).is_none() {
                     return Err("La carta que usa la habilidad ya no está en tu equipo.".to_string());
                 }
-                let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r, true));
-                let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, state, rival, inv, true));
-                if !has_slot && !has_inv { return Err("El rival no tiene cartas elegibles (sin protección ni escudo).".to_string()); }
+                let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r));
+                let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, inv));
+                if !has_slot && !has_inv { return Err("El rival no tiene cartas elegibles (sin protección).".to_string()); }
             }
             "titan-form" => {
                 let Some(si) = find_source_item(game, pid, &pending.id, true) else {
@@ -2191,7 +2304,7 @@ fn activate_manual_ability_inner(
             "final-flash" => {
                 let Some(si) = source_idx else { return Err("Vegeta ya no está en tu equipo.".to_string()) };
                 if once_used(si) { return Err("Destello final: revisa el límite de la carta.".to_string()); }
-                let has = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r, true));
+                let has = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r));
                 if !has { return Err("El rival no tiene cartas elegibles.".to_string()); }
             }
             "marco-heal" => {
@@ -2521,9 +2634,10 @@ fn activate_manual_ability_inner(
             picks: Vec::new(),
         })),
         "purge-invoked" => {
-            let purged_names: Vec<String> = game.invoked[1 - pid].iter().filter(|c| !c.destroyed).map(|c| c.card.name.clone()).collect();
+            let immortal_inv = |c: &InvokedCard| is_immortal(data, &c.card, &RoundResult::default());
+            let purged_names: Vec<String> = game.invoked[1 - pid].iter().filter(|c| !c.destroyed && !immortal_inv(c)).map(|c| c.card.name.clone()).collect();
             let purged_count = purged_names.len() as i64;
-            game.invoked[1 - pid].retain(|c| c.destroyed);
+            game.invoked[1 - pid].retain(|c| c.destroyed || immortal_inv(c)); // la inmortalidad nunca se destruye
             log_hist2(state, game, HistoryEntry { typ: "purge".to_string(), pid: Some(pid), target_pid: Some(1 - pid), round: game.index as i64 + 1, label: Some(pending.label.clone()), effect: Some(pending.effect.clone()), count: Some(purged_count), names: Some(purged_names.join(", ")), ..Default::default() });
             Ok(ActivationOutcome::Direct)
         }
@@ -2534,7 +2648,7 @@ fn activate_manual_ability_inner(
             for (i, r) in game.results.iter().enumerate() {
                 if r.winner != Some(owner) || r.destroyed || r.shield || state.protected_ids[owner].contains(&game.openings[i].id_string()) { continue; }
                 let entry_c = game.openings[i].clone();
-                if is_immortal(data, &entry_c, r) { continue; }
+                if is_immortal(data, &entry_c, r) || is_untargetable(data, &entry_c, r) { continue; }
                 let mut rc = r.clone();
                 let st = card_stars(data, game, &entry_c, owner, &mut rc);
                 let better = st > best_stars || (st == best_stars && best.map(|b| r.price.unwrap_or(0) > game.results[b].price.unwrap_or(0)).unwrap_or(false));
@@ -2556,7 +2670,7 @@ fn activate_manual_ability_inner(
             for (i, r) in game.results.iter().enumerate() {
                 if r.winner != Some(owner) || r.destroyed || r.shield || state.protected_ids[owner].contains(&game.openings[i].id_string()) { continue; }
                 let entry_c = game.openings[i].clone();
-                if is_immortal(data, &entry_c, r) { continue; }
+                if is_immortal(data, &entry_c, r) || is_untargetable(data, &entry_c, r) { continue; }
                 if best.map(|b| r.price.unwrap_or(0) < game.results[b].price.unwrap_or(0)).unwrap_or(true) { best = Some(i); }
             }
             match best {
@@ -2820,7 +2934,7 @@ fn activate_manual_ability_inner(
             let holder_stars = card_stars(data, game, &holder_entry, pid, &mut holder_r);
             let reflect = Some(ReflectSource { index: holder_idx, reflecting: false });
             let won_indices: Vec<usize> = game.results.iter().enumerate().filter(|(i, r)| {
-                r.winner == Some(owner) && !r.destroyed && game.openings.get(*i).map(|o| !is_immortal(data, o, r) && !is_untargetable(data, o, r) && !state.protected_ids[owner].contains(&o.id_string()) && !r.protected && !is_marco(data, o)).unwrap_or(false)
+                r.winner == Some(owner) && !r.destroyed && game.openings.get(*i).map(|o| !is_untargetable(data, o, r) && !is_marco(data, o)).unwrap_or(false)
             }).map(|(i, _)| i).collect();
             let mut destroyed_count: i64 = 0;
             let mut shield_saved: i64 = 0;
@@ -2830,15 +2944,16 @@ fn activate_manual_ability_inner(
                 let target_stars = card_stars(data, game, &entry_c, owner, &mut rc);
                 let qualifies = if limit > 0 { target_stars <= limit } else { target_stars < holder_stars };
                 if qualifies {
+                    let absorbed = absorbs_directed(&state.protected_ids, owner, &entry_c, &game.results[idx].clone());
                     if damage_card_stars(data, game, &state.protected_ids, idx, target_stars.max(1), false, reflect.clone(), rng) { destroyed_count += 1; }
+                    else if absorbed { shield_saved += 1; }
                 }
             }
             for idx in 0..game.invoked[owner].len() {
                 let inv = game.invoked[owner][idx].clone();
-                if inv.destroyed || is_immortal(data, &inv.card, &RoundResult::default()) || is_untargetable(data, &inv.card, &RoundResult::default()) { continue; }
-                if state.protected_ids[owner].contains(&inv.card.id_string()) || is_marco(data, &inv.card) { continue; }
-                if inv.shield {
-                    game.invoked[owner][idx].shield = false;
+                if inv.destroyed || is_immortal(data, &inv.card, &RoundResult::default()) || is_untargetable(data, &inv.card, &RoundResult::default()) { continue; } // la inmortalidad nunca se destruye
+                if is_marco(data, &inv.card) { continue; }
+                if absorb_invoked_hit(data, game, state, owner, idx) {
                     shield_saved += 1;
                     continue;
                 }
@@ -2861,17 +2976,23 @@ fn activate_manual_ability_inner(
             let owner = 1 - pid;
             let reflect = source_idx.map(|si| ReflectSource { index: si, reflecting: false });
             let won_indices: Vec<usize> = game.results.iter().enumerate().filter(|(i, r)| {
-                r.winner == Some(owner) && !r.destroyed && game.openings.get(*i).map(|o| !is_immortal(data, o, r) && !is_untargetable(data, o, r) && !state.protected_ids[owner].contains(&o.id_string()) && !r.protected && !is_marco(data, o)).unwrap_or(false)
+                r.winner == Some(owner) && !r.destroyed && game.openings.get(*i).map(|o| !is_untargetable(data, o, r) && !is_marco(data, o)).unwrap_or(false)
             }).map(|(i, _)| i).collect();
-            let mut hits: i64 = won_indices.len() as i64;
+            let mut hits: i64 = 0;
             let mut destroyed_count: i64 = 0;
             for idx in won_indices {
-                if damage_card_stars(data, game, &state.protected_ids, idx, dmg, false, reflect.clone(), rng) { destroyed_count += 1; }
+                let entry_c = game.openings[idx].clone();
+                let absorbed = absorbs_directed(&state.protected_ids, owner, &entry_c, &game.results[idx].clone());
+                if damage_card_stars(data, game, &state.protected_ids, idx, dmg, false, reflect.clone(), rng) { destroyed_count += 1; hits += 1; }
+                else if !absorbed { hits += 1; }
             }
             for idx in 0..game.invoked[owner].len() {
                 let inv = game.invoked[owner][idx].clone();
-                if inv.destroyed || is_immortal(data, &inv.card, &RoundResult::default()) || is_untargetable(data, &inv.card, &RoundResult::default()) { continue; }
-                if state.protected_ids[owner].contains(&inv.card.id_string()) || is_marco(data, &inv.card) { continue; }
+                if inv.destroyed || is_immortal(data, &inv.card, &RoundResult::default()) || is_untargetable(data, &inv.card, &RoundResult::default()) { continue; } // la inmortalidad nunca se destruye
+                if is_marco(data, &inv.card) { continue; }
+                if absorb_invoked_hit(data, game, state, owner, idx) {
+                    continue;
+                }
                 hits += 1;
                 let mut pseudo = RoundResult { invoked: true, stars: inv.stars, star_delta: inv.star_delta, bonus_points: inv.bonus_points, shield: inv.shield, ..Default::default() };
                 let stars_now = card_stars(data, game, &inv.card, owner, &mut pseudo);
@@ -2968,26 +3089,29 @@ fn activate_manual_ability_inner(
                 .filter(|(_, r)| r.winner == Some(owner) && !r.destroyed)
                 .filter(|(i, r)| {
                     game.openings.get(*i).map(|o| {
-                        !is_immortal(data, o, r)
-                            && !is_untargetable(data, o, r)
-                            && !state.protected_ids[owner].contains(&o.id_string())
-                            && !r.protected
+                        !is_untargetable(data, o, r)
                             && !is_marco(data, o)
                     }).unwrap_or(false)
                 })
                 .map(|(i, _)| i)
                 .collect();
-            let mut hits: i64 = won_indices.len() as i64;
+            let mut hits: i64 = 0;
             let mut destroyed_count: i64 = 0;
             for idx in won_indices {
-                if damage_card_stars(data, game, &state.protected_ids, idx, roll, false, reflect.clone(), rng) { destroyed_count += 1; }
+                let entry_c = game.openings[idx].clone();
+                let absorbed = absorbs_directed(&state.protected_ids, owner, &entry_c, &game.results[idx].clone());
+                if damage_card_stars(data, game, &state.protected_ids, idx, roll, false, reflect.clone(), rng) { destroyed_count += 1; hits += 1; }
+                else if !absorbed { hits += 1; }
             }
             for idx in 0..game.invoked[owner].len() {
                 let inv = game.invoked[owner][idx].clone();
                 if inv.destroyed || is_immortal(data, &inv.card, &RoundResult::default()) || is_untargetable(data, &inv.card, &RoundResult::default()) {
+                    continue; // la inmortalidad nunca se destruye
+                }
+                if is_marco(data, &inv.card) {
                     continue;
                 }
-                if state.protected_ids[owner].contains(&inv.card.id_string()) || is_marco(data, &inv.card) {
+                if absorb_invoked_hit(data, game, state, owner, idx) {
                     continue;
                 }
                 hits += 1;
@@ -3573,8 +3697,7 @@ fn apply_auto_ability_at(
             let enemy = 1 - pid;
             let indices: Vec<usize> = game.results.iter().enumerate().filter(|(i, r)| {
                 r.winner == Some(enemy) && !r.destroyed
-                    && game.openings.get(*i).map(|o| !is_immortal(data, o, r) && !is_untargetable(data, o, r) && !is_marco(data, o)).unwrap_or(false)
-                    && !state.protected_ids[enemy].contains(&game.openings[*i].id_string()) && !r.protected
+                    && game.openings.get(*i).map(|o| !is_untargetable(data, o, r) && !is_marco(data, o)).unwrap_or(false)
             }).map(|(i, _)| i).collect();
             for i in indices {
                 damage_card_stars(data, game, &state.protected_ids, i, 1, false, None, rng);
@@ -3582,8 +3705,8 @@ fn apply_auto_ability_at(
             for idx in 0..game.invoked[enemy].len() {
                 let inv = game.invoked[enemy][idx].clone();
                 if inv.destroyed || is_immortal(data, &inv.card, &RoundResult::default()) || is_untargetable(data, &inv.card, &RoundResult::default()) { continue; }
-                if state.protected_ids[enemy].contains(&inv.card.id_string()) || is_marco(data, &inv.card) { continue; }
-                if inv.shield { game.invoked[enemy][idx].shield = false; continue; }
+                if is_marco(data, &inv.card) { continue; }
+                if absorb_invoked_hit(data, game, state, enemy, idx) { continue; }
                 let mut pseudo = RoundResult { invoked: true, stars: inv.stars, star_delta: inv.star_delta, bonus_points: inv.bonus_points, shield: inv.shield, ..Default::default() };
                 let stars_now = card_stars(data, game, &inv.card, enemy, &mut pseudo);
                 if stars_now - 1 <= 0 {
@@ -4154,12 +4277,6 @@ fn resolve_target_inner(
             if !state.js_target_policy && result.winner != Some(owner) {
                 return Err("Elige una carta rival.".to_string());
             }
-            if is_protected(state, owner, &entry, &result) {
-                return Err("Está protegida.".to_string());
-            }
-            if result.shield {
-                return Err("Tiene escudo.".to_string());
-            }
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
@@ -4172,9 +4289,14 @@ fn resolve_target_inner(
             if now <= target_stars {
                 return Err("Ya tiene menos o igual estrellas que el objetivo.".to_string());
             }
+            let absorbed = absorbs_directed(&state.protected_ids, owner, &entry, &result);
             mark_used_once(&mut game.results[si], "hancock-stone");
-            damage_card_stars(data, game, &state.protected_ids, index, now - target_stars, false, reflect(Some(si)), rng);
-            game.results[index].flags.insert("hancockBlocked".to_string(), 1);
+            if absorbed {
+                absorb_directed_hit(data, game, &state.protected_ids, index);
+            } else {
+                damage_card_stars(data, game, &state.protected_ids, index, now - target_stars, false, reflect(Some(si)), rng);
+                game.results[index].flags.insert("hancockBlocked".to_string(), 1);
+            }
             return Ok(ResolveOutcome::Done);
         }
         "kuroko-discount" => {
@@ -4203,12 +4325,6 @@ fn resolve_target_inner(
             if !state.js_target_policy && result.winner != Some(owner) {
                 return Err("Elige una carta rival.".to_string());
             }
-            if is_protected(state, owner, &entry, &result) {
-                return Err("Está protegida.".to_string());
-            }
-            if result.shield {
-                return Err("Tiene escudo.".to_string());
-            }
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
@@ -4221,10 +4337,13 @@ fn resolve_target_inner(
                     return Err("Solo contra quien tenga más estrellas que Netero.".to_string());
                 }
             }
+            let absorbed = absorbs_directed(&state.protected_ids, owner, &entry, &result);
             mark_used_once(&mut game.results[si], &effect);
             if state.js_target_policy && game.results[index].winner.is_none() && !game.results[index].destroyed {
                 // JS: damageCardStars sin dueño acaba en clearWonResult (marca destruida).
                 clear_won_result(data, game, index, rng);
+            } else if absorbed {
+                absorb_directed_hit(data, game, &state.protected_ids, index);
             } else {
                 damage_card_stars(data, game, &state.protected_ids, index, 999, true, reflect(Some(si)), rng);
             }
@@ -4236,12 +4355,6 @@ fn resolve_target_inner(
             if result.winner != Some(owner) {
                 return Err("Elige una carta rival.".to_string());
             }
-            if is_protected(state, owner, &entry, &result) {
-                return Err("Está protegida.".to_string());
-            }
-            if result.shield {
-                return Err("Tiene escudo.".to_string());
-            }
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
@@ -4251,6 +4364,9 @@ fn resolve_target_inner(
                 return Err("Esa carta no tiene una habilidad manual disponible.".to_string());
             }
             mark_used_once(&mut game.results[si], "rem-silence");
+            if absorb_directed_hit(data, game, &state.protected_ids, index) {
+                return Ok(ResolveOutcome::Done);
+            }
             game.results[index].flags.insert("abilityDisabled".to_string(), 1);
             return Ok(ResolveOutcome::Done);
         }
@@ -4299,7 +4415,7 @@ fn resolve_target_inner(
             if result.winner != Some(1 - pid) || result.destroyed {
                 return Err("Elige una carta rival viva.".to_string());
             }
-            if is_immortal(data, &entry, &result) || is_untargetable(data, &entry, &result) || result.shield {
+            if is_untargetable(data, &entry, &result) {
                 return Err("No puede ser objetivo.".to_string());
             }
             let ally_entry = game.openings[ally_idx].clone();
@@ -4330,7 +4446,7 @@ fn resolve_target_inner(
             if state.protected_ids[1 - pid].contains(&entry.id_string()) || result.protected {
                 return Err("Está protegida.".to_string());
             }
-            if is_immortal(data, &entry, &result) || is_untargetable(data, &entry, &result) {
+            if is_untargetable(data, &entry, &result) {
                 return Err("No puede ser objetivo.".to_string());
             }
             if is_marco(data, &entry) {
@@ -4375,9 +4491,24 @@ fn resolve_target_inner(
     let owner = expected_owner.unwrap_or(pid);
     let exempt_generic = matches!(effect.as_str(), "revive-own-destroyed" | "alluka-trade-revive" | "copy-ability" | "marco-heal" | "protect-buff");
     if !exempt_generic {
-        let shield_blocked = result.shield && effect != "unprotect" && !STAR_DAMAGE_EFFECTS.contains(&effect.as_str());
-        if is_immortal(data, &entry, &result) || is_untargetable(data, &entry, &result) || shield_blocked {
+        // Invulnerabilidad (untargetable) excluye; inmortal ya no: solo frena la
+        // destrucción y el suelo de estrellas.
+        if is_untargetable(data, &entry, &result) {
             return Err("No puede ser objetivo de habilidades.".to_string());
+        }
+        // Escudo/protección absorben el efecto dirigido (el escudo se gasta y el
+        // portador gana su bono). Los efectos de daño lo hacen en damage_card_stars.
+        if effect != "unprotect" && !STAR_DAMAGE_EFFECTS.contains(&effect.as_str()) && owner != pid
+            && absorb_directed_hit(data, game, &state.protected_ids, index)
+        {
+            // La habilidad queda absorbida pero se consume como una activación normal.
+            if let Some(si) = find_source_item(game, pid, &src_id_str, false) {
+                mark_used_once(&mut game.results[si], &effect);
+            }
+            if effect == "pay5-delete-any" {
+                game.money_bonus[pid] -= tparam(data, targeting, "cost", 5);
+            }
+            return Ok(ResolveOutcome::Done);
         }
     }
     let protected = is_protected(state, owner, &entry, &result);
@@ -4477,9 +4608,6 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "karma-sting" => {
-            if protected {
-                return Err("Está protegida.".to_string());
-            }
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
@@ -4648,9 +4776,6 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "kamusari" => {
-            if protected {
-                return Err("Está protegida.".to_string());
-            }
             let target_stars = tparam(data, targeting, "targetStars", 1);
             let now = {
                 let mut r = result.clone();
@@ -4666,9 +4791,6 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "bakugou-dice" => {
-            if protected {
-                return Err("Está protegida.".to_string());
-            }
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
@@ -4680,9 +4802,6 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "garou-hunt" => {
-            if protected {
-                return Err("Está protegida.".to_string());
-            }
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
@@ -4700,9 +4819,6 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "psychic-destroy-weaker" => {
-            if protected {
-                return Err("Está protegida.".to_string());
-            }
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
@@ -4721,9 +4837,6 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "demon-hunt" => {
-            if protected {
-                return Err("Está protegida.".to_string());
-            }
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
@@ -4735,9 +4848,6 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "flame-alchemy" => {
-            if protected {
-                return Err("Está protegida.".to_string());
-            }
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
@@ -4774,9 +4884,6 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "final-flash" => {
-            if protected {
-                return Err("Está protegida.".to_string());
-            }
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
@@ -4792,8 +4899,7 @@ fn resolve_target_inner(
                 .filter(|(i, r)| *i != index && r.winner == Some(owner) && !r.destroyed)
                 .filter(|(i, r)| {
                     game.openings.get(*i).map(|o| {
-                        !is_immortal(data, o, r) && !is_untargetable(data, o, r)
-                            && !is_protected(state, owner, o, r) && !is_marco(data, o)
+                        !is_untargetable(data, o, r) && !is_marco(data, o)
                     }).unwrap_or(false)
                 })
                 .map(|(i, _)| i)
@@ -4804,9 +4910,12 @@ fn resolve_target_inner(
             for idx in 0..game.invoked[owner].len() {
                 let inv = game.invoked[owner][idx].clone();
                 if inv.destroyed || is_immortal(data, &inv.card, &RoundResult::default()) || is_untargetable(data, &inv.card, &RoundResult::default()) {
+                    continue; // la inmortalidad nunca se destruye
+                }
+                if is_marco(data, &inv.card) {
                     continue;
                 }
-                if state.protected_ids[owner].contains(&inv.card.id_string()) || is_marco(data, &inv.card) {
+                if absorb_invoked_hit(data, game, state, owner, idx) {
                     continue;
                 }
                 let mut pseudo = RoundResult { invoked: true, stars: inv.stars, star_delta: inv.star_delta, bonus_points: inv.bonus_points, shield: inv.shield, ..Default::default() };
@@ -5005,34 +5114,6 @@ pub fn points_for_player(data: &GameData, game: &mut Game, pid: usize) -> i64 {
                 add_card_stars(data, game, &entry, pid, &mut r, gain);
                 game.results[idx] = r;
                 own = raw_points(data, game, pid);
-            }
-        }
-    }
-    {
-        let asuka_idx = game.results.iter().enumerate().find(|(i, r)| {
-            r.winner == Some(pid)
-                && !r.destroyed
-                && game.openings.get(*i).map(|o| has_effect(data, o, "asuka-rich") || r.copied_passive.as_deref() == Some("asuka-rich")).unwrap_or(false)
-        }).map(|(i, _)| i);
-        if let Some(idx) = asuka_idx {
-            if game.results[idx].flags.get("asukaGranted").copied() != Some(1) {
-                let my_price = game.results[idx].price.unwrap_or(0);
-                let strictly = game.results.iter().enumerate().all(|(i, r)| {
-                    i == idx || !(r.winner.is_some() && !r.destroyed) || r.price.unwrap_or(0) < my_price
-                });
-                if strictly {
-                    game.results[idx].flags.insert("asukaGranted".to_string(), 1);
-                    let entry = game.openings[idx].clone();
-                    let pts = if game.results[idx].copied_passive.as_deref() == Some("asuka-rich") {
-                        game.results[idx].copied_params.as_ref().and_then(|p| p.get("points").copied()).unwrap_or(12)
-                    } else {
-                        param_for_entry(data, &entry, "points").unwrap_or_else(|| param_default(data, "asuka-rich", "points", 12))
-                    };
-                    let mut r = game.results[idx].clone();
-                    add_card_stars(data, game, &entry, pid, &mut r, pts);
-                    game.results[idx] = r;
-                    own = raw_points(data, game, pid);
-                }
             }
         }
     }
@@ -5429,7 +5510,7 @@ fn resolve_invoked_target_inner(
     if entry.destroyed && !is_revive {
         return Err("Esa invocación ya está eliminada.".to_string());
     }
-    if is_immortal(data, &entry.card, &RoundResult::default()) || is_untargetable(data, &entry.card, &RoundResult::default()) {
+    if is_untargetable(data, &entry.card, &RoundResult::default()) {
         return Err(format!("«{}» no puede ser objetivo de habilidades.", entry.card.name));
     }
     let tp = |key: &str, def: i64| targeting.params.get(key).copied().unwrap_or(def);
@@ -5677,7 +5758,7 @@ pub fn resolve_target(data: &GameData, game: &mut Game, state: &mut AbilityState
                 "flame-alchemy" => { let mut e = base("flame-alchemy"); e.target_pid = winner_before; e.amount = Some(3); Some(e) }
                 "kamusari" => { let mut e = base("kamusari"); e.target_pid = winner_before; e.target_amount = stars_after; Some(e) }
                 "beerus-hakai" => { let mut e = base("hakai"); e.target_pid = winner_before; e.destroyed = destroyed_after; Some(e) }
-                "death-note" => { let mut e = base("death-note"); e.target_pid = winner_before; Some(e) }
+                "death-note" => if destroyed_after { let mut e = base("death-note"); e.target_pid = winner_before; Some(e) } else { None }
                 "marco-heal" => { let mut e = base("marco-heal"); e.target_pid = winner_before; e.amount = Some(stars_after.unwrap_or(0) - stars_before.unwrap_or(0)); Some(e) }
                 "odokawa-discard" => { let mut e = base("odokawa-discard"); e.target_pid = Some(owner_pid); e.amount = Some(tparam(data, targeting, "euros", 10)); Some(e) }
                 "poison-rival-card" => {
@@ -6111,7 +6192,7 @@ mod tests {
     }
 
     #[test]
-    fn beerus_force_kills_protected_but_shield_absorbs() {
+    fn beerus_protection_and_shield_absorb_but_immortal_never_dies() {
         let data = GameData::load();
         let beerus = card_by_id(&data, "mal-76348");
         let target = card_by_id(&data, "40");
@@ -6130,7 +6211,9 @@ mod tests {
         let mut rng = || 0.5f64;
         let out = resolve_target(&data, &mut game, &mut state, &mut targeting, 1, &mut rng).unwrap();
         assert!(matches!(out, ResolveOutcome::Done));
-        assert!(game.results[1].destroyed);
+        assert!(!game.results[1].destroyed, "la protección absorbe");
+        assert!(state.protected_ids[1].contains(&"40".to_string()), "la protección no se gasta");
+        assert_eq!(stars_now(&data, &game, 1, 1), 5, "3★ + 2★ de la absorción");
         // Con escudo: la guarda genérica ya no lo frena; el escudo absorbe el golpe.
         let mut game2 = small_game(&data, vec![beerus.clone(), target.clone(), card_by_id(&data, "94")]);
         while game2.results.len() < 2 {
@@ -6150,6 +6233,23 @@ mod tests {
         assert!(!game2.results[1].shield);
         let mut r = game2.results[1].clone();
         assert_eq!(card_stars(&data, &game2, &target, 1, &mut r), 5, "3★ + 2★ del escudo, sin daño");
+        // Inmortal: nunca se destruye y sus estrellas no bajan de 1.
+        let immortal = data.characters.iter().find(|c| has_effect(&data, c, "immortal")).cloned().expect("carta inmortal");
+        let mut game3 = small_game(&data, vec![beerus.clone(), immortal.clone(), card_by_id(&data, "94")]);
+        while game3.results.len() < 2 {
+            game3.results.push(RoundResult::default());
+        }
+        game3.results[0].winner = Some(0);
+        game3.results[0].stars = Some(5);
+        game3.results[1].winner = Some(1);
+        game3.results[1].stars = Some(1);
+        let mut state3 = AbilityState::new();
+        let mut targeting3 = tgt(0, "beerus-hakai", Some("mal-76348"), None, &[]);
+        let mut rng3 = || 0.5f64;
+        let out3 = resolve_target(&data, &mut game3, &mut state3, &mut targeting3, 1, &mut rng3).unwrap();
+        assert!(matches!(out3, ResolveOutcome::Done));
+        assert!(!game3.results[1].destroyed, "el inmortal no muere ni con Hakai");
+        assert_eq!(stars_now(&data, &game3, 1, 1), 1, "suelo de 1★");
     }
 
     #[test]
@@ -6185,22 +6285,23 @@ mod tests {
     }
 
     #[test]
-    fn directed_non_damage_effect_still_blocked_by_shield() {
+    fn directed_non_damage_effect_absorbed_by_shield() {
         let data = GameData::load();
         let law = card_by_id(&data, "13767");
         let target = card_by_id(&data, "40");
         let other = card_by_id(&data, "94");
-        let mut game = small_game(&data, vec![law, target, other]);
+        let mut game = small_game(&data, vec![law, target.clone(), other]);
         game.results[1].winner = Some(1);
         game.results[1].stars = Some(3);
         game.results[1].shield = true;
         let mut state = AbilityState::new();
         let mut targeting = tgt(0, "law-swap", Some("13767"), Some("first"), &[]);
         let mut rng = || 0.5f64;
-        assert!(resolve_target(&data, &mut game, &mut state, &mut targeting, 1, &mut rng).is_err());
+        let out = resolve_target(&data, &mut game, &mut state, &mut targeting, 1, &mut rng).unwrap();
+        assert!(matches!(out, ResolveOutcome::Done), "la habilidad queda absorbida");
         assert!(!game.results[1].destroyed);
-        assert!(game.results[1].shield, "el escudo sigue intacto");
-        assert_eq!(targeting.phase.as_deref(), Some("first"), "no avanza a la segunda fase");
+        assert!(!game.results[1].shield, "el escudo se gasta");
+        assert_eq!(stars_now(&data, &game, 1, 1), 5, "3★ + 2★ del bono del escudo");
     }
 
     #[test]
@@ -7111,7 +7212,7 @@ mod directed_trace_tests {
         assert_eq!(saldo_before(&game, 0, game.results.len()), 4);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 12);
         let pts = (points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1));
-        assert_eq!(pts, (30, 15));
+        assert_eq!(pts, (33, 15));
         assert_eq!(stuck, 0);
         let ids: Vec<String> = game.openings.iter().map(|c| c.id_string()).collect();
         assert_eq!(ids, vec!["89334", "127222", "27", "89616", "80", "417", "89361", "71", "127691", "40882", "137079", "127212"]);
@@ -7225,12 +7326,79 @@ mod batch1_tests {
         state.protected_ids[1].push("40".to_string());
         let mut rng = || 0.5f64;
         let mut t = tgt(0, "psychic-destroy-weaker", "90107");
-        assert!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).is_err());
+        let out = resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).unwrap();
+        assert!(matches!(out, ResolveOutcome::Done), "la protección absorbe en vez de bloquear la elección");
         assert!(!game.results[1].destroyed);
+        assert_eq!(stars_now(&data, &game, 1, 1), 4, "2★ + 2★ de la protección");
+        assert!(state.protected_ids[1].contains(&"40".to_string()), "la protección no se gasta");
         // Una carta con más estrellas que Kusuo tampoco es elegible.
         let mut t2 = tgt(0, "psychic-destroy-weaker", "90107");
         assert!(resolve_target(&data, &mut game, &mut state, &mut t2, 2, &mut rng).is_err());
         assert!(!game.results[2].destroyed);
+    }
+
+    #[test]
+    fn untargetable_cannot_be_chosen() {
+        let data = GameData::load();
+        let unt = data.characters.iter().find(|c| has_effect(&data, c, "untargetable")).cloned().expect("carta intocable");
+        let (mut game, mut state, _) = setup(&data, vec![(card(&data, "90107"), Some(0), 4, false), (unt, Some(1), 2, false)], 7);
+        let mut rng = || 0.5f64;
+        let mut t = tgt(0, "psychic-destroy-weaker", "90107");
+        assert!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).is_err(), "la invulnerable no es seleccionable");
+        assert!(!game.results[1].destroyed);
+    }
+
+    #[test]
+    fn invoked_shield_absorbs_with_gain_and_protection_persists() {
+        let data = GameData::load();
+        let (mut game, mut state, _) = setup(&data, vec![(card(&data, "129130"), Some(0), 2, false), (card(&data, "40"), Some(1), 2, false)], 7);
+        game.invoked[1].push(InvokedCard { card: card(&data, "422"), stars: Some(2), star_delta: 0, bonus_points: 0, shield: true, destroyed: false, zt_rolled: false });
+        game.invoked[1].push(InvokedCard { card: card(&data, "94"), stars: Some(2), star_delta: 0, bonus_points: 0, shield: false, destroyed: false, zt_rolled: false });
+        state.protected_ids[1].push("94".to_string());
+        let mut rng = || 0.5f64;
+        assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
+        assert!(!game.invoked[1][0].shield, "el escudo se gasta");
+        assert_eq!(game.invoked[1][0].stars, Some(4), "absorbe y gana +2★");
+        assert_eq!(game.invoked[1][1].stars, Some(4), "la protección absorbe y gana +2★");
+        assert!(state.protected_ids[1].contains(&"94".to_string()), "la protección no se gasta");
+    }
+
+    #[test]
+    fn purge_invoked_keeps_immortal() {
+        let data = GameData::load();
+        let immortal = data.characters.iter().find(|c| has_effect(&data, c, "immortal")).cloned().expect("carta inmortal");
+        let (mut game, mut state, _) = setup(&data, vec![(card(&data, "40"), Some(0), 2, false), (card(&data, "94"), Some(1), 2, false)], 7);
+        game.invoked[1].push(InvokedCard { card: card(&data, "422"), stars: Some(2), star_delta: 0, bonus_points: 0, shield: false, destroyed: false, zt_rolled: false });
+        game.invoked[1].push(InvokedCard { card: immortal.clone(), stars: Some(2), star_delta: 0, bonus_points: 0, shield: false, destroyed: false, zt_rolled: false });
+        state.pending[0].push(PendingAbility { id: "40".into(), effect: "purge-invoked".into(), label: String::new(), desc: String::new(), mana: None, params: HashMap::new(), limit: "unlimited".into(), trigger: "manual".into() });
+        let mut rng = || 0.5f64;
+        assert!(matches!(activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng), Ok(ActivationOutcome::Direct)));
+        assert_eq!(game.invoked[1].len(), 1, "solo sobrevive la inmortal");
+        assert_eq!(game.invoked[1][0].card.id_string(), immortal.id_string());
+    }
+
+    #[test]
+    fn law_swap_own_shield_not_consumed() {
+        let data = GameData::load();
+        let (mut game, mut state, _) = setup(&data, vec![(card(&data, "13767"), Some(0), 2, false), (card(&data, "40"), Some(0), 2, true)], 7);
+        let mut rng = || 0.5f64;
+        let mut t = tgt(0, "law-swap", "13767");
+        let out = resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).unwrap();
+        assert!(matches!(out, ResolveOutcome::KeepTargeting));
+        assert!(game.results[1].shield, "el escudo propio no se consume");
+        assert_eq!(t.phase.as_deref(), Some("second"));
+    }
+
+    #[test]
+    fn immortal_is_targetable() {
+        let data = GameData::load();
+        let immortal = data.characters.iter().find(|c| has_effect(&data, c, "immortal")).cloned().expect("carta inmortal");
+        let (mut game, mut state, _) = setup(&data, vec![(card(&data, "13767"), Some(0), 2, false), (immortal, Some(1), 2, false)], 7);
+        let mut rng = || 0.5f64;
+        let mut t = tgt(0, "law-swap", "13767");
+        let out = resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).unwrap();
+        assert!(matches!(out, ResolveOutcome::KeepTargeting), "la inmortal sí es elegible");
+        assert_eq!(t.phase.as_deref(), Some("second"));
     }
 
     #[test]
@@ -7290,10 +7458,10 @@ mod batch1_tests {
         let mut t = tgt(0, "beerus-hakai", "mal-76348");
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
         let (stars, destroyed, winners, money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 3, 3]);
-        assert_eq!(destroyed, vec![false, true, false]);
-        assert_eq!(winners, vec![0, -1, 1]);
-        assert_eq!(money, vec![0, -1]);
+        assert_eq!(stars, vec![2, 5, 3], "la protección absorbe y da +2★");
+        assert_eq!(destroyed, vec![false, false, false]);
+        assert_eq!(winners, vec![0, 1, 1]);
+        assert_eq!(money, vec![0, 0]);
         let mut t2 = tgt(0, "beerus-hakai", "mal-76348");
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t2, 2, &mut rng), Ok(ResolveOutcome::Done)));
         assert!(!game.results[2].destroyed);
@@ -7324,15 +7492,16 @@ mod batch1_tests {
         let mut rng = || 0.5f64;
         let hid = holder.id_string();
         let mut t = tgt(0, "death-note", &hid);
-        assert!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).is_err());
+        assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
         let (stars0, destroyed0, winners0, money0) = snap(&data, &game);
-        assert_eq!(stars0, vec![2, 3, 2]);
+        assert_eq!(stars0, vec![2, 5, 2], "la protección absorbe y da +2★");
         assert_eq!(destroyed0, vec![false, false, false]);
         assert_eq!(winners0, vec![0, 1, 1]);
         assert_eq!(money0, vec![0, 0]);
+        assert!(state.protected_ids[1].contains(&"40".to_string()), "la protección no se gasta");
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 2, &mut rng), Ok(ResolveOutcome::Done)));
         let (stars, destroyed, winners, money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 3, 2]);
+        assert_eq!(stars, vec![2, 5, 2]);
         assert_eq!(destroyed, vec![false, false, true]);
         assert_eq!(winners, vec![0, 1, -1]);
         assert_eq!(money, vec![0, -1]);
@@ -7746,12 +7915,12 @@ mod batch3_tests {
         state.protected_ids[1].push("40".to_string());
         let mut rng = || 0.5f64;
         let mut t = tgt(0, "pay5-delete-any", "138102");
-        assert!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).is_err());
+        assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
         let (stars, destroyed, winners, money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 3]);
+        assert_eq!(stars, vec![2, 5], "la protección absorbe y da +2★");
         assert_eq!(destroyed, vec![false, false]);
         assert_eq!(winners, vec![0, 1]);
-        assert_eq!(money, vec![0, 0]);
+        assert_eq!(money, vec![-5, 0], "el coste se paga aunque el efecto quede absorbido");
     }
 
     #[test]
@@ -7763,7 +7932,7 @@ mod batch3_tests {
         let mut t = tgt(0, "revive-own-destroyed", "126071");
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
         let (stars, destroyed, winners, money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 3]);
+        assert_eq!(stars, vec![2, 15]);
         assert_eq!(destroyed, vec![false, false]);
         assert_eq!(winners, vec![0, 0]);
         assert_eq!(money, vec![3, 0]);
@@ -8039,7 +8208,7 @@ mod batch4_tests {
         let mut t = tgt(0, "odokawa-discard", "mal-191215");
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
         let (stars, destroyed, winners, money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 2, 3]);
+        assert_eq!(stars, vec![2, 2, 15]);
         assert_eq!(destroyed, vec![true, true, false]);
         assert_eq!(winners, vec![-1, -1, 1]);
         assert_eq!(money, vec![-12, 0]);
@@ -8203,7 +8372,7 @@ mod batch5_tests {
         let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).unwrap();
         assert!(matches!(out, ActivationOutcome::Direct));
         let (stars, _d, winners, money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 2, 3]);
+        assert_eq!(stars, vec![2, 2, 15]);
         assert_eq!(winners, vec![0, 0, 1]);
         assert_eq!(money, vec![-1, 1]);
         assert_eq!(game.mana, [0, 3]);
@@ -8387,9 +8556,9 @@ mod batch6_tests {
         let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).unwrap();
         assert!(matches!(out, ActivationOutcome::Direct));
         let (_stars, destroyed, winners, money) = snap(&data, &game);
-        assert_eq!(destroyed, vec![false, false, true]);
-        assert_eq!(winners, vec![0, 1, -1]);
-        assert_eq!(money, vec![0, -1]);
+        assert_eq!(destroyed, vec![false, true, false]);
+        assert_eq!(winners, vec![0, -1, 1]);
+        assert_eq!(money, vec![0, -5]);
         assert_eq!(game.mana, [0, 3]);
     }
 
@@ -8543,7 +8712,7 @@ mod batch6_tests {
         let mut rng = lcg(seed_state);
         assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
         let (stars, destroyed, winners, _money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 2, 3, 4, 1]);
+        assert_eq!(stars, vec![2, 2, 5, 4, 1], "la protegida absorbe y da +2★");
         assert_eq!(destroyed, vec![false, false, false, false, true]);
         assert_eq!(winners, vec![0, 1, 1, 1, -1]);
         assert!(!game.results[3].shield);
@@ -9658,7 +9827,7 @@ mod batch12_tests {
         let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).unwrap();
         assert!(matches!(out, ActivationOutcome::Direct));
         let (stars, _d, _w, _m) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 2, 3]);
+        assert_eq!(stars, vec![2, 2, 5], "la protegida absorbe y da +2★");
         assert_eq!(game.mana, [1, 5]);
     }
 
@@ -9693,7 +9862,7 @@ mod batch12_tests {
         let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).unwrap();
         assert!(matches!(out, ActivationOutcome::Direct));
         let (stars, _d, _w, _m) = snap(&data, &game);
-        assert_eq!(stars, vec![3, 1, 3]);
+        assert_eq!(stars, vec![3, 1, 5], "la protegida absorbe y da +2★");
         assert_eq!(game.mana, [0, 5]);
     }
 
@@ -11002,7 +11171,7 @@ mod full_game_tests {
         assert_eq!(saldo_before(&game, 0, game.results.len()), 4);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 12);
         let pts = (points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1));
-        assert_eq!(pts, (30, 15));
+        assert_eq!(pts, (33, 15));
         let ids: Vec<String> = game.openings.iter().map(|c| c.id_string()).collect();
         assert_eq!(ids, vec!["89334", "127222", "27", "89616", "80", "417", "89361", "71", "127691", "40882", "137079", "127212"]);
         let mut stars = Vec::new();
@@ -11016,7 +11185,7 @@ mod full_game_tests {
             stars.push(card_stars(&data, &game, &game.openings[i], pid, &mut rc));
             destroyed.push(r.destroyed);
         }
-        assert_eq!(stars, vec![3, 6, 5, 4, 5, 5, 4, 5, 5, 5, 5, 5]);
+        assert_eq!(stars, vec![3, 6, 8, 4, 5, 5, 4, 5, 5, 5, 5, 5]);
         assert_eq!(destroyed, vec![false; 12]);
         assert_eq!(game.money_bonus, [0, 0]);
         assert_eq!(game.mana, [1, 0]);
@@ -11224,10 +11393,10 @@ mod full_game_seeds_tests {
         assert_eq!(winners, vec![-1, -1, 0, 0, 0, -1, 1, 1, 1, 1, 1, -1, -1, -1, 0, 0, -1, 0, -1, -1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 6);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 6);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (24, 15));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (24, 20));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["125886", "89334", "257562", "727", "mal-115175", "126372", "71", "62", "2754", "184313", "126374", "90169", "mal-76348", "1012", "68", "66173", "mal-14313", "176754", "31", "71933"]);
-        assert_eq!(stars, vec![2, 3, 1, 5, 5, 2, 5, 2, 3, 3, 2, 5, 5, 4, 4, 4, 1, 5, 4, 4]);
+        assert_eq!(stars, vec![2, 3, 1, 5, 5, 2, 7, 5, 3, 3, 2, 5, 5, 4, 4, 4, 1, 5, 4, 4]);
         assert_eq!(destroyed, vec![false; 20]);
         assert_eq!(game.money_bonus, [1, 0]);
         assert_eq!(game.mana, [2, 1]);
@@ -11501,10 +11670,10 @@ mod full_game_seeds_tests {
         assert_eq!(winners, vec![1, 1, -1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 28);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 1);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (55, 13));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (55, 16));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["2219", "88348", "65865", "83797", "81929", "22055", "6", "121101", "2007", "89362", "75216", "5189", "12064", "67329", "121724", "261674", "913", "55131", "10529", "2", "284157", "58", "70069", "36765", "46484", "309", "183965", "125659", "36828", "71933", "63351", "148740", "65643", "12", "23277"]);
-        assert_eq!(stars, vec![4, 1, 3, 3, 4, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 3, 4, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 4, 4, 4, 3, 4, 5, 3, 4]);
+        assert_eq!(stars, vec![6, 2, 3, 3, 4, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 3, 4, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 4, 4, 4, 3, 4, 5, 3, 4]);
         assert_eq!(destroyed, vec![false; 35]);
         assert_eq!(game.money_bonus, [52, 0]);
         assert_eq!(game.mana, [0, 1]);
@@ -13221,9 +13390,9 @@ mod batch28_tests {
         state.protected_ids[1].push("40".to_string());
         let mut rng = lcg(seed_state);
         let mut t = tgt(0, "death-note", "80");
-        assert!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).is_err());
+        assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 2, &mut rng), Ok(ResolveOutcome::Done)));
-        assert_eq!(texts(&state), vec!["Ronda 3 · Ana elimina a Asuka Langley Souryuu de Beto con «»"]);
+        assert_eq!(texts(&state), vec!["Ronda 1 · la protección de Luffy Monkey absorbe el golpe: gana 2★", "Ronda 3 · Ana elimina a Asuka Langley Souryuu de Beto con «»"]);
     }
 
     #[test]
@@ -13405,10 +13574,10 @@ mod batch30_tests {
         pendp(&mut state, "6356", "galaxy-impact", 2, "Onda Hamon", vec![("damage", 1)], "unlimited");
         let mut rng = lcg(seed_state);
         assert!(matches!(activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng), Ok(ActivationOutcome::Direct)));
-        assert_eq!(texts(&state), vec!["Ronda 1 · Ana usa «Onda Hamon»: todas las cartas vivas de Beto pierden 1 estrella(s)"]);
+        assert_eq!(texts(&state), vec!["Ronda 1 · la protección de Shanks absorbe el golpe", "Ronda 1 · Ana usa «Onda Hamon»: todas las cartas vivas de Beto pierden 1 estrella(s)"]);
         assert_eq!(game.results[1].stars, Some(3));
         assert_eq!(game.results[2].stars, Some(1));
-        assert_eq!(game.results[3].stars, Some(3));
+        assert_eq!(game.results[3].stars, Some(3), "la protección absorbe (Shanks no gana bono con Kamusari)");
     }
 
     #[test]
@@ -13422,9 +13591,10 @@ mod batch30_tests {
         let mut rng = lcg(seed_state);
         assert!(matches!(activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng), Ok(ActivationOutcome::Direct)));
         let ts = texts(&state);
-        assert_eq!(ts.len(), 1);
-        assert!(ts[0].starts_with("Ronda 1 · Ana usa «Sudor explosivo» sobre undefined de Beto: 1d2 = "), "texto: {}", ts[0]);
-        assert_eq!(game.results[2].stars, Some(3));
+        assert_eq!(ts.len(), 2);
+        assert_eq!(ts[0], "Ronda 1 · la protección de Luffy Monkey absorbe el golpe: gana 2★");
+        assert!(ts[1].starts_with("Ronda 1 · Ana usa «Sudor explosivo» sobre undefined de Beto: 1d2 = "), "texto: {}", ts[1]);
+        assert_eq!(game.results[2].stars, Some(5), "la protegida absorbe y da +2★");
     }
 
     #[test]
@@ -13435,10 +13605,10 @@ mod batch30_tests {
         let mut rng = lcg(seed_state);
         let mut t = tgt(0, "final-flash", "913");
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
-        assert_eq!(texts(&state), vec!["Ronda 2 · Ana usa «» sobre Asuka Langley Souryuu de Beto: pierde 2 estrella(s) y 1 carta(s) más del rival pierden 1"]);
+        assert_eq!(texts(&state), vec!["Ronda 1 · la protección de Shanks absorbe el golpe", "Ronda 2 · Ana usa «» sobre Asuka Langley Souryuu de Beto: pierde 2 estrella(s) y 1 carta(s) más del rival pierden 1"]);
         assert_eq!(game.results[1].stars, Some(2));
         assert_eq!(game.results[2].stars, Some(2));
-        assert_eq!(game.results[3].stars, Some(3));
+        assert_eq!(game.results[3].stars, Some(3), "la protección absorbe (Shanks no gana bono con Kamusari)");
     }
 }
 
@@ -14265,6 +14435,26 @@ mod lote68_dynamic_passives_tests {
         assert_eq!(stars(&data, &game, 0), 2);
         game.results[0].stars = Some(11); // se cuenta a sí misma una sola vez, sin bucle infinito
         assert_eq!(stars(&data, &game, 0), 16);
+    }
+
+    #[test]
+    fn asuka_rich_dynamic_bonus() {
+        let data = GameData::load();
+        // Asuka (94) paga 10, el rival 3: el bono se ve en sus estrellas (2 + 12).
+        let mut game = setup(&data, vec![(card(&data, "94"), Some(0), 2), (card(&data, "40"), Some(1), 5)]);
+        game.results[0].price = Some(10);
+        game.results[1].price = Some(3);
+        assert_eq!(stars(&data, &game, 0), 14);
+        assert_eq!(raw_points(&data, &game, 0), 14);
+        let mut g2 = game.clone();
+        assert_eq!(points_for_player(&data, &mut g2, 0), 14);
+        assert_eq!(g2.results[0].stars, Some(2), "el bono no se escribe en las estrellas guardadas");
+        // Un rival más caro la deja sin bono.
+        game.results[1].price = Some(11);
+        assert_eq!(stars(&data, &game, 0), 2);
+        // Destruida muestra solo sus estrellas guardadas.
+        game.results[0].destroyed = true;
+        assert_eq!(stars(&data, &game, 0), 2);
     }
 
     #[test]

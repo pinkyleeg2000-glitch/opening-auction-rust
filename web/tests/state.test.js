@@ -409,6 +409,18 @@ test("auctionOver: finished o baraja agotada cierran la subasta", () => {
   assert.equal(S.deckExhausted(mid), false);
 });
 
+test("la subasta sigue más allá de 10 cartas mientras queden en la baraja y haya hueco", () => {
+  const game = S.createGame(["Ana", "Beto"], 0, catalog, seeded(7), { count: 20, maxItems: 6 });
+  for (let index = 0; index < 11; index += 1) {
+    game.bids[index] = [1, 1];
+    assert.equal(S.recordWinner(game, index % 2, index), true, `carta ${index}`);
+  }
+  assert.equal(S.slotItemsBefore(game, 0, 11), 6);
+  assert.equal(S.slotItemsBefore(game, 1, 11), 5);
+  assert.equal(S.canPlayerWin(game, 1, 11), true);
+  assert.equal(S.auctionOver(game), false, "quedan cartas en la baraja");
+});
+
 test("una carta destruida sigue ocupando hueco, sin puntos ni precio", () => {
   const game = S.createGame(["Ana", "Beto"], 0, catalog, seeded(7), { count: 4, maxItems: 1 });
   game.bids[0][0] = 3;
