@@ -206,14 +206,15 @@ fn rand_with(seed: StoredValue<Cell<u64>>) -> impl FnMut() -> f64 {
     }
 }
 
-// Formato competitivo fijo (lote 55): 10 pujas a ciegas, 30 €, 5 de maná,
-// pierde-y-abre y pool Solo habilidades (cartas con habilidad).
-fn competitive_options() -> GameOptions {
+// Formato competitivo fijo (lote 55): 10 pujas, 30 €, 5 de maná,
+// pierde-y-abre y pool Solo habilidades (cartas con habilidad). `mode` elige
+// puja estándar ("spoken") o a ciegas ("blind").
+fn competitive_options(mode: &str) -> GameOptions {
     GameOptions {
         count: Some(10),
         starting_money: Some(30),
         starting_mana: Some(5),
-        mode: Some("blind".to_string()),
+        mode: Some(if mode == "spoken" { "spoken".to_string() } else { "blind".to_string() }),
         clip_mode: Some("drop".to_string()),
         start_order: Some("loser".to_string()),
         pool_label: Some("Solo habilidades".to_string()),
@@ -690,13 +691,13 @@ where
 #[component]
 fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let seed = StoredValue::new(Cell::new(fresh_seed()));
-    let init_game = {
-        let d = data.get_value();
-        let mut rng = rand_with(seed);
-        create_game(&["Jugador 1", "Jugador 2"], 0, &competitive_pool(&d), &mut rng, &competitive_options())
-            .expect("la pool competitiva siempre tiene cartas suficientes")
-    };
-    let (game, set_game) = create_signal(Some(init_game));
+    // Preparación local antes de empezar: nombres, quién abre y modo de puja.
+    let (name0, set_name0) = create_signal("Jugador 1".to_string());
+    let (name1, set_name1) = create_signal("Jugador 2".to_string());
+    // 0 = Jugador 1, 1 = Jugador 2, 2 = aleatorio (como el setup del JS).
+    let (starter, set_starter) = create_signal(0usize);
+    let (mode, set_mode) = create_signal("blind".to_string());
+    let (game, set_game) = create_signal(Option::<Game>::None);
     let (astate, set_astate) = create_signal(AbilityState::new());
     let (targeting, set_targeting) = create_signal(Option::<Targeting>::None);
     let (bid0, set_bid0) = create_signal(1i64);
@@ -704,7 +705,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let (bid_inf0, set_bid_inf0) = create_signal(false);
     let (bid_inf1, set_bid_inf1) = create_signal(false);
     let (bid_stage, set_bid_stage) = create_signal(0i64);
-    let (log, set_log) = create_signal(vec!["Partida local competitiva: 10 pujas a ciegas, 30 €, maná 5.".to_string()]);
+    let (log, set_log) = create_signal(Vec::<String>::new());
     let (fx, set_fx) = create_signal(Option::<String>::None);
     let (show_collection, set_show_collection) = create_signal(false);
     // «Ver puntuación final»: señal de UI (como ui.finalPoints del JS), se
@@ -724,6 +725,32 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         set_prev_history_len.set(st.history.len());
         None::<()>
     });
+
+    // Crea (o reinicia) la partida local con los ajustes de la preparación.
+    let start_game = move || {
+        let d = data.get_value();
+        seed.set_value(Cell::new(fresh_seed()));
+        let mut rng = rand_with(seed);
+        let pick = starter.get_untracked();
+        // Aleatorio: moneda al aire, como Math.random() del setup del JS.
+        let starter_pid = oa_core::state::starter_for_choice(if pick == 2 { None } else { Some(pick) }, &mut rng);
+        let m = mode.get_untracked();
+        let n0 = name0.get_untracked();
+        let n1 = name1.get_untracked();
+        if let Ok(g) = create_game(&[n0.as_str(), n1.as_str()], starter_pid, &competitive_pool(&d), &mut rng, &competitive_options(&m)) {
+            set_game.set(Some(g));
+            set_astate.set(AbilityState::new());
+            set_targeting.set(None);
+            set_bid0.set(1); set_bid1.set(1);
+            set_bid_inf0.set(false); set_bid_inf1.set(false);
+            set_bid_stage.set(0);
+            set_prev_history_len.set(0);
+            set_log.set(vec![format!("Partida local: 10 pujas {}, 30 €, maná 5.", if m == "blind" { "a ciegas" } else { "estándar" })]);
+            set_show_collection.set(false);
+            set_final_points.set(false);
+            set_fx.set(None);
+        }
+    };
 
     let resolve_round = move |_| {
         let data = data.get_value();
@@ -755,6 +782,43 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         set_bid0.set(1); set_bid1.set(1);
         set_bid_inf0.set(false); set_bid_inf1.set(false);
         set_bid_stage.set(0);
+    };
+
+    // Cierra la puja abierta (modo estándar): un jugador se lleva la carta a su
+    // puja o queda sin vender, con los mismos pasos que la puja a ciegas.
+    let close_auction = move |winner: Option<usize>| {
+        let data = data.get_value();
+        let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
+        let idx = g.index;
+        if oa_core::state::is_resolved(&g.results[idx]) { return; }
+        let ok = match winner {
+            Some(pid) => {
+                let (_, _, even_bid, _) = bid_limits(&g, &data, &st, pid, idx);
+                let raw = if pid == 0 { bid0.get_untracked() } else { bid1.get_untracked() };
+                let inf = st.active_infinite[pid] && if pid == 0 { bid_inf0.get_untracked() } else { bid_inf1.get_untracked() };
+                let requested = if inf { 9999 } else if even_bid { oa_core::engine::even_bid_for(&data, &g, pid, raw, oa_core::state::saldo_before(&g, pid, idx)) } else { raw };
+                let amount = if oa_core::state::can_player_win(&g, pid, idx) {
+                    oa_core::state::clamp_bid(&g, pid, idx, requested as f64, 1, st.active_infinite[pid])
+                } else { 0 };
+                g.bids[idx][pid] = amount;
+                oa_core::state::record_winner(&mut g, pid, idx, st.active_infinite[pid])
+            }
+            None => oa_core::state::mark_unsold(&mut g, idx),
+        };
+        if !ok {
+            set_log.update(|l| l.push("No se pudo registrar esa puja. Revisa el saldo.".to_string()));
+            return;
+        }
+        let mut rng = rand_with(seed);
+        oa_core::engine::on_round_resolved(&data, &mut g, &mut st, idx, &mut rng);
+        oa_core::engine::end_of_round(&data, &mut g, &mut st);
+        oa_core::engine::refresh_manual_pendings(&data, &g, &mut st);
+        let coin_targeting = st.auto_targeting.take();
+        set_game.set(Some(g));
+        set_astate.set(st);
+        set_targeting.set(coin_targeting);
+        set_bid0.set(1); set_bid1.set(1);
+        set_bid_inf0.set(false); set_bid_inf1.set(false);
     };
 
     let use_pending = move |pid: usize, pending_index: usize| {
@@ -838,7 +902,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let idx = g.index;
         let mut rng = rand_with(seed);
         if !oa_core::engine::pass_turn_phase(&data, &mut g, &mut st, pid, &mut rng) { return; }
-        set_log.update(|l| l.push(format!("Turno pasado por Jugador {}.", pid + 1)));
+        set_log.update(|l| l.push(format!("Turno pasado por {}.", g.players[pid].name)));
         if g.index != idx || g.finished {
             set_log.update(|l| l.push(format!("Ambos pasaron turno: {}",
                 if g.finished { "fin de la partida.".to_string() } else { format!("ronda {} lista.", g.index + 1) })));
@@ -861,28 +925,60 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         set_astate.set(st);
     };
 
-    let restart_local = move |_| {
-        let d = data.get_value();
-        seed.set_value(Cell::new(fresh_seed()));
-        let mut rng = rand_with(seed);
-        if let Ok(g) = create_game(&["Jugador 1", "Jugador 2"], 0, &competitive_pool(&d), &mut rng, &competitive_options()) {
-            set_game.set(Some(g));
-            set_astate.set(AbilityState::new());
-            set_targeting.set(None);
-            set_bid0.set(1); set_bid1.set(1); set_bid_stage.set(0);
-            set_log.set(vec!["Partida local competitiva: 10 pujas a ciegas, 30 €, maná 5.".to_string()]);
-            set_show_collection.set(false);
-            set_final_points.set(false);
-            set_fx.set(None);
-        }
-    };
-
     view! {
         <div>
             {move || {
                 let data = data.get_value();
                 let Some(g) = game.get() else {
-                    return view! { <span></span> }.into_view();
+                    return view! {
+                        <div class="setup-wrap">
+                            <div class="setup-card">
+                                <p class="eyebrow"><span></span>"Preparación local"</p>
+                                <h2 class="display display--section">"¿Quién entra " <span class="display--accent">"en la sala?"</span></h2>
+                                <p class="muted">"Formato competitivo: 10 pujas, 30 €, 5 de maná y clip drop."</p>
+                                <div class="name-grid">
+                                    <label class="name-card name-card--p1">
+                                        <span class="name-card__tag"><i></i>"Jugador 1"</span>
+                                        <input type="text" maxlength="18" autocomplete="off" placeholder="Jugador 1"
+                                            prop:value=move || name0.get()
+                                            on:input=move |ev| set_name0.set(event_target_value(&ev)) />
+                                        <span class="name-card__line"></span>
+                                    </label>
+                                    <label class="name-card name-card--p2">
+                                        <span class="name-card__tag"><i></i>"Jugador 2"</span>
+                                        <input type="text" maxlength="18" autocomplete="off" placeholder="Jugador 2"
+                                            prop:value=move || name1.get()
+                                            on:input=move |ev| set_name1.set(event_target_value(&ev)) />
+                                        <span class="name-card__line"></span>
+                                    </label>
+                                </div>
+                                <fieldset class="starter-field">
+                                    <legend>"¿Quién abre la primera puja?"</legend>
+                                    <div class="starter-grid">
+                                        {[(0usize, "starter-btn starter-btn--p1", "Jugador 1"), (1, "starter-btn starter-btn--p2", "Jugador 2"), (2, "starter-btn starter-btn--random", "Aleatorio")].into_iter().map(|(value, cls, label)| {
+                                            view! {
+                                                <button type="button" class=cls class:is-selected=move || starter.get() == value aria-pressed=move || if starter.get() == value { "true" } else { "false" } on:click=move |_| set_starter.set(value)>
+                                                    <span class="starter-btn__dot"></span>
+                                                    <span class="starter-btn__name">{label}</span>
+                                                    <span class="starter-btn__check">"✓"</span>
+                                                </button>
+                                            }
+                                        }).collect_view()}
+                                    </div>
+                                </fieldset>
+                                <div class="config-grid">
+                                    <label class="config-field">
+                                        <span class="micro-label">"Puja"</span>
+                                        <select on:change=move |ev| set_mode.set(event_target_value(&ev))>
+                                            <option value="blind">"A ciegas"</option>
+                                            <option value="spoken">"Estándar"</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                <p><button class="btn btn--primary btn--xl" on:click=move |_| start_game()>"Empezar partida"</button></p>
+                            </div>
+                        </div>
+                    }.into_view();
                 };
                 let st = astate.get();
                 let idx = g.index;
@@ -902,14 +998,14 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                             view! {
                                 <div>
                                     {results}
-                                    <p><button class="btn btn--primary" on:click=restart_local>"Volver a jugar"</button></p>
+                                    <p><button class="btn btn--primary" on:click=move |_| start_game()>"Volver a jugar"</button></p>
                                 </div>
                             }
                         })}
                         {(!finished).then(|| view! {
                         <div class="game-layout">
                             <section class="stage">
-                                <div class="stage-top"><span class="stage-badge"><i></i>"PUJA EN CURSO"</span>{if !g.pool_label.is_empty() { view! { <span class="stage-badge">{g.pool_label.clone()}</span> }.into_view() } else { view! { <span></span> }.into_view() }}<span class="turn-badge">{format!("Abre la puja: {}", match turn { Some(0) => "Jugador 1", Some(1) => "Jugador 2", _ => "—" })}</span></div>
+                                <div class="stage-top"><span class="stage-badge"><i></i>"PUJA EN CURSO"</span>{if !g.pool_label.is_empty() { view! { <span class="stage-badge">{g.pool_label.clone()}</span> }.into_view() } else { view! { <span></span> }.into_view() }}<span class="turn-badge">{format!("Abre la puja: {}", match turn { Some(t) => g.players[t].name.as_str(), _ => "—" })}</span></div>
                                 {cur.map(|card| {
                                     let base = data.characters.iter().position(|c| c.id_string() == card.id_string()).map(|pos| oa_core::state::base_stars_for_index(&data, pos)).unwrap_or(0);
                                     let stars = stars_label(base);
@@ -926,6 +1022,9 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                         <footer class="game-footer"><div class="footer-center">{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus ⚡ y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }</div></footer>
                         <p>
                             <button class="btn btn--quiet btn--sm" on:click=rollback_local>"Borrar resultado"</button>
+                            {(!oa_core::state::is_resolved(&g.results[idx]) && g.mode != "blind").then(|| view! {
+                                <button class="btn btn--quiet btn--sm" on:click=move |_| close_auction(None)>"Sin vender"</button>
+                            })}
                         </p>
                         {move || fx.get().map(|t| {
                             let anim = t.contains("🎲") || t.contains("🪙");
@@ -957,14 +1056,20 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                             let won_count = won_rows.len() as i64;
                             let has_inv = !inv_rows.is_empty();
                             let has_nanami = g.results.iter().zip(g.openings.iter()).any(|(r, o)| r.winner == Some(pid) && o.id_string() == "133704");
-                            let pname = if pid == 0 { "Jugador 1" } else { "Jugador 2" };
+                            let pname = g.players[pid].name.clone();
+                            // Orden de la puja a ciegas: empieza quien abre la ronda
+                            // (el mismo jugador que muestra el badge de turno).
+                            let blind_first = oa_core::state::turn_for(&g, idx).unwrap_or(g.starter);
+                            let first_stage: i64 = if blind_first == 0 { 0 } else { 1 };
+                            let my_stage: i64 = if pid == 0 { first_stage } else { 1 - first_stage };
+                            let bidding_now = if bid_stage.get() == 0 { blind_first } else if bid_stage.get() == 1 { 1 - blind_first } else { 2 };
                             view! {
                                 <aside class=if pid == 0 { "player-panel player-panel--p1" } else { "player-panel player-panel--p2" }>
                                     <div class="panel-top"><span class="player-tag"><i></i>{pname}</span><span class="item-count">{format!("{} / {}", display_items(&g, pid, idx), oa_core::state::max_items_for(&g, pid))}</span></div>
                                     <h2 class="player-name">{g.players[pid].name.clone()}</h2>
                                     <div class="saldo-block"><span class="micro-label">"Saldo disponible"</span><strong class="saldo">{format!("{} €{}", display_saldo(&g, pid, idx), if st.active_infinite[pid] { " ∞" } else { "" })}</strong></div>
                                     <div class="mana-block"><span class="micro-label">"Maná"</span><strong class="mana" title=format!("{} / {}", g.mana[pid], g.max_mana[pid])>{mana_icons(g.mana[pid], g.max_mana[pid])}</strong></div>
-                                    <span class="micro-label">"Habilidades"</span><div class="abilities-block">{if st.active_infinite[pid] { view! { <span class="ability-badge" title=badge_title(&data, "infinite-next")>"∞ Dinero infinito activo"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.active_double[pid] { view! { <span class="ability-badge" title=badge_title(&data, "double-points-next")>"Puntos ×2 activo"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.bonus_next[pid] != 0 { view! { <span class="ability-badge" title=badge_title(&data, "bonus2-next")>{format!("{} listo (+{} ★)", if st.bonus_next_label[pid].is_empty() { "Geass".to_string() } else { st.bonus_next_label[pid].clone() }, st.bonus_next[pid])}</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.discount_next[pid] != 0 { view! { <span class="ability-badge" title=badge_title(&data, "half-fire-next")>{format!("Descuento −{} € listo", st.discount_next[pid])}</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.peek_next[pid] { view! { <span class="ability-badge" title=badge_title(&data, "peek-next")>"👀 Mira la siguiente"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.negate_armed[pid] { view! { <span class="ability-badge" title=badge_title(&data, "negate-rival-ability")>"Oscuridad lista"</span> }.into_view() } else { view! { <span></span> }.into_view() }}
+                                    <span class="micro-label">"Habilidades"</span><div class="abilities-block">{if st.active_infinite[pid] { view! { <span class="ability-badge" title=badge_title(&data, "infinite-next")>"∞ Dinero infinito activo"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.active_double[pid] { view! { <span class="ability-badge" title=badge_title(&data, "double-points-next")>"Puntos ×2 activo"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.zona_pending[pid] { view! { <span class="ability-badge" title=badge_title(&data, "zona")>"÷2 Zona activa"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.bonus_next[pid] != 0 { view! { <span class="ability-badge" title=badge_title(&data, "bonus2-next")>{format!("{} listo (+{} ★)", if st.bonus_next_label[pid].is_empty() { "Geass".to_string() } else { st.bonus_next_label[pid].clone() }, st.bonus_next[pid])}</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.discount_next[pid] != 0 { view! { <span class="ability-badge" title=badge_title(&data, "half-fire-next")>{format!("Descuento −{} € listo", st.discount_next[pid])}</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.peek_next[pid] { view! { <span class="ability-badge" title=badge_title(&data, "peek-next")>"👀 Mira la siguiente"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.negate_armed[pid] { view! { <span class="ability-badge" title=badge_title(&data, "negate-rival-ability")>"Oscuridad lista"</span> }.into_view() } else { view! { <span></span> }.into_view() }}
                                         {pendings.into_iter().enumerate().map(|(pi, p)| {
                                             let mut rng = rand_with(seed);
                                             let _ = &mut rng;
@@ -986,21 +1091,33 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                     </div>
                                     <div class="bid-block bid-block--blind"><span class="micro-label">"Puja"</span>{let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved {
                                         view! { <span class="micro-label">{if st.turn_passed[pid] { "Turno pasado ✓".to_string() } else if st.turn_active == pid { format!("Turno de {}", g.players[pid].name) } else { "Espera turno rival".to_string() }}</span> }.into_view()
-                                    } else if bid_stage.get() < 2 && pid as i64 == bid_stage.get() && !bid_limits(&g, &data, &st, pid, idx).3 {
+                                    } else if g.mode != "blind" {
+                                        // Puja abierta (estándar): cada jugador puja y se lleva la carta, como el JS.
+                                        let (min_bid, max_bid, even_bid, can_bid) = bid_limits(&g, &data, &st, pid, idx);
+                                        let bid_read = if pid == 0 { bid0 } else { bid1 };
+                                        let bid_write = if pid == 0 { set_bid0 } else { set_bid1 };
+                                        let bid_inf = if pid == 0 { bid_inf0 } else { bid_inf1 };
+                                        let set_bid_inf = if pid == 0 { set_bid_inf0 } else { set_bid_inf1 };
+                                        let inf_on = st.active_infinite[pid] && bid_inf.get();
+                                        let bid_note = if !can_bid {
+                                            if display_items(&g, pid, idx) >= oa_core::state::max_items_for(&g, pid) { "Máximo de cartas alcanzado." } else { "Sin saldo para pujar." }
+                                        } else if even_bid { "Itachi: pujas pares desde 2 €." } else { "" };
+                                        view! { <div class="bid-controls">{st.active_infinite[pid].then(|| view! { <button class=if bid_inf.get() { "btn btn--win btn--sm" } else { "btn btn--quiet btn--sm" } on:click=move |_| set_bid_inf.update(|v| *v = !*v)>"∞ Infinito"</button> })}{if inf_on { view! { <span class="bid-inf">"∞"</span> }.into_view() } else { view! { <button class="step-btn" disabled=(!can_bid || bid_read.get() <= min_bid) on:click=move |_| bid_write.set((bid_read.get_untracked() - if even_bid { 2 } else { 1 }).max(min_bid))>"−"</button><input class="bid-input" type="number" min=min_bid.to_string() max=max_bid.to_string() step=if even_bid { "2" } else { "1" } prop:value=move || clamp_bid_input(bid_read.get(), min_bid, max_bid, even_bid).to_string() on:input=move |ev| bid_write.set(clamp_bid_input(event_target_value(&ev).parse().unwrap_or(min_bid), min_bid, max_bid, even_bid)) /><button class="step-btn" disabled=(!can_bid || bid_read.get() >= max_bid) on:click=move |_| bid_write.set((bid_read.get_untracked() + if even_bid { 2 } else { 1 }).min(max_bid))>"+"</button> }.into_view() }}<button class="btn btn--win" disabled=!can_bid && !inf_on on:click=move |_| close_auction(Some(pid))>"Ganó esta puja"</button></div>{(!bid_note.is_empty()).then(|| view! { <span class="micro-label">{bid_note}</span> })} }.into_view()
+                                    } else if bid_stage.get() < 2 && pid == bidding_now && !bid_limits(&g, &data, &st, pid, idx).3 {
                                         view! { <div class="bid-controls"><span class="micro-label">"Sin saldo o máximo de cartas: no puede pujar."</span><button class="btn btn--quiet btn--sm" on:click=move |_| { if bid_stage.get_untracked() == 0 { set_bid_stage.set(1); } else { resolve_round(()); } }>"Saltar puja"</button></div> }.into_view()
                                     } else if bid_stage.get() < 2 {
                                         let (min_bid, max_bid, even_bid, can_bid) = bid_limits(&g, &data, &st, pid, idx);
                                         let bid_note = if !can_bid {
                                             if display_items(&g, pid, idx) >= oa_core::state::max_items_for(&g, pid) { "Máximo de cartas alcanzado." } else { "Sin saldo para pujar." }
                                         } else if even_bid { "Itachi: pujas pares desde 2 €." } else { "" };
-                                        if pid == 0 && bid_stage.get() == 0 {
-                                            view! { <div class="bid-controls">{st.active_infinite[0].then(|| view! { <button class=if bid_inf0.get() { "btn btn--win btn--sm" } else { "btn btn--quiet btn--sm" } on:click=move |_| set_bid_inf0.update(|v| *v = !*v)>"∞ Infinito"</button> })}{if st.active_infinite[0] && bid_inf0.get() { view! { <span class="bid-inf">"∞"</span> }.into_view() } else { view! { <button class="step-btn" disabled=!can_bid || bid0.get() <= min_bid on:click=move |_| set_bid0.set((bid0.get_untracked() - if even_bid { 2 } else { 1 }).max(min_bid))>"−"</button><input class="bid-input" type="number" min=min_bid.to_string() max=max_bid.to_string() step=if even_bid { "2" } else { "1" } prop:value=move || clamp_bid_input(bid0.get(), min_bid, max_bid, even_bid).to_string() on:input=move |ev| set_bid0.set(clamp_bid_input(event_target_value(&ev).parse().unwrap_or(min_bid), min_bid, max_bid, even_bid)) /><button class="step-btn" disabled=(!can_bid || bid0.get() >= max_bid) on:click=move |_| set_bid0.set((bid0.get_untracked() + if even_bid { 2 } else { 1 }).min(max_bid))>"+"</button> }.into_view() }}<button class="btn btn--win" disabled=!can_bid on:click=move |_| { set_bid0.set(clamp_bid_input(bid0.get_untracked(), min_bid, max_bid, even_bid)); set_bid_stage.set(1); }>"Confirmar puja"</button></div>{(!bid_note.is_empty()).then(|| view! { <span class="micro-label">{bid_note}</span> })} }.into_view()
-                                        } else if pid == 1 && bid_stage.get() == 1 {
-                                            view! { <div class="bid-controls">{st.active_infinite[1].then(|| view! { <button class=if bid_inf1.get() { "btn btn--win btn--sm" } else { "btn btn--quiet btn--sm" } on:click=move |_| set_bid_inf1.update(|v| *v = !*v)>"∞ Infinito"</button> })}{if st.active_infinite[1] && bid_inf1.get() { view! { <span class="bid-inf">"∞"</span> }.into_view() } else { view! { <button class="step-btn" disabled=!can_bid || bid1.get() <= min_bid on:click=move |_| set_bid1.set((bid1.get_untracked() - if even_bid { 2 } else { 1 }).max(min_bid))>"−"</button><input class="bid-input" type="number" min=min_bid.to_string() max=max_bid.to_string() step=if even_bid { "2" } else { "1" } prop:value=move || clamp_bid_input(bid1.get(), min_bid, max_bid, even_bid).to_string() on:input=move |ev| set_bid1.set(clamp_bid_input(event_target_value(&ev).parse().unwrap_or(min_bid), min_bid, max_bid, even_bid)) /><button class="step-btn" disabled=(!can_bid || bid1.get() >= max_bid) on:click=move |_| set_bid1.set((bid1.get_untracked() + if even_bid { 2 } else { 1 }).min(max_bid))>"+"</button> }.into_view() }}<button class="btn btn--win" disabled=!can_bid on:click=move |_| { set_bid1.set(clamp_bid_input(bid1.get_untracked(), min_bid, max_bid, even_bid)); resolve_round(()); }>"Confirmar puja"</button></div>{(!bid_note.is_empty()).then(|| view! { <span class="micro-label">{bid_note}</span> })} }.into_view()
-                                        } else if pid == 0 {
+                                        if pid == 0 && bid_stage.get() == first_stage {
+                                            view! { <div class="bid-controls">{st.active_infinite[0].then(|| view! { <button class=if bid_inf0.get() { "btn btn--win btn--sm" } else { "btn btn--quiet btn--sm" } on:click=move |_| set_bid_inf0.update(|v| *v = !*v)>"∞ Infinito"</button> })}{if st.active_infinite[0] && bid_inf0.get() { view! { <span class="bid-inf">"∞"</span> }.into_view() } else { view! { <button class="step-btn" disabled=!can_bid || bid0.get() <= min_bid on:click=move |_| set_bid0.set((bid0.get_untracked() - if even_bid { 2 } else { 1 }).max(min_bid))>"−"</button><input class="bid-input" type="number" min=min_bid.to_string() max=max_bid.to_string() step=if even_bid { "2" } else { "1" } prop:value=move || clamp_bid_input(bid0.get(), min_bid, max_bid, even_bid).to_string() on:input=move |ev| set_bid0.set(clamp_bid_input(event_target_value(&ev).parse().unwrap_or(min_bid), min_bid, max_bid, even_bid)) /><button class="step-btn" disabled=(!can_bid || bid0.get() >= max_bid) on:click=move |_| set_bid0.set((bid0.get_untracked() + if even_bid { 2 } else { 1 }).min(max_bid))>"+"</button> }.into_view() }}<button class="btn btn--win" disabled=!can_bid on:click=move |_| { set_bid0.set(clamp_bid_input(bid0.get_untracked(), min_bid, max_bid, even_bid)); if bid_stage.get_untracked() == 0 { set_bid_stage.set(1); } else { resolve_round(()); } }>"Confirmar puja"</button></div>{(!bid_note.is_empty()).then(|| view! { <span class="micro-label">{bid_note}</span> })} }.into_view()
+                                        } else if pid == 1 && bid_stage.get() == my_stage {
+                                            view! { <div class="bid-controls">{st.active_infinite[1].then(|| view! { <button class=if bid_inf1.get() { "btn btn--win btn--sm" } else { "btn btn--quiet btn--sm" } on:click=move |_| set_bid_inf1.update(|v| *v = !*v)>"∞ Infinito"</button> })}{if st.active_infinite[1] && bid_inf1.get() { view! { <span class="bid-inf">"∞"</span> }.into_view() } else { view! { <button class="step-btn" disabled=!can_bid || bid1.get() <= min_bid on:click=move |_| set_bid1.set((bid1.get_untracked() - if even_bid { 2 } else { 1 }).max(min_bid))>"−"</button><input class="bid-input" type="number" min=min_bid.to_string() max=max_bid.to_string() step=if even_bid { "2" } else { "1" } prop:value=move || clamp_bid_input(bid1.get(), min_bid, max_bid, even_bid).to_string() on:input=move |ev| set_bid1.set(clamp_bid_input(event_target_value(&ev).parse().unwrap_or(min_bid), min_bid, max_bid, even_bid)) /><button class="step-btn" disabled=(!can_bid || bid1.get() >= max_bid) on:click=move |_| set_bid1.set((bid1.get_untracked() + if even_bid { 2 } else { 1 }).min(max_bid))>"+"</button> }.into_view() }}<button class="btn btn--win" disabled=!can_bid on:click=move |_| { set_bid1.set(clamp_bid_input(bid1.get_untracked(), min_bid, max_bid, even_bid)); if bid_stage.get_untracked() == 0 { set_bid_stage.set(1); } else { resolve_round(()); } }>"Confirmar puja"</button></div>{(!bid_note.is_empty()).then(|| view! { <span class="micro-label">{bid_note}</span> })} }.into_view()
+                                        } else if bid_stage.get() > my_stage {
                                             view! { <span class="micro-label">"Puja secreta ✓"</span> }.into_view()
                                         } else {
-                                            view! { <span class="micro-label">"Espera la puja de Jugador 1"</span> }.into_view()
+                                            view! { <span class="micro-label">{format!("Espera la puja de {}", g.players[blind_first].name)}</span> }.into_view()
                                         }
                                     } else {
                                         view! { <span class="micro-label">"Puja confirmada ✓"</span> }.into_view()
@@ -1050,7 +1167,8 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 }.into_view()
             }}
             {move || {
-                let done = game.get().map(|g| is_finished(&g, &astate.get())).unwrap_or(false);
+                // Sin partida (preparación) no hay historial que mostrar.
+                let done = game.get().map(|g| is_finished(&g, &astate.get())).unwrap_or(true);
                 (!done).then(|| view! {
                     <ol class="history-log">
                         {log.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}
@@ -1426,7 +1544,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                             let seed_u = payload.get("seed").and_then(|v| v.as_u64()).unwrap_or(88172645463325252);
                                             host_seed.set_value(Cell::new(seed_u ^ 0xA5A512345678u64));
                                             let mut rng_h = rand_with(host_seed);
-                                            match create_game(&["Jugador 1", "Jugador 2"], 0, &competitive_pool(&room_data), &mut rng_h, &competitive_options()) {
+                                            match create_game(&["Jugador 1", "Jugador 2"], 0, &competitive_pool(&room_data), &mut rng_h, &competitive_options("blind")) {
                                                 Ok(g) => {
                                                     let st0 = AbilityState::new();
                                                     let tg0: [Option<Targeting>; 2] = [None, None];
@@ -1837,7 +1955,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                             <h2 class="player-name">{g.players[pid].name.clone()}</h2>
                                             <div class="saldo-block"><span class="micro-label">"Saldo disponible"</span><strong class="saldo">{format!("{} €{}", display_saldo(&g, pid, idx), if st.active_infinite[pid] { " ∞" } else { "" })}</strong></div>
                                             <div class="mana-block"><span class="micro-label">"Maná"</span><strong class="mana" title=format!("{} / {}", g.mana[pid], g.max_mana[pid])>{mana_icons(g.mana[pid], g.max_mana[pid])}</strong></div>
-                                                <span class="micro-label">"Habilidades"</span><div class="abilities-block">{if st.active_infinite[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "infinite-next")>"∞ Dinero infinito activo"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.active_double[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "double-points-next")>"Puntos ×2 activo"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.bonus_next[pid] != 0 { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "bonus2-next")>{format!("{} listo (+{} ★)", if st.bonus_next_label[pid].is_empty() { "Geass".to_string() } else { st.bonus_next_label[pid].clone() }, st.bonus_next[pid])}</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.discount_next[pid] != 0 { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "half-fire-next")>{format!("Descuento −{} € listo", st.discount_next[pid])}</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.peek_next[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "peek-next")>"👀 Mira la siguiente"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.negate_armed[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "negate-rival-ability")>"Oscuridad lista"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{pendings.into_iter().enumerate().map(|(pi, p)| {
+                                                <span class="micro-label">"Habilidades"</span><div class="abilities-block">{if st.active_infinite[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "infinite-next")>"∞ Dinero infinito activo"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.active_double[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "double-points-next")>"Puntos ×2 activo"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.zona_pending[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "zona")>"÷2 Zona activa"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.bonus_next[pid] != 0 { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "bonus2-next")>{format!("{} listo (+{} ★)", if st.bonus_next_label[pid].is_empty() { "Geass".to_string() } else { st.bonus_next_label[pid].clone() }, st.bonus_next[pid])}</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.discount_next[pid] != 0 { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "half-fire-next")>{format!("Descuento −{} € listo", st.discount_next[pid])}</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.peek_next[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "peek-next")>"👀 Mira la siguiente"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.negate_armed[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "negate-rival-ability")>"Oscuridad lista"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{pendings.into_iter().enumerate().map(|(pi, p)| {
                                                     { let sa = send_action_sv.get_value(); let dis_phase = !can_use_now(&g, &st, pid, &p.effect); let dis_src = oa_core::engine::pending_source_destroyed(&g, pid, &p.id); let dis_sil = st.silenced[pid]; let base_mana = p.mana.unwrap_or(0); let eff = oa_core::engine::pending_mana_cost(&data_clone, &g, &st, pid, &p); let reason = ability_block_reason(&g, &st, pid, eff, &p.effect, dis_src); let disc = if eff < base_mana { format!(" · Kuroko −{}◆", base_mana - eff) } else { String::new() }; let ab_title = if reason.is_empty() { format!("{}{}", p.desc, disc) } else { format!("{} · {}{}", p.desc, reason, disc) }; view! { <button class="ability-btn" title=ab_title disabled=move || { (eff > 0 && g.mana[pid] < eff) || dis_sil || dis_src || dis_phase } on:click=move |_| { sa("ability", room_code.get_untracked(), Some(serde_json::json!({"pending_index": pi}))); show_fx(set_fx, "⚡ Habilidad lanzada".to_string()); }>"⚡ " {p.label.clone()} <span class="mana-cost">{format!("({}◆)", eff)}</span></button> } }
                                                 }).collect_view()}{has_nanami.then(|| { let sa = send_action_sv.get_value(); view! { <button class="ability-btn" title="Te devuelven lo que pagaste por él." disabled=!can_use_now(&g, &st, pid, "discard-nanami") on:click=move |_| sa("discard_nanami", room_code.get_untracked(), None)>"Descartar a Nanami"</button> } })}</div>
                                             <div class="bid-block bid-block--blind"><span class="micro-label">"Puja"</span>{let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved {

@@ -304,6 +304,15 @@ fn turn_for_preferred(game: &Game, index: usize) -> Option<usize> {
     }
 }
 
+// Elección de la preparación (0, 1 o aleatorio) -> jugador que abre la
+// primera puja, como el setup del JS.
+pub fn starter_for_choice(choice: Option<usize>, rng: Rng) -> usize {
+    match choice {
+        Some(pid) if pid < 2 => pid,
+        _ => if rng() < 0.5 { 0 } else { 1 },
+    }
+}
+
 pub fn turn_for(game: &Game, index: usize) -> Option<usize> {
     if !valid_index(game, index) {
         return None;
@@ -670,6 +679,27 @@ mod tests {
         assert_eq!(turn_for(&game, 1), Some(1));
         assert!(mark_unsold(&mut game, 1));
         assert_eq!(turn_for(&game, 2), Some(1));
+    }
+
+    #[test]
+    fn starter_opens_first_round() {
+        // El web elige quién abre (0, 1 o aleatorio) al crear la partida.
+        let (mut game, _) = game_with(GameOptions::default());
+        assert_eq!(turn_for(&game, 0), Some(0));
+        game.starter = 1;
+        assert_eq!(turn_for(&game, 0), Some(1));
+        let (mut game, _) = game_with(GameOptions { start_order: Some("loser".to_string()), ..Default::default() });
+        game.starter = 1;
+        assert_eq!(turn_for(&game, 0), Some(1), "pierde-y-abre también respeta al que abre");
+    }
+
+    #[test]
+    fn starter_choice_resolves_random() {
+        assert_eq!(starter_for_choice(Some(0), &mut || 0.9), 0);
+        assert_eq!(starter_for_choice(Some(1), &mut || 0.1), 1);
+        // Aleatorio: moneda al aire.
+        assert_eq!(starter_for_choice(None, &mut || 0.2), 0);
+        assert_eq!(starter_for_choice(None, &mut || 0.8), 1);
     }
 
     #[test]
