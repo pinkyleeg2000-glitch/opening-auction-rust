@@ -3175,7 +3175,9 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
 .owned-moved-strip { display: flex; gap: 0.35rem; overflow-x: auto; padding: 0.15rem 0; cursor: pointer; }
 .owned-moved-strip img { width: 28px; height: 28px; object-fit: cover; border-radius: 6px; border: 1px solid #ffd166; flex: 0 0 auto; }
 .owned-moved-strip img.is-moved { border-color: #ffd166; box-shadow: 0 0 0 1px #ffd166; }
-.opening-ability-desc { display: block; margin-top: 0.3rem; color: #7ee2a8; font-size: 0.85rem; line-height: 1.45; }
+.opening-ability-desc { display: block; margin-top: 0.3rem; color: #7ee2a8; font-size: 0.85rem; line-height: 1.45; white-space: pre-line; text-align: justify; text-justify: inter-word; }
+.history-target-hint.is-give { color: #7ee2a8; }
+.history-target-hint.is-take { color: #f87171; }
 /* Coin/dice animations (Saitama coin-toss, Naruto/Gon 1d6). */
 .ability-anim { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; background: rgba(10, 8, 20, 0.55); z-index: 120; pointer-events: none; }
 .ability-anim[hidden] { display: none; }

@@ -236,7 +236,7 @@
   ]
  },
  "swap-one-anime": {
-  "explain": "Elige una carta de tu equipo y se intercambia por otra aleatoria de su mismo anime."
+  "explain": "Elige una carta de tu equipo y se intercambia por otra aleatoria de su mismo anime que tenga habilidad y no esté ya en la partida."
  },
  "dice-points": {
   "explain": "Tira un dado y suma el resultado como estrellas extra a esta carta.",
@@ -427,7 +427,7 @@
  },
  "ally-stars-bonus": {
   "explain": "Vale estrellas extra mientras su compañero de equipo esté vivo en el mismo equipo.",
-  "desc": "Pasiva: +{bonus}★ mientras su compañero de equipo esté vivo en el mismo equipo.",
+  "desc": "Pasiva: +{bonus}★ mientras {partner} esté vivo en el mismo equipo.",
   "params": [
    [
     "partnerId",
@@ -508,8 +508,8 @@
   "explain": "Anula la siguiente habilidad que gane el rival (incluidas las manuales ya listas)."
  },
  "transform-own": {
-  "explain": "Una carta tuya al azar se convierte en un personaje aleatorio que no está en la partida.",
-  "desc": "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de {minStars}★ o más que no esté en la partida.",
+  "explain": "Una carta tuya al azar se convierte en un personaje aleatorio con habilidad que no está en la partida.",
+  "desc": "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de {minStars}★ o más con habilidad que no esté en la partida.",
   "params": [
    [
     "minStars",
@@ -563,7 +563,7 @@
   "explain": "En tu turno o durante una puja: se elimina esta carta y te devuelven todo lo que pagaste por ella."
  },
  "invoke-random": {
-  "explain": "Invoca gratis un personaje aleatorio para tu equipo (hueco amarillo)."
+  "explain": "Invoca gratis un personaje aleatorio que no esté ya en la partida (hueco amarillo, sin repetir)."
  },
  "invoke-random-1star": {
   "explain": "Invoca para tu equipo un personaje aleatorio de 1★ base que no esté ya en la partida (hueco amarillo)."
@@ -959,8 +959,8 @@
   ]
  },
  "chrollo-copy": {
-  "explain": "Elige una carta rival y usa su habilidad manual gratis como si fuera tuya (1 vez por partida).",
-  "desc": "Cuando quieras: usa gratis la habilidad manual de una carta rival elegida. 1 vez por partida.",
+  "explain": "Elige una carta rival y usa su habilidad manual como si fuera tuya: la primera vez gratis, después pagando su coste.",
+  "desc": "Cuando quieras: usa la habilidad manual de una carta rival elegida. La primera vez es gratis; después pagas su coste de maná.",
   "params": []
  },
  "untargetable": {
@@ -1014,7 +1014,7 @@
   "explain": "Elige un aliado; esta carta copia sus estrellas."
  },
  "copy-ability": {
-  "explain": "Copia la habilidad de un personaje vivo de la partida (también pasivas, con sus números)."
+  "explain": "Copia una habilidad activable (⚡) de un personaje vivo de la partida para usarla cuando quieras."
  },
  "move-up-to-3-stars": {
   "explain": "Mueve una carta de pocas ★ de un equipo al otro.",
@@ -1377,8 +1377,8 @@
   ]
  },
  "geass-transfer": {
-  "explain": "Mueves estrellas a tu elección: una carta tuya gana y una del rival pierde.",
-  "desc": "Cuando quieras: una carta de tu equipo gana {gain}★ y una del rival pierde {damage}★.",
+  "explain": "Mueves estrellas a tu elección: primero eliges una carta tuya que gana y después una del rival que pierde.",
+  "desc": "Cuando quieras: primero elige un aliado (gana {gain}★) y después un enemigo (pierde {damage}★).",
   "params": [
    [
     "gain",
@@ -1470,16 +1470,9 @@
   "params": []
  },
  "zerotwo-coin-kill": {
-  "explain": "Al entrar en juego tira un dado: con cara elimina a una carta viva al azar que no sea ella; si Hiro está vivo en tu equipo, gana estrellas.",
-  "desc": "Al comprarla o invocarla: tira 1d{sides}; si sale {sides} (cara), elimina una carta viva al azar que no seas tú y, si Hiro está vivo en tu equipo, gana {stars}★.",
+  "explain": "Al entrar en juego elimina a una carta viva al azar que no sea ella (1 vez por partida); si Hiro está vivo en tu equipo, gana estrellas.",
+  "desc": "Al comprarla o invocarla: elimina una carta viva al azar que no seas tú y, si Hiro está vivo en tu equipo, gana {stars}★. 1 vez por partida.",
   "params": [
-   [
-    "sides",
-    "Caras del dado",
-    2,
-    2,
-    20
-   ],
    [
     "stars",
     "Estrellas si Hiro está vivo",
@@ -1508,17 +1501,9 @@
   "params": []
  },
  "mana-regen-turn": {
-  "explain": "Al terminar la puja recuperas maná, hasta tu máximo.",
-  "desc": "Al final de ronda: recupera {amount} de maná (hasta tu máximo).",
-  "params": [
-   [
-    "amount",
-    "Maná recuperado por puja",
-    1,
-    0,
-    3
-   ]
-  ]
+  "explain": "Al terminar la puja rellena tu maná hasta el máximo.",
+  "desc": "Al final de ronda: rellena tu maná hasta el máximo.",
+  "params": []
  },
  "steal-3-stars": {
   "explain": "Roba estrellas de una carta rival: esta carta gana las que pierda el objetivo.",
@@ -1725,6 +1710,19 @@
     "Estrellas repartidas",
     5,
     0,
+    20
+   ]
+  ]
+ },
+ "emperor-time": {
+  "explain": "Cada vez que eliminan a un miembro de tu equipo, tira un dado y gana esas estrellas.",
+  "desc": "Pasiva: cada vez que eliminan a un miembro de tu equipo, tira 1d{sides} y gana esas estrellas.",
+  "params": [
+   [
+    "sides",
+    "Caras del dado",
+    6,
+    2,
     20
    ]
   ]

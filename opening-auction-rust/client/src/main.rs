@@ -384,6 +384,24 @@ fn mana_desc(desc: &str) -> impl IntoView {
     }
 }
 
+// Espejo de displayImage del JS: Mai en traje de coneja al activar su habilidad y
+// Goku Super Saiyan cuando ha muerto un compañero de su dueño. El resto, imagen base.
+fn display_image(data: &GameData, game: &Game, opening: &CardData, result: Option<&oa_core::state::RoundResult>) -> String {
+    let base = opening.image.clone();
+    let Some(alt) = data.abilities.get(&opening.id_string()).and_then(|a| a.alt_image.clone()) else { return base };
+    let Some(result) = result else { return base };
+    if opening.id_string() == "127222" && result.bunny_form {
+        return alt;
+    }
+    if opening.id_string() == "246" {
+        let ssj_owner = result.winner;
+        if game.results.iter().any(|e| e.destroyed && (ssj_owner.is_none() || e.destroyed_owner == ssj_owner)) {
+            return alt;
+        }
+    }
+    base
+}
+
 fn card_base_stars(data: &GameData, card: &CardData) -> i64 {
     data.characters.iter().position(|c| c.id_string() == card.id_string()).map(|pos| oa_core::state::base_stars_for_index(data, pos)).unwrap_or(0)
 }
@@ -401,6 +419,15 @@ fn target_owner_pid(t: &Targeting) -> usize {
 // Cabecera del modo objetivo: qué habilidad está pendiente y qué hará el
 // próximo click (misma idea que el hint del historial del JS).
 fn targeting_hint_text(g: &Game, t: &Targeting) -> String {
+    if t.effect == "geass-transfer" {
+        let gain = t.params.get("gain").copied().unwrap_or(1);
+        let dmg = t.params.get("damage").copied().unwrap_or(1);
+        return if t.phase.as_deref() == Some("enemy") {
+            format!("🔴 Elige un ENEMIGO: perderá {dmg}★.")
+        } else {
+            format!("🟢 Elige un ALIADO: ganará +{gain}★.")
+        };
+    }
     let owner = target_owner_pid(t);
     let name = g.players.get(owner).map(|p| p.name.clone()).unwrap_or_else(|| format!("Jugador {}", owner + 1));
     format!("Usas «{}» · tu próximo click: elige una carta de {}.", t.label, name)
@@ -419,9 +446,14 @@ where
 {
     let hint = targeting_hint_text(g, t);
     let desc = t.desc.trim().strip_prefix("Cuando quieras:").unwrap_or(t.desc.trim()).trim().to_string();
+    let hint_class = if t.effect == "geass-transfer" {
+        if t.phase.as_deref() == Some("enemy") { "history-target-hint is-take" } else { "history-target-hint is-give" }
+    } else {
+        "history-target-hint"
+    };
     view! {
         <div class="history-target">
-            <p class="history-target-hint">
+            <p class=hint_class>
                 <span>{hint}</span>
                 <button class="btn btn--ghost btn--sm" type="button" on:click=move |_| on_cancel()>{cancel_label}</button>
             </p>
@@ -458,6 +490,7 @@ where
             format!("Ronda {} · {} €", e.index.map(|i| i + 1).unwrap_or(0), e.result.price.unwrap_or(0))
         };
         let invoked_index = if e.index.is_none() { let j = inv_pos; inv_pos += 1; Some(j) } else { None };
+        let shown_image = display_image(data, g, &e.opening, e.index.map(|_| &e.result));
         let mut class = String::from("history-card");
         if e.result.destroyed { class.push_str(" is-destroyed"); }
         if e.result.shield { class.push_str(" is-shielded"); }
@@ -468,13 +501,13 @@ where
         if e.result.protected { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida")); }
         if oa_core::engine::is_immortal(data, &e.opening, &e.result) { badges.push(("history-card__badge is-immortal-badge", "♾ Inmortal")); }
         if e.result.destroyed { badges.push(("history-card__badge is-destroyed-badge", "✕ Eliminada")); }
-        (class, e.opening.clone(), meta, stars, ab_text, e.index, invoked_index, badges)
+        (class, e.opening.clone(), meta, stars, ab_text, e.index, invoked_index, badges, shown_image)
     }).collect();
     view! {
         <div class="history-column">
             <h3>{format!("{} · {}★", g.players[pid].name, total_stars)}</h3>
             <div class="history-items">
-                {cards.into_iter().map(|(class, opening, meta, stars, ab, won_index, invoked_index, badges)| {
+                {cards.into_iter().map(|(class, opening, meta, stars, ab, won_index, invoked_index, badges, shown_image)| {
                     let fw = on_won.clone();
                     let fi = on_invoked.clone();
                     let on_click = move |_| {
@@ -482,7 +515,7 @@ where
                     };
                     view! {
                         <article class=class on:click=on_click>
-                            {(!opening.image.is_empty()).then(|| view! { <img class="history-card__image" src=opening.image.clone() alt="" /> })}
+                            {(!shown_image.is_empty()).then(|| view! { <img class="history-card__image" src=shown_image.clone() alt="" /> })}
                             <div class="history-card__body">
                                 <strong>{opening.name.clone()}</strong>
                                 <span>{opening.anime.clone()}</span>
@@ -1184,7 +1217,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                     let stars = stars_label(base);
                                     let ab = card_ability(&data, &card);
                                     let star_text = match &ab { Some((head, _)) => format!("{stars} · {head}"), None => stars };
-                                    let desc_view = ab.map(|(head, desc)| view! { <span class="opening-ability-desc">{head}" — "{mana_desc(&desc)}</span> });
+                                    let desc_view = ab.map(|(head, desc)| view! { <span class="opening-ability-desc"><span class="opening-ability-head">{head}</span><span class="opening-ability-text">{mana_desc(&desc)}</span></span> });
                                     view! { <div>
                                         <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
                                         <div class="stage-info"><button class="btn btn--ghost btn--sm stage-collection-btn" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><div class="title-reveal is-visible"><span class="title-reveal__kicker">"CARTA REVELADA"</span><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
@@ -1217,7 +1250,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                     if r.shield { tags.push('🛡'); }
                                     if r.protected { tags.push('🔒'); }
                                     if oa_core::engine::is_immortal(&data, o, r) { tags.push('♾'); }
-                                    (i, o.clone(), r.destroyed, tags, is_moved_result(r))
+                                    (i, o.clone(), r.destroyed, tags, is_moved_result(r), display_image(&data, &g, o, Some(r)))
                                 }))
                                 .collect();
                             // Las movidas/invocadas no ocupan hueco ni van en la franja del equipo.
@@ -1293,12 +1326,12 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                         view! { <span class="micro-label">"Puja confirmada ✓"</span> }.into_view()
                                     }}</div>
                                     <div class="owned-strip team-slots">
-                                        {won_rows.into_iter().map(|(i, o, destroyed, tags, _)| {
+                                        {won_rows.into_iter().map(|(i, o, destroyed, tags, _, shown)| {
                                             let ab = card_ability(&data, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
                                             let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
                                             view! {
                                                 <button title=title class=if destroyed { "is-destroyed" } else { "" } on:click=move |_| click_won(i)>
-                                                    {(!o.image.is_empty()).then(|| view! { <img src=o.image.clone() alt="" /> })}
+                                                    {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
                                                     {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags}</span> })}
                                                     <span>{if destroyed { "✖" } else { "" }}</span>
                                                 </button>
@@ -1324,7 +1357,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                         }).collect_view()}
                                     </div> })}
                                     {(!moved_rows.is_empty()).then(|| view! { <div class="owned-moved-strip">
-                                        {moved_rows.into_iter().map(|(_, o, destroyed, _, _)| {
+                                        {moved_rows.into_iter().map(|(_, o, destroyed, _, _, _)| {
                                             let ab = card_ability(&data, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
                                             let title = if ab.is_empty() { format!("{} · regalada/movida", o.name) } else { format!("{} · regalada/movida · {}", o.name, ab) };
                                             view! { <img class=if destroyed { "is-moved is-destroyed" } else { "is-moved" } src=o.image.clone() alt="" title=title /> }
@@ -2121,7 +2154,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                             let stars = stars_label(base);
                                             let ab = card_ability(&data_clone, &card);
                                             let star_text = match &ab { Some((head, _)) => format!("{stars} · {head}"), None => stars };
-                                            let desc_view = ab.map(|(head, desc)| view! { <span class="opening-ability-desc">{head}" — "{mana_desc(&desc)}</span> });
+                                            let desc_view = ab.map(|(head, desc)| view! { <span class="opening-ability-desc"><span class="opening-ability-head">{head}</span><span class="opening-ability-text">{mana_desc(&desc)}</span></span> });
                                             view! { <div>
                                                 <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
                                                 <div class="stage-info"><button class="btn btn--ghost btn--sm stage-collection-btn" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><div class="title-reveal is-visible"><span class="title-reveal__kicker">"CARTA REVELADA"</span><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
@@ -2141,7 +2174,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 if r.shield { tags.push('🛡'); }
                                                 if r.protected { tags.push('🔒'); }
                                                 if oa_core::engine::is_immortal(&data_clone, o, r) { tags.push('♾'); }
-                                                (i, o.clone(), r.destroyed, tags, is_moved_result(r))
+                                                (i, o.clone(), r.destroyed, tags, is_moved_result(r), display_image(&data_clone, &g, o, Some(r)))
                                             }))
                                             .collect();
                                         // Las movidas/invocadas no ocupan hueco ni van en la franja del equipo.
@@ -2174,11 +2207,11 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 </div> }.into_view()
                                             }}</div>
                                             <div class="owned-strip team-slots">
-                                                    {won_rows.into_iter().map(|(i, o, destroyed, tags, _)| { let sa = send_action_sv.get_value();
+                                                    {won_rows.into_iter().map(|(i, o, destroyed, tags, _, shown)| { let sa = send_action_sv.get_value();
                                                         let ab = card_ability(&data_clone, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
                                                         let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
                                                         view! { <button title=title class=if destroyed { "is-destroyed" } else { "" } on:click=move |_| { if has_tgt { sa("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } }>
-                                                            {(!o.image.is_empty()).then(|| view! { <img src=o.image.clone() alt="" /> })}
+                                                            {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
                                                             {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags}</span> })}
                                                             <span>{if destroyed { "✖" } else { "" }}</span>
                                                         </button> }
@@ -2201,7 +2234,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                     }).collect_view()}
                                                 </div> })}
                                                 {(!moved_rows.is_empty()).then(|| view! { <div class="owned-moved-strip">
-                                                    {moved_rows.into_iter().map(|(_, o, destroyed, _, _)| {
+                                                    {moved_rows.into_iter().map(|(_, o, destroyed, _, _, _)| {
                                                         let ab = card_ability(&data_clone, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
                                                         let title = if ab.is_empty() { format!("{} · regalada/movida", o.name) } else { format!("{} · regalada/movida · {}", o.name, ab) };
                                                         view! { <img class=if destroyed { "is-moved is-destroyed" } else { "is-moved" } src=o.image.clone() alt="" title=title /> }

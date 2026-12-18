@@ -258,7 +258,7 @@ test("auditoría 2026-12: guardas de escudo y snapshot ampliado están cableados
   assert.ok(app.includes('ui.targeting.effect !== "bakugou-dice"'), "Bakugou puede apuntar invocadas");
   assert.ok(app.includes("maxItems: game ? game.maxItems"), "el snapshot guarda maxItems para rebobinar a Frieren");
   assert.ok(app.includes("delete result.movedFrom;"), "revivir limpia la marca de movida/invocada");
-  assert.ok(app.includes("if (heads && hiroAlive"), "el bonus de Hiro de Zero Two solo va con cara");
+  assert.ok(app.includes("if (hiroAlive && stars > 0)"), "el bonus de Hiro de Zero Two ya no depende de un dado");
 });
 
 test("la última página muestra el maná junto al dinero que queda", () => {

@@ -462,12 +462,13 @@ test("leftover-to-points: el saldo sobrante suma estrellas al final", () => {
   assert.equal(api.pointsForPlayer(0), 13);
 });
 
-test("zerotwo-coin-kill: la tirada al invocarla queda en la copia invocada (ztRolled)", () => {
+test("zerotwo-coin-kill: al invocarla elimina una carta al azar (sin dado) y marca ztRolled en la copia invocada", () => {
   const game = freshGame();
   api.ui.invoked = [[], []];
   api.ui.negateArmed = [false, false];
   put(game, 0, "mal-155678", { winner: 0, price: 5 });
-  api.setRandom(() => 0.1); // 1d2 = 1 (cruz)
+  put(game, 1, "cat-1", { winner: 1, price: 3 });
+  api.setRandom(() => 0.9); // elige la última del pool (la rival)
   try {
     api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
   } finally {
@@ -477,39 +478,39 @@ test("zerotwo-coin-kill: la tirada al invocarla queda en la copia invocada (ztRo
   assert.equal(api.ui.invoked[0].length, 1);
   assert.equal(String(api.ui.invoked[0][0].id), "124381");
   assert.equal(api.ui.invoked[0][0].ztRolled, true);
+  assert.equal(game.results[1].destroyed, true, "elimina a la rival elegida");
 });
 
-test("zerotwo-coin-kill: con cruz no hay bonus de Hiro; con cara mata y luego suma", () => {
+test("zerotwo-coin-kill: elimina y luego suma el bonus de Hiro", () => {
   const game = freshGame();
   api.ui.invoked = [[], []];
   api.ui.negateArmed = [false, false];
   put(game, 0, "mal-155678", { winner: 0, price: 5, stars: 2 });
   put(game, 1, "124381", { winner: 0, price: 5, stars: 2 });
   put(game, 2, "cat-2", { winner: 1, price: 3, stars: 2 });
-  api.setRandom(() => 0.1); // 1d2 = 1 (cruz): sin efecto pese a Hiro vivo
+  api.setRandom(() => 0.9); // elige la rival
   try {
     api.applyAutoAbility(0, game.openings[1], 1, game.results[1]);
   } finally {
     api.resetRandom();
   }
-  assert.equal(game.results[1].stars, 2);
-  assert.equal(game.results[2].destroyed, undefined);
+  assert.equal(game.results[2].destroyed, true);
+  assert.equal(game.results[1].stars, 3); // Hiro sigue vivo tras la matanza: +1★
+});
 
-  const game2 = freshGame();
-  api.ui.invoked = [[], []];
+test("zerotwo-coin-kill: solo elimina 1 vez por partida", () => {
+  const game = freshGame();
+  api.ui.invoked = [[{ id: "124381", name: "Zero Two", ztRolled: true }], []];
   api.ui.negateArmed = [false, false];
-  put(game2, 0, "mal-155678", { winner: 0, price: 5, stars: 2 });
-  put(game2, 1, "124381", { winner: 0, price: 5, stars: 2 });
-  put(game2, 2, "cat-2", { winner: 1, price: 3, stars: 2 });
-  const seq = [0.9, 0.9]; // cara (2) y elige la segunda del pool (la rival)
-  api.setRandom(() => (seq.length ? seq.shift() : 0.1));
+  put(game, 0, "124381", { winner: 0, price: 5 });
+  put(game, 1, "cat-1", { winner: 1, price: 3 });
+  api.setRandom(() => 0.9);
   try {
-    api.applyAutoAbility(0, game2.openings[1], 1, game2.results[1]);
+    api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
   } finally {
     api.resetRandom();
   }
-  assert.equal(game2.results[2].destroyed, true);
-  assert.equal(game2.results[1].stars, 3); // Hiro sigue vivo tras la matanza: +1★
+  assert.equal(game.results[1].destroyed, undefined, "la segunda copia no vuelve a matar");
 });
 
 test("snapshot: rebobina maxItems, openings transformados e invocadas mutadas", () => {
@@ -1041,3 +1042,31 @@ test("Asuka: el bono de la más cara se ve en las estrellas de la carta", () => 
   assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 2, "sin ser la más cara no hay bono");
 });
 
+
+
+test("Kurapika (Emperor Time): una baja de su equipo tira 1d6 y le da estrellas", () => {
+  const game = freshGame();
+  put(game, 0, "28", { winner: 0, price: 3, stars: 2 });
+  put(game, 1, "89363", { winner: 0, price: 1, stars: 2 });
+  put(game, 2, "94", { winner: 1, price: 2, stars: 3 });
+  api.setRandom(() => 0.5); // 1d6 = 4
+  try {
+    // Darkness se destruye al activar: es una baja del equipo de Kurapika.
+    armManual(1, "89363", "protect-all-destroy-self", { cardMana: 0, params: { shield: 0 } });
+  } finally {
+    api.resetRandom();
+  }
+  assert.equal(game.results[1].destroyed, true, "Darkness se destruye");
+  assert.equal(game.results[0].stars, 6, "Kurapika 2 + 4 del dado");
+});
+
+test("copy-ability: no copia pasivas, solo habilidades activables", () => {
+  const game = freshGame();
+  put(game, 0, "85", { winner: 0, price: 1 });
+  put(game, 1, "23277", { winner: 1, price: 1 }); // pasiva
+  put(game, 2, "27", { winner: 1, price: 1 }); // manual
+  armManual(0, "85", "copy-ability", { cardMana: 0 });
+  api.resolveTarget(1);
+  assert.ok(api.ui.targeting && api.ui.targeting.effect === "copy-ability", "la pasiva se rechaza y sigue eligiendo");
+  assert.equal(api.ui.pendingAbilities[0].filter((p) => p.effect === "conditional-triple-komugi").length, 0, "no se copia la pasiva");
+});

@@ -30,11 +30,11 @@
   "effect": "swap-one-anime",
   "mana": 2,
   "label": "Intercambio equivalente",
-  "desc": "Cuando quieras: elige una carta de tu equipo y se intercambia por otra aleatoria de su mismo anime."
+  "desc": "Cuando quieras: elige una carta de tu equipo y se intercambia por otra aleatoria de su mismo anime que tenga habilidad y no esté ya en la partida."
  },
  "13": {
   "effect": "switch-team-self",
-  "mana": 2,
+  "mana": 1,
   "label": "Cambio de equipo",
   "desc": "Cuando quieras: Sasuke cambia al equipo rival."
  },
@@ -55,9 +55,12 @@
   "desc": "Durante una puja: descarta la carta actual y sale otra al azar; las pujas se reinician."
  },
  "28": {
-  "effect": "conditional-double-chrollo",
-  "label": "Juramento",
-  "desc": "Pasiva: vale ×2 estrellas mientras Chrollo esté en el equipo rival."
+  "effect": "emperor-time",
+  "params": {
+   "sides": 6
+  },
+  "label": "Emperor Time",
+  "desc": "Pasiva: cada vez que eliminan a un miembro de tu equipo, tira 1d6 y gana esas estrellas."
  },
  "30": {
   "effect": "dice-money",
@@ -81,9 +84,8 @@
  "58": {
   "effect": "chrollo-copy",
   "mana": 0,
-  "limit": "oncePerGame",
   "label": "Cazador de habilidades",
-  "desc": "Cuando quieras: usa gratis la habilidad manual de una carta rival elegida. 1 vez por partida."
+  "desc": "Cuando quieras: usa la habilidad manual de una carta rival elegida. La primera vez es gratis; después pagas su coste de maná."
  },
  "61": {
   "effect": "rem-silence",
@@ -119,7 +121,7 @@
   "effect": "copy-ability",
   "mana": 1,
   "label": "Sharingan",
-  "desc": "Cuando quieras: copia la habilidad de un personaje vivo de la partida (usada o no, incluso pasiva)."
+  "desc": "Cuando quieras: copia una habilidad activable (⚡) de un personaje vivo de la partida para usarla cuando quieras."
  },
  "94": {
   "effect": "asuka-rich",
@@ -144,7 +146,7 @@
   "effect": "geass-transfer",
   "mana": 1,
   "label": "Geass",
-  "desc": "Cuando quieras: una carta de tu equipo gana 1★ y una del rival pierde 1★."
+  "desc": "Cuando quieras: primero elige un aliado (gana +1★) y después un enemigo (pierde 1★)."
  },
  "422": {
   "effect": "guts-shield",
@@ -632,11 +634,10 @@
  "124381": {
   "effect": "zerotwo-coin-kill",
   "params": {
-   "sides": 2,
    "stars": 1
   },
   "label": "¿A quién mato hoy?",
-  "desc": "Al comprarla o invocarla: tira 1d2; si sale cara, elimina una carta viva al azar que no seas tú y, si Hiro está vivo en tu equipo, gana 1★."
+  "desc": "Al comprarla o invocarla: elimina una carta viva al azar que no seas tú y, si Hiro está vivo en tu equipo, gana 1★. 1 vez por partida."
  },
  "124382": {
   "effect": "ichigo-mana-drain",
@@ -649,7 +650,7 @@
  "125886": {
   "effect": "mana-regen-turn",
   "label": "Tesorería",
-  "desc": "Al final de ronda: recuperas 1 de maná (hasta tu máximo)."
+  "desc": "Al final de ronda: rellena tu maná hasta el máximo."
  },
  "126071": {
   "effect": "revive-own-destroyed",
@@ -778,7 +779,7 @@
   "effect": "geass-transfer",
   "mana": 1,
   "label": "Pacto de sangre",
-  "desc": "Cuando quieras: una carta de tu equipo gana 1★ y una del rival pierde 1★."
+  "desc": "Cuando quieras: primero elige un aliado (gana +1★) y después un enemigo (pierde 1★)."
  },
  "137080": {
   "effect": "steal-one-star-men",
@@ -806,11 +807,11 @@
  "145341": {
   "effect": "mikey-vengeance",
   "params": {
-   "perDestroyed": 1,
+   "perDestroyed": 2,
    "maxBonus": 99
   },
   "label": "Venganza",
-  "desc": "Pasiva: +1★ por cada carta destruida en la partida."
+  "desc": "Pasiva: +2★ por cada carta destruida en la partida (sin límite)."
  },
  "148740": {
   "effect": "coin-steal-money",
@@ -889,12 +890,12 @@
  "mal-144582": {
   "effect": "invoke-random",
   "label": "Fiesta",
-  "desc": "Al comprarla: invoca gratis a un personaje aleatorio para tu equipo."
+  "desc": "Al comprarla: invoca gratis a un personaje aleatorio que no esté ya en la partida."
  },
  "mal-144581": {
   "effect": "invoke-random",
   "label": "Trago de bienvenida",
-  "desc": "Al comprarla: invoca gratis a un personaje aleatorio para tu equipo."
+  "desc": "Al comprarla: invoca gratis a un personaje aleatorio que no esté ya en la partida."
  },
  "mal-29": {
   "effect": "double-money",
@@ -1028,7 +1029,7 @@
  "mal-137541": {
   "effect": "mana-regen-turn",
   "label": "Puck",
-  "desc": "Al final de ronda: recuperas 1 de maná (hasta tu máximo)."
+  "desc": "Al final de ronda: rellena tu maná hasta el máximo."
  },
  "mal-175198": {
   "effect": "sukuna-aura",

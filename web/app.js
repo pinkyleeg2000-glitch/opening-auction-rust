@@ -383,8 +383,14 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     if (!base) return null;
     const ability = { ...base, params: resolveAbilityParams(base.effect, stock && stock.params, custom && custom.params) };
     const info = effectInfo(base.effect);
-    if (custom && custom.desc) ability.desc = renderDescTemplate(custom.desc, ability.params);
-    else if (info && info.desc) ability.desc = renderDescTemplate(info.desc, ability.params);
+    // Plantillas con nombre de compañero: {partner} se resuelve desde partnerId.
+    const descParams = { ...ability.params };
+    if (descParams.partnerId !== undefined) {
+      const partner = characterCatalog.find((c) => String(c.id) === String(descParams.partnerId));
+      if (partner) descParams.partner = partner.name;
+    }
+    if (custom && custom.desc) ability.desc = renderDescTemplate(custom.desc, descParams);
+    else if (info && info.desc) ability.desc = renderDescTemplate(info.desc, descParams);
     const manaValue = ability.mana === undefined || ability.mana === null ? null : Math.max(0, Math.floor(Number(ability.mana)) || 0);
     ability.desc = (ability.desc || "") + (manaValue === null ? " (Sin coste de maná)" : ` (Cuesta ${manaValue} ◆)`);
     const kwDef = (window.KEYWORD_DEFAULTS || {})[base.effect] || {};
@@ -686,8 +692,9 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     holder.puckRegenTurn = token;
     const gain = paramForEntry(puckItem ? puckItem.opening : puckInvoked, "amount") ?? 1;
     const before = Number(ui.game.mana[pid] || 0);
-    ui.game.mana[pid] = Math.min(manaCapFor(pid), before + gain);
-    if (ui.game.mana[pid] > before) logHistory({ type: "puck-regen", pid, name: (puckItem ? puckItem.opening.name : puckInvoked.name) || "", round: ui.game.index + 1, amount: gain });
+    // Recarga siempre al máximo (no solo +1): Miko/Puck llenan el maná entero.
+    ui.game.mana[pid] = manaCapFor(pid);
+    if (ui.game.mana[pid] > before) logHistory({ type: "puck-regen", pid, name: (puckItem ? puckItem.opening.name : puckInvoked.name) || "", round: ui.game.index + 1, amount: ui.game.mana[pid] - before });
   }
   function damageCardStars(entry, pid, result, amount, force, source) {
     if (!result || result.destroyed || !amount) return false;
@@ -752,6 +759,14 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         if (String(opening.id) === ID.goku && pid === destroyedOwnerPid && !result.saiyanGranted) {
           result.saiyanGranted = true;
           addCardStars(opening, pid, result, paramForId(ID.goku, "saiyan-bonus", "points") ?? 10);
+        }
+        if (pid === destroyedOwnerPid && abilityFor(opening) && abilityFor(opening).effect === "emperor-time") {
+          // Kurapika (Emperor Time): cada baja de su equipo tirada 1d6 de estrellas.
+          const sides = Math.max(2, paramForEntry(opening, "sides") ?? 6);
+          const roll = 1 + Math.floor(Math.random() * sides);
+          addCardStars(opening, pid, result, roll);
+          showToast(`⏳ Emperor Time: «${opening.name || ""}» tira 1d${sides} = ${roll}★.`);
+          logHistory({ type: "dice-stars", pid, name: opening.name || "", round: ui.game.results.length || 1, roll, sides, shield: false, label: "Emperor Time" });
         }
         if (String(opening.id) === ID.mikey) {
           const granted = Number(result.mikeyGranted || 0);
@@ -831,13 +846,30 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     const pool = ((ui.game && ui.game.openings) || []).filter((entry, i) => i !== excludeIndex && (!predicate || predicate(entry)) && !alreadySummonedOrOwned(entry.id));
     return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   }
+  // Reemplazos de intercambio (Edward, Cuerpo robado): solo cartas que ya
+  // pasaron la subasta, con habilidad y sin repetir (no se re-ofrece una futura).
+  function exchangePoolChar(predicate, excludeIndex) {
+    const game = ui.game;
+    if (!game || !Array.isArray(game.openings)) return null;
+    const currentIndex = typeof game.index === "number" ? game.index : 0;
+    const pool = game.openings.filter((entry, i) => (
+      i !== excludeIndex && i < currentIndex
+      && (!predicate || predicate(entry))
+      && Boolean(abilityFor(entry))
+      && !alreadySummonedOrOwned(entry.id)
+    ));
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  }
   function alreadySummonedOrOwned(id) {
     const key = String(id);
-    if ((ui.invoked[0] || []).some((entry) => !entry.destroyed && String(entry.id) === key)) return true;
-    if ((ui.invoked[1] || []).some((entry) => !entry.destroyed && String(entry.id) === key)) return true;
+    // Una invocada ya invocada nunca vuelve a salir, ni aunque esté destruida:
+    // sin duplicados en la zona de invocadas.
+    if ((ui.invoked[0] || []).some((entry) => String(entry.id) === key)) return true;
+    if ((ui.invoked[1] || []).some((entry) => String(entry.id) === key)) return true;
     const game = ui.game;
     if (!game || !Array.isArray(game.results) || !Array.isArray(game.openings)) return false;
-    return game.results.some((result, i) => result && (result.winner === 0 || result.winner === 1) && game.openings[i] && String(game.openings[i].id) === key);
+    // Ganadas o ya eliminadas: una carta destruida no vuelve a la subasta.
+    return game.results.some((result, i) => result && (result.destroyed || result.winner === 0 || result.winner === 1) && game.openings[i] && String(game.openings[i].id) === key);
   }
 
   function poolInvokeCandidate() {
@@ -990,7 +1022,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     "combo-five", "dynamic-stars-sanji", "untargetable", "rival-even-bids", "immortal",
     "income-per-round-end", "rent-per-round", "kaguya-five-stars", "point-per-round-end", "leftover-to-points", "chika-point", "saiyan-bonus", "zenitsu-bonus", "ai-per-incorporation", "comeback-bonus", "mikey-vengeance", "senku-mana-round", "izuku-coin", "exodia-pair", "mana-regen-turn", "guts-shield", "team-plus-one", "sukuna-aura", "satan-gold", "inuyasha-reflect", "nagisa-observer", "asuka-rich", "shikamaru-aura",
     "ally-stars-bonus", "titan-curiosity", "precision-shot",
-    "no-death-aura", "emperor-eye", "zona", "perfect-copy", "demon-blood",
+    "no-death-aura", "emperor-eye", "emperor-time", "zona", "perfect-copy", "demon-blood",
   ]);
   const MANUAL_EFFECTS = new Set(["coin-toss", "law-swap", "swap-one-anime", "transform-own", "delete-cheapest-rival", "delete-random-rival", "peek-next", "reroll-current", "protect-choice", "discard-delete-rival", "extend-slots", "explosion-both", "poison-rival-card", "protect-all-destroy-self", "coin-steal-money", "pay5-delete-any", "revive-own-destroyed", "steal-up-to-3-stars", "send-last-won", "alluka-trade-revive", "switch-team-self", "equalize-ally-points", "manual-dice-money", "copy-ability", "move-up-to-3-stars", "minus-two-enemies", "renji-roar", "pay5-invoke-ally", "split-money", "expand-team-slot", "divide-stars", "invoke-pikachu", "purge-invoked", "steal-mana", "silence-rival", "bankai", "retumbar", "geass-transfer", "invoke-puck", "steal-3-stars", "unprotect", "invoke-sukuna", "crush-below", "psychic-destroy-weaker", "demon-hunt", "flame-alchemy", "beerus-hakai", "buu-cookie", "death-note", "pochita-bite", "transform-five", "saitama-punch", "steal-one-star-men", "koro-teach", "galaxy-impact", "kamusari", "marco-heal", "final-flash", "protect-buff", "garou-hunt", "titan-form", "odokawa-discard", "askeladd-double", "karma-sting", "hancock-stone", "kuroko-discount", "netero-sacrifice", "rem-silence", "dazai-sacrifice", "bakugou-dice", "karasuma-drill", "ulquiorra-peek", "nobara-sting", "yumeko-roll", "chrollo-copy", "social-pressure", "star-platinum", "anti-magic", "magic-donut", "cavalry-charge"]);
   // Efectos dirigidos que golpean las estrellas del objetivo: el escudo no
@@ -1080,47 +1112,48 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     return stars;
   }
 
+  // Zero Two: 1 vez por partida, sin dado. Mira también las invocadas para que
+  // una segunda entrada (aunque sea otra copia) no repita la eliminación.
+  function zerotwoKillUsed() {
+    if (ui.game && Array.isArray(ui.game.results) && ui.game.results.some((r) => r && r.ztRolled)) return true;
+    return [0, 1].some((owner) => (ui.invoked[owner] || []).some((c) => c && c.ztRolled));
+  }
+
   function zerotwoJoin(pid, entry, result) {
-    if (!ui.game || !result || result.ztRolled) return;
+    if (!ui.game || !result || zerotwoKillUsed()) return;
     result.ztRolled = true;
     const ability = abilityFor(entry);
     const label = ability ? ability.label : "";
-    const sides = Math.max(2, Math.floor((ability ? paramOf(ability, "sides") : undefined) ?? 2));
     const stars = Math.max(0, Math.floor((ability ? paramOf(ability, "stars") : undefined) ?? 1));
-    const roll = 1 + Math.floor(Math.random() * sides);
-    const heads = roll === sides;
-    showCoinAnim(heads);
     let killed = null;
     let ztBlocked = "";
-    if (heads) {
-      const pool = [0, 1].flatMap((owner) => S.itemsFor(ui.game, owner)
-        .filter(({ opening, result: res }) => !res.destroyed && String(opening.id) !== ID.zeroTwo && !isImmortal(opening, res) && !isUntargetable(opening, res))
-        .map(({ opening, result: res }) => ({ opening, result: res, owner })));
-      if (pool.length) {
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        if (ui.protectedIds[pick.owner].includes(String(pick.opening.id)) || pick.result.protected) {
-          ztBlocked = `«${pick.opening.name || ""}» está protegida`;
-        } else if (pick.result.shield) {
-          pick.result.shield = false;
-          ztBlocked = `«${pick.opening.name || ""}» pierde el escudo`;
-        } else {
-          killed = pick;
-          clearWonResult(killed.result);
-        }
+    const pool = [0, 1].flatMap((owner) => S.itemsFor(ui.game, owner)
+      .filter(({ opening, result: res }) => !res.destroyed && String(opening.id) !== ID.zeroTwo && !isImmortal(opening, res) && !isUntargetable(opening, res))
+      .map(({ opening, result: res }) => ({ opening, result: res, owner })));
+    if (pool.length) {
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (ui.protectedIds[pick.owner].includes(String(pick.opening.id)) || pick.result.protected) {
+        ztBlocked = `«${pick.opening.name || ""}» está protegida`;
+      } else if (pick.result.shield) {
+        pick.result.shield = false;
+        ztBlocked = `«${pick.opening.name || ""}» pierde el escudo`;
+      } else {
+        killed = pick;
+        clearWonResult(killed.result);
       }
     }
     const hiroAlive = S.itemsFor(ui.game, pid).some(({ opening, result: res }) => String(opening.id) === ID.hiro && !res.destroyed)
       || ui.invoked[pid].some((inv) => !inv.destroyed && String(inv.id) === ID.hiro);
     let bonus = 0;
-    if (heads && hiroAlive && stars > 0) {
+    if (hiroAlive && stars > 0) {
       bonus = stars;
       if (result === entry) entry.starDelta = (entry.starDelta || 0) + stars;
       else addCardStars(entry, pid, result, stars);
     }
-    logHistory({ type: "zerotwo-coin", pid, targetPid: killed ? killed.owner : pid, name: killed ? (killed.opening.name || killed.opening.title || "") : "", anime: killed ? (killed.opening.anime || "") : "", round: ui.game.results.length || 1, label, amount: roll, sides, bonus });
-    showToast(heads
-      ? (killed ? `🪙 ${label}: ¡cara! Elimina a «${killed.opening.name || ""}».${bonus ? ` Hiro está vivo: +${bonus}★` : ""}` : (ztBlocked ? `🪙 ${label}: ¡cara! ${ztBlocked}.` : `🪙 ${label}: ¡cara! No hay objetivo (Hiro +${bonus}★).`))
-      : `🪙 ${label}: sale ${roll} de 1d${sides}, sin efecto.`);
+    logHistory({ type: "zerotwo-coin", pid, targetPid: killed ? killed.owner : pid, name: killed ? (killed.opening.name || killed.opening.title || "") : "", anime: killed ? (killed.opening.anime || "") : "", round: ui.game.results.length || 1, label, bonus });
+    showToast(killed
+      ? `💀 ${label}: elimina a «${killed.opening.name || ""}».${bonus ? ` Hiro está vivo: +${bonus}★` : ""}`
+      : (ztBlocked ? `💀 ${label}: ${ztBlocked}.` : `💀 ${label}: no hay objetivo${bonus ? ` (Hiro +${bonus}★)` : ""}.`));
   }
 
   function computeQuintWinner() {
@@ -1294,7 +1327,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         const own = S.itemsFor(ui.game, pid).filter((item) => item.index !== index);
         if (own.length) {
           const target = own[Math.floor(Math.random() * own.length)];
-          const replacement = randomPoolChar((candidate) => candidate.anime === target.opening.anime, target.index);
+          const replacement = exchangePoolChar((candidate) => candidate.anime === target.opening.anime, target.index);
           if (replacement) {
             logHistory({ type: "swap", pid, name: `${target.opening.name || target.opening.title || ""} → ${replacement.name || ""}`, anime: target.opening.anime || "", round: target.index + 1, label: ability.label });
             ui.game.openings[target.index] = { ...replacement };
@@ -1309,7 +1342,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         if (own.length) {
           const target = own[Math.floor(Math.random() * own.length)];
           const minStarsNow = paramOf(ability, "minStars") ?? 1;
-          const replacement = randomPoolChar((candidate) => {
+          const replacement = exchangePoolChar((candidate) => {
             const charIndex = characterIndexById.get(String(candidate.id));
             return charIndex !== undefined && baseStarsForIndex(charIndex) >= minStarsNow;
           }, target.index);
@@ -2578,7 +2611,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         els.openingStars.title = ability ? (ability.desc || ability.label) : "";
         if (els.openingAbilityDesc && ability) {
           els.openingAbilityDesc.hidden = false;
-          els.openingAbilityDesc.textContent = `${abilitySymbol(ability)} ${ability.label} — ${ability.desc || ability.label}${kwText(ability)}`;
+          els.openingAbilityDesc.textContent = `${abilitySymbol(ability)} ${ability.label}\n${ability.desc || ability.label}${kwText(ability)}`;
         }
       }
     }
@@ -3173,7 +3206,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       showToast("No tienes otro aliado para igualar: guarda la habilidad.");
       return;
     }
-    if (ability.effect === "copy-ability" && !ui.game.openings.some((opening, openingIndex) => String(opening.id) !== ID.kakashi && abilityFor(opening) && ui.game.results[openingIndex] && ui.game.results[openingIndex].winner === 1 - pid && !ui.game.results[openingIndex].destroyed)) {
+    if (ability.effect === "copy-ability" && !ui.game.openings.some((opening, openingIndex) => String(opening.id) !== ID.kakashi && abilityFor(opening) && MANUAL_EFFECTS.has(abilityFor(opening).effect) && ui.game.results[openingIndex] && ui.game.results[openingIndex].winner === 1 - pid && !ui.game.results[openingIndex].destroyed)) {
       showToast("No hay ninguna habilidad que copiar: guarda la habilidad.");
       return;
     }
@@ -3628,7 +3661,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       ));
       if (own.length) {
         const target = own[Math.floor(Math.random() * own.length)];
-        const replacement = randomPoolChar((candidate) => {
+        const replacement = exchangePoolChar((candidate) => {
           const charIndex = characterIndexById.get(String(candidate.id));
           return charIndex !== undefined && baseStarsForIndex(charIndex) >= P("minStars", 1);
         }, target.index);
@@ -3894,7 +3927,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       showToast(`💥 ${label}: ${hits} carta(s) del rival pierden ${dmg} estrella(s)${destroyedCount ? ` (${destroyedCount} destruida(s))` : ""}.`);
     } else if (ability.effect === "geass-transfer") {
       ui.targeting = { pid, effect: "geass-transfer", label, desc, sourceId: ability.id, phase: "ally" };
-      showToast(`Elige una carta de tu equipo que ganará ${P("gain", 1)}★…`);
+      showToast(`🟢 Elige un ALIADO que ganará ${P("gain", 1)}★…`);
       openHistory();
     } else if (ability.effect === "askeladd-double") {
       ui.targeting = { pid, effect: "askeladd-double", label, desc, sourceId: ability.id };
@@ -4453,14 +4486,15 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       const chrolloSource = findSourceItem(pid, ui.targeting.sourceId || "58", true);
       const enemyAbility = entry ? abilityFor(entry) : null;
       if (!chrolloSource || !enemyAbility || !MANUAL_EFFECTS.has(enemyAbility.effect) || enemyAbility.effect === "chrollo-copy" || result.destroyed || result.abilityDisabled || result.hancockBlocked) {
-        if (chrolloSource) markUsedOnce(chrolloSource.result, "chrollo-copy");
         ui.targeting = null;
         showToast("Cazador de habilidades: esa carta no tiene una habilidad manual disponible.");
         renderHistory();
         return;
       }
+      const firstSteal = !hasUsedOnce(chrolloSource.result, "chrollo-copy");
       markUsedOnce(chrolloSource.result, "chrollo-copy");
-      const fakePending = { id: entry.id, effect: enemyAbility.effect, label: enemyAbility.label || entry.name || "", desc: enemyAbility.desc || "", mana: 0, params: enemyAbility.params || {}, limit: enemyAbility.limit || "unlimited", trigger: enemyAbility.trigger || "manual" };
+      // Primera copia gratis; las siguientes pagan el coste de la habilidad copiada.
+      const fakePending = { id: entry.id, effect: enemyAbility.effect, label: enemyAbility.label || entry.name || "", desc: enemyAbility.desc || "", mana: firstSteal ? 0 : Math.max(0, Number(enemyAbility.mana) || 0), params: enemyAbility.params || {}, limit: enemyAbility.limit || "unlimited", trigger: enemyAbility.trigger || "manual" };
       ui.pendingAbilities[pid] = ui.pendingAbilities[pid] || [];
       ui.pendingAbilities[pid].push(fakePending);
       const fakeIndex = ui.pendingAbilities[pid].length - 1;
@@ -4625,14 +4659,14 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     if (effect === "geass-transfer") {
       if (!result || !entry) return;
       if (!ui.targeting.phase || ui.targeting.phase === "ally") {
-        if (result.winner !== pid || result.destroyed) { showToast("Elige una carta viva de tu equipo."); return; }
+        if (result.winner !== pid || result.destroyed) { showToast("🟢 Elige una carta viva de tu equipo (la que gana estrellas)."); return; }
         ui.targeting.phase = "enemy";
         ui.targeting.allyIndex = index;
-        showToast("Ahora elige una carta del rival que perderá " + targetingParam("damage", 1) + " estrella(s).");
+        showToast("🔴 Ahora elige una carta del rival que perderá " + targetingParam("damage", 1) + " estrella(s).");
         renderHistory();
         return;
       }
-      if (result.winner !== 1 - pid || result.destroyed) { showToast("Elige una carta viva del rival."); return; }
+      if (result.winner !== 1 - pid || result.destroyed) { showToast("🔴 Elige una carta viva del rival (la que pierde estrellas)."); return; }
       if (isUntargetable(entry, result)) { showToast(`«${entry.name || entry.title || ""}» no puede ser objetivo de habilidades.`); return; }
       const allyResult = ui.game.results[ui.targeting.allyIndex];
       const allyEntry = ui.game.openings[ui.targeting.allyIndex];
@@ -4642,7 +4676,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       damageCardStars(entry, 1 - pid, result, dmgNow);
       logHistory({ type: "geass-transfer", pid, targetPid: 1 - pid, name: entry.name || entry.title || "", anime: entry.anime || "", round: index + 1, label, amount: dmgNow, gain: gainNow, allyName: allyEntry ? allyEntry.name || "" : "" });
       ui.targeting = null;
-      showToast(`👁️ ${label}: «${allyEntry ? allyEntry.name || "" : ""}» +${gainNow}★ y «${entry.name || entry.title || ""}» −${dmgNow}★.`);
+      showToast(`👁️ ${label}: 🟢 «${allyEntry ? allyEntry.name || "" : ""}» +${gainNow}★ y 🔴 «${entry.name || entry.title || ""}» −${dmgNow}★.`);
       renderHistory();
       if (!refreshAfterAbility()) { updateChrome(); saveGame(); }
       return;
@@ -4767,7 +4801,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         showToast("No puedes intercambiar a Edward.");
         return;
       }
-      const replacement = randomPoolChar((candidate) => candidate.anime === entry.anime, index);
+      const replacement = exchangePoolChar((candidate) => candidate.anime === entry.anime, index);
       if (!replacement) {
         showToast("No hay reemplazos de ese anime disponibles.");
         return;
@@ -5137,17 +5171,12 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         showToast("Kakashi ya no puede copiar esa habilidad.");
         return;
       }
-      if (MANUAL_EFFECTS.has(sourceAbility.effect)) {
-        awardManualAbility(pid, entry, index, result);
-        showToast(`📋 ${label}: copias «${sourceAbility.label}» de ${name} para usarla cuando quieras.`);
-      } else if (PASSIVE_EFFECTS.has(sourceAbility.effect)) {
-        kakashiItem.result.copiedPassive = sourceAbility.effect;
-        kakashiItem.result.copiedParams = { ...(sourceAbility.params || {}) };
-        showToast(`📋 ${label}: copias la pasiva «${sourceAbility.label}» de ${name}.`);
-      } else {
-        applyAutoAbility(pid, entry, index, kakashiItem.result);
-        showToast(`📋 ${label}: copias «${sourceAbility.label}» de ${name}.`);
+      if (!MANUAL_EFFECTS.has(sourceAbility.effect)) {
+        showToast("Solo se pueden copiar habilidades activables (⚡), no pasivas.");
+        return;
       }
+      awardManualAbility(pid, entry, index, result);
+      showToast(`📋 ${label}: copias «${sourceAbility.label}» de ${name} para usarla cuando quieras.`);
       logHistory({ type: "copy-ability", pid, targetPid: result.winner, name, anime: entry.anime || "", round: index + 1, label, copiedLabel: sourceAbility.label });
       ui.targeting = null;
     } else if (effect === "move-up-to-3-stars") {
@@ -5225,10 +5254,9 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       case "quint-win":
         return `Ronda ${entry.round} · ${who} reúne a las cinco quintillizas y gana la partida`;
       case "zerotwo-coin": {
-        const rollText = entry.sides && entry.amount === entry.sides ? "¡cara!" : `sale ${entry.amount ?? "?"}`;
         const killText = entry.name ? `, elimina a ${entry.name} de ${targetWho}` : "";
         const bonusText = entry.bonus ? ` y Hiro le da +${entry.bonus}★` : "";
-        return `Ronda ${entry.round} · ${who} con «${entry.label}» tira 1d${entry.sides ?? 2}: ${rollText}${killText}${bonusText}`;
+        return `Ronda ${entry.round} · ${who} con «${entry.label}» elimina una carta al azar${killText}${bonusText}`;
       }
       case "ichigo-drain":
         return `Ronda ${entry.round} · ${who} usa «${entry.label}»: el rival pierde ${entry.amount ?? 1} de maná`;
@@ -5460,8 +5488,14 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     if (!ui.game) return;
     const owner = targetOwnerPid();
     els.historyTargetHint.hidden = !ui.targeting;
+    const geassPhase = ui.targeting && ui.targeting.effect === "geass-transfer" ? (ui.targeting.phase === "enemy" ? "take" : "give") : null;
+    if (els.historyTargetHint && els.historyTargetHint.classList) {
+      els.historyTargetHint.classList.toggle("is-give", geassPhase === "give");
+      els.historyTargetHint.classList.toggle("is-take", geassPhase === "take");
+    }
     if (ui.targeting) {
-      els.historyTargetText.textContent = `Elige una carta de ${playerName(owner)} para «${ui.targeting.label}»${ui.targeting.desc ? `: ${ui.targeting.desc}` : ""}`;
+      const prefix = geassPhase === "give" ? "🟢 Das estrellas: " : geassPhase === "take" ? "🔴 Quitas estrellas: " : "";
+      els.historyTargetText.textContent = `${prefix}Elige una carta de ${playerName(owner)} para «${ui.targeting.label}»${ui.targeting.desc ? `: ${ui.targeting.desc}` : ""}`;
     }
     const koroStarsRender = ui.targeting && ui.targeting.effect === "koro-teach" && ui.game
       ? (() => { const src = S.itemsFor(ui.game, ui.targeting.pid).find(({ opening }) => String(opening.id) === String(ui.targeting.sourceId || "65643")); return src ? cardStars(src.opening, ui.targeting.pid, src.result) : null; })()
