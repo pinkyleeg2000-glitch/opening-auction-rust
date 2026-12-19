@@ -270,8 +270,8 @@
   ]
  },
  "dice-stars": {
-  "explain": "Tira un dado y gana ese número de estrellas; con la tirada máxima consigue un escudo.",
-  "desc": "Al comprarla o invocarla: tira 1d{sides} y gana ese número de estrellas; si sale {sides}, consigue un escudo.",
+  "explain": "Tira un dado y gana ese número de estrellas; con el parámetro de escudo activo, la tirada máxima da un escudo.",
+  "desc": "Al comprarla o invocarla: tira 1d{sides} y gana ese número de estrellas<shield>; si sale {sides}, consigue un escudo</shield>.",
   "params": [
    [
     "sides",
@@ -279,6 +279,13 @@
     6,
     2,
     20
+   ],
+   [
+    "shield",
+    "Escudo si sale el máximo (1=sí)",
+    1,
+    0,
+    1
    ]
   ]
  },
@@ -1810,6 +1817,132 @@
     6,
     0,
     20
+   ]
+  ]
+ },
+ "coin-steal-stars": {
+  "explain": "Al comprarla o invocarla lanza una moneda: cara roba euros al rival (hasta su saldo); cruz le da estrellas a esta carta.",
+  "desc": "Al comprarla o invocarla: lanza una moneda; cara = roba {amount} € al rival (hasta lo que le quede), cruz = gana +{stars}★.",
+  "params": [
+   [
+    "amount",
+    "Euros robados si sale cara",
+    5,
+    0,
+    20
+   ],
+   [
+    "stars",
+    "Estrellas si sale cruz",
+    2,
+    0,
+    20
+   ]
+  ]
+ },
+ "newgate-quake": {
+  "explain": "Daño aleatorio sin repetición: elige al azar tantas cartas enemigas vivas (hueco o invocadas) como el número indicado y cada una pierde el daño en estrellas (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no elige intocables ni Marco).",
+  "desc": "Cuando quieras: {count} cartas enemigas vivas al azar (sin repetir) pierden {damage}★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).",
+  "params": [
+   [
+    "count",
+    "Cartas enemigas golpeadas",
+    2,
+    1,
+    5
+   ],
+   [
+    "damage",
+    "Estrellas que pierde cada carta",
+    3,
+    0,
+    10
+   ]
+  ]
+ },
+ "shield-burst": {
+  "explain": "Al comprarla o invocarla entra con escudo. Si pierde el escudo estando viva (absorbido por una habilidad dirigida o retirado), inflige daño de estrellas a una carta enemiga al azar. Si vuelve a ganar escudo puede volver a dispararse.",
+  "desc": "<shield>Al comprarla o invocarla: entra con escudo. </shield>Cuando pierde el escudo estando viva, inflige {damage}★ de daño a una carta enemiga al azar.",
+  "params": [
+   [
+    "shield",
+    "Sale con escudo (1=sí)",
+    1,
+    0,
+    1
+   ],
+   [
+    "damage",
+    "Daño en estrellas",
+    4,
+    0,
+    10
+   ]
+  ]
+ },
+ "switch-team-enemy": {
+  "explain": "Una carta enemiga viva cuyas estrellas actuales no superen el máximo indicado pasa a tu equipo: si estaba en hueco ocupa uno de tus huecos (necesitas hueco libre), si estaba invocada pasa a tus invocaciones; el escudo o la protección absorben el efecto dirigido y no elige intocables.",
+  "desc": "Cuando quieras: una carta enemiga viva de {maxStars}★ o menos cambia a tu equipo (si está en hueco ocupa un hueco; no intocable; el escudo o la protección absorben).",
+  "params": [
+   [
+    "maxStars",
+    "Estrellas actuales máximas",
+    2,
+    1,
+    5
+   ]
+  ]
+ },
+ "double-stars": {
+  "explain": "Multiplica por el multiplicador indicado las estrellas actuales de esta carta; el multiplicador queda guardado en la carta (1 vez por partida).",
+  "desc": "Cuando quieras: multiplica tus ★ actuales ×{mult}. 1 vez por partida.",
+  "params": [
+   [
+    "mult",
+    "Multiplicador de estrellas",
+    2,
+    1,
+    9
+   ]
+  ]
+ },
+ "mana-invoke-same-anime": {
+  "explain": "Al comprarla o invocarla suma maná máximo y actual y además invoca gratis a un personaje aleatorio de su mismo anime que no esté ya en la partida (hueco amarillo, sin repetir).",
+  "desc": "Al comprarla o invocarla: +{amount} de maná máximo y +{current} de maná actual, e invoca a un personaje aleatorio de su mismo anime que no esté ya en la partida.",
+  "params": [
+   [
+    "amount",
+    "Maná máximo extra",
+    1,
+    1,
+    3
+   ],
+   [
+    "current",
+    "Maná actual que ganas",
+    1,
+    0,
+    3
+   ]
+  ]
+ },
+ "roll-stars-shield": {
+  "explain": "Tira un dado del número de caras indicado y gana esas estrellas; si el parámetro de escudo está activo, también gana un escudo.",
+  "desc": "Cuando quieras: tira 1d{sides} y gana esas estrellas<shield>; además consigue un escudo</shield>.",
+  "params": [
+   [
+    "sides",
+    "Caras del dado",
+    69,
+    2,
+    100
+   ],
+   [
+    "shield",
+    "Gana escudo (1=sí)",
+    1,
+    0,
+    1
    ]
   ]
  }

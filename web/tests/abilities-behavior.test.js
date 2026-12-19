@@ -73,7 +73,7 @@ function loadApp() {
   assert.ok(tail.test(app), "la inyección espera la cola `init(); })();` de app.js");
   const patched = app.replace(
     tail,
-    "window.__OA_API = { ui, applyAutoAbility, activateManualAbility, resolveTarget, resolveInvokedTarget, characterCatalog, baseStarsForIndex, onRoundResolved, cardStars, customAbilities, pointsForPlayer, snapshotAbilities, restoreAbilitySnapshot, pushInvoked, abilityFor, abilityManaCost, maybeAutoPass, hasUsableManualForPid, ensureTurnPhase, passTurn, endOfRoundStates, finalPointsShown, setRandom: (fn) => { Math.random = fn; }, resetRandom: () => { Math.random = __oaOrigRandom; } };\n  const __oaOrigRandom = Math.random;\n  init();\n})();"
+    "window.__OA_API = { ui, applyAutoAbility, activateManualAbility, resolveTarget, resolveInvokedTarget, characterCatalog, baseStarsForIndex, onRoundResolved, cardStars, customAbilities, pointsForPlayer, snapshotAbilities, restoreAbilitySnapshot, pushInvoked, abilityFor, abilityManaCost, maybeAutoPass, hasUsableManualForPid, ensureTurnPhase, passTurn, endOfRoundStates, finalPointsShown, fireJoinEffects, setRandom: (fn) => { Math.random = fn; }, resetRandom: () => { Math.random = __oaOrigRandom; } };\n  const __oaOrigRandom = Math.random;\n  init();\n})();"
   );
   vm.runInContext(patched, ctx, { filename: "app.js" });
   return sandbox.__OA_API;
@@ -1725,4 +1725,281 @@ test("Auto-pasar en fase final: si ambos no tienen nada se muestran los puntos f
     api.ui.screen = "start";
     api.ui.finalPoints = false;
   }
+});
+
+// Lote 68 - batch gameplay 3.
+const starsForId = (id) => {
+  const idx = api.characterCatalog.findIndex((c) => String(c.id) === String(id));
+  assert.ok(idx >= 0, `carta ${id} en catálogo`);
+  return api.baseStarsForIndex(idx);
+};
+
+test("Batch gameplay 3: estrellas base de Mami, Newgate, Byakuya, Yuu y Annie", () => {
+  assert.equal(starsForId("154224"), 3);
+  assert.equal(starsForId("2751"), 4);
+  assert.equal(starsForId("mal-907"), 4);
+  assert.equal(starsForId("121102"), 3);
+  assert.equal(starsForId("46490"), 3);
+  assert.equal(api.abilityFor({ id: "121102" }).effect, "social-pressure");
+});
+
+test("Mami Nanami: moneda al comprar/invocar; cara roba 5 € y cruz da +2★", () => {
+  const game = freshGame();
+  api.ui.invoked = [[], []];
+  api.ui.negateArmed = [false, false];
+  put(game, 0, "154224", { winner: 0, price: 1 });
+  api.setRandom(() => 0);
+  try { api.applyAutoAbility(0, game.openings[0], 0, game.results[0]); } finally { api.resetRandom(); }
+  assert.deepEqual([...game.moneyBonus], [5, -5]);
+  assert.equal(game.results[0].stars, undefined, "cara no da estrellas");
+
+  const game2 = freshGame();
+  api.ui.invoked = [[], []];
+  api.ui.negateArmed = [false, false];
+  put(game2, 0, "154224", { winner: 0, price: 1 });
+  api.setRandom(() => 0.9);
+  try { api.applyAutoAbility(0, game2.openings[0], 0, game2.results[0]); } finally { api.resetRandom(); }
+  assert.deepEqual([...game2.moneyBonus], [0, 0]);
+  assert.equal(api.cardStars(game2.openings[0], 0, game2.results[0]), 5, "3★ base + 2★");
+
+  const game3 = freshGame();
+  api.ui.invoked = [[{ id: "154224", name: "Mami", anime: "Rent-a-Girlfriend", starDelta: 0 }], []];
+  api.ui.negateArmed = [false, false];
+  api.setRandom(() => 0.9);
+  try { api.fireJoinEffects(0, api.ui.invoked[0][0]); } finally { api.resetRandom(); }
+  assert.equal(api.ui.invoked[0][0].starDelta, 2, "al invocarla, cruz da +2★");
+});
+
+test("Newgate Edward: 2 enemigos al azar distintos pierden 3★ por 2 maná", () => {
+  const game = freshGame();
+  put(game, 0, "2751", { winner: 0, price: 1, stars: 4 });
+  put(game, 1, "cat-1", { winner: 1, price: 1, stars: 5 });
+  put(game, 2, "cat-2", { winner: 1, price: 1, stars: 5 });
+  put(game, 3, "cat-3", { winner: 1, price: 1, stars: 5 });
+  api.setRandom(() => 0);
+  try {
+    armManual(0, "2751", "newgate-quake", { params: { count: 2, damage: 3 }, cardMana: 2 });
+  } finally { api.resetRandom(); }
+  assert.equal(game.mana[0], 7);
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 2);
+  assert.equal(api.cardStars(game.openings[2], 1, game.results[2]), 2);
+  assert.equal(api.cardStars(game.openings[3], 1, game.results[3]), 5, "no repite objetivo");
+});
+
+test("Byakuya: entra con escudo y al perderlo hace 4★ a un enemigo al azar (y al recuperarlo puede repetir)", () => {
+  const game = freshGame();
+  api.ui.invoked = [[], []];
+  api.ui.protectedIds = [[], []];
+  api.ui.negateArmed = [false, false];
+  put(game, 0, "mal-907", { winner: 0, price: 1 });
+  put(game, 1, "cat-1", { winner: 1, price: 1, stars: 6 });
+  put(game, 2, "cat-2", { winner: 1, price: 1, stars: 1 });
+  put(game, 3, "mal-906", { winner: 1, price: 1, stars: 5 });
+  api.onRoundResolved(0);
+  assert.equal(game.results[0].shield, true, "entra con escudo");
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 4);
+
+  const strike = () => {
+    api.ui.targeting = { pid: 1, effect: "renji-roar", label: "Ruge", desc: "", sourceId: "mal-906", params: { damage: 1, gain: 1 } };
+    api.setRandom(() => 0);
+    try { api.resolveTarget(0); } finally { api.resetRandom(); }
+  };
+  strike();
+  assert.equal(game.results[0].shield, false, "el escudo se consume");
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 6, "absorbe y gana +2★");
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 2, "4★ al enemigo elegido al azar");
+  assert.equal(api.cardStars(game.openings[2], 1, game.results[2]), 1, "el otro enemigo no recibe daño");
+
+  game.results[0].shield = true;
+  strike();
+  assert.equal(game.results[0].shield, false);
+  assert.equal(game.results[1].destroyed, true, "al recuperar escudo vuelve a dispararse y destruye al enemigo de 2★");
+});
+
+test("Byakuya: quitar el escudo con unprotect también dispara el daño", () => {
+  const game = freshGame();
+  api.ui.invoked = [[], []];
+  api.ui.protectedIds = [[], []];
+  put(game, 0, "mal-907", { winner: 0, price: 1, stars: 4, shield: true });
+  put(game, 1, "cat-1", { winner: 1, price: 1, stars: 6 });
+  api.ui.targeting = { pid: 1, effect: "unprotect", label: "Al descubierto", desc: "", sourceId: "89334", params: {} };
+  api.setRandom(() => 0);
+  try { api.resolveTarget(0); } finally { api.resetRandom(); }
+  assert.equal(game.results[0].shield, false);
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 2);
+});
+
+test("Byakuya invocada: entra con escudo y absorbInvokedHit dispara el daño", () => {
+  const game = freshGame();
+  api.ui.invoked = [[{ id: "mal-907", name: "Byakuya", anime: "Bleach", stars: 4, shield: false, starDelta: 0 }], []];
+  api.ui.negateArmed = [false, false];
+  put(game, 0, "cat-1", { winner: 1, price: 1, stars: 8 });
+  api.fireJoinEffects(0, api.ui.invoked[0][0]);
+  assert.equal(api.ui.invoked[0][0].shield, true);
+  api.ui.protectedIds = [[], []];
+  put(game, 1, "129130", { winner: 1, price: 1, stars: 5 });
+  put(game, 2, "cat-2", { winner: 0, price: 1, stars: 5 });
+  // Inosuke (auto rival) golpea a todos los enemigos: consume el escudo de la Byakuya invocada.
+  api.ui.invoked = [api.ui.invoked[0], []];
+  game.invoked = api.ui.invoked;
+  // Se usa la ruta directa de auto para no depender de ui.invoked sincronizado dos veces.
+  api.setRandom(() => 0);
+  try { api.applyAutoAbility(1, game.openings[1], 1, game.results[1]); } finally { api.resetRandom(); }
+  // El daño de la Byakuya invocada al perder el escudo golpea a un enemigo de su dueño (equipo 1).
+  assert.equal(api.ui.invoked[0][0].shield, false);
+  assert.equal(api.cardStars(game.openings[0], 1, game.results[0]), 4, "la primera carta del rival (8★) recibe los 4★ de Byakuya");
+});
+
+test("Getou: cambia de equipo una carta enemiga de 2★ o menos (hueco e invocada)", () => {
+  const game = freshGame();
+  put(game, 0, "133699", { winner: 0, price: 1, stars: 3 });
+  put(game, 1, "cat-1", { winner: 1, price: 3, stars: 2 });
+  put(game, 2, "cat-2", { winner: 1, price: 3, stars: 5 });
+  armManual(0, "133699", "switch-team-enemy", { params: { maxStars: 2 }, cardMana: 2 });
+  assert.ok(api.ui.targeting);
+  assert.equal(game.mana[0], 7);
+  api.resolveTarget(1);
+  assert.equal(game.results[1].winner, 0, "cambia de dueño");
+  assert.equal(game.results[1].movedFrom, 1);
+  assert.equal(game.results[1].paidBy, 1, "el comprador original sigue pagando");
+  assert.equal(AuctionState.slotItemsBefore(game, 0, game.results.length), 2);
+  assert.equal(AuctionState.slotItemsBefore(game, 1, game.results.length), 1);
+  assert.equal(api.ui.targeting, null);
+
+  const game2 = freshGame();
+  put(game2, 0, "133699", { winner: 0, price: 1, stars: 3 });
+  put(game2, 1, "cat-1", { winner: 1, price: 3, stars: 3 });
+  armManual(0, "133699", "switch-team-enemy", { params: { maxStars: 2 }, cardMana: 2 });
+  assert.equal(api.ui.targeting, null, "rechaza si no hay cartas de 2★ o menos");
+  assert.equal(game2.mana[0], 9, "no cobra maná al rechazar");
+
+  const game3 = freshGame();
+  api.ui.invoked = [[], [{ id: "cat-9", name: "Invocada", stars: 2, starDelta: 0 }]];
+  api.ui.protectedIds = [[], []];
+  api.ui.pendingAbilities = [[], []];
+  api.ui.turnActive = 0;
+  api.ui.turnRound = 0;
+  api.ui.turnPassed = [false, false];
+  api.ui.silenced = [false, false];
+  game3.index = 0;
+  game3.mana = [9, 9];
+  put(game3, 0, "133699", { winner: 0, price: 1, stars: 3 });
+  api.ui.pendingAbilities[0] = [{ id: "133699", effect: "switch-team-enemy", label: "Manipulación", desc: "", params: { maxStars: 2 }, mana: 2, limit: "unlimited", trigger: "manual" }];
+  api.activateManualAbility(0, 0);
+  assert.ok(api.ui.targeting);
+  api.resolveInvokedTarget(0);
+  assert.equal(api.ui.invoked[1].length, 0);
+  assert.equal(api.ui.invoked[0].length, 1);
+  assert.equal(String(api.ui.invoked[0][0].id), "cat-9");
+});
+
+test("Annie: 2 maná, 1 vez por partida, multiplica sus estrellas actuales ×2 y guarda el multiplicador", () => {
+  const game = freshGame();
+  put(game, 0, "46490", { winner: 0, price: 1, stars: 3 });
+  armManual(0, "46490", "double-stars", { params: { mult: 2 }, cardMana: 2, limit: "oncePerGame" });
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 6);
+  assert.equal(game.results[0].starMult, 2, "multiplicador guardado");
+  assert.equal(game.mana[0], 7);
+  api.ui.pendingAbilities[0] = [{ id: "46490", effect: "double-stars", label: "Titán Femenino", desc: "", params: { mult: 2 }, mana: 2, limit: "oncePerGame", trigger: "manual" }];
+  game.mana = [9, 9];
+  api.activateManualAbility(0, 0);
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 6, "no se puede usar dos veces");
+  assert.equal(game.mana[0], 9, "el rechazo no cobra maná");
+});
+
+test("Chisa: al comprar o invocar da +1 maná máximo/actual e invoca a alguien de su anime sin repetir", () => {
+  const game = freshGame();
+  api.ui.invoked = [[], []];
+  api.ui.negateArmed = [false, false];
+  put(game, 0, "mal-145329", { winner: 0, price: 1 });
+  game.openings[0].anime = "Grand Blue Dreaming";
+  game.openings[1] = { id: "mal-144581", name: "Trago de bienvenida", anime: "Grand Blue Dreaming" };
+  game.results[1] = { winner: null, price: null, unsold: false };
+  game.mana = [2, 3];
+  game.maxMana = [3, 3];
+  api.setRandom(() => 0);
+  try { api.applyAutoAbility(0, game.openings[0], 0, game.results[0]); } finally { api.resetRandom(); }
+  assert.deepEqual([...game.maxMana], [4, 3]);
+  assert.deepEqual([...game.mana], [3, 3]);
+  assert.equal(api.ui.invoked[0].length, 1);
+  assert.equal(String(api.ui.invoked[0][0].id), "mal-144581");
+
+  const game2 = freshGame();
+  api.ui.invoked = [[{ id: "mal-145329", name: "Chisa", anime: "Grand Blue Dreaming", starDelta: 0 }], []];
+  api.ui.negateArmed = [false, false];
+  game2.openings[0] = { id: "mal-145329", name: "Chisa", anime: "Grand Blue Dreaming" };
+  game2.openings[1] = { id: "mal-144581", name: "Trago de bienvenida", anime: "Grand Blue Dreaming" };
+  game2.results[0] = { winner: null, price: null, unsold: false };
+  game2.results[1] = { winner: null, price: null, unsold: false };
+  game2.mana = [2, 3];
+  game2.maxMana = [3, 3];
+  api.setRandom(() => 0);
+  try { api.fireJoinEffects(0, api.ui.invoked[0][0]); } finally { api.resetRandom(); }
+  assert.deepEqual([...game2.maxMana], [4, 3]);
+  assert.deepEqual([...game2.mana], [3, 3]);
+  assert.equal(api.ui.invoked[0].length, 2);
+  assert.equal(String(api.ui.invoked[0][1].id), "mal-144581");
+});
+
+test("Yuujirou Hanma: «Depilate» 7 maná, 1d69 estrellas y escudo", () => {
+  assert.equal(api.abilityFor({ id: "mal-10499" }).label, "Depilate");
+  assert.equal(api.abilityFor({ id: "mal-10499" }).mana, 7);
+  const game = freshGame();
+  put(game, 0, "mal-10499", { winner: 0, price: 1, stars: 2 });
+  api.setRandom(() => 0.5);
+  try {
+    armManual(0, "mal-10499", "roll-stars-shield", { params: { sides: 69, shield: 1 }, cardMana: 7 });
+  } finally { api.resetRandom(); }
+  assert.equal(game.mana[0], 2);
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 37, "2★ + 35 (1d69)");
+  assert.equal(game.results[0].shield, true);
+});
+
+test("Baki Hanma: al comprar/invocar tira 1d10 y gana esas estrellas sin escudo", () => {
+  const baki = api.abilityFor({ id: "mal-10498" });
+  assert.equal(baki.effect, "dice-stars");
+  assert.equal(baki.params.sides, 10);
+  assert.equal(baki.params.shield, 0);
+  const game = freshGame();
+  api.ui.invoked = [[], []];
+  api.ui.negateArmed = [false, false];
+  put(game, 0, "mal-10498", { winner: 0, price: 1, stars: 2 });
+  api.setRandom(() => 0.999);
+  try { api.applyAutoAbility(0, game.openings[0], 0, game.results[0]); } finally { api.resetRandom(); }
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 12, "2★ + 10");
+  assert.equal(game.results[0].shield, undefined, "sin escudo");
+
+  const game2 = freshGame();
+  api.ui.invoked = [[], []];
+  api.ui.negateArmed = [false, false];
+  put(game2, 0, "mal-10138", { winner: 0, price: 1, stars: 2 });
+  api.setRandom(() => 0.99);
+  try { api.applyAutoAbility(0, game2.openings[0], 0, game2.results[0]); } finally { api.resetRandom(); }
+  assert.equal(api.cardStars(game2.openings[0], 0, game2.results[0]), 8, "2★ + 6");
+  assert.equal(game2.results[0].shield, true, "el escudo en el máximo sigue activo por defecto");
+});
+
+test("split-money: el actor recibe la mitad de arriba también siendo el jugador 1", () => {
+  const game = freshGame();
+  put(game, 0, "mal-725", { winner: 1, price: 2, stars: 3 });
+  put(game, 1, "cat-1", { winner: 0, price: 5, stars: 2 });
+  api.ui.invoked = [[], []];
+  api.ui.protectedIds = [[], []];
+  api.ui.pendingAbilities = [[], []];
+  api.ui.turnActive = 1;
+  api.ui.turnRound = 0;
+  api.ui.turnPassed = [false, false];
+  api.ui.silenced = [false, false];
+  api.ui.screen = "results";
+  game.index = 0;
+  game.mana = [3, 3];
+  game.moneyBonus = [0, 0];
+  api.ui.pendingAbilities[1] = [{ id: "mal-725", effect: "split-money", label: "Tesoro dividido", desc: "", params: {}, mana: 3, limit: "unlimited", trigger: "manual" }];
+  try {
+    api.activateManualAbility(1, 0);
+  } finally {
+    api.ui.screen = "start";
+  }
+  assert.equal(AuctionState.saldoBefore(game, 0, game.results.length), 16);
+  assert.equal(AuctionState.saldoBefore(game, 1, game.results.length), 17);
 });

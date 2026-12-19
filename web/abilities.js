@@ -188,6 +188,14 @@ window.ABILITIES = {
   "mal-21332": { effect: "perfect-copy", limit: "oncePerGame", label: "Perfect Copy", desc: "Al comprarla: copia la próxima habilidad manual del rival y lánzala pagando su mismo maná efectivo. 1 vez por partida." },
   "127518": { effect: "demon-blood", label: "Sangre de demonio", desc: "Pasiva: si una carta muere, Nezuko gana +6★ y un aliado vivo al azar gana escudo." },
   "mal-187463": { effect: "clean-destroyed", mana: 0, limit: "oncePerGame", label: "Limpia eliminados", desc: "Cuando quieras: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse. 1 vez por partida." },
+  "154224": { effect: "coin-steal-stars", params: { amount: 5, stars: 2 }, label: "Novia de alquiler", desc: "Al comprarla o invocarla: lanza una moneda; cara = roba 5 € al rival (hasta lo que le quede), cruz = gana +2★." },
+  "2751": { effect: "newgate-quake", mana: 2, params: { count: 2, damage: 3 }, label: "Gura Gura", desc: "Cuando quieras: 2 cartas enemigas vivas al azar (sin repetir) pierden 3★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★)." },
+  "mal-907": { effect: "shield-burst", params: { shield: 1, damage: 4 }, label: "Senbonzakura", desc: "Al comprarla o invocarla: entra con escudo. Cuando pierde el escudo estando viva, inflige 4★ de daño a una carta enemiga al azar." },
+  "133699": { effect: "switch-team-enemy", mana: 2, params: { maxStars: 2 }, label: "Manipulación", desc: "Cuando quieras: una carta enemiga viva de 2★ o menos cambia a tu equipo (si está en hueco ocupa un hueco; no intocable; el escudo o la protección absorben)." },
+  "46490": { effect: "double-stars", mana: 2, limit: "oncePerGame", params: { mult: 2 }, label: "Titán Femenino", desc: "Cuando quieras: multiplica tus ★ actuales ×2. 1 vez por partida." },
+  "mal-145329": { effect: "mana-invoke-same-anime", params: { amount: 1, current: 1 }, label: "Brindis de bienvenida", desc: "Al comprarla o invocarla: +1 de maná máximo y +1 de maná actual, e invoca a un personaje aleatorio de su mismo anime que no esté ya en la partida." },
+  "mal-10499": { effect: "roll-stars-shield", mana: 7, params: { sides: 69, shield: 1 }, label: "Depilate", desc: "Cuando quieras: tira 1d69 y gana esas estrellas; además consigue un escudo." },
+  "mal-10498": { effect: "dice-stars", params: { sides: 10, shield: 0 }, label: "Golpe relámpago", desc: "Al comprarla o invocarla: tira 1d10 y gana ese número de estrellas." },
 };
 
 // Balance parameters per effect (editor-editable, global per character via customAbilities[id].params).
@@ -220,7 +228,7 @@ window.EFFECT_INFO = {
   "swap-one-anime": { explain: "Elige una carta de tu equipo y se intercambia por otra aleatoria de su mismo anime que tenga habilidad y no esté ya en la partida." },
   "dice-points": { explain: "Tira un dado y suma el resultado como estrellas extra a esta carta.", desc: "Al comprarla: tira 1d{sides} y esta carta gana ese número de estrellas extra.", params: [["sides", "Caras del dado", 6, 2, 20]] },
   "dice-money": { explain: "Tira un dado y gana ese dinero en €.", desc: "Al comprarla o invocarla: tira 1d{sides} y gana ese dinero en €.", params: [["sides", "Caras del dado", 6, 2, 20]] },
-  "dice-stars": { explain: "Tira un dado y gana ese número de estrellas; con la tirada máxima consigue un escudo.", desc: "Al comprarla o invocarla: tira 1d{sides} y gana ese número de estrellas; si sale {sides}, consigue un escudo.", params: [["sides", "Caras del dado", 6, 2, 20]] },
+  "dice-stars": { explain: "Tira un dado y gana ese número de estrellas; con el parámetro de escudo activo, la tirada máxima da un escudo.", desc: "Al comprarla o invocarla: tira 1d{sides} y gana ese número de estrellas<shield>; si sale {sides}, consigue un escudo</shield>.", params: [["sides", "Caras del dado", 6, 2, 20], ["shield", "Escudo si sale el máximo (1=sí)", 1, 0, 1]] },
   "izuku-coin": { explain: "Al acabar tu turno tira una moneda: si sale cara, esta carta gana 1★.", desc: "Al final de tu turno: lanza una moneda; cara = gana 1★.", params: [] },
   "karma-sting": { explain: "Inflige {damage} de daño a una carta enemiga con menos estrellas que Karma (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★).", desc: "Cuando quieras: inflige {damage} de daño a una carta enemiga con menos ★ que Karma (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★).", params: [["damage", "Daño infligido", 1, 0, 5]] },
   "manual-dice-money": { explain: "Tira un dado y gana ese dinero en €.", desc: "Cuando quieras: tira 1d{sides} y gana ese dinero en €.", params: [["sides", "Caras del dado", 6, 2, 20]] },
@@ -370,6 +378,13 @@ window.EFFECT_INFO = {
   "zona": { explain: "La próxima carta que gane o invoque el rival entra con la mitad de sus estrellas finales (redondeo abajo, mínimo 1).", params: [] },
   "perfect-copy": { explain: "Copia la próxima habilidad manual del rival: se lanza con objetivos nuevos, pagando el mismo maná efectivo y sin heredar sus límites.", params: [] },
   "demon-blood": { explain: "Si una carta muere y esta carta está viva en tu equipo: gana estrellas y un aliado vivo al azar gana escudo.", desc: "Pasiva: si una carta muere, gana {stars}★ y un aliado vivo al azar gana escudo.", params: [["stars", "Estrellas ganadas", 6, 0, 20]] },
+  "coin-steal-stars": { explain: "Al comprarla o invocarla lanza una moneda: cara roba euros al rival (hasta su saldo); cruz le da estrellas a esta carta.", desc: "Al comprarla o invocarla: lanza una moneda; cara = roba {amount} € al rival (hasta lo que le quede), cruz = gana +{stars}★.", params: [["amount", "Euros robados si sale cara", 5, 0, 20], ["stars", "Estrellas si sale cruz", 2, 0, 20]] },
+  "newgate-quake": { explain: "Daño aleatorio sin repetición: elige al azar tantas cartas enemigas vivas (hueco o invocadas) como el número indicado y cada una pierde el daño en estrellas (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no elige intocables ni Marco).", desc: "Cuando quieras: {count} cartas enemigas vivas al azar (sin repetir) pierden {damage}★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).", params: [["count", "Cartas enemigas golpeadas", 2, 1, 5], ["damage", "Estrellas que pierde cada carta", 3, 0, 10]] },
+  "shield-burst": { explain: "Al comprarla o invocarla entra con escudo. Si pierde el escudo estando viva (absorbido por una habilidad dirigida o retirado), inflige daño de estrellas a una carta enemiga al azar. Si vuelve a ganar escudo puede volver a dispararse.", desc: "<shield>Al comprarla o invocarla: entra con escudo. </shield>Cuando pierde el escudo estando viva, inflige {damage}★ de daño a una carta enemiga al azar.", params: [["shield", "Sale con escudo (1=sí)", 1, 0, 1], ["damage", "Daño en estrellas", 4, 0, 10]] },
+  "switch-team-enemy": { explain: "Una carta enemiga viva cuyas estrellas actuales no superen el máximo indicado pasa a tu equipo: si estaba en hueco ocupa uno de tus huecos (necesitas hueco libre), si estaba invocada pasa a tus invocaciones; el escudo o la protección absorben el efecto dirigido y no elige intocables.", desc: "Cuando quieras: una carta enemiga viva de {maxStars}★ o menos cambia a tu equipo (si está en hueco ocupa un hueco; no intocable; el escudo o la protección absorben).", params: [["maxStars", "Estrellas actuales máximas", 2, 1, 5]] },
+  "double-stars": { explain: "Multiplica por el multiplicador indicado las estrellas actuales de esta carta; el multiplicador queda guardado en la carta (1 vez por partida).", desc: "Cuando quieras: multiplica tus ★ actuales ×{mult}. 1 vez por partida.", params: [["mult", "Multiplicador de estrellas", 2, 1, 9]] },
+  "mana-invoke-same-anime": { explain: "Al comprarla o invocarla suma maná máximo y actual y además invoca gratis a un personaje aleatorio de su mismo anime que no esté ya en la partida (hueco amarillo, sin repetir).", desc: "Al comprarla o invocarla: +{amount} de maná máximo y +{current} de maná actual, e invoca a un personaje aleatorio de su mismo anime que no esté ya en la partida.", params: [["amount", "Maná máximo extra", 1, 1, 3], ["current", "Maná actual que ganas", 1, 0, 3]] },
+  "roll-stars-shield": { explain: "Tira un dado del número de caras indicado y gana esas estrellas; si el parámetro de escudo está activo, también gana un escudo.", desc: "Cuando quieras: tira 1d{sides} y gana esas estrellas<shield>; además consigue un escudo</shield>.", params: [["sides", "Caras del dado", 69, 2, 100], ["shield", "Gana escudo (1=sí)", 1, 0, 1]] },
 };
 
 // Keywords: solo excepciones (el resto se deriva: manual/pasiva/al comprar, sin límite).
@@ -420,4 +435,8 @@ window.KEYWORD_DEFAULTS = {
   "renji-roar": { ignoresProtection: true },
   "buu-cookie": { ignoresProtection: true },
   "retumbar": { ignoresProtection: true },
+  "coin-steal-stars": { trigger: "onBuyOrInvoke" },
+  "shield-burst": { trigger: "onBuyOrInvoke" },
+  "mana-invoke-same-anime": { trigger: "onBuyOrInvoke" },
+  "double-stars": { limit: "oncePerGame" },
 };

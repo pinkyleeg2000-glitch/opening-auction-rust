@@ -4,6 +4,8 @@
 use crate::{CardData, GameData};
 use serde::{Deserialize, Serialize};
 
+fn is_zero_i64(v: &i64) -> bool { *v == 0 }
+
 pub const STARTING_MONEY: i64 = 20;
 pub const MAX_ITEMS: i64 = 4;
 pub const OPENINGS_PER_GAME: usize = 8;
@@ -63,6 +65,8 @@ pub struct RoundResult {
     pub invoked: bool,
     #[serde(rename = "bankaiUses", default)]
     pub bankai_uses: i64,
+    #[serde(rename = "starMult", default, skip_serializing_if = "is_zero_i64")]
+    pub star_mult: i64,
     #[serde(rename = "kurokoDiscount", default)]
     pub kuroko_discount: i64,
     #[serde(default, skip_serializing_if = "std::collections::HashMap::is_empty")]

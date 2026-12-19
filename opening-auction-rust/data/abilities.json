@@ -229,6 +229,16 @@
   "label": "Puño de fuego",
   "desc": "Cuando quieras: Ace provoca a los rivales y quema a un enemigo al azar (−1★ al final de cada ronda durante 3 rondas). 1 vez por partida."
  },
+ "2751": {
+  "effect": "newgate-quake",
+  "mana": 2,
+  "params": {
+   "count": 2,
+   "damage": 3
+  },
+  "label": "Gura Gura",
+  "desc": "Cuando quieras: 2 cartas enemigas vivas al azar (sin repetir) pierden 3★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★)."
+ },
  "2754": {
   "effect": "minus-two-enemies",
   "mana": 2,
@@ -350,6 +360,16 @@
   "mana": 2,
   "label": "Corte limpio",
   "desc": "Cuando quieras: borra una carta aleatoria del rival (la protegida se salva con aviso y la que tiene escudo lo pierde)."
+ },
+ "46490": {
+  "effect": "double-stars",
+  "mana": 2,
+  "limit": "oncePerGame",
+  "params": {
+   "mult": 2
+  },
+  "label": "Titán Femenino",
+  "desc": "Cuando quieras: multiplica tus ★ actuales ×2. 1 vez por partida."
  },
  "46494": {
   "effect": "titan-form",
@@ -773,6 +793,15 @@
   "label": "Cosplay Enjoyer",
   "desc": "Cuando quieras: roba 2 de maná al rival. 1 vez por partida."
  },
+ "133699": {
+  "effect": "switch-team-enemy",
+  "mana": 2,
+  "params": {
+   "maxStars": 2
+  },
+  "label": "Manipulación",
+  "desc": "Cuando quieras: una carta enemiga viva de 2★ o menos cambia a tu equipo (si está en hueco ocupa un hueco; no intocable; el escudo o la protección absorben)."
+ },
  "133700": {
   "effect": "nobara-sting",
   "mana": 1,
@@ -856,6 +885,15 @@
   },
   "label": "Bomba",
   "desc": "Cuando quieras: lanza una moneda; cara = ganas 5 €, cruz = pierdes 2 € (hasta lo que tengas)."
+ },
+ "154224": {
+  "effect": "coin-steal-stars",
+  "params": {
+   "amount": 5,
+   "stars": 2
+  },
+  "label": "Novia de alquiler",
+  "desc": "Al comprarla o invocarla: lanza una moneda; cara = roba 5 € al rival (hasta lo que le quede), cruz = gana +2★."
  },
  "170266": {
   "effect": "pochita-bite",
@@ -1218,5 +1256,42 @@
   "limit": "oncePerGame",
   "label": "Limpia eliminados",
   "desc": "Cuando quieras: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse. 1 vez por partida."
+ },
+ "mal-907": {
+  "effect": "shield-burst",
+  "params": {
+   "shield": 1,
+   "damage": 4
+  },
+  "label": "Senbonzakura",
+  "desc": "Al comprarla o invocarla: entra con escudo. Cuando pierde el escudo estando viva, inflige 4★ de daño a una carta enemiga al azar."
+ },
+ "mal-145329": {
+  "effect": "mana-invoke-same-anime",
+  "params": {
+   "amount": 1,
+   "current": 1
+  },
+  "label": "Brindis de bienvenida",
+  "desc": "Al comprarla o invocarla: +1 de maná máximo y +1 de maná actual, e invoca a un personaje aleatorio de su mismo anime que no esté ya en la partida."
+ },
+ "mal-10499": {
+  "effect": "roll-stars-shield",
+  "mana": 7,
+  "params": {
+   "sides": 69,
+   "shield": 1
+  },
+  "label": "Depilate",
+  "desc": "Cuando quieras: tira 1d69 y gana esas estrellas; además consigue un escudo."
+ },
+ "mal-10498": {
+  "effect": "dice-stars",
+  "params": {
+   "sides": 10,
+   "shield": 0
+  },
+  "label": "Golpe relámpago",
+  "desc": "Al comprarla o invocarla: tira 1d10 y gana ese número de estrellas."
  }
 }

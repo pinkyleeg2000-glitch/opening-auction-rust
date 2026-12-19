@@ -274,10 +274,15 @@ test("la última página muestra el maná junto al dinero que queda", () => {
   assert.ok(read("styles.css").includes(".results-mana"), "el contador de la última página tiene estilo");
 });
 
-test("editor-data hornea las nuevas estrellas base de Orochimaru y Neferpitou", () => {
+test("editor-data hornea las nuevas estrellas base de Orochimaru, Neferpitou y el lote gameplay 3", () => {
   const data = JSON.parse(read("editor-data.json"));
   assert.equal(data.stars["mal-2455"], 3);
   assert.equal(data.stars["mal-12300"], 3);
+  assert.equal(data.stars["154224"], 3);
+  assert.equal(data.stars["2751"], 4);
+  assert.equal(data.stars["mal-907"], 4);
+  assert.equal(data.stars["121102"], 3);
+  assert.equal(data.stars["46490"], 3);
 });
 
 test("Lote 68-2: estados, personajes nuevos y opción auto-pasar cableados en web y cliente", () => {

@@ -140,5 +140,17 @@
  },
  "retumbar": {
   "ignoresProtection": true
+ },
+ "coin-steal-stars": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "shield-burst": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "mana-invoke-same-anime": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "double-stars": {
+  "limit": "oncePerGame"
  }
 }
