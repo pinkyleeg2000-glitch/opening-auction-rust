@@ -2168,6 +2168,13 @@ pub fn card_targetable_by_taunt(
     index: Option<usize>,
     invoked_index: Option<usize>,
 ) -> bool {
+    if targeting.effect == "shield-ally-choice" {
+        if owner != targeting.pid || invoked_index.is_some() { return false; }
+        let Some(i) = index else { return false; };
+        let Some(r) = game.results.get(i) else { return false; };
+        return r.winner == Some(targeting.pid) && !r.destroyed && !r.invoked
+            && r.moved_from.is_none() && !r.stolen_makima && targeting.first_index != Some(i);
+    }
     if owner != 1 - targeting.pid { return true; }
     if !taunt_restriction_active(game, targeting.pid, &targeting.effect) { return true; }
     let legal = taunt_legal_targets(data, game, state, targeting.pid, &targeting.effect, Some(&targeting.params), targeting.source_id.as_deref());
@@ -19134,6 +19141,24 @@ mod lote68_slot_invoke_tests {
             value.as_object_mut().unwrap().remove("planetDestroyed");
             let old: Game = serde_json::from_value(value).unwrap();
             assert!(!old.planet_destroyed);
+        }
+
+        #[test]
+        fn batch_shinji_targetable_only_other_living_allies() {
+            let data = GameData::load();
+            let mut rng = || 0.5f64;
+            let (mut game, mut state) = own(&data, vec![c(&data, "89"), c(&data, "94"), c(&data, "94")]);
+            apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng);
+            let t = state.auto_targeting.clone().expect("shield-ally-choice targeting");
+            assert!(card_targetable_by_taunt(&data, &game, &state, &t, 0, Some(1), None));
+            assert!(!card_targetable_by_taunt(&data, &game, &state, &t, 0, Some(0), None));
+            assert!(!card_targetable_by_taunt(&data, &game, &state, &t, 1, Some(1), None));
+            assert!(!card_targetable_by_taunt(&data, &game, &state, &t, 0, None, Some(0)));
+            game.results[1].destroyed = true;
+            assert!(!card_targetable_by_taunt(&data, &game, &state, &t, 0, Some(1), None));
+            game.results[1].destroyed = false;
+            game.results[1].moved_from = Some(0);
+            assert!(!card_targetable_by_taunt(&data, &game, &state, &t, 0, Some(1), None));
         }
     }
 }

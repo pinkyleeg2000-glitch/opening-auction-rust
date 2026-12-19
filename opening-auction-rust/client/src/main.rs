@@ -418,9 +418,14 @@ fn target_owner_pid(t: &Targeting) -> usize {
     match t.effect.as_str() {
         "cavalry-charge" | "geass-transfer" => if t.phase.as_deref() == Some("enemy") { 1 - t.pid } else { t.pid },
         "protect-choice" | "swap-one-anime" | "revive-own-destroyed" | "alluka-trade-revive" | "equalize-ally-points"
-        | "marco-heal" | "koro-teach" | "protect-buff" | "odokawa-discard" | "askeladd-double" | "kuroko-discount" => t.pid,
+        | "marco-heal" | "koro-teach" | "protect-buff" | "odokawa-discard" | "askeladd-double" | "kuroko-discount"
+        | "shield-ally-choice" => t.pid,
         _ => 1 - t.pid,
     }
+}
+
+fn card_is_protected(st: &AbilityState, pid: usize, card: &CardData, result: &oa_core::state::RoundResult) -> bool {
+    result.protected || st.protected_ids.get(pid).map(|ids| ids.contains(&card.id_string())).unwrap_or(false)
 }
 
 // Cabecera del modo objetivo: qué habilidad está pendiente y qué hará el
@@ -506,7 +511,7 @@ where
         if allowed { class.push_str(" is-targetable"); }
         let mut badges: Vec<(&'static str, String)> = Vec::new();
         if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string())); }
-        if e.result.protected { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
+        if card_is_protected(st, pid, &e.opening, &e.result) { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
         if oa_core::engine::is_immortal(data, &e.opening, &e.result) { badges.push(("history-card__badge is-immortal-badge", "♾ Inmortal".to_string())); }
         if e.result.taunt { badges.push(("history-card__badge is-taunt-badge", "😡 Provoca".to_string())); }
         if e.result.poisoned { badges.push(("history-card__badge is-poisoned-badge", "☠ Envenenada".to_string())); }
@@ -607,7 +612,7 @@ where
         if allowed { class.push_str(" is-targetable"); }
         let mut badges: Vec<(&'static str, String)> = Vec::new();
         if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string())); }
-        if e.result.protected { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
+        if card_is_protected(st, pid, &e.opening, &e.result) { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
         if oa_core::engine::is_immortal(data, &e.opening, &e.result) { badges.push(("history-card__badge is-immortal-badge", "♾ Inmortal".to_string())); }
         if e.result.taunt { badges.push(("history-card__badge is-taunt-badge", "😡 Provoca".to_string())); }
         if e.result.poisoned { badges.push(("history-card__badge is-poisoned-badge", "☠ Envenenada".to_string())); }
@@ -637,6 +642,7 @@ where
         if allowed { class.push_str(" is-targetable"); }
         let mut badges: Vec<(&'static str, String)> = Vec::new();
         if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string())); }
+        if card_is_protected(st, pid, &e.opening, &e.result) { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
         if e.result.taunt { badges.push(("history-card__badge is-taunt-badge", "😡 Provoca".to_string())); }
         if e.result.poisoned { badges.push(("history-card__badge is-poisoned-badge", "☠ Envenenada".to_string())); }
         if e.result.burn_turns > 0 { badges.push(("history-card__badge is-burned-badge", format!("🔥 Quemada · {}", e.result.burn_turns))); }
@@ -882,6 +888,19 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let (log, set_log) = create_signal(Vec::<String>::new());
     let (fx, set_fx) = create_signal(Option::<FxAnim>::None);
     let (show_collection, set_show_collection) = create_signal(false);
+    let (auto_target_local_key, set_auto_target_local_key) = create_signal(Option::<String>::None);
+    create_effect(move |_| {
+        let key = targeting.get().as_ref().map(target_key);
+        match key {
+            None => set_auto_target_local_key.set(None),
+            Some(k) => {
+                if auto_target_local_key.get_untracked().as_deref() != Some(k.as_str()) {
+                    set_auto_target_local_key.set(Some(k));
+                    set_show_collection.set(true);
+                }
+            }
+        }
+    });
     // «Ver puntuación final»: señal de UI (como ui.finalPoints del JS), se
     // reinicia al empezar una partida nueva o al retroceder.
     let (final_points, set_final_points) = create_signal(false);
@@ -1300,7 +1319,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                 .filter_map(|(i, r)| g.openings.get(i).map(|o| {
                                     let mut tags = String::new();
                                     if r.shield { tags.push('🛡'); }
-                                    if r.protected { tags.push('🔒'); }
+                                    if card_is_protected(&st, pid, o, r) { tags.push('🔒'); }
                                     if oa_core::engine::is_immortal(&data, o, r) { tags.push('♾'); }
                                     if r.taunt { tags.push('😡'); }
                                     if r.poisoned { tags.push('☠'); }
@@ -1313,6 +1332,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                             let inv_rows: Vec<_> = g.invoked[pid].iter().enumerate().map(|(i, inv)| {
                                 let mut tags = String::new();
                                 if inv.shield { tags.push('🛡'); }
+                                if card_is_protected(&st, pid, &inv.card, &Default::default()) { tags.push('🔒'); }
                                 if inv.taunt { tags.push('😡'); }
                                 if inv.poisoned { tags.push('☠'); }
                                 if inv.burn_turns > 0 { tags.push('🔥'); }
@@ -2262,7 +2282,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                             .filter_map(|(i, r)| g.openings.get(i).map(|o| {
                                                 let mut tags = String::new();
                                                 if r.shield { tags.push('🛡'); }
-                                                if r.protected { tags.push('🔒'); }
+                                                if card_is_protected(&st, pid, o, r) { tags.push('🔒'); }
                                                 if oa_core::engine::is_immortal(&data_clone, o, r) { tags.push('♾'); }
                                                 if r.taunt { tags.push('😡'); }
                                                 if r.poisoned { tags.push('☠'); }
@@ -2275,6 +2295,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                         let inv_rows: Vec<_> = g.invoked[pid].iter().enumerate().map(|(i, inv)| {
                                             let mut tags = String::new();
                                             if inv.shield { tags.push('🛡'); }
+                                            if card_is_protected(&st, pid, &inv.card, &Default::default()) { tags.push('🔒'); }
                                             if inv.taunt { tags.push('😡'); }
                                             if inv.poisoned { tags.push('☠'); }
                                             if inv.burn_turns > 0 { tags.push('🔥'); }
@@ -2402,8 +2423,9 @@ fn main() {
 
 #[cfg(test)]
 mod gallery_tests {
-    use super::{collate_key, search_key, target_owner_pid, thousands};
-    use oa_core::engine::Targeting;
+    use super::{card_is_protected, collate_key, search_key, target_owner_pid, thousands};
+    use oa_core::engine::{AbilityState, Targeting};
+    use oa_core::GameData;
 
     fn tgt(effect: &str, phase: Option<&str>) -> Targeting {
         Targeting {
@@ -2431,6 +2453,20 @@ mod gallery_tests {
         assert_eq!(target_owner_pid(&tgt("cavalry-charge", Some("ally"))), 0);
         assert_eq!(target_owner_pid(&tgt("cavalry-charge", Some("enemy"))), 1);
         assert_eq!(target_owner_pid(&tgt("geass-transfer", Some("enemy"))), 1);
+        assert_eq!(target_owner_pid(&tgt("shield-ally-choice", None)), 0);
+    }
+
+    #[test]
+    fn card_is_protected_reads_result_and_state_ids() {
+        let data = GameData::load();
+        let card = data.characters.iter().find(|c| c.id_string() == "mal-7").unwrap().clone();
+        let st = AbilityState { protected_ids: vec![vec!["mal-7".to_string()], vec![]], ..Default::default() };
+        let r = oa_core::state::RoundResult::default();
+        assert!(card_is_protected(&st, 0, &card, &r));
+        assert!(!card_is_protected(&st, 1, &card, &r));
+        let mut r2 = r.clone();
+        r2.protected = true;
+        assert!(card_is_protected(&AbilityState::new(), 1, &card, &r2));
     }
 
     // Mismo criterio que searchKey del JS: "Satoru Gojō" -> "satoru gojo".
