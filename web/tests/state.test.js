@@ -364,12 +364,13 @@ test("una destruida con slotFreed (Odokawa en invocadas) no ocupa hueco", () => 
   assert.equal(S.slotItemsBefore(game, 0, 1), 1);
 });
 
-test("una carta movida de equipo la sigue pagando quien la compró (paidBy)", () => {
+test("una carta movida de equipo va en la franja amarilla y no ocupa hueco del nuevo dueño", () => {
   const game = gameWith();
-  game.results[0] = { winner: 1, price: 7, unsold: false, paidBy: 0, movedFrom: 0 };
+  game.results[0] = { winner: 1, price: 7, unsold: false, paidBy: 0, movedFrom: 0, slotFreed: true };
   assert.equal(S.saldoBefore(game, 0, 1), S.STARTING_MONEY - 7);
   assert.equal(S.saldoBefore(game, 1, 1), S.STARTING_MONEY);
-  assert.equal(S.slotItemsBefore(game, 1, 1), 1);
+  assert.equal(S.slotItemsBefore(game, 1, 1), 0, "la movida no ocupa hueco normal del nuevo dueño");
+  assert.equal(S.occupiesSlot(game.results[0], 1), false);
   assert.equal(S.slotItemsBefore(game, 0, 1), 0);
   assert.equal(S.finalTotals(game)[0].saldo, S.STARTING_MONEY - 7);
   assert.equal(S.finalTotals(game)[1].saldo, S.STARTING_MONEY);
@@ -433,4 +434,51 @@ test("una carta destruida sigue ocupando hueco, sin puntos ni precio", () => {
   assert.equal(S.canPlayerWin(game, 0, 1), false);
   assert.equal(S.canPlayerWin(game, 1, 1), true);
   assert.equal(S.saldoBefore(game, 0, 1), 20);
+});
+
+test("slotLoss: cada robo/movida resta 1 hueco permanente (mínimo 0) y se tolera en partidas viejas", () => {
+  const game = S.createGame(["Ana", "Beto"], 0, catalog, seeded(7), { count: 8, maxItems: 4 });
+  assert.deepEqual([...game.slotLoss], [0, 0]);
+  game.slotLoss[1] = 1;
+  assert.equal(S.maxItemsFor(game, 0), 4);
+  assert.equal(S.maxItemsFor(game, 1), 3);
+  game.teamBonusSlots[1] = 1;
+  assert.equal(S.maxItemsFor(game, 1), 4);
+  game.slotLoss[1] = 99;
+  assert.equal(S.maxItemsFor(game, 1), 0, "nunca baja de 0");
+  delete game.slotLoss;
+  assert.equal(S.maxItemsFor(game, 1), 5, "partida vieja sin slotLoss no rompe");
+  const old = S.createGame(["Ana", "Beto"], 0, catalog, seeded(7), { count: 8 });
+  delete old.slotLoss;
+  assert.equal(S.maxItemsFor(old, 0), old.maxItems);
+});
+
+test("ocupa hueco: normal sí; movida/robada/invocada no, tampoco destruida; destruida normal sí", () => {
+  const game = gameWith();
+  game.results[0] = { winner: 1, price: 3, unsold: false, movedFrom: 0 };
+  assert.equal(S.occupiesSlot(game.results[0], 1), false, "movida viva no ocupa hueco del nuevo dueño");
+  assert.equal(S.slotItemsBefore(game, 1, 1), 0);
+  game.results[1] = { winner: 1, price: 3, unsold: false, stolenMakima: true };
+  assert.equal(S.occupiesSlot(game.results[1], 1), false);
+  game.results[2] = { winner: null, price: null, unsold: true, destroyed: true, destroyedOwner: 1 };
+  assert.equal(S.slotItemsBefore(game, 1, 3), 1, "solo la destruida normal ocupa hueco");
+  game.results[2].slotFreed = true;
+  assert.equal(S.slotItemsBefore(game, 1, 3), 0, "slotFreed libera el hueco de la destruida");
+  // Destruida proveniente de una movida (slotFreed conservado por clearWonResult).
+  game.results[3] = { winner: null, price: null, unsold: true, destroyed: true, destroyedOwner: 0, slotFreed: true };
+  assert.equal(S.occupiesSlot(game.results[3], 0), false);
+});
+
+test("ocupar hueco cuenta para canPlayerWin tras perder capacidad", () => {
+  const game = S.createGame(["Ana", "Beto"], 0, catalog, seeded(7), { count: 8, maxItems: 4 });
+  for (let i = 0; i < 4; i += 1) {
+    game.results[i] = { winner: i % 2, price: 1, unsold: false };
+  }
+  // Jugador 0 tiene 2 cartas; al perder 2 huecos su cap queda en 2 y ya no puede pujar.
+  game.slotLoss[0] = 2;
+  assert.equal(S.slotItemsBefore(game, 0, 4), 2);
+  assert.equal(S.maxItemsFor(game, 0), 2);
+  assert.equal(S.canPlayerWin(game, 0, 4), false);
+  game.slotLoss[0] = 1;
+  assert.equal(S.canPlayerWin(game, 0, 4), true);
 });

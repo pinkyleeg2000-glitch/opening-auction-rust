@@ -211,7 +211,7 @@ fn display_saldo(g: &Game, pid: usize, idx: usize) -> i64 {
 }
 
 fn display_items(g: &Game, pid: usize, idx: usize) -> i64 {
-    let extra = if g.results.get(idx).map(|r| r.winner == Some(pid) && !r.stolen_makima).unwrap_or(false) { 1 } else { 0 };
+    let extra = if g.results.get(idx).map(|r| oa_core::state::occupies_slot(r, pid)).unwrap_or(false) { 1 } else { 0 };
     oa_core::state::slot_items_before(g, pid, idx) + extra
 }
 

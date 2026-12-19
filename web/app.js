@@ -419,6 +419,18 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     if (result.paidBy === undefined && (result.winner === 0 || result.winner === 1)) result.paidBy = result.winner;
     result.winner = toPid;
   }
+  // Opponent steals or forcibly moves a card away: old owner permanently loses
+  // one normal team slot (slotLoss, shown/logged when it happens).
+  function recordSlotLoss(victimPid, beneficiaryPid, opening, round, label) {
+    if (!ui.game || (victimPid !== 0 && victimPid !== 1)) return;
+    if (!Array.isArray(ui.game.slotLoss)) ui.game.slotLoss = [0, 0];
+    ui.game.slotLoss[victimPid] = Math.max(0, Number(ui.game.slotLoss[victimPid] || 0) + 1);
+    logHistory({
+      type: "slot-loss", pid: victimPid, targetPid: beneficiaryPid,
+      name: (opening && (opening.name || opening.title)) || "", anime: (opening && opening.anime) || "",
+      round, label: label || "", amount: 1,
+    });
+  }
   function displayImage(opening, result) {
     const ability = abilityFor(opening);
     if (!ability || !ability.altImage || !result) return opening.image || "";
@@ -729,15 +741,26 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     logHistory({ type: "shield-burst", pid: owner, targetPid: pick.owner, name: srcName, anime: sourceEntry.anime || "", secondName: targetName, round: ui.game.index + 1, label: (abilityFor(sourceEntry) || {}).label || "", amount: dmg, destroyed: Boolean(destroyed) });
     showToast(`🛡️💥 ${(abilityFor(sourceEntry) || {}).label || ""}: «${srcName}» pierde el escudo e inflige ${dmg}★ a «${targetName}».`);
   }
-  // Returns true when the damage destroys the card (stars reach 0).
+  // Returns the count destroyed/cleared: rival invoked + rival cards moved to
+  // their invoked strip (quint/panda/enter/chopper live in results with
+  // winner=rival, movedFrom=rival). Stolen/moved-from-rival-other cards stay.
   function sukunaPurgeOthers(pid) {
     if (!ui.invoked) return 0;
     if (anyaAlive()) return 0; // Anya: nadie muere, las invocaciones se quedan
     const rival = pid === 1 ? 0 : 1;
-    const before = (ui.invoked[rival] || []).length;
+    const countInvoked = (ui.invoked[rival] || []).length;
     ui.invoked[rival] = [];
-    const count = before;
+    let count = countInvoked;
+    if (ui.game && Array.isArray(ui.game.results)) {
+      for (let i = 0; i < ui.game.results.length; i += 1) {
+        const res = ui.game.results[i];
+        if (res && !res.destroyed && res.winner === rival && res.movedFrom === rival) {
+          if (clearWonResult(res)) count += 1;
+        }
+      }
+    }
     if (count) logHistory({ type: "sukuna-purge", pid, round: ui.game ? ui.game.index + 1 : 0, count });
+    if (ui.game) refreshQuintWin();
     return count;
   }
   function grantPuckRegen(pid) {
@@ -902,7 +925,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
   }
 
   function randomPoolChar(predicate, excludeIndex) {
-    const pool = ((ui.game && ui.game.openings) || []).filter((entry, i) => i !== excludeIndex && (!predicate || predicate(entry)) && !alreadySummonedOrOwned(entry.id));
+    const pool = ((ui.game && ui.game.openings) || []).filter((entry, i) => i !== excludeIndex && (!predicate || predicate(entry)) && Boolean(abilityFor(entry)) && !alreadySummonedOrOwned(entry.id));
     return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   }
   // Reemplazos de intercambio (Edward, Cuerpo robado): solo cartas que ya
@@ -938,6 +961,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     const candidates = game.openings.filter((entry, i) => (
       i < currentIndex
       && !(game.results && game.results[i] && (game.results[i].winner === 0 || game.results[i].winner === 1))
+      && Boolean(abilityFor(entry))
       && !alreadySummonedOrOwned(entry.id)
     ));
     if (!candidates.length) return null;
@@ -1023,6 +1047,8 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     if (dyingId === "1012") restoreCookies(dyingOwner);
     result.destroyedPrice = typeof result.price === "number" ? result.price : 0;
     result.destroyedOwner = result.winner;
+    // A stolen/moved card never occupies a slot for its new owner, even dead.
+    if (result.slotFreed || result.stolenMakima || result.movedFrom !== undefined) result.slotFreed = true;
     if (Array.isArray(ui.game.moneyBonus) && typeof result.price === "number" && result.price > 0) {
       ui.game.moneyBonus[result.paidBy ?? result.destroyedOwner] -= result.price;
     }
@@ -1506,6 +1532,10 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       logHistory({ type: "team-plus", pid, name, anime: entry.anime || "", round, amount: teamGain, label: ability.label || "" });
     }
     if (ability.effect === "sukuna-aura") sukunaPurgeOthers(pid);
+    if (ability.effect === "hancock-stone") {
+      const men = S.itemsFor(ui.game, 1 - pid).filter(({ opening }) => opening.gender === "Male");
+      men.forEach(({ opening, result: rivalResult }) => damageCardStars(opening, 1 - pid, rivalResult, paramOf(ability, "points") ?? 1));
+    }
     if (ability.effect === "mana-regen-on-buy") {
       if (!Array.isArray(ui.game.mana)) ui.game.mana = [3, 3];
       const manaBefore = ui.game.mana[pid] || 0;
@@ -1535,7 +1565,10 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       ui.game.moneyBonus[pid] = Number(ui.game.moneyBonus[pid] || 0) + goldAmount;
       logHistory({ type: "satan-gold", pid, name, anime: entry.anime || "", round, amount: goldAmount, label: ability.label || "" });
     }
-    if (ability.effect === "ulquiorra-peek" && !invoked && index !== null && index + 1 < ui.game.openings.length) ui.ulquiorraPeek[pid] = index + 1;
+    if (ability.effect === "ulquiorra-peek") {
+      const nextIndex = index !== null && index !== undefined ? index + 1 : (ui.game.index ?? 0) + 1;
+      if (nextIndex < ui.game.openings.length) ui.ulquiorraPeek[pid] = nextIndex;
+    }
   }
   function fireJoinEffects(pid, entry) {
     if (!entry || !ui.game || joinEffectsDepth >= 16) return;
@@ -1585,7 +1618,6 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       case "infinite-next": ui.activeInfinite[pid] = true; break;
       case "double-points-next": ui.activeDouble[pid] = true; break;
       case "peek-next": ui.peekNext[pid] = true; break;
-      case "ulquiorra-peek": if (!invoked && index !== null && index + 1 < ui.game.openings.length) ui.ulquiorraPeek[pid] = index + 1; break;
       case "negate-rival-ability": ui.negateArmed[pid] = true; break;
       case "delete-random-rival": {
         let rivals = deletableItems(pid, true);
@@ -1743,6 +1775,8 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         rivals.forEach((item) => {
           moveCardResult(item.result, pid);
           item.result.stolenMakima = true;
+          item.result.slotFreed = true;
+          recordSlotLoss(rival, pid, item.opening, round, ability.label);
         });
         rivals.forEach((item) => grantAiOnJoin(pid, item.opening));
         if (rivals.length) logHistory({ type: "makima", pid, targetPid: rival, name: `${rivals.length} carta(s) de 1-${paramOf(ability, "maxStars") ?? 2}★`, round, label: ability.label });
@@ -1761,7 +1795,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       case "invoke-random-1star": {
         const candidates = characterCatalog.filter((character) => {
           const charIndex = characterIndexById.get(String(character.id));
-          return charIndex !== undefined && baseStarsForIndex(charIndex) === 1 && !alreadySummonedOrOwned(character.id);
+          return charIndex !== undefined && baseStarsForIndex(charIndex) === 1 && Boolean(abilityFor(character)) && !alreadySummonedOrOwned(character.id);
         });
         if (candidates.length) {
           const replacement = candidates[Math.floor(Math.random() * candidates.length)];
@@ -1997,11 +2031,6 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         });
         break;
       }
-      case "hancock-stone": {
-        const men = S.itemsFor(ui.game, rival).filter(({ opening }) => opening.gender === "Male");
-        men.forEach(({ opening, result: rivalResult }) => damageCardStars(opening, rival, rivalResult, paramOf(ability, "points") ?? 1));
-        break;
-      }
       case "steal-5-euros": {
         const rivalSaldo = S.saldoBefore(ui.game, rival, ui.game.results.length);
         const stolen = Math.min(paramOf(ability, "amount") ?? 5, Math.max(0, rivalSaldo));
@@ -2095,6 +2124,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       maxMana: game && Array.isArray(game.maxMana) ? [...game.maxMana] : [3, 3],
       moneyBonus: game && Array.isArray(game.moneyBonus) ? [...game.moneyBonus] : [0, 0],
       teamBonusSlots: game && Array.isArray(game.teamBonusSlots) ? [...game.teamBonusSlots] : [0, 0],
+      slotLoss: game && Array.isArray(game.slotLoss) ? [...game.slotLoss] : [0, 0],
       maxItems: game ? game.maxItems : undefined,
       instantWinner: game ? game.instantWinner : undefined,
       finished: game ? Boolean(game.finished) : false,
@@ -2131,6 +2161,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     ui.game.maxMana = Array.isArray(snap.maxMana) ? [...snap.maxMana] : [3, 3];
     ui.game.moneyBonus = [...snap.moneyBonus];
     ui.game.teamBonusSlots = [...snap.teamBonusSlots];
+    ui.game.slotLoss = Array.isArray(snap.slotLoss) ? [Number(snap.slotLoss[0]) || 0, Number(snap.slotLoss[1]) || 0] : [0, 0];
     if (snap.maxItems !== undefined) ui.game.maxItems = snap.maxItems;
     ui.game.instantWinner = snap.instantWinner;
     ui.game.finished = Boolean(snap.finished);
@@ -3300,7 +3331,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     for (let pid = 0; pid < 2; pid += 1) {
       const canWin = S.canPlayerWin(game, pid, index);
       const saldoBefore = S.saldoBefore(game, pid, index);
-      const items = S.slotItemsBefore(game, pid, index) + (result.winner === pid && !result.stolenMakima ? 1 : 0);
+      const items = S.slotItemsBefore(game, pid, index) + (S.occupiesSlot(result, pid) ? 1 : 0);
       const rawBid = Number(game.bids[index][pid]) || 0;
       const unlimited = isUnlimited(pid);
       const bid = blind ? rawBid : S.setBid(game, pid, index, rivalEvenRestricted(pid) ? evenBidFor(pid, rawBid, saldoBefore) : rawBid, 1, unlimited);
@@ -3708,8 +3739,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       if (!hasTarget) { showToast(`«${ability.label}»: el rival no tiene cartas elegibles para quemar.`); return; }
     }
     if (ability.effect === "invoke-random-females") {
-      const candidates = characterCatalog.filter((character) => character.gender === "Female" && !alreadySummonedOrOwned(character.id));
-      if (!candidates.length) { showToast(`«${ability.label}»: no quedan personajes femeninos por invocar.`); return; }
+      const candidates = characterCatalog.filter((character) => character.gender === "Female" && Boolean(abilityFor(character)) && !alreadySummonedOrOwned(character.id));
+      if (!candidates.length) { showToast(`«${ability.label}»: no quedan personajes femeninos con habilidad por invocar.`); return; }
     }
     if (ability.effect === "clean-one-destroyed") {
       const hasDestroyed = ui.game.results.some((entry) => entry && entry.destroyed && entry.destroyedOwner === pid)
@@ -3732,15 +3763,14 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       if (!findSourceItem(pid, ability.id, true)) { showToast(`${ability.label}: ya no está en tu equipo.`); return; }
       const switchMaxStars = P("maxStars", 2);
       const switchEnemyPid = 1 - pid;
-      const switchHasSlotSpace = S.slotItemsBefore(ui.game, pid, ui.game.results.length) < S.maxItemsFor(ui.game, pid);
-      const switchSlotOk = switchHasSlotSpace && S.itemsFor(ui.game, switchEnemyPid).some(({ opening, result }) => (
+      const switchSlotOk = S.itemsFor(ui.game, switchEnemyPid).some(({ opening, result }) => (
         !result.destroyed && !isUntargetable(opening, result) && cardStars(opening, switchEnemyPid, result) <= switchMaxStars
       ));
       const switchInvOk = (ui.invoked[switchEnemyPid] || []).some((entry) => (
         entry && !entry.destroyed && !isUntargetable(entry) && cardStars(entry, switchEnemyPid, invokedCardPseudo(entry)) <= switchMaxStars
       ));
       if (!switchSlotOk && !switchInvOk) {
-        showToast(`«${ability.label}»: el rival no tiene cartas de ${switchMaxStars}★ o menos que puedas cambiar${switchHasSlotSpace ? "" : " (tu equipo está lleno para cartas en hueco)"}.`);
+        showToast(`«${ability.label}»: el rival no tiene cartas de ${switchMaxStars}★ o menos que puedas cambiar.`);
         return;
       }
     }
@@ -3851,10 +3881,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     }
     if (ability.effect === "switch-team-self" && !Boolean(findSourceItem(pid, ability.id))) {
       showToast("Sasuke ya no está en tu equipo: guarda la habilidad.");
-      return;
-    }
-    if (ability.effect === "switch-team-self" && S.slotItemsBefore(ui.game, 1 - pid, ui.game.index) >= S.maxItemsFor(ui.game, 1 - pid)) {
-      showToast("El equipo rival está lleno: guarda «Cambio de equipo».");
       return;
     }
     if (ability.effect === "equalize-ally-points" && !S.itemsFor(ui.game, pid).some(({ opening }) => String(opening.id) !== String(ability.id))) {
@@ -4239,7 +4265,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       });
       showToast(`🔥 ${label}: ${burnedCount} carta(s) enemiga(s) quedan quemadas.`);
     } else if (ability.effect === "invoke-random-females") {
-      const poolFemales = characterCatalog.filter((character) => character.gender === "Female" && !alreadySummonedOrOwned(character.id));
+      const poolFemales = characterCatalog.filter((character) => character.gender === "Female" && Boolean(abilityFor(character)) && !alreadySummonedOrOwned(character.id));
       let summoned = 0;
       for (let k = 0; k < 3 && poolFemales.length; k += 1) {
         const pickedIdx = Math.floor(Math.random() * poolFemales.length);
@@ -4304,7 +4330,12 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       const makimaItemNow = findSourceItem(pid, ability.id);
       if (makimaItemNow) markUsedOnce(makimaItemNow.result, "steal-one-star-men");
       const stolenManual = S.itemsFor(ui.game, 1 - pid).filter(({ opening }) => baseStars(opening) <= (P("maxStars", 2)));
-      stolenManual.forEach((item) => { moveCardResult(item.result, pid); item.result.stolenMakima = true; });
+      stolenManual.forEach((item) => {
+        moveCardResult(item.result, pid);
+        item.result.stolenMakima = true;
+        item.result.slotFreed = true;
+        recordSlotLoss(1 - pid, pid, item.opening, round, label);
+      });
       stolenManual.forEach((item) => grantAiOnJoin(pid, item.opening));
       if (stolenManual.length) { logHistory({ type: "makima", pid, targetPid: 1 - pid, name: `${stolenManual.length} carta(s) de 1-${P("maxStars", 2)}★`, round, label }); showToast(`🌀 ${label}: robas ${stolenManual.length} carta(s) del rival a tu equipo sin ocupar hueco.`); }
       else showToast(`🌀 ${label}: el rival no tiene cartas de 1-${P("maxStars", 2)}★ para robar.`);
@@ -4476,6 +4507,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       const gift = lastWon[lastWon.length - 1];
       if (gift) {
         gift.result.movedFrom = pid;
+        gift.result.slotFreed = true;
         moveCardResult(gift.result, 1 - pid);
         // One use only: consuming the pending entry hides the button everywhere.
         ui.pendingAbilities[pid] = ui.pendingAbilities[pid].filter((pending) => pending.effect !== "send-last-won");
@@ -4485,8 +4517,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     } else if (ability.effect === "switch-team-self") {
       const ownItem = findSourceItem(pid, ability.id);
       if (ownItem) {
-        delete ownItem.result.movedFrom;
-        delete ownItem.result.slotFreed;
+        ownItem.result.movedFrom = pid;
+        ownItem.result.slotFreed = true;
         moveCardResult(ownItem.result, 1 - pid);
         logHistory({ type: "sasuke-switch", pid, targetPid: 1 - pid, name: ownItem.opening.name || ownItem.opening.title || "", anime: ownItem.opening.anime || "", round: ownItem.index + 1, label });
         showToast(`🌀 ${label}: Sasuke cambia al equipo rival.`);
@@ -4599,14 +4631,12 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     } else if (ability.effect === "roll-stars-shield") {
       const hanmaItem = findSourceItem(pid, ability.id, true);
       if (hanmaItem) {
-        const hanmaSides = Math.max(2, Math.floor(P("sides", 69)));
-        const hanmaRoll = 1 + Math.floor(Math.random() * hanmaSides);
+        const hanmaStars = Math.max(0, Math.floor(P("stars", 67)));
         const hanmaShield = Number(P("shield", 1)) > 0;
-        addCardStars(hanmaItem.opening, pid, hanmaItem.result, hanmaRoll);
+        addCardStars(hanmaItem.opening, pid, hanmaItem.result, hanmaStars);
         if (hanmaShield) hanmaItem.result.shield = true;
-        showDiceAnim(hanmaRoll, `🎲 ${label}: +${hanmaRoll}★${hanmaShield ? " y escudo" : ""}`);
-        logHistory({ type: "dice-stars", pid, name: hanmaItem.opening.name || "", anime: hanmaItem.opening.anime || "", round, label, roll: hanmaRoll, sides: hanmaSides, shield: hanmaShield });
-        showToast(`🎲 ${label}: 1d${hanmaSides} = ${hanmaRoll}. Gana +${hanmaRoll}★${hanmaShield ? " y un escudo" : ""}.`);
+        logHistory({ type: "stars-shield", pid, name: hanmaItem.opening.name || "", anime: hanmaItem.opening.anime || "", round, label, amount: hanmaStars, shield: hanmaShield });
+        showToast(`💪 ${label}: gana +${hanmaStars}★${hanmaShield ? " y un escudo" : ""}.`);
       }
     } else if (ability.effect === "titan-form") {
       const titanItem = findSourceItem(pid, ability.id);
@@ -5593,9 +5623,11 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     }
     const validTarget = (effect === "revive-own-destroyed" || effect === "alluka-trade-revive" || effect === "clean-one-destroyed")
       ? (result && result.destroyed && result.destroyedOwner === pid)
-      : (effect === "copy-ability" || effect === "move-up-to-3-stars" || effect === "law-swap")
-        ? Boolean(result && (result.winner === 0 || result.winner === 1))
-        : Boolean(result && result.winner === owner);
+      : (effect === "law-swap")
+        ? Boolean(result && (result.winner === 0 || result.winner === 1) && !result.slotFreed && !result.stolenMakima && result.movedFrom === undefined)
+        : (effect === "copy-ability" || effect === "move-up-to-3-stars")
+          ? Boolean(result && (result.winner === 0 || result.winner === 1))
+          : Boolean(result && result.winner === owner);
     if (!result || !entry || !validTarget) return;
     if (owner === 1 - pid && tauntRestrictionActive(pid, effect)) {
       const legal = tauntLegalTaunters(pid, effect, ui.targeting.params || {}, ui.targeting.sourceId || TAUNT_SOURCE_FALLBACK[effect] || "");
@@ -5661,7 +5693,13 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         return;
       }
       moveCardResult(firstResult, result.winner);
+      delete firstResult.movedFrom;
+      delete firstResult.stolenMakima;
+      delete firstResult.slotFreed;
       moveCardResult(result, firstOwner);
+      delete result.movedFrom;
+      delete result.stolenMakima;
+      delete result.slotFreed;
       logHistory({ type: "law-swap", pid, targetPid: result.winner, name: firstName, secondName: name, anime: entry.anime || "", round: index + 1, label });
       ui.targeting = null;
       showToast(`Intercambias a «${firstName}» por «${name}».`);
@@ -5776,6 +5814,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       showToast(karmaDied ? `🃏 ${label}: «${name}» eliminada.` : `🃏 ${label}: «${name}» recibe ${karmaDamage} de daño.`);
     } else if (effect === "steal-up-to-3-stars") {
       result.stolenMakima = true;
+      result.slotFreed = true;
+      recordSlotLoss(owner, pid, entry, index + 1, label);
       moveCardResult(result, pid);
       grantAiOnJoin(pid, entry);
       logHistory({ type: "hisoka", pid, targetPid: owner, name, anime: entry.anime || "", round: index + 1, label });
@@ -6094,6 +6134,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     } else if (effect === "move-up-to-3-stars") {
       const fromPid = result.winner;
       result.movedFrom = fromPid;
+      result.slotFreed = true;
+      recordSlotLoss(fromPid, 1 - fromPid, entry, index + 1, label);
       moveCardResult(result, 1 - fromPid);
       logHistory({ type: "move-card", pid, targetPid: fromPid, name, anime: entry.anime || "", round: index + 1, label });
       ui.targeting = null;
@@ -6106,6 +6148,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         return;
       }
       result.movedFrom = owner;
+      result.slotFreed = true;
+      recordSlotLoss(owner, pid, entry, index + 1, label);
       moveCardResult(result, pid);
       logHistory({ type: "switch-team-enemy", pid, targetPid: owner, name, anime: entry.anime || "", round: index + 1, label });
       ui.targeting = null;
@@ -6328,6 +6372,10 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         return `Ronda ${entry.round} · ${who} usa «${entry.label}»: ${entry.count} carta(s) del rival pierden ${entry.amount ?? 1} estrella(s)`;
       case "geass-transfer":
         return `Ronda ${entry.round} · ${who} usa «${entry.label}»: ${entry.allyName} gana ${entry.gain ?? 1}★ y ${entry.name} de ${targetWho} pierde ${entry.amount ?? 1}★`;
+      case "slot-loss":
+        return `Ronda ${entry.round} · ${who} pierde ${entry.amount ?? 1} hueco(s) de equipo: ${targetWho} se lleva a ${entry.name} con «${entry.label}»`;
+      case "stars-shield":
+        return `Ronda ${entry.round} · ${who} gana +${entry.amount ?? 0}★${entry.shield ? " y un escudo" : ""} con «${entry.label}» (${entry.name})`;
       case "satan-gold":
         return `Ronda ${entry.round} · ${who} gana ${entry.amount ?? 10} € con «${entry.label}» (${entry.name}) al comprarlo`;
       case "cookie-restore":
@@ -6542,7 +6590,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         const moveTarget = ui.targeting && ui.targeting.effect === "move-up-to-3-stars" && index >= 0 && !result.destroyed && !isUntargetable(opening, result)
           && characterIndexById.get(String(opening.id)) !== undefined && baseStarsForIndex(characterIndexById.get(String(opening.id))) <= targetingParam("maxStars", 3);
         const chrolloTarget = ui.targeting && ui.targeting.effect === "chrollo-copy" && !result.destroyed && result.winner === 1 - ui.targeting.pid && abilityFor(opening) && MANUAL_EFFECTS.has(abilityFor(opening).effect) && abilityFor(opening).effect !== "chrollo-copy" && !result.abilityDisabled && !result.hancockBlocked && !isUntargetable(opening, result);
-        const lawTarget = ui.targeting && ui.targeting.effect === "law-swap" && !result.destroyed;
+        const lawTarget = ui.targeting && ui.targeting.effect === "law-swap" && !result.destroyed && !result.slotFreed && !result.stolenMakima && result.movedFrom === undefined;
         const switchEnemyBlocked = ui.targeting && ui.targeting.effect === "switch-team-enemy" && cardStars(opening, pid, result) > targetingParam("maxStars", 2);
         const targetable = lawTarget || chrolloTarget || copyTarget || moveTarget || (ui.targeting && owner === pid && !pitouBlocked && !swapBlocked && !koroBlocked && !askeladdBlocked && !kurokoBlocked && !neteroBlocked && !remBlocked && !dazaiBlocked && !odokawaBlocked && !bakugouBlocked && !hancockBlocked && !rukiaBlocked && !starTargetBlocked && !cavalryBlocked && !switchEnemyBlocked && !tauntBlocked && (ui.targeting.effect !== "nobara-sting" || index < 0) && (reviveTarget || cleanTarget || !result.destroyed) && (index >= 0 || INVOKED_TARGET_EFFECTS.has(ui.targeting.effect)) && !isUntargetable(opening));
         if (targetable) card.classList.add("is-targetable");

@@ -36,7 +36,7 @@
   "effect": "switch-team-self",
   "mana": 1,
   "label": "Cambio de equipo",
-  "desc": "Cuando quieras: Sasuke cambia al equipo rival."
+  "desc": "Cuando quieras: Sasuke cambia al equipo rival sin ocupar hueco allí y libera su hueco."
  },
  "14": {
   "effect": "rival-even-bids",
@@ -74,7 +74,7 @@
    "maxStars": 2
   },
   "label": "Bungee Gum",
-  "desc": "Cuando quieras: envía una carta enemiga de 2★ o menos a tus invocaciones (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★), sin pagar euros."
+  "desc": "Cuando quieras: envía una carta enemiga de 2★ o menos a tus invocaciones (franja amarilla, sin ocupar hueco; su dueño anterior pierde 1 hueco permanente; no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★), sin pagar euros."
  },
  "40": {
   "effect": "double-points-next",
@@ -179,7 +179,7 @@
   "effect": "send-last-won",
   "mana": 0,
   "label": "Te lo regalo",
-  "desc": "Cuando quieras: regala al rival la última carta que ganaste después de Usopp; ocupa su hueco y la sigues pagando tú. 1 vez por partida."
+  "desc": "Cuando quieras: regala al rival la última carta que ganaste después de Usopp; va a su franja amarilla sin ocupar hueco y la sigues pagando tú. 1 vez por partida."
  },
  "727": {
   "effect": "kamusari",
@@ -188,7 +188,7 @@
    "targetStars": 1
   },
   "label": "Kamusari",
-  "desc": "Al comprarla: entra con escudo. Cuando quieras: una carta rival elegida queda a 1★. 1 vez por partida."
+  "desc": "Al comprarla o invocarla: entra con escudo. Cuando quieras: una carta rival elegida queda a 1★. 1 vez por partida."
  },
  "909": {
   "effect": "immortal",
@@ -215,7 +215,7 @@
   "effect": "ulquiorra-peek",
   "mana": 0,
   "label": "Cero",
-  "desc": "Al comprarla: ves la siguiente puja y puedes cambiarla gratis una vez en esa puja."
+  "desc": "Al comprarla o invocarla: ves la siguiente puja y puedes cambiarla gratis una vez en esa puja."
  },
  "2007": {
   "effect": "shikamaru-aura",
@@ -276,7 +276,7 @@
  "9377": {
   "effect": "satan-gold",
   "label": "Campeón del pueblo",
-  "desc": "Al comprarla: ganas 10 € al instante."
+  "desc": "Al comprarla o invocarla: ganas 10 € al instante."
  },
  "13020": {
   "effect": "askeladd-double",
@@ -292,7 +292,7 @@
   "effect": "law-swap",
   "mana": 3,
   "label": "Intercambio de posición",
-  "desc": "Cuando quieras: elige dos cartas vivas e intercambia sus equipos. 1 vez por partida."
+  "desc": "Cuando quieras: elige dos cartas vivas e intercambia sus equipos; cada una ocupa el hueco que deja la otra. 1 vez por partida."
  },
  "16342": {
   "effect": "hancock-stone",
@@ -302,7 +302,7 @@
    "targetStars": 1
   },
   "label": "Reina pirata",
-  "desc": "Al comprarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda a 1★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida."
+  "desc": "Al comprarla o invocarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda a 1★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida."
  },
  "22037": {
   "effect": "enter-as-invoked",
@@ -342,7 +342,7 @@
   "effect": "zona",
   "limit": "oncePerGame",
   "label": "Zona",
-  "desc": "Al comprarla: la próxima carta que gane o invoque el rival entra con la mitad de sus ★ (redondeo abajo, mínimo 1). 1 vez por partida."
+  "desc": "Al comprarla o invocarla: la próxima carta que gane o invoque el rival entra con la mitad de sus ★ (redondeo abajo, mínimo 1). 1 vez por partida."
  },
  "40881": {
   "effect": "protect-most-expensive",
@@ -467,7 +467,7 @@
   },
   "limit": "oncePerGame",
   "label": "Contraataque",
-  "desc": "Al comprarla: entra con escudo. Cuando quieras: tira 1d6 y una carta enemiga elegida pierde ese número de ★. 1 vez por partida."
+  "desc": "Al comprarla o invocarla: entra con escudo. Cuando quieras: tira 1d6 y una carta enemiga elegida pierde ese número de ★. 1 vez por partida."
  },
  "73883": {
   "effect": "irina-steal-max",
@@ -598,7 +598,7 @@
   "effect": "move-up-to-3-stars",
   "mana": 2,
   "label": "Poder psíquico",
-  "desc": "Cuando quieras: mueve una carta de 3★ o menos al otro equipo."
+  "desc": "Cuando quieras: mueve una carta de 3★ o menos al otro equipo; va a su franja amarilla sin ocupar hueco y su dueño anterior pierde 1 hueco permanente."
  },
  "90107": {
   "effect": "psychic-destroy-weaker",
@@ -726,13 +726,13 @@
  "126824": {
   "effect": "team-plus-one",
   "label": "Elixir",
-  "desc": "Al comprarla: todas tus cartas ganan 1★ permanente."
+  "desc": "Al comprarla o invocarla: todas tus cartas ganan 1★ permanente."
  },
  "127212": {
   "effect": "invoke-sukuna",
   "mana": 2,
   "label": "Sukuna, ven",
-  "desc": "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye todas las invocaciones del rival. 1 vez por partida."
+  "desc": "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye todas las invocaciones y cartas movidas a invocaciones del rival. 1 vez por partida."
  },
  "127222": {
   "effect": "expand-team-slot",
@@ -800,7 +800,7 @@
    "maxStars": 2
   },
   "label": "Manipulación",
-  "desc": "Cuando quieras: una carta enemiga viva de 2★ o menos cambia a tu equipo (si está en hueco ocupa un hueco; no intocable; el escudo o la protección absorben)."
+  "desc": "Cuando quieras: una carta enemiga viva de 2★ o menos cambia a tu equipo (va a tu franja amarilla sin ocupar hueco y su dueño anterior pierde 1 hueco permanente; no intocable; el escudo o la protección absorben)."
  },
  "133700": {
   "effect": "nobara-sting",
@@ -848,7 +848,7 @@
   "effect": "steal-one-star-men",
   "mana": 1,
   "label": "Control",
-  "desc": "Cuando quieras: roba las cartas del rival de 2★ base o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú. 1 vez por partida."
+  "desc": "Cuando quieras: roba las cartas del rival de 2★ base o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú y el rival pierde 1 hueco por cada carta. 1 vez por partida."
  },
  "137081": {
   "effect": "demon-hunt",
@@ -920,7 +920,7 @@
    "shield": 1
   },
   "label": "Hachazo",
-  "desc": "Al comprarla: entra con escudo. Cuando quieras: tira 1d6 y una carta enemiga elegida pierde ese número de ★."
+  "desc": "Al comprarla o invocarla: entra con escudo. Cuando quieras: tira 1d6 y una carta enemiga elegida pierde ese número de ★."
  },
  "257562": {
   "effect": "max-mana-up",
@@ -1109,7 +1109,7 @@
  "mal-175198": {
   "effect": "sukuna-aura",
   "label": "Sukuna",
-  "desc": "Al comprarla: destruye todas las invocaciones del rival."
+  "desc": "Al comprarla o invocarla: destruye todas las invocaciones y cartas movidas a invocaciones del rival."
  },
  "mal-141624": {
   "effect": "burn-one",
@@ -1121,7 +1121,7 @@
   "effect": "invoke-random-females",
   "mana": 5,
   "label": "¡Vaya, qué interesante!",
-  "desc": "Cuando quieras: invoca 3 personajes femeninos aleatorios del catálogo completo que no estén ya en la partida (sin repetir y sin ocupar hueco)."
+  "desc": "Cuando quieras: invoca 3 personajes femeninos aleatorios de la pool de habilidades que no estén ya en la partida (sin repetir y sin ocupar hueco)."
  },
  "mal-5833": {
   "effect": "clean-one-destroyed",
@@ -1242,13 +1242,13 @@
    "spread": 5
   },
   "label": "Emperor Eye",
-  "desc": "Al comprarla: reparte 5★ entre tus aliados vivos, +1 a cada uno en orden de hueco hasta agotar."
+  "desc": "Al comprarla o invocarla: reparte 5★ entre tus aliados vivos, +1 a cada uno en orden de hueco hasta agotar."
  },
  "mal-21332": {
   "effect": "perfect-copy",
   "limit": "oncePerGame",
   "label": "Perfect Copy",
-  "desc": "Al comprarla: copia la próxima habilidad manual del rival y lánzala pagando su mismo maná efectivo. 1 vez por partida."
+  "desc": "Al comprarla o invocarla: copia la próxima habilidad manual del rival y lánzala pagando su mismo maná efectivo. 1 vez por partida."
  },
  "mal-187463": {
   "effect": "clean-destroyed",
@@ -1277,13 +1277,13 @@
  },
  "mal-10499": {
   "effect": "roll-stars-shield",
-  "mana": 7,
+  "mana": 10,
   "params": {
-   "sides": 69,
+   "stars": 67,
    "shield": 1
   },
   "label": "Depilate",
-  "desc": "Cuando quieras: tira 1d69 y gana esas estrellas; además consigue un escudo."
+  "desc": "Cuando quieras: gana 67★ fijos y además consigue un escudo."
  },
  "mal-10498": {
   "effect": "dice-stars",

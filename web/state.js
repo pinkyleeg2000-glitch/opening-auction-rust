@@ -54,6 +54,7 @@
       moneyBonus: [0, 0],
       mana: [3, 3],
       teamBonusSlots: [0, 0],
+      slotLoss: [0, 0],
       mode,
       clipMode,
       startOrder,
@@ -89,10 +90,12 @@
 
   // Makima-stolen / moved cards live in the unlimited yellow slots:
   // they do not expand (or consume) the normal team cap.
+  // Stolen/moved cards also permanently shrink the old owner's cap (slotLoss).
   function maxItemsFor(game, playerId) {
     const base = game.maxItems ?? MAX_ITEMS;
     const teamBonus = Array.isArray(game.teamBonusSlots) ? Number(game.teamBonusSlots[playerId] || 0) : 0;
-    return base + teamBonus;
+    const loss = Array.isArray(game.slotLoss) ? Number(game.slotLoss[playerId] || 0) : 0;
+    return Math.max(0, base + teamBonus - loss);
   }
 
   function itemsBefore(game, playerId, index) {
@@ -103,14 +106,20 @@
 
   // Destroyed cards are crossed out and worth 0 points, but they still
   // occupy a team slot for their owner — except slotFreed ones (Odokawa:
-  // eliminated in the invoked strip, freeing the slot). Gifted/moved cards
-  // also occupy a slot for their new owner; only Makima-stolen (and invoked,
-  // which never hit results) sit in the unlimited yellow slots.
+  // eliminated in the invoked strip, freeing the slot). Stolen/moved cards
+  // live in the yellow strip and never occupy a slot for their new owner,
+  // even if later destroyed (clearWonResult turns their moved marker into
+  // slotFreed). Normal team cards occupy one slot each.
+  function occupiesSlot(result, playerId) {
+    if (!result || result.slotFreed || result.stolenMakima) return false;
+    if (result.winner === playerId) return Boolean(result.destroyed) || result.movedFrom === undefined;
+    return Boolean(result.destroyed && result.destroyedOwner === playerId);
+  }
+
   function slotItemsBefore(game, playerId, index) {
     return game.results
       .slice(0, index)
-      .filter((result) => result && !result.slotFreed && (((result.winner === playerId && !result.stolenMakima)
-        || (result.destroyed && result.destroyedOwner === playerId)))).length;
+      .filter((result) => occupiesSlot(result, playerId)).length;
   }
 
   function canPlayerWin(game, playerId, index) {
@@ -344,6 +353,7 @@
     spentBefore,
     saldoBefore,
     itemsBefore,
+    occupiesSlot,
     slotItemsBefore,
     maxItemsFor,
     canPlayerWin,

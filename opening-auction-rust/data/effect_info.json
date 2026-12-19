@@ -92,12 +92,12 @@
   ]
  },
  "hancock-stone": {
-  "explain": "Al comprarla, los hombres del rival pierden {points}★. Cuando quieras (1 vez por partida): un hombre rival queda a {targetStars}★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★).",
-  "desc": "Al comprarla: los hombres del rival pierden {points}★. Cuando quieras: un hombre rival queda a {targetStars}★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
+  "explain": "Al comprarla o invocarla, los hombres del rival pierden {points}★. Cuando quieras (1 vez por partida): un hombre rival queda a {targetStars}★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★).",
+  "desc": "Al comprarla o invocarla: los hombres del rival pierden {points}★. Cuando quieras: un hombre rival queda a {targetStars}★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
   "params": [
    [
     "points",
-    "Estrellas que pierden los hombres rivales al comprarla",
+    "Estrellas que pierden los hombres rivales al comprarla o invocarla",
     1,
     0,
     3
@@ -321,7 +321,7 @@
   ]
  },
  "invoke-same-anime": {
-  "explain": "Al comprarla o invocarla, invoca a un personaje al azar del mismo anime que aún no esté en la partida.",
+  "explain": "Al comprarla o invocarla, invoca a un personaje al azar con habilidad del mismo anime que aún no esté en la partida.",
   "desc": "Al comprarla o invocarla: invoca a un personaje al azar del mismo anime que aún no esté en la partida.",
   "params": []
  },
@@ -559,8 +559,8 @@
   ]
  },
  "steal-one-star-men": {
-  "explain": "Roba todas las cartas del rival de 2★ base o menos: van a tus huecos amarillos sin ocupar hueco normal.",
-  "desc": "Cuando quieras: roba las cartas del rival de {maxStars}★ base o menos; van a tus huecos amarillos, sin ocupar hueco ni pagarlas tú. 1 vez por partida.",
+  "explain": "Roba todas las cartas del rival de 2★ base o menos: van a tus huecos amarillos sin ocupar hueco normal y el rival pierde 1 hueco permanente por cada carta.",
+  "desc": "Cuando quieras: roba las cartas del rival de {maxStars}★ base o menos; van a tus huecos amarillos, sin ocupar hueco ni pagarlas tú, y el rival pierde 1 hueco permanente por cada carta. 1 vez por partida.",
   "params": [
    [
     "maxStars",
@@ -575,10 +575,10 @@
   "explain": "En tu turno o durante una puja: se elimina esta carta y te devuelven todo lo que pagaste por ella."
  },
  "invoke-random": {
-  "explain": "Invoca gratis un personaje aleatorio que no esté ya en la partida (hueco amarillo, sin repetir)."
+  "explain": "Invoca gratis un personaje aleatorio con habilidad que no esté ya en la partida (hueco amarillo, sin repetir)."
  },
  "invoke-random-1star": {
-  "explain": "Invoca para tu equipo un personaje aleatorio de 1★ base que no esté ya en la partida (hueco amarillo)."
+  "explain": "Invoca para tu equipo un personaje aleatorio con habilidad de 1★ base que no esté ya en la partida (hueco amarillo)."
  },
  "star-drain-all-enemies": {
   "explain": "Todas las cartas enemigas vivas (invocadas incluidas) pierden 1★: el escudo o la protección absorben su golpe (el resto sí lo recibe)."
@@ -663,7 +663,7 @@
   "explain": "Lanza una moneda: con cara eliges una carta del rival para eliminarla; con cruz no pasa nada."
  },
  "law-swap": {
-  "explain": "Elige dos cartas vivas e intercambia sus equipos."
+  "explain": "Elige dos cartas vivas e intercambia sus equipos: cada una ocupa el hueco que deja la otra."
  },
  "minus1-rival-men": {
   "explain": "Todos los hombres del equipo rival pierden estrellas.",
@@ -995,8 +995,8 @@
   "explain": "No puedes ser destruido por ninguna habilidad."
  },
  "steal-up-to-3-stars": {
-  "explain": "Envía una carta enemiga de pocas ★ a tus invocaciones (no protegida, inmortal ni intocable), sin pagar euros.",
-  "desc": "Cuando quieras: envía una carta enemiga de {maxStars}★ o menos a tus invocaciones (no protegida, inmortal ni intocable), sin pagar euros.",
+  "explain": "Envía una carta enemiga de pocas ★ a tus invocaciones (franja amarilla, sin ocupar hueco; su dueño anterior pierde 1 hueco permanente; no protegida, inmortal ni intocable), sin pagar euros.",
+  "desc": "Cuando quieras: envía una carta enemiga de {maxStars}★ o menos a tus invocaciones sin ocupar hueco (su dueño anterior pierde 1 hueco permanente; no protegida, inmortal ni intocable), sin pagar euros.",
   "params": [
    [
     "maxStars",
@@ -1008,7 +1008,7 @@
   ]
  },
  "send-last-won": {
-  "explain": "Una sola vez: envía al rival la última carta que ganaste después de Usopp; ocupa hueco suyo y la sigues pagando tú."
+  "explain": "Una sola vez: envía al rival la última carta que ganaste después de Usopp; va a su franja amarilla sin ocupar hueco y la sigues pagando tú."
  },
  "alluka-trade-revive": {
   "explain": "Revive una carta destruida de tu equipo, pero muere una carta viva al azar de cualquiera de los dos equipos (salvo Alluka, la revivida, protegidas e inmortales)."
@@ -1020,7 +1020,7 @@
   "explain": "Al comprarla o invocarla, protege a un aliado al azar."
  },
  "switch-team-self": {
-  "explain": "Este personaje cambia al equipo rival."
+  "explain": "Este personaje cambia al equipo rival sin ocupar hueco allí y libera su hueco."
  },
  "equalize-ally-points": {
   "explain": "Elige un aliado; esta carta copia sus estrellas."
@@ -1029,8 +1029,8 @@
   "explain": "Copia una habilidad activable (⚡) de un personaje vivo de la partida para usarla cuando quieras."
  },
  "move-up-to-3-stars": {
-  "explain": "Mueve una carta de pocas ★ de un equipo al otro.",
-  "desc": "Cuando quieras: mueve una carta de {maxStars}★ o menos al otro equipo.",
+  "explain": "Mueve una carta de pocas ★ de un equipo al otro; va a la franja amarilla sin ocupar hueco y su dueño anterior pierde 1 hueco permanente.",
+  "desc": "Cuando quieras: mueve una carta de {maxStars}★ o menos al otro equipo; va a su franja amarilla sin ocupar hueco y su dueño anterior pierde 1 hueco permanente.",
   "params": [
    [
     "maxStars",
@@ -1195,8 +1195,8 @@
   "params": []
  },
  "invoke-random-females": {
-  "explain": "Invoca 3 personajes femeninos aleatorios del catálogo completo que no estén ya en la partida, sin repetir y sin ocupar hueco.",
-  "desc": "Cuando quieras: invoca 3 personajes femeninos aleatorios del catálogo completo que no estén ya en la partida (sin repetir y sin ocupar hueco).",
+  "explain": "Invoca 3 personajes femeninos aleatorios de la pool de habilidades que no estén ya en la partida, sin repetir y sin ocupar hueco.",
+  "desc": "Cuando quieras: invoca 3 personajes femeninos aleatorios de la pool de habilidades que no estén ya en la partida (sin repetir y sin ocupar hueco).",
   "params": []
  },
  "clean-one-destroyed": {
@@ -1318,12 +1318,12 @@
   "params": []
  },
  "satan-gold": {
-  "explain": "Al comprarlo, ganas dinero al instante para tus próximas pujas.",
-  "desc": "Al comprarla: gana {amount} € al instante.",
+  "explain": "Al comprarla o invocarla, ganas dinero al instante para tus próximas pujas.",
+  "desc": "Al comprarla o invocarla: gana {amount} € al instante.",
   "params": [
    [
     "amount",
-    "Euros ganados al comprar",
+    "Euros ganados al comprar o invocar",
     10,
     0,
     20
@@ -1506,7 +1506,7 @@
  },
  "bakugou-dice": {
   "explain": "Tira un dado: con área, todas las cartas vivas del rival pierden ese número de estrellas; sin área, la carta enemiga elegida (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).",
-  "desc": "<shield>Al comprarla entra con escudo. </shield>Cuando quieras: tira 1d{sides} y<aoe> todas las cartas vivas del rival pierden ese número de ★</aoe><aoe=0> una carta enemiga elegida pierde ese número de ★</aoe=0>.",
+  "desc": "<shield>Al comprarla o invocarla entra con escudo. </shield>Cuando quieras: tira 1d{sides} y<aoe> todas las cartas vivas del rival pierden ese número de ★</aoe><aoe=0> una carta enemiga elegida pierde ese número de ★</aoe=0>.",
   "params": [
    [
     "sides",
@@ -1532,8 +1532,8 @@
   ]
  },
  "ulquiorra-peek": {
-  "explain": "Al comprarla, ves la siguiente puja y puedes cambiarla gratis una vez en esa puja (solo si hay siguiente puja).",
-  "desc": "Al comprarla: ves la siguiente puja y puedes cambiarla gratis una vez en esa puja.",
+  "explain": "Al comprarla o invocarla, ves la siguiente puja y puedes cambiarla gratis una vez en esa puja (solo si hay siguiente puja).",
+  "desc": "Al comprarla o invocarla: ves la siguiente puja y puedes cambiarla gratis una vez en esa puja.",
   "params": []
  },
  "invoke-zerotwo": {
@@ -1609,8 +1609,8 @@
   ]
  },
  "team-plus-one": {
-  "explain": "Al comprarla, todo tu equipo gana estrellas al instante.",
-  "desc": "Al comprarla: todas tus cartas ganan {gain}★ permanente.",
+  "explain": "Al comprarla o invocarla, todo tu equipo gana estrellas al instante.",
+  "desc": "Al comprarla o invocarla: todas tus cartas ganan {gain}★ permanente.",
   "params": [
    [
     "gain",
@@ -1622,18 +1622,18 @@
   ]
  },
  "invoke-sukuna": {
-  "explain": "Invoca a Sukuna como aliado extra que no ocupa hueco y destruye todas las invocaciones del rival (1 vez por partida).",
-  "desc": "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye todas las invocaciones del rival. 1 vez por partida.",
+  "explain": "Invoca a Sukuna como aliado extra que no ocupa hueco y destruye todas las invocaciones y cartas movidas a invocaciones del rival (1 vez por partida).",
+  "desc": "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye todas las invocaciones y cartas movidas a invocaciones del rival. 1 vez por partida.",
   "params": []
  },
  "sukuna-aura": {
-  "explain": "Al comprarla, destruye todas las invocaciones del rival (las tuyas no se tocan).",
-  "desc": "Al comprarla: destruye todas las invocaciones del rival.",
+  "explain": "Al comprarla o invocarla, destruye todas las invocaciones y cartas movidas a invocaciones del rival (las tuyas no se tocan; Anya lo impide).",
+  "desc": "Al comprarla o invocarla: destruye todas las invocaciones y cartas movidas a invocaciones del rival.",
   "params": []
  },
  "pay5-invoke-ally": {
-  "explain": "Pagas euros e invocas un aliado aleatorio de pocas ★.",
-  "desc": "Cuando quieras: paga {cost} € e invoca un aliado aleatorio de {maxStars}★ o menos.",
+  "explain": "Pagas euros e invocas un aliado aleatorio con habilidad de pocas ★.",
+  "desc": "Cuando quieras: paga {cost} € e invoca un aliado aleatorio con habilidad de {maxStars}★ o menos.",
   "params": [
    [
     "cost",
@@ -1699,8 +1699,8 @@
   ]
  },
  "kamusari": {
-  "explain": "Entra con escudo. Kamusari deja a una carta rival en las estrellas indicadas (1 vez por partida).",
-  "desc": "Al comprarla: entra con escudo. Cuando quieras: una carta rival elegida queda a {targetStars}★. 1 vez por partida.",
+  "explain": "Al comprarla o invocarla entra con escudo. Kamusari deja a una carta rival en las estrellas indicadas (1 vez por partida).",
+  "desc": "Al comprarla o invocarla: entra con escudo. Cuando quieras: una carta rival elegida queda a {targetStars}★. 1 vez por partida.",
   "params": [
    [
     "targetStars",
@@ -1774,8 +1774,8 @@
   "params": []
  },
  "emperor-eye": {
-  "explain": "Al comprarla, reparte estrellas entre tus aliados vivos en orden de hueco.",
-  "desc": "Al comprarla: reparte {spread}★ entre tus aliados vivos (+1 a cada uno en orden de hueco hasta agotar).",
+  "explain": "Al comprarla o invocarla, reparte estrellas entre tus aliados vivos en orden de hueco.",
+  "desc": "Al comprarla o invocarla: reparte {spread}★ entre tus aliados vivos (+1 a cada uno en orden de hueco hasta agotar).",
   "params": [
    [
     "spread",
@@ -1800,11 +1800,11 @@
   ]
  },
  "zona": {
-  "explain": "La próxima carta que gane o invoque el rival entra con la mitad de sus estrellas finales (redondeo abajo, mínimo 1).",
+  "explain": "Al comprarla o invocarla: la próxima carta que gane o invoque el rival entra con la mitad de sus estrellas finales (redondeo abajo, mínimo 1).",
   "params": []
  },
  "perfect-copy": {
-  "explain": "Copia la próxima habilidad manual del rival: se lanza con objetivos nuevos, pagando el mismo maná efectivo y sin heredar sus límites.",
+  "explain": "Al comprarla o invocarla: copia la próxima habilidad manual del rival: se lanza con objetivos nuevos, pagando el mismo maná efectivo y sin heredar sus límites.",
   "params": []
  },
  "demon-blood": {
@@ -1881,8 +1881,8 @@
   ]
  },
  "switch-team-enemy": {
-  "explain": "Una carta enemiga viva cuyas estrellas actuales no superen el máximo indicado pasa a tu equipo: si estaba en hueco ocupa uno de tus huecos (necesitas hueco libre), si estaba invocada pasa a tus invocaciones; el escudo o la protección absorben el efecto dirigido y no elige intocables.",
-  "desc": "Cuando quieras: una carta enemiga viva de {maxStars}★ o menos cambia a tu equipo (si está en hueco ocupa un hueco; no intocable; el escudo o la protección absorben).",
+  "explain": "Una carta enemiga viva cuyas estrellas actuales no superen el máximo indicado pasa a tu equipo en la franja amarilla sin ocupar hueco y su dueño anterior pierde 1 hueco permanente el resto de la partida; el escudo o la protección absorben el efecto dirigido y no elige intocables.",
+  "desc": "Cuando quieras: una carta enemiga viva de {maxStars}★ o menos cambia a tu equipo sin ocupar hueco (su dueño anterior pierde 1 hueco permanente; no intocable; el escudo o la protección absorben).",
   "params": [
    [
     "maxStars",
@@ -1927,14 +1927,14 @@
   ]
  },
  "roll-stars-shield": {
-  "explain": "Tira un dado del número de caras indicado y gana esas estrellas; si el parámetro de escudo está activo, también gana un escudo.",
-  "desc": "Cuando quieras: tira 1d{sides} y gana esas estrellas<shield>; además consigue un escudo</shield>.",
+  "explain": "Gana las estrellas fijas indicadas (sin tirada); si el parámetro de escudo está activo, también gana un escudo.",
+  "desc": "Cuando quieras: gana {stars}★<shield> y consigue un escudo</shield>.",
   "params": [
    [
-    "sides",
-    "Caras del dado",
-    69,
-    2,
+    "stars",
+    "Estrellas ganadas",
+    67,
+    0,
     100
    ],
    [

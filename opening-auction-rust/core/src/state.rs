@@ -132,6 +132,8 @@ pub struct Game {
     pub mana: [i64; 2],
     pub max_mana: [i64; 2],
     pub team_bonus_slots: [i64; 2],
+    #[serde(default)]
+    pub slot_loss: [i64; 2],
     pub mode: String,
     pub clip_mode: String,
     pub start_order: String,
@@ -241,6 +243,7 @@ pub fn create_game(
         mana: [starting_mana, starting_mana],
         max_mana: [starting_mana, starting_mana],
         team_bonus_slots: [0, 0],
+        slot_loss: [0, 0],
         mode,
         clip_mode,
         start_order,
@@ -276,7 +279,8 @@ pub fn saldo_before(game: &Game, player_id: usize, index: usize) -> i64 {
 }
 
 pub fn max_items_for(game: &Game, player_id: usize) -> i64 {
-    (if game.max_items == 0 { MAX_ITEMS } else { game.max_items }) + game.team_bonus_slots[player_id]
+    let base = if game.max_items == 0 { MAX_ITEMS } else { game.max_items };
+    (base + game.team_bonus_slots[player_id] - game.slot_loss[player_id]).max(0)
 }
 
 pub fn items_before(game: &Game, player_id: usize, index: usize) -> i64 {
@@ -284,15 +288,23 @@ pub fn items_before(game: &Game, player_id: usize, index: usize) -> i64 {
     game.results[..end].iter().filter(|r| r.winner == Some(player_id)).count() as i64
 }
 
+// Destroyed cards keep occupying a slot for their owner unless slot_freed.
+// Stolen/moved cards live in the yellow strip and never occupy a slot for
+// their new owner, even after being destroyed (clear_won_result preserves
+// slot_freed before dropping the moved marker).
+pub fn occupies_slot(r: &RoundResult, player_id: usize) -> bool {
+    if r.slot_freed || r.stolen_makima {
+        return false;
+    }
+    if r.winner == Some(player_id) {
+        return r.destroyed || r.moved_from.is_none();
+    }
+    r.destroyed && r.destroyed_owner == Some(player_id)
+}
+
 pub fn slot_items_before(game: &Game, player_id: usize, index: usize) -> i64 {
     let end = index.min(game.results.len());
-    game.results[..end]
-        .iter()
-        .filter(|r| {
-            !r.slot_freed
-                && ((r.winner == Some(player_id) && !r.stolen_makima) || (r.destroyed && r.destroyed_owner == Some(player_id)))
-        })
-        .count() as i64
+    game.results[..end].iter().filter(|r| occupies_slot(r, player_id)).count() as i64
 }
 
 pub fn can_player_win(game: &Game, player_id: usize, index: usize) -> bool {
@@ -828,5 +840,40 @@ mod tests {
         let totals = final_totals(&game);
         assert_eq!(totals[0].saldo, STARTING_MONEY + 5);
         assert_eq!(totals[0].items.len(), 0);
+    }
+
+    #[test]
+    fn slot_loss_subtracts_capacity_and_defaults_on_old_saves() {
+        let (mut game, _) = game_with(GameOptions { max_items: Some(4), ..Default::default() });
+        assert_eq!(game.slot_loss, [0, 0]);
+        game.slot_loss[1] = 1;
+        assert_eq!(max_items_for(&game, 0), 4);
+        assert_eq!(max_items_for(&game, 1), 3);
+        game.team_bonus_slots[1] = 1;
+        assert_eq!(max_items_for(&game, 1), 4);
+        game.slot_loss[1] = 99;
+        assert_eq!(max_items_for(&game, 1), 0, "nunca baja de 0");
+        // Partida vieja serializada sin slot_loss -> serde default [0, 0].
+        let mut value = serde_json::to_value(&game).unwrap();
+        value.as_object_mut().unwrap().remove("slot_loss");
+        let old: Game = serde_json::from_value(value).unwrap();
+        assert_eq!(old.slot_loss, [0, 0]);
+    }
+
+    #[test]
+    fn occupies_slot_moved_stolen_and_destroyed_rules() {
+        let (mut game, _) = game_with(GameOptions::default());
+        game.results[0] = RoundResult { winner: Some(1), price: Some(3), moved_from: Some(0), ..Default::default() };
+        assert!(!occupies_slot(&game.results[0], 1));
+        assert_eq!(slot_items_before(&game, 1, 1), 0);
+        game.results[1] = RoundResult { winner: Some(1), price: Some(3), stolen_makima: true, ..Default::default() };
+        assert!(!occupies_slot(&game.results[1], 1));
+        game.results[2] = RoundResult { destroyed: true, destroyed_owner: Some(1), unsold: true, ..Default::default() };
+        assert_eq!(slot_items_before(&game, 1, 3), 1, "la destruida normal ocupa hueco");
+        game.results[2].slot_freed = true;
+        assert_eq!(slot_items_before(&game, 1, 3), 0, "slot_freed libera el hueco");
+        // Destruida que venía de una movida: clear_won_result conserva slot_freed.
+        game.results[3] = RoundResult { destroyed: true, destroyed_owner: Some(0), unsold: true, slot_freed: true, ..Default::default() };
+        assert_eq!(slot_items_before(&game, 0, 4), 0);
     }
 }
