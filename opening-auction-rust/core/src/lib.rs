@@ -213,6 +213,23 @@ mod tests {
     }
 
     #[test]
+    fn data_integrity() {
+        let data = GameData::load();
+        let ids: std::collections::HashSet<String> = data.characters.iter().map(|c| c.id_string()).collect();
+        assert_eq!(ids.len(), data.characters.len(), "IDs de personaje duplicados");
+        assert!(data.characters.iter().all(|c| !c.id_string().is_empty() && !c.name.trim().is_empty()), "carta sin id o nombre");
+        assert!(data.abilities.keys().all(|id| ids.contains(id)), "habilidad sin carta: {:?}", data.abilities.keys().find(|id| !ids.contains(*id)));
+        assert!(data.baked_stars.keys().all(|id| ids.contains(id)), "estrellas sin carta");
+        assert!(data.baked_abilities.keys().all(|id| ids.contains(id)), "habilidad horneada sin carta");
+        let baked_names: HashMap<String, String> = serde_json::from_str(include_str!("../../data/baked_names.json")).unwrap();
+        assert!(baked_names.keys().all(|id| ids.contains(id)), "nombre horneado sin carta");
+        for effect in data.abilities.values().map(|a| &a.effect).chain(data.baked_abilities.values().map(|a| &a.effect)) {
+            assert!(data.effect_info.contains_key(effect), "effect_info ausente para {effect}");
+        }
+        assert!(data.keyword_defaults.keys().all(|e| data.effect_info.contains_key(e)), "keyword_defaults con efecto desconocido");
+    }
+
+    #[test]
     fn data_loads() {
         let data = GameData::load();
         assert_eq!(data.characters.len(), 633);

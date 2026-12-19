@@ -1,5 +1,9 @@
 # Opening Auction — documento de contexto para continuar el proyecto
 
+> **CONGELADO (2026-12-19):** el juego activo es el port Rust en `opening-auction-rust/`
+> (producción: https://subasta-anime.pages.dev). Este directorio `web/` y su HTML único
+> quedan como legado histórico: no editar fuentes JS ni regenerar `OpeningAuction.html`.
+
 Juego local para dos jugadores en un solo ordenador: se subastan openings o personajes
 de anime. La app **no declara ganador**: solo muestra colecciones y dinero restante.
 

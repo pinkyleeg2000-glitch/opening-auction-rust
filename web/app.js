@@ -3624,8 +3624,12 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     if (!item) return;
     const name = item.opening.name || item.opening.title || "";
     const paid = item.result.price ?? 0;
-    clearWonResult(item.result);
-    if (Array.isArray(ui.game.moneyBonus)) ui.game.moneyBonus[pid] += paid;
+    const payer = item.result.paidBy ?? item.result.winner;
+    if (!clearWonResult(item.result)) {
+      showToast("No se puede descartar a Nanami: Anya impide su muerte.");
+      return;
+    }
+    if ((payer === 0 || payer === 1) && paid > 0 && Array.isArray(ui.game.moneyBonus)) ui.game.moneyBonus[payer] += paid;
     logHistory({ type: "discard", pid, name, anime: item.opening.anime || "", round: item.index + 1 });
     showToast(`Descartas a Nanami: te devuelven ${money(paid)}.`);
     renderHistory();

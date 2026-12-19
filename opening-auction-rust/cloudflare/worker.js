@@ -22,7 +22,6 @@ export class RoomDO {
         this.rooms.set(code, {
           sockets: [null, null],
           lastSnapshot: v.lastSnapshot || null,
-          players: v.players || 0,
         });
       }
     }
@@ -37,7 +36,7 @@ export class RoomDO {
       for (const ws of this.ctx.getWebSockets()) {
         const att = ws.deserializeAttachment() || {};
         const room = att.room ? this.rooms.get(att.room) : undefined;
-        if (room && att.slot != null) room.sockets[att.slot] = ws;
+        if (room && (att.slot === 0 || att.slot === 1)) room.sockets[att.slot] = ws;
       }
     } catch {}
   }
@@ -45,7 +44,7 @@ export class RoomDO {
   async persist() {
     const rooms = {};
     for (const [code, v] of this.rooms.entries()) {
-      rooms[code] = { lastSnapshot: v.lastSnapshot, players: v.players };
+      rooms[code] = { lastSnapshot: v.lastSnapshot };
     }
     await this.ctx.storage.put("state", { rooms, pools: this.pools });
   }
@@ -81,34 +80,45 @@ export class RoomDO {
       return;
     }
     const att = ws.deserializeAttachment() || {};
+    const attRoom = typeof att.room === "string" ? att.room : null;
+    const attSlot = att.slot === 0 || att.slot === 1 ? att.slot : null;
 
     if (data.type === "host_snapshot") {
-      const room = this.rooms.get(att.room);
-      if (!room) return;
+      if (attSlot !== 0 || !attRoom) return;
+      const room = this.rooms.get(attRoom);
+      if (!room || room.sockets[0] !== ws) return;
+      if (!data.snapshot || typeof data.snapshot !== "object") return;
       room.lastSnapshot = data.snapshot;
-      await this.persist();
       const text = JSON.stringify(data.snapshot);
       for (const s of room.sockets) {
         if (s) {
           try { s.send(text); } catch {}
         }
       }
+      await this.persist();
       return;
     }
 
     if (data.type === "host_error") {
-      const room = this.rooms.get(att.room);
-      const to = data.to ?? att.slot ?? 0;
+      if (attSlot !== 0 || !attRoom) return;
+      const room = this.rooms.get(attRoom);
+      if (!room || room.sockets[0] !== ws) return;
+      const to = data.to;
+      if (to !== 0 && to !== 1) return;
       try {
-        room?.sockets[to]?.send(JSON.stringify({ type: "error", message: data.message || "error" }));
+        room.sockets[to]?.send(JSON.stringify({ type: "error", message: data.message || "error" }));
       } catch {}
       return;
     }
 
     const kind = data.kind;
     if (kind === "create") {
+      if (attRoom || attSlot !== null) {
+        ws.send(JSON.stringify({ type: "error", message: "Ya estás en una sala." }));
+        return;
+      }
       const code = this.makeCode();
-      this.rooms.set(code, { sockets: [ws, null], lastSnapshot: null, players: 1 });
+      this.rooms.set(code, { sockets: [ws, null], lastSnapshot: null });
       ws.serializeAttachment({ room: code, slot: 0 });
       ws.send(JSON.stringify({ type: "room", code, player: 0 }));
       await this.persist();
@@ -116,18 +126,21 @@ export class RoomDO {
     }
 
     if (kind === "join") {
-      const code = data.room;
+      if (attRoom || attSlot !== null) {
+        ws.send(JSON.stringify({ type: "error", message: "Ya estás en una sala." }));
+        return;
+      }
+      const code = String(data.room || "").trim().toUpperCase();
       const room = this.rooms.get(code);
-      if (!room) {
+      if (!room || !room.sockets[0]) {
         ws.send(JSON.stringify({ type: "error", message: "sala no encontrada" }));
         return;
       }
-      if (room.players >= 2 || room.sockets[1]) {
+      if (room.sockets[1]) {
         ws.send(JSON.stringify({ type: "error", message: "sala llena" }));
         return;
       }
       room.sockets[1] = ws;
-      room.players = 2;
       ws.serializeAttachment({ room: code, slot: 1 });
       ws.send(JSON.stringify({ type: "room", code, player: 1 }));
       if (room.lastSnapshot) ws.send(JSON.stringify(room.lastSnapshot));
@@ -135,9 +148,9 @@ export class RoomDO {
       return;
     }
 
-    const code = att.room || data.room;
-    const room = code ? this.rooms.get(code) : undefined;
-    if (!room) return;
+    if (!attRoom || attSlot === null) return;
+    const room = this.rooms.get(attRoom);
+    if (!room || room.sockets[attSlot] !== ws) return;
 
     if (kind === "save_pool") {
       const p = data.payload || {};
@@ -157,7 +170,7 @@ export class RoomDO {
     const host = room.sockets[0];
     if (host) {
       try {
-        host.send(JSON.stringify({ type: "host_action", from: att.slot ?? 0, action }));
+        host.send(JSON.stringify({ type: "host_action", from: attSlot, action }));
       } catch {}
     }
   }
@@ -166,8 +179,21 @@ export class RoomDO {
     await this.load();
     const att = ws.deserializeAttachment() || {};
     const room = att.room ? this.rooms.get(att.room) : undefined;
-    if (room && att.slot != null) room.sockets[att.slot] = null;
+    const slot = att.slot;
+    if (!room || (slot !== 0 && slot !== 1) || room.sockets[slot] !== ws) return;
+    room.sockets[slot] = null;
+    const other = room.sockets[1 - slot];
+    if (other) {
+      try { other.send(JSON.stringify({ type: "peer_left", slot })); } catch {}
+    }
+    if (!room.sockets[0] && !room.sockets[1]) {
+      this.rooms.delete(att.room);
+    }
     await this.persist();
+  }
+
+  async webSocketError(ws) {
+    await this.webSocketClose(ws);
   }
 }
 

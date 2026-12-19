@@ -133,14 +133,7 @@ fn bid_limits(g: &oa_core::state::Game, data: &oa_core::GameData, st: &oa_core::
 }
 
 fn can_use_now(g: &oa_core::state::Game, st: &oa_core::engine::AbilityState, pid: usize, effect: &str) -> bool {
-    if st.silenced[pid] { return false; }
-    // Fase final: solo puede usar habilidades el jugador con el turno
-    // (canUseAbilityNow en resultados, app.js:2917). Usar una habilidad no
-    // hace pasar el turno.
-    if g.finished { return st.turn_active == pid; }
-    let resolved = g.results.get(g.index).map(|r| r.winner.is_some() || r.unsold).unwrap_or(false);
-    if !resolved { return matches!(effect, "peek-next" | "reroll-current" | "extend-slots" | "discard-nanami" | "ulquiorra-peek" | "win-current-auction"); }
-    pid == st.turn_active
+    oa_core::engine::can_use_ability_now(g, st, pid, effect)
 }
 
 // isMovedResult (app.js:402): invocadas, robadas y movidas van al final.
@@ -1641,7 +1634,6 @@ fn App() -> impl IntoView {
     let (player, set_player) = create_signal(Option::<i64>::None);
     let (log, set_log) = create_signal(Vec::<String>::new());
     let (join_code, set_join_code) = create_signal(String::new());
-    let (action_text, set_action_text) = create_signal(String::new());
     let (socket, set_socket) = create_signal(Option::<WebSocket>::None);
     let (snap_game, set_snap_game) = create_signal(Option::<Game>::None);
     let (snap_state, set_snap_state) = create_signal(Option::<AbilityState>::None);
@@ -1835,7 +1827,10 @@ set_snap_targetings.set(snap.targetings.clone());
                             }
                             Some("host_action") => {
                                 if player.get_untracked() == Some(0) {
-                                    let from = value.get("from").and_then(|v| v.as_i64()).unwrap_or(0) as usize;
+                                    let Some(from) = value.get("from").and_then(|v| v.as_i64()).filter(|v| *v == 0 || *v == 1).map(|v| v as usize) else {
+                                        set_log.update(|lines| lines.push("Acción online ignorada.".to_string()));
+                                        return;
+                                    };
                                     let action = value.get("action").cloned().unwrap_or(serde_json::Value::Null);
                                     let kind = action.get("kind").and_then(|v| v.as_str()).unwrap_or("").to_string();
                                     let payload = action.get("payload").cloned().unwrap_or(serde_json::Value::Null);
@@ -1854,8 +1849,11 @@ set_snap_targetings.set(snap.targetings.clone());
                                     };
                                     match kind.as_str() {
                                         "start" => {
+                                            if from != 0 {
+                                                host_err(from, "Solo el Jugador 1 puede iniciar la partida.");
+                                            } else {
                                             let room_data = data.get_value();
-                                            let seed_u = payload.get("seed").and_then(|v| v.as_u64()).unwrap_or(88172645463325252);
+                                            let seed_u = payload.get("seed").and_then(|v| v.as_u64()).unwrap_or_else(fresh_seed);
                                             host_seed.set_value(Cell::new(seed_u ^ 0xA5A512345678u64));
                                             let mut rng_h = rand_with(host_seed);
                                             let host_pool = competitive_pool(&room_data);
@@ -1872,13 +1870,16 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 }
                                                 Err(e) => host_err(0, &e),
                                             }
+                                            }
                                         }
                                         "bid" => {
                                             if let (Some(mut g), Some(mut st), Some(hd)) = (host_game.get_untracked(), host_astate.get_untracked(), host_data_sig.get_untracked()) {
                                                 let idx = g.index;
                                                 let resolved = g.results.get(idx).map(|r| oa_core::state::is_resolved(r)).unwrap_or(false);
                                                 let mut bids = host_bids.get_untracked();
-                                                if !resolved && !g.finished && bids[from].is_none() {
+                                                if resolved || g.finished || bids[from].is_some() {
+                                                    host_err(from, "No es el momento de pujar.");
+                                                } else {
                                                     let unlimited = st.active_infinite[from];
                                                     let amount0 = payload.get("amount").and_then(|v| v.as_i64()).unwrap_or(1);
                                                     let saldo = oa_core::state::saldo_before(&g, from, idx);
@@ -1905,6 +1906,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                                     set_host_astate.set(Some(st.clone()));
                                                     broadcast_h(&g, &st, &tg);
                                                 }
+                                            } else {
+                                                host_err(from, "La partida aún no ha empezado.");
                                             }
                                         }
                                         "ability" => {
@@ -2021,8 +2024,15 @@ set_snap_targetings.set(snap.targetings.clone());
                             }
                             Some("error") => {
                                 let message = value.get("message").and_then(|m| m.as_str()).unwrap_or("error");
+                                set_online_bid_sent.set(false);
                                 set_log.update(|lines| lines.push(format!("Error: {message}")));
                                 show_fx(set_fx, format!("⚠ {message}"));
+                            }
+                            Some("peer_left") => {
+                                set_online_bid_sent.set(false);
+                                set_status.set("El rival se ha desconectado".to_string());
+                                set_log.update(|lines| lines.push("El rival se ha desconectado.".to_string()));
+                                show_fx(set_fx, "⚠ El rival se ha desconectado".to_string());
                             }
                             _ => set_log.update(|lines| lines.push(raw)),
                         }
@@ -2143,21 +2153,6 @@ set_snap_targetings.set(snap.targetings.clone());
                                     }
                                 }
                             }>"Unirse"</button>
-                        </p>
-                        <p>
-                            <input
-                                type="text"
-                                placeholder="Mensaje de prueba para el otro jugador"
-                                prop:value=move || action_text.get()
-                                on:input=move |ev| set_action_text.set(event_target_value(&ev))
-                            />
-                            <button on:click={
-                                let send_action = send_action_sv.get_value();
-                                move |_| {
-                                    let text = action_text.get_untracked();
-                                    send_action("action", room_code.get_untracked(), Some(serde_json::Value::String(text)));
-                                }
-                            }>"Enviar"</button>
                         </p>
                         <ol class="history-log">
                             {move || log.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}

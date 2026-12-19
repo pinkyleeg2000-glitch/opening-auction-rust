@@ -170,7 +170,8 @@ test("modo Habilidades e historial están en HTML, build y archivo único", () =
   assert.ok(read("abilities.js").includes("mikey-vengeance"), "Mikey debe sumar por cartas destruidas");
   assert.ok(read("abilities.js").includes("half-fire-next"), "Shouto debe abaratar y sumar en la próxima ganada");
   assert.ok(read("app.js").includes("destroyedPrice"), "las destruidas deben guardar su precio para revivirlas");
-  assert.ok(read("app.js").includes("moneyBonus[pid] += paid"), "Nanami debe devolver todo lo pagado al descartarse");
+  assert.ok(read("app.js").includes("if (!clearWonResult(item.result))"), "Nanami no se descarta si Anya impide la muerte");
+  assert.ok(read("app.js").includes("moneyBonus[payer] += paid"), "Nanami debe devolver lo pagado al pagador real");
   assert.ok(!read("app.js").includes("checkSets"), "los sets se han quitado del juego");
   assert.ok(read("app.js").includes("discountNext"), "Shouto necesita el descuento pendiente de la próxima ganada");
   assert.ok(abilities.includes("Cuando quieras: borra una carta aleatoria"), "Levi debe decidirse cuando quiera");

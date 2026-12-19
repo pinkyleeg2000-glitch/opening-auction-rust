@@ -17,7 +17,7 @@ use futures_util::{SinkExt, StreamExt};
 use oa_core::engine::*;
 use oa_core::state::{create_game, Game, GameOptions};
 use oa_core::{make_room_code, ClientAction, GameData};
-use serde_json::{json, Value};
+use serde_json::json;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -27,7 +27,7 @@ use tower_http::services::ServeDir;
 
 struct Room {
     tx: broadcast::Sender<String>,
-    players: usize,
+    slots: [bool; 2],
     game: Option<Game>,
     astate: AbilityState,
     targetings: [Option<Targeting>; 2],
@@ -90,68 +90,91 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
         let Ok(action) = serde_json::from_str::<ClientAction>(&text) else { continue };
         match action.kind.as_str() {
             "create" => {
-                let mut rooms = state.rooms.lock().await;
-                let mut code = String::new();
-                for attempt in 0..16u64 {
-                    code = make_room_code(nanos_seed().wrapping_add(attempt * 7919));
-                    if !rooms.contains_key(&code) {
-                        break;
-                    }
+                if my_room.is_some() {
+                    let _ = out_tx.send(json!({"type": "error", "message": "Ya estás en una sala."}).to_string()).await;
+                    continue;
                 }
-                let (tx, _) = broadcast::channel::<String>(64);
-                rooms.insert(
-                    code.clone(),
-                    Room {
-                        tx,
-                        players: 1,
-                        game: None,
-                        astate: AbilityState::new(),
-                        targetings: [None, None],
-                        bids_ready: [None, None],
-                        data: None,
-                    },
-                );
+                let (code, tx) = {
+                    let mut rooms = state.rooms.lock().await;
+                    let mut code = String::new();
+                    for attempt in 0..16u64 {
+                        code = make_room_code(nanos_seed().wrapping_add(attempt * 7919));
+                        if !rooms.contains_key(&code) {
+                            break;
+                        }
+                    }
+                    let (tx, _) = broadcast::channel::<String>(64);
+                    rooms.insert(
+                        code.clone(),
+                        Room {
+                            tx: tx.clone(),
+                            slots: [true, false],
+                            game: None,
+                            astate: AbilityState::new(),
+                            targetings: [None, None],
+                            bids_ready: [None, None],
+                            data: None,
+                        },
+                    );
+                    (code, tx)
+                };
                 my_slot = Some(0);
                 my_room = Some(code.clone());
-                {
-                    let mut rx = rooms.get(&code).unwrap().tx.subscribe();
-                    let out_clone = out_tx.clone();
-                    tokio::spawn(async move {
-                        while let Ok(msg) = rx.recv().await {
-                            if out_clone.send(msg).await.is_err() {
-                                break;
-                            }
+                let mut rx = tx.subscribe();
+                let out_clone = out_tx.clone();
+                tokio::spawn(async move {
+                    while let Ok(msg) = rx.recv().await {
+                        if out_clone.send(msg).await.is_err() {
+                            break;
                         }
-                    });
-                }
+                    }
+                });
                 let _ = out_tx.send(json!({"type": "room", "code": code, "player": 0}).to_string()).await;
             }
             "join" => {
-                let Some(code) = action.room.clone() else { continue };
-                let mut rooms = state.rooms.lock().await;
-                let Some(room) = rooms.get_mut(&code) else {
-                    let _ = out_tx.send(json!({"type": "error", "message": "sala no encontrada"}).to_string()).await;
-                    continue;
-                };
-                if room.players >= 2 {
-                    let _ = out_tx.send(json!({"type": "error", "message": "sala llena"}).to_string()).await;
+                if my_room.is_some() {
+                    let _ = out_tx.send(json!({"type": "error", "message": "Ya estás en una sala."}).to_string()).await;
                     continue;
                 }
-                room.players += 1;
-                my_slot = Some(1);
-                let snapshot_text = if room.game.is_some() { Some(snapshot_msg(&code, room)) } else { None };
-                my_room = Some(code.clone());
+                let Some(code) = action.room.as_ref().map(|c| c.trim().to_uppercase()) else { continue };
+                if code.is_empty() { continue; }
+                let mut tx_join = None;
+                let mut snapshot_text = None;
+                let mut join_err = None;
                 {
-                    let mut rx = rooms.get(&code).unwrap().tx.subscribe();
-                    let out_clone = out_tx.clone();
-                    tokio::spawn(async move {
-                        while let Ok(msg) = rx.recv().await {
-                            if out_clone.send(msg).await.is_err() {
-                                break;
+                    let mut rooms = state.rooms.lock().await;
+                    if let Some(room) = rooms.get_mut(&code) {
+                        if !room.slots[0] {
+                            join_err = Some("sala no disponible");
+                        } else if room.slots[1] {
+                            join_err = Some("sala llena");
+                        } else {
+                            room.slots[1] = true;
+                            if room.game.is_some() {
+                                snapshot_text = Some(snapshot_msg(&code, room));
                             }
+                            tx_join = Some(room.tx.clone());
                         }
-                    });
+                    } else {
+                        join_err = Some("sala no encontrada");
+                    }
                 }
+                if let Some(e) = join_err {
+                    let _ = out_tx.send(json!({"type": "error", "message": e}).to_string()).await;
+                    continue;
+                }
+                let Some(tx) = tx_join else { continue };
+                my_slot = Some(1);
+                my_room = Some(code.clone());
+                let mut rx = tx.subscribe();
+                let out_clone = out_tx.clone();
+                tokio::spawn(async move {
+                    while let Ok(msg) = rx.recv().await {
+                        if out_clone.send(msg).await.is_err() {
+                            break;
+                        }
+                    }
+                });
                 let _ = out_tx.send(json!({"type": "room", "code": code, "player": 1}).to_string()).await;
                 if let Some(text) = snapshot_text {
                     let _ = out_tx.send(text).await;
@@ -184,6 +207,7 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                     ..Default::default()
                 };
                 let created = create_game(&["Jugador 1", "Jugador 2"], 0, &pool_cards, &mut rng, &options);
+                let mut start_err: Option<String> = None;
                 let mut rooms = state.rooms.lock().await;
                 if let Some(room) = rooms.get_mut(&code) {
                     match created {
@@ -197,10 +221,12 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                             let _ = room.tx.send(msg);
                             rng_state = local_seed;
                         }
-                        Err(e) => {
-                            let _ = out_tx.send(json!({"type": "error", "message": e}).to_string()).await;
-                        }
+                        Err(e) => start_err = Some(e),
                     }
+                }
+                drop(rooms);
+                if let Some(e) = start_err {
+                    let _ = out_tx.send(json!({"type": "error", "message": e}).to_string()).await;
                 }
             }
             "bid" => {
@@ -208,6 +234,7 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                 let amount0 = action.payload.as_ref().and_then(|p| p.get("amount")).and_then(|a| a.as_i64()).unwrap_or(1);
                 let mut rooms = state.rooms.lock().await;
                 let data = rooms.get(&code).and_then(|r| r.data.clone()).map(|a| (*a).clone()).unwrap_or_else(|| (*state.data).clone());
+                let mut reject: Option<&str> = None;
                 if let Some(room) = rooms.get_mut(&code) {
                     let mut broadcast_msg: Option<String> = None;
                     if let Some(game) = room.game.as_mut() {
@@ -215,8 +242,8 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                         let resolved = game.results.get(idx).map(|r| oa_core::state::is_resolved(r)).unwrap_or(false);
                         // Ignora pujas durante la fase de turno, con la partida acabada o repetidas del mismo jugador.
                         if resolved || game.finished || room.bids_ready[slot].is_some() {
-                            continue;
-                        }
+                            reject = Some("No es el momento de pujar.");
+                        } else {
                         let saldo = oa_core::state::saldo_before(game, slot, idx);
                         let unlimited = room.astate.active_infinite[slot];
                         let amount = if !unlimited && oa_core::engine::rival_even_restricted(&data, game, slot) { oa_core::engine::even_bid_for(&data, game, slot, amount0, saldo) } else { amount0 };
@@ -234,10 +261,19 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                             room.bids_ready = [None, None];
                         }
                         broadcast_msg = Some(snapshot_msg(&code, room));
+                        }
+                    } else {
+                        reject = Some("La partida aún no ha empezado.");
                     }
                     if let Some(msg) = broadcast_msg {
                         let _ = room.tx.send(msg);
                     }
+                } else {
+                    reject = Some("Sala no encontrada.");
+                }
+                drop(rooms);
+                if let Some(message) = reject {
+                    let _ = out_tx.send(json!({"type": "error", "message": message}).to_string()).await;
                 }
             }
             "discard_nanami" => {
@@ -329,10 +365,10 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                         broadcast_msg = Some(snapshot_msg(&code, room));
                     }
                 }
+                drop(rooms);
                 if let Some(e) = direct_err {
                     let _ = out_tx.send(json!({"type": "error", "message": e}).to_string()).await;
                 } else if let Some(msg) = broadcast_msg {
-                    drop(rooms);
                     let mut rooms = state.rooms.lock().await;
                     if let Some(room) = rooms.get_mut(&code) {
                         let _ = room.tx.send(msg);
@@ -380,29 +416,38 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                         broadcast_msg = Some(snapshot_msg(&code, room));
                     }
                 }
+                drop(rooms);
                 if let Some(e) = direct_err {
                     let _ = out_tx.send(json!({"type": "error", "message": e}).to_string()).await;
                 } else if let Some(msg) = broadcast_msg {
-                    drop(rooms);
                     let mut rooms = state.rooms.lock().await;
                     if let Some(room) = rooms.get_mut(&code) {
                         let _ = room.tx.send(msg);
                     }
                 }
             }
-            "action" => {
-                // Mensaje libre (paso 1): broadcast tal cual a la sala.
-                let Some(code) = my_room.clone() else { continue };
-                let payload = action.payload.clone().unwrap_or(Value::Null);
-                let msg = json!({"type": "snapshot", "code": code, "state": payload}).to_string();
-                let mut rooms = state.rooms.lock().await;
-                if let Some(room) = rooms.get_mut(&code) {
-                    let _ = room.tx.send(msg);
-                }
-            }
             _ => {}
         }
         // El reenvío de snapshots va en la tarea spawn_forwarder de create/join.
+    }
+    if let (Some(code), Some(slot)) = (my_room, my_slot) {
+        let mut rooms = state.rooms.lock().await;
+        let mut notify = false;
+        let mut empty = false;
+        if let Some(room) = rooms.get_mut(&code) {
+            if slot < 2 && room.slots[slot] {
+                room.slots[slot] = false;
+                notify = room.slots[0] || room.slots[1];
+                empty = !notify;
+            }
+        }
+        if empty {
+            rooms.remove(&code);
+        } else if notify {
+            if let Some(room) = rooms.get(&code) {
+                let _ = room.tx.send(json!({"type": "peer_left", "slot": slot}).to_string());
+            }
+        }
     }
 }
 

@@ -73,7 +73,7 @@ function loadApp() {
   assert.ok(tail.test(app), "la inyección espera la cola `init(); })();` de app.js");
   const patched = app.replace(
     tail,
-    "window.__OA_API = { ui, applyAutoAbility, activateManualAbility, resolveTarget, resolveInvokedTarget, characterCatalog, baseStarsForIndex, onRoundResolved, cardStars, customAbilities, pointsForPlayer, snapshotAbilities, restoreAbilitySnapshot, pushInvoked, abilityFor, abilityManaCost, maybeAutoPass, hasUsableManualForPid, ensureTurnPhase, passTurn, endOfRoundStates, finalPointsShown, fireJoinEffects, setRandom: (fn) => { Math.random = fn; }, resetRandom: () => { Math.random = __oaOrigRandom; } };\n  const __oaOrigRandom = Math.random;\n  init();\n})();"
+    "window.__OA_API = { ui, applyAutoAbility, activateManualAbility, resolveTarget, resolveInvokedTarget, characterCatalog, baseStarsForIndex, onRoundResolved, cardStars, customAbilities, pointsForPlayer, snapshotAbilities, restoreAbilitySnapshot, pushInvoked, abilityFor, abilityManaCost, maybeAutoPass, hasUsableManualForPid, ensureTurnPhase, passTurn, endOfRoundStates, finalPointsShown, fireJoinEffects, discardNanami, setRandom: (fn) => { Math.random = fn; }, resetRandom: () => { Math.random = __oaOrigRandom; } };\n  const __oaOrigRandom = Math.random;\n  init();\n})();"
   );
   vm.runInContext(patched, ctx, { filename: "app.js" });
   return sandbox.__OA_API;
@@ -2971,4 +2971,46 @@ test("Lote Evangelion/DBZ: Freeza destruye el planeta y gotea huecos aleatorios"
   assert.equal(game.planetDestroyed, false, "el snapshot restaura planetDestroyed");
   assert.equal(game.slotLoss[0], 0);
   assert.equal(game.slotLoss[1], 0);
+});
+
+test("discardNanami: Anya impide la muerte y no se puede cobrar el reembolso", () => {
+  const game = freshGame();
+  api.ui.screen = "game";
+  api.ui.autoPass = false;
+  api.ui.silenced = [false, false];
+  api.ui.pendingAbilities = [[], []];
+  api.ui.turnRound = 0;
+  api.ui.turnActive = 0;
+  api.ui.turnPassed = [false, false];
+  api.ui.invoked = [[], []];
+  api.ui.historyLog = [];
+  game.index = 0;
+  game.moneyBonus = [0, 0];
+  put(game, 0, "133704", { winner: 0, price: 5 });
+  put(game, 1, "138100", { winner: 1, price: 2, stars: 3 });
+  api.discardNanami(0);
+  assert.equal(game.results[0].winner, 0, "Nanami sigue en el equipo");
+  assert.notEqual(game.results[0].destroyed, true);
+  assert.deepEqual([...game.moneyBonus], [0, 0], "no se devuelve dinero");
+  assert.equal(api.ui.historyLog.length, 0, "no se registra el descarte");
+});
+
+test("discardNanami: el reembolso va al pagador real, no al ganador", () => {
+  const game = freshGame();
+  api.ui.screen = "game";
+  api.ui.autoPass = false;
+  api.ui.silenced = [false, false];
+  api.ui.pendingAbilities = [[], []];
+  api.ui.turnRound = 0;
+  api.ui.turnActive = 0;
+  api.ui.turnPassed = [false, false];
+  api.ui.invoked = [[], []];
+  api.ui.historyLog = [];
+  game.index = 0;
+  game.moneyBonus = [0, 0];
+  put(game, 0, "133704", { winner: 0, price: 3, paidBy: 1 });
+  put(game, 1, "cat-1", { winner: 1, price: 1 });
+  api.discardNanami(0);
+  assert.equal(game.results[0].destroyed, true);
+  assert.deepEqual([...game.moneyBonus], [0, 0], "el pago y el reembolso son del jugador 1");
 });

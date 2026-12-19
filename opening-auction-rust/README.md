@@ -1,12 +1,17 @@
 # Opening Auction — port en Rust (online)
 
-Copia aislada del juego actual (`OpeningAuction.html` y sus fuentes JS) portada
-a Rust para jugar **online con amigos, cada uno desde su casa**: servidor en tu
-PC primero, **a prueba de CGNAT**: se expone a tus amigos por túnel saliente, sin IP pública ni port-forward; salas de **2 jugadores** por código.
+**Único juego y motor activo.** Port a Rust del juego (`OpeningAuction.html` y
+sus fuentes JS) para jugar en local y **online con amigos**: salas de **2 jugadores**
+por código, con Cloudflare Pages + Worker (también se puede usar el servidor Axum
+local y un túnel saliente).
 
-> Carpeta separada del proyecto JS: no modifica `app.js`, `abilities.js`,
-> `characters.js`, `state.js`, `editor-data.json` ni el HTML actual.
-> Copia de seguridad del juego JS en `../backup-js-2026-12-15/`.
+- Producción: <https://subasta-anime.pages.dev> (rama `main` de Pages).
+- Worker de salas: <https://subasta-anime-ws.pinkyleeg2000.workers.dev>.
+- El JS de `../web/` queda **congelado como legado** (referencia histórica, sin mantenimiento).
+  No se regenera `OpeningAuction.html` ni se editan sus fuentes.
+- Los JSON de `data/` son la **fuente de verdad** de datos del juego. `tools/convert-data.mjs`
+  y `tools/verify-full-game-tests.mjs` son utilidades legacy del port; los 42 literales de
+  partidas completas en `core/src/engine.rs` se mantienen como regresión Rust.
 
 ## Estructura
 
@@ -16,20 +21,22 @@ PC primero, **a prueba de CGNAT**: se expone a tus amigos por túnel saliente, s
   estado y RNG en el servidor, snapshots tras cada acción, reconexión por sala.
 - `client/` — cliente web Leptos (WASM) reutilizando el mismo HTML/CSS
   (`../styles.css`) para quedar idéntico visualmente.
-- `data/` — datos convertidos (no editar a mano; regenerar con el conversor):
+- `data/` — datos del juego (fuente de verdad; JSON versionados):
   `characters.json` (633), `abilities.json`, `effect_info.json`,
-  `keyword_defaults.json`, `baked_stars.json`.
-- `tools/convert-data.mjs` — regenera `data/*.json` desde el juego JS actual:
-  `node tools/convert-data.mjs` (Node 16 vale).
+  `keyword_defaults.json`, `baked_stars.json`, `baked_names.json`, `baked_abilities.json`.
+- `tools/` — utilidades legacy de conversión/paridad (`convert-data.mjs`, `verify-full-game-tests.mjs`).
 
-## Compilar (requiere Rust instalado)
+## Compilar, probar y desplegar
 
-Esta máquina no tenía `cargo`/`rustc` al crear la carpeta. Para compilar:
+Requisitos: Rust con target `wasm32-unknown-unknown`, `trunk`, Node/npx para Wrangler.
 
-1. Instala Rust con rustup: <https://www.rustup.rs> y reabre la terminal.
-2. Servidor: `cargo run -p oa-server` (escucha en http://127.0.0.1:3000/ws).
-3. Cliente: `cargo install trunk` y en `client/`: `trunk serve`.
-4. Tests de datos del core: `cargo test -p oa-core`.
+1. Tests del core: `cargo test -p oa-core` (incluye integridad de datos y 42 partidas completas).
+2. Comprobar cliente/servidor: `cargo check -p oa-client -p oa-server`.
+3. Servidor local: `cargo run -p oa-server` (http://127.0.0.1:3000).
+4. Cliente en desarrollo: en `client/`, `trunk serve`.
+5. Producción: en `client/`, `trunk build --release`; después desde la raíz,
+   `npx wrangler pages deploy client/dist --project-name subasta-anime --branch main`.
+6. Worker de salas: en `cloudflare/`, `npx wrangler deploy`.
 
 ## Fases del port
 

@@ -2,11 +2,13 @@
 
 Juego local para dos jugadores: se subastan openings o personajes de anime. En los modos normales nadie gana; en el modo Habilidades gana quien junta más estrellas.
 
-La versión web (HTML/JS) vive en `web/`. El port a Rust (`opening-auction-rust/`) es el proyecto activo.
+El proyecto activo es el port a Rust (`opening-auction-rust/`), con motor `oa-core`, cliente WASM y salas online. La versión web original (`web/`) queda **congelada como legado** y no se actualiza.
 
 ## Abrir
 
-Abre **`web/OpeningAuction.html`** con doble clic. Es un único archivo: no necesita servidor, instalación ni archivos vecinos.
+- **Online (producción):** <https://subasta-anime.pages.dev> (cliente Rust; salas en `https://subasta-anime-ws.pinkyleeg2000.workers.dev`).
+- **Local (Rust):** `cargo run -p oa-server` y abrir <http://127.0.0.1:3000>, o `trunk serve` en `opening-auction-rust/client/`.
+- **Legado JS:** **`web/OpeningAuction.html`** sigue disponible como referencia histórica, sin mantenimiento.
 
 Necesita internet para los vídeos/portadas de openings (AnimeThemes) y las imágenes de personajes (MAL/AniList). Las fuentes de Google son opcionales: si fallan, se usan las del sistema.
 
@@ -33,7 +35,8 @@ Cada jugador escribe su número en su casilla. El número no se ve; solo el curs
 
 | Archivo | Función |
 | --- | --- |
-| `web/OpeningAuction.html` | **Archivo único para jugar/compartir** |
+| `opening-auction-rust/` | **Juego activo (Rust: core, cliente, servidor, worker)** |
+| `web/OpeningAuction.html` | Legado JS congelado (sin mantenimiento) |
 | `web/index.html` | Fuente de la interfaz |
 | `web/styles.css` | Estilos |
 | `web/app.js` | Lógica de pantallas, pujas, vídeo e imágenes |
@@ -45,7 +48,25 @@ Cada jugador escribe su número en su casilla. El número no se ve; solo el curs
 | `web/tests/state.test.js` | Pruebas de las reglas |
 | `web/tests/app-structure.test.js` | Comprobación de la estructura del HTML único |
 | `web/tests/abilities-behavior.test.js` | Pruebas de comportamiento de habilidades (dinero, maná, estrellas) |
-| `opening-auction-rust/` | Port a Rust (proyecto activo) |
+| `opening-auction-rust/core/` | Motor de reglas y habilidades (`oa-core`) |
+| `opening-auction-rust/client/` | Cliente WASM (Leptos + Trunk) |
+| `opening-auction-rust/server/` | Servidor local Axum/WebSocket |
+| `opening-auction-rust/cloudflare/` | Worker de salas online |
+
+## Probar y desplegar (Rust)
+
+```powershell
+cd opening-auction-rust
+cargo test -p oa-core
+cargo check -p oa-client -p oa-server
+
+# Cliente a producción (Pages, rama main)
+cd client; trunk build --release; cd ..
+npx wrangler pages deploy client/dist --project-name subasta-anime --branch main
+
+# Worker de salas
+cd cloudflare; npx wrangler deploy
+```
 
 ## Regenerar
 

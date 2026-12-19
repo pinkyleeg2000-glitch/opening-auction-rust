@@ -52,6 +52,28 @@ pub const MANUAL_EFFECTS: &[&str] = &[
     "bless-lowest-ally", "rival-damage", "destroy-planet",
 ];
 
+pub const BID_EFFECTS: &[&str] = &[
+    "peek-next", "reroll-current", "extend-slots", "discard-nanami", "ulquiorra-peek", "win-current-auction",
+];
+
+/// Equivale a `canUseAbilityNow` de app.js: qué efectos puede activar `pid` ahora.
+pub fn can_use_ability_now(game: &Game, state: &AbilityState, pid: usize, effect: &str) -> bool {
+    if pid > 1 {
+        return false;
+    }
+    if MANUAL_EFFECTS.contains(&effect) && state.silenced[pid] {
+        return false;
+    }
+    if game.finished {
+        return state.turn_active == pid;
+    }
+    let resolved = game.results.get(game.index).map(crate::state::is_resolved).unwrap_or(false);
+    if !resolved {
+        return BID_EFFECTS.contains(&effect);
+    }
+    state.turn_active == pid
+}
+
 /// Efectos dirigidos que golpean las estrellas del objetivo: el escudo no
 /// bloquea la elección, lo consume `damage_card_stars` (absorbe el golpe y da
 /// su +★). Los efectos dirigidos que no hacen daño siguen bloqueados.
@@ -1468,9 +1490,9 @@ fn record_slot_loss(
 // localiza la carta Nanami (133704) ganada por pid, la destruye y devuelve
 // lo pagado a money_bonus. Devuelve el importe devuelto si la descartó.
 pub fn discard_nanami(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> Option<i64> {
-    // canUseAbilityNow en resultados (app.js:2917): descartar a Nanami también
-    // exige ser el jugador con el turno en la fase final.
-    if game.finished && state.turn_active != pid {
+    // canUseAbilityNow: durante una puja sin resolver se permite a ambos;
+    // en la fase de resultados solo al jugador con el turno.
+    if !can_use_ability_now(game, state, pid, "discard-nanami") {
         return None;
     }
     let idx = (0..game.results.len()).find(|&i| {
@@ -1479,8 +1501,13 @@ pub fn discard_nanami(data: &GameData, game: &mut Game, state: &mut AbilityState
     })?;
     let entry = game.openings[idx].clone();
     let paid = game.results[idx].price.unwrap_or(0);
-    clear_won_result(data, game, idx, rng);
-    game.money_bonus[pid] += paid;
+    let payer = game.results[idx].paid_by.unwrap_or(pid);
+    if !clear_won_result(data, game, idx, rng) {
+        return None;
+    }
+    if payer < 2 && paid > 0 {
+        game.money_bonus[payer] += paid;
+    }
     log_hist2(state, game, HistoryEntry {
         typ: "discard".to_string(), pid: Some(pid), round: idx as i64 + 1,
         name: Some(entry.name.clone()), anime: Some(entry.anime.clone()), ..Default::default()
@@ -4267,10 +4294,17 @@ pub fn activate_manual_ability(
     pending_index: usize,
     rng: &mut dyn FnMut() -> f64,
 ) -> Result<ActivationOutcome, String> {
-    // canUseAbilityNow en resultados (app.js:2917): solo el jugador con el turno.
-    // Usar una habilidad no hace pasar el turno (igual que en el JS).
-    if game.finished && state.turn_active != pid {
-        return Err("No es tu turno: espera a que el rival pase.".to_string());
+    // canUseAbilityNow (app.js:2917): cada efecto solo se usa en su fase.
+    // Las copias automáticas (Perfect Copy) llaman a inner directamente.
+    if let Some(pending) = state.pending.get(pid).and_then(|list| list.get(pending_index)) {
+        if MANUAL_EFFECTS.contains(&pending.effect.as_str()) {
+            if state.silenced[pid] {
+                return Err("Estás silenciado: no puedes usar habilidades.".to_string());
+            }
+            if !can_use_ability_now(game, state, pid, &pending.effect) {
+                return Err("No es tu turno: espera a que el rival pase.".to_string());
+            }
+        }
     }
     let out = activate_manual_ability_inner(data, game, state, pid, pending_index, rng);
     if matches!(out, Ok(ActivationOutcome::Direct)) {
@@ -8411,7 +8445,7 @@ mod tests {
         let mut state2 = AbilityState::new();
         state2.pending[0].push(PendingAbility { id: "13".into(), effect: "switch-team-self".into(), label: String::new(), desc: String::new(), mana: Some(2), params: std::collections::HashMap::new(), limit: "unlimited".into(), trigger: "manual".into() });
         let mut rng2 = || 0.5f64;
-        game2.index = 2;
+        game2.index = 1;
         let out2 = activate_manual_ability(&data, &mut game2, &mut state2, 0, 0, &mut rng2).unwrap();
         assert!(matches!(out2, ActivationOutcome::Direct));
         assert_eq!(game2.results[0].winner, Some(1));
@@ -10278,6 +10312,8 @@ mod batch5_tests {
         let (mut game, mut state, seed_state) = setup(&data, vec![(card(&data, "mal-2455"), Some(0), 2, false), (card(&data, "40"), Some(0), 2, false), (card(&data, "62"), None, 3, false), (card(&data, "727"), None, 3, false), (card(&data, "94"), Some(1), 3, false)], 7);
         // Solo se intercambia con cartas ya pasadas por la subasta (sin repetir futuras).
         game.index = 3;
+        game.results[3].winner = Some(1);
+        game.results[3].price = Some(1);
         pend(&mut state, "mal-2455", "transform-own", 2);
         let mut s = seed_state;
         let mut rng = || { s = s.wrapping_mul(1664525).wrapping_add(1013904223) & 0xFFFF_FFFF; s as f64 / 4294967296.0 };
@@ -10287,7 +10323,7 @@ mod batch5_tests {
         assert_eq!(ids, vec!["mal-2455", "62", "62", "727", "94"]);
         let (stars, _d, winners, _m) = snap(&data, &game);
         assert_eq!(stars, vec![2, 2, 3, 3, 3]);
-        assert_eq!(winners, vec![0, 0, -1, -1, 1]);
+        assert_eq!(winners, vec![0, 0, -1, 1, 1]);
         assert_eq!(game.mana, [1, 3]);
     }
 
@@ -15806,6 +15842,55 @@ mod batch32_tests {
     }
 
     #[test]
+    fn discard_nanami_blocked_by_anya_does_not_refund_or_repeat() {
+        let data = GameData::load();
+        let (mut game, mut state, _) = setup(&data, vec![
+            (card(&data, "133704"), Some(0), Some(2), false),
+            (card(&data, "138100"), Some(1), Some(3), false),
+        ], 7);
+        game.results[0].price = Some(3);
+        let mut rng = || 0.5;
+        assert_eq!(discard_nanami(&data, &mut game, &mut state, 0, &mut rng), None);
+        assert_eq!(game.results[0].winner, Some(0));
+        assert!(!game.results[0].destroyed);
+        assert_eq!(game.results[0].price, Some(3));
+        assert_eq!(game.money_bonus, [0, 0]);
+        assert!(state.history.is_empty());
+    }
+
+    #[test]
+    fn discard_nanami_refunds_the_actual_payer() {
+        let data = GameData::load();
+        let (mut game, mut state, _) = setup(&data, vec![
+            (card(&data, "133704"), Some(0), Some(2), false),
+            (card(&data, "94"), Some(1), Some(3), false),
+        ], 7);
+        game.results[0].price = Some(3);
+        game.results[0].paid_by = Some(1);
+        let mut rng = || 0.5;
+        assert_eq!(discard_nanami(&data, &mut game, &mut state, 0, &mut rng), Some(3));
+        assert!(game.results[0].destroyed);
+        assert_eq!(game.money_bonus, [0, 0]);
+    }
+
+    #[test]
+    fn discard_nanami_allowed_while_bidding_even_if_silenced() {
+        let data = GameData::load();
+        let (mut game, mut state, _) = setup(&data, vec![
+            (card(&data, "133704"), Some(0), Some(2), false),
+            (card(&data, "94"), Some(1), Some(3), false),
+        ], 7);
+        game.index = 1;
+        game.results[1].winner = None;
+        game.results[1].price = None;
+        state.turn_active = 1;
+        state.silenced[0] = true;
+        let mut rng = || 0.5;
+        assert_eq!(discard_nanami(&data, &mut game, &mut state, 0, &mut rng), Some(1));
+        assert!(game.results[0].destroyed);
+    }
+
+    #[test]
     fn batch32_discard_absent() {
         let data = GameData::load();
         let (mut game, mut state, _) = setup(&data, vec![(card(&data, "40"), Some(0), Some(2), false), (card(&data, "94"), Some(1), Some(3), false)], 7);
@@ -16205,6 +16290,59 @@ mod turn_phase_tests {
     }
 
     #[test]
+    fn midgame_resolved_ability_only_for_turn_active() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![
+            (card(&data, "40882"), Some(1), 2),
+            (card(&data, "94"), Some(0), 3),
+        ]);
+        assert!(!game.finished);
+        state.pending[1].push(PendingAbility {
+            id: "40882".to_string(), effect: "retumbar".to_string(), label: String::new(), desc: String::new(),
+            mana: Some(2), params: HashMap::new(), limit: "unlimited".to_string(), trigger: "manual".to_string(),
+        });
+        state.turn_active = 0;
+        let mut rng = || 0.5f64;
+        assert!(activate_manual_ability(&data, &mut game, &mut state, 1, 0, &mut rng).is_err());
+        assert_eq!(state.pending[1].len(), 1);
+        assert!(pass_turn_phase(&data, &mut game, &mut state, 0, &mut rng));
+        assert_eq!(state.turn_active, 1);
+        assert!(activate_manual_ability(&data, &mut game, &mut state, 1, 0, &mut rng).is_ok());
+    }
+
+    #[test]
+    fn can_use_ability_now_checks_phase_and_silence() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![
+            (card(&data, "40"), Some(0), 2),
+            (card(&data, "94"), Some(1), 3),
+        ]);
+        state.turn_active = 0;
+        assert!(can_use_ability_now(&game, &state, 0, "retumbar"));
+        assert!(!can_use_ability_now(&game, &state, 1, "retumbar"));
+        assert!(!can_use_ability_now(&game, &state, 1, "discard-nanami"));
+        state.silenced[0] = true;
+        assert!(!can_use_ability_now(&game, &state, 0, "retumbar"));
+        assert!(can_use_ability_now(&game, &state, 0, "discard-nanami"));
+
+        game.index = 1;
+        game.results[1] = RoundResult::default();
+        state.silenced[0] = false;
+        state.turn_active = 0;
+        assert!(can_use_ability_now(&game, &state, 0, "peek-next"));
+        assert!(can_use_ability_now(&game, &state, 1, "discard-nanami"));
+        assert!(!can_use_ability_now(&game, &state, 0, "retumbar"));
+        assert!(!can_use_ability_now(&game, &state, 1, "retumbar"));
+
+        game.finished = true;
+        state.turn_active = 1;
+        assert!(can_use_ability_now(&game, &state, 1, "retumbar"));
+        assert!(!can_use_ability_now(&game, &state, 0, "retumbar"));
+        assert!(!can_use_ability_now(&game, &state, 0, "peek-next"));
+        assert!(!can_use_ability_now(&game, &state, 2, "retumbar"));
+    }
+
+    #[test]
     fn final_phase_nanami_discard_only_for_turn_active() {
         let data = GameData::load();
         let (mut game, mut state) = setup(&data, vec![(card(&data, "133704"), Some(1), 2), (card(&data, "40"), Some(1), 3)]);
@@ -16601,11 +16739,13 @@ mod lote68_manual_states_tests {
         assert_eq!(state.manual_cost_plus, [0, 1]);
 
         game.mana = [9, 5];
+        state.turn_active = 1;
         pend(&mut state, 1, "94", "steal-mana", 1, "unlimited");
         activate_manual_ability(&data, &mut game, &mut state, 1, 0, &mut rng).unwrap();
         assert_eq!(game.mana, [8, 3], "el rival paga 1 + 1 de maná");
 
         game.mana = [9, 9];
+        state.turn_active = 0;
         pend(&mut state, 0, "123285", "steal-mana", 1, "unlimited");
         activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).unwrap();
         assert_eq!(game.mana, [8, 8], "Asta no encarece sus propias manuales");
@@ -16812,6 +16952,7 @@ mod lote68_complex_tests {
         let mut rng = lcg(seed);
         assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
         assert!(state.perfect_copy_armed[0]);
+        state.turn_active = 1;
         pend(&mut state, 1, "40882", "retumbar", 2, "unlimited");
         let out = activate_manual_ability(&data, &mut game, &mut state, 1, 0, &mut rng).unwrap();
         assert!(matches!(out, ActivationOutcome::Direct));
@@ -16840,6 +16981,7 @@ mod lote68_complex_tests {
         let mut rng = lcg(seed);
         game.mana = [5, 5];
         assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
+        state.turn_active = 1;
         pend(&mut state, 1, "89198", "dazai-sacrifice", 2, "unlimited");
         let out = activate_manual_ability(&data, &mut game, &mut state, 1, 0, &mut rng).unwrap();
         let mut t = match out {
@@ -17529,6 +17671,7 @@ mod lote68_part2_tests {
         assert!(game.results[1].destroyed, "ya no limpia sola al comprarla");
         assert!(state.pending[0].iter().any(|p| p.effect == "clean-destroyed"));
         let idx = state.pending[0].iter().position(|p| p.effect == "clean-destroyed").unwrap();
+        state.turn_active = 0;
         assert!(matches!(activate_manual_ability(&data, &mut game, &mut state, 0, idx, &mut rng), Ok(ActivationOutcome::Direct)));
         assert!(!game.results[1].destroyed);
         assert!(game.results[1].unsold);
@@ -18568,7 +18711,7 @@ mod lote68_slot_invoke_tests {
             (card(&plain, "136844"), None, 0),
             (card(&plain, "mal-123868"), Some(0), 2),
         ]);
-        g6.index = 0;
+        g6.index = 2;
         pendp(&mut s6, "mal-123868", "pay5-invoke-ally", 2, vec![], "unlimited");
         let mut rng6 = || 0.0f64;
         let out6 = activate_manual_ability(&plain, &mut g6, &mut s6, 0, 0, &mut rng6).unwrap();
@@ -18695,6 +18838,7 @@ mod lote68_slot_invoke_tests {
         let idx = state.pending[0].len() - 1;
         game.mana = [9, 9];
         state.turn_round = 0;
+        state.turn_active = 0;
         let mut t = match activate_manual_ability(&data, &mut game, &mut state, 0, idx, &mut rng).unwrap() {
             ActivationOutcome::NeedsTargeting(t) => t,
             _ => panic!("debe pedir objetivo"),
