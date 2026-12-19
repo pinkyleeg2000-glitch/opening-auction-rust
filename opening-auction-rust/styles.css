@@ -3312,3 +3312,9 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
 .results-head>div{min-width:0}
 
 .results-head{justify-content:space-between!important}
+/* Lote 68-2: estados (provocación, veneno, quemadura) y auto-pasar */
+.history-card__badge.is-taunt-badge { color: #ffd166; }
+.history-card__badge.is-poisoned-badge { color: #9be564; }
+.history-card__badge.is-burned-badge { color: #ff7b54; }
+.config-field--check .config-check { display: flex; align-items: center; gap: 8px; min-height: 42px; color: var(--ink, #f5f5ff); font-size: 0.9rem; }
+.config-field--check input[type="checkbox"] { width: 18px; height: 18px; accent-color: #a66bff; }

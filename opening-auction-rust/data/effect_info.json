@@ -1138,8 +1138,63 @@
   "params": []
  },
  "clean-destroyed": {
-  "explain": "Al comprarla, las cartas eliminadas de ambos equipos salen del tablero y dejan de contar (liberan su hueco).",
-  "desc": "Al comprarla: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse.",
+  "explain": "Limpia todas las cartas eliminadas de ambos equipos: salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse (1 vez por partida).",
+  "desc": "Cuando quieras: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse. 1 vez por partida.",
+  "params": []
+ },
+ "max-mana-per-round": {
+  "explain": "Al final de cada ronda, tu maná máximo sube +1 mientras esta carta esté viva.",
+  "desc": "Pasiva: al final de cada ronda ganas +1 de maná máximo mientras esté viva en tu equipo.",
+  "params": []
+ },
+ "self-taunt": {
+  "explain": "Provoca: mientras esta carta esté viva, las habilidades enemigas de un solo objetivo que quiten estrellas o eliminen cartas deben elegirla. Si hay varias provocadoras, el atacante elige entre ellas; las de área no se ven afectadas.",
+  "desc": "Cuando quieras: provoca a los rivales. Mientras esté viva, las habilidades enemigas de un solo objetivo que quiten estrellas o eliminen cartas deben elegirla (si hay varias provocadoras, el atacante elige entre ellas; las de área no se ven afectadas).",
+  "params": []
+ },
+ "poison-strike": {
+  "explain": "Daño dirigido: la carta enemiga elegida pierde 1★ y queda envenenada (−1★ al final de cada ronda, mínimo 1★).",
+  "desc": "Cuando quieras: una carta enemiga elegida pierde 1★ y queda envenenada (−1★ al final de cada ronda, mínimo 1★; el veneno termina al llegar a 1★ o si Chopper lo cura).",
+  "params": []
+ },
+ "taunt-burn-random": {
+  "explain": "Provoca y quema a un enemigo al azar (−1★ al final de cada ronda durante 3 rondas; 1 vez por partida).",
+  "desc": "Cuando quieras: provoca a los rivales y quema a un enemigo al azar (−1★ al final de cada ronda durante 3 rondas). 1 vez por partida.",
+  "params": []
+ },
+ "burn-one": {
+  "explain": "Quema a la carta enemiga elegida: −1★ al final de cada ronda durante 3 rondas (re-aplicar reinicia a 3).",
+  "desc": "Cuando quieras: una carta enemiga elegida queda quemada (−1★ al final de cada ronda durante 3 rondas; si se repite, se reinicia a 3).",
+  "params": []
+ },
+ "burn-all-enemies": {
+  "explain": "Quema a todas las cartas enemigas vivas: −1★ al final de cada ronda durante 3 rondas.",
+  "desc": "Cuando quieras: todas las cartas enemigas vivas quedan quemadas (−1★ al final de cada ronda durante 3 rondas).",
+  "params": []
+ },
+ "fire-strike": {
+  "explain": "Daño dirigido: la carta enemiga elegida pierde 1★ y queda quemada (−1★ al final de cada ronda durante 3 rondas).",
+  "desc": "Cuando quieras: una carta enemiga elegida pierde 1★ y queda quemada (−1★ al final de cada ronda durante 3 rondas).",
+  "params": []
+ },
+ "poison-one": {
+  "explain": "Envenena a la carta enemiga elegida: −1★ al final de cada ronda, mínimo 1★ (termina al llegar a 1★ o si Chopper lo cura).",
+  "desc": "Cuando quieras: una carta enemiga elegida queda envenenada (−1★ al final de cada ronda, mínimo 1★; el veneno termina al llegar a 1★ o si Chopper lo cura).",
+  "params": []
+ },
+ "chopper-aura": {
+  "explain": "Al comprarla pasa a tus invocaciones (sin hueco). Mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas).",
+  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco). Pasiva: mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas).",
+  "params": []
+ },
+ "invoke-random-females": {
+  "explain": "Invoca 3 personajes femeninos aleatorios del catálogo completo que no estén ya en la partida, sin repetir y sin ocupar hueco.",
+  "desc": "Cuando quieras: invoca 3 personajes femeninos aleatorios del catálogo completo que no estén ya en la partida (sin repetir y sin ocupar hueco).",
+  "params": []
+ },
+ "clean-one-destroyed": {
+  "explain": "Limpia una carta aliada eliminada: sale del tablero, libera su hueco y ya no cuenta ni puede revivirse.",
+  "desc": "Cuando quieras: limpia una carta aliada eliminada; sale del tablero, libera su hueco y ya no cuenta ni puede revivirse.",
   "params": []
  },
  "final-flash": {
@@ -1312,8 +1367,8 @@
   "params": []
  },
  "flame-alchemy": {
-  "explain": "Daño dirigido: la carta enemiga elegida pierde 3★ y esta carta gana un escudo.",
-  "desc": "Cuando quieras: una carta enemiga elegida pierde 3★ y Roy gana un escudo.",
+  "explain": "Daño dirigido: la carta enemiga elegida pierde 2★ y queda quemada (−1★ al final de cada ronda durante 3 rondas).",
+  "desc": "Cuando quieras: una carta enemiga elegida pierde 2★ y queda quemada (−1★ al final de cada ronda durante 3 rondas).",
   "params": []
  },
  "beerus-hakai": {
@@ -1560,13 +1615,13 @@
   ]
  },
  "invoke-sukuna": {
-  "explain": "Invoca a Sukuna como aliado extra que no ocupa hueco (1 vez por partida).",
-  "desc": "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye las demás invocaciones. 1 vez por partida.",
+  "explain": "Invoca a Sukuna como aliado extra que no ocupa hueco y destruye todas las invocaciones del rival (1 vez por partida).",
+  "desc": "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye todas las invocaciones del rival. 1 vez por partida.",
   "params": []
  },
  "sukuna-aura": {
-  "explain": "Al comprarla, destruye todas las demás invocaciones de ambos equipos.",
-  "desc": "Al comprarla: destruye todas las demás invocaciones de ambos equipos.",
+  "explain": "Al comprarla, destruye todas las invocaciones del rival (las tuyas no se tocan).",
+  "desc": "Al comprarla: destruye todas las invocaciones del rival.",
   "params": []
  },
  "pay5-invoke-ally": {

@@ -292,6 +292,20 @@ fn competitive_options(mode: &str, pool_len: usize) -> GameOptions {
     }
 }
 
+fn load_auto_pass() -> bool {
+    web_sys::window()
+        .and_then(|w| w.local_storage().ok().flatten())
+        .and_then(|s| s.get_item("openingAuctionAutoPassV1").ok().flatten())
+        .map(|v| v != "0" && v != "false")
+        .unwrap_or(true)
+}
+
+fn save_auto_pass(enabled: bool) {
+    if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
+        let _ = storage.set_item("openingAuctionAutoPassV1", if enabled { "1" } else { "0" });
+    }
+}
+
 fn fresh_seed() -> u64 {
     std::thread_local! { static COUNTER: Cell<u64> = Cell::new(0); }
     let n = COUNTER.with(|c| { let v = c.get().wrapping_add(1); c.set(v); v });
@@ -465,7 +479,7 @@ where
 // Columna de colección del jugador `pid`. Si `targetable`, cada carta se puede
 // pulsar para resolver el objetivo pendiente (ganada -> índice de ronda;
 // invocada -> índice dentro de `g.invoked[pid]`, mismo orden que collection_entries).
-fn collection_column<FW, FI>(data: &GameData, g: &Game, pid: usize, targetable: bool, on_won: FW, on_invoked: FI) -> impl IntoView
+fn collection_column<FW, FI>(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targeting: Option<&Targeting>, on_won: FW, on_invoked: FI) -> impl IntoView
 where
     FW: Fn(usize) + Clone + 'static,
     FI: Fn(usize) + Clone + 'static,
@@ -490,27 +504,32 @@ where
             format!("Ronda {} · {} €", e.index.map(|i| i + 1).unwrap_or(0), e.result.price.unwrap_or(0))
         };
         let invoked_index = if e.index.is_none() { let j = inv_pos; inv_pos += 1; Some(j) } else { None };
+        let allowed = targeting.map(|t| oa_core::engine::card_targetable_by_taunt(data, g, st, t, pid, e.index, invoked_index)).unwrap_or(false);
         let shown_image = display_image(data, g, &e.opening, e.index.map(|_| &e.result));
         let mut class = String::from("history-card");
         if e.result.destroyed { class.push_str(" is-destroyed"); }
         if e.result.shield { class.push_str(" is-shielded"); }
         if is_moved_result(&e.result) { class.push_str(" is-moved"); }
-        if targetable { class.push_str(" is-targetable"); }
-        let mut badges: Vec<(&'static str, &'static str)> = Vec::new();
-        if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo")); }
-        if e.result.protected { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida")); }
-        if oa_core::engine::is_immortal(data, &e.opening, &e.result) { badges.push(("history-card__badge is-immortal-badge", "♾ Inmortal")); }
-        if e.result.destroyed { badges.push(("history-card__badge is-destroyed-badge", "✕ Eliminada")); }
-        (class, e.opening.clone(), meta, stars, ab_text, e.index, invoked_index, badges, shown_image)
+        if allowed { class.push_str(" is-targetable"); }
+        let mut badges: Vec<(&'static str, String)> = Vec::new();
+        if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string())); }
+        if e.result.protected { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
+        if oa_core::engine::is_immortal(data, &e.opening, &e.result) { badges.push(("history-card__badge is-immortal-badge", "♾ Inmortal".to_string())); }
+        if e.result.taunt { badges.push(("history-card__badge is-taunt-badge", "😡 Provoca".to_string())); }
+        if e.result.poisoned { badges.push(("history-card__badge is-poisoned-badge", "☠ Envenenada".to_string())); }
+        if e.result.burn_turns > 0 { badges.push(("history-card__badge is-burned-badge", format!("🔥 Quemada · {}", e.result.burn_turns))); }
+        if e.result.destroyed { badges.push(("history-card__badge is-destroyed-badge", "✕ Eliminada".to_string())); }
+        (class, e.opening.clone(), meta, stars, ab_text, e.index, invoked_index, badges, shown_image, allowed)
     }).collect();
     view! {
         <div class="history-column">
             <h3>{format!("{} · {}★", g.players[pid].name, total_stars)}</h3>
             <div class="history-items">
-                {cards.into_iter().map(|(class, opening, meta, stars, ab, won_index, invoked_index, badges, shown_image)| {
+                {cards.into_iter().map(|(class, opening, meta, stars, ab, won_index, invoked_index, badges, shown_image, allowed)| {
                     let fw = on_won.clone();
                     let fi = on_invoked.clone();
                     let on_click = move |_| {
+                        if !allowed { return; }
                         if let Some(i) = won_index { fw(i); } else if let Some(j) = invoked_index { fi(j); }
                     };
                     view! {
@@ -542,9 +561,10 @@ struct ResultCardView {
     opening: CardData,
     stars: i64,
     meta: String,
-    badges: Vec<(&'static str, &'static str)>,
+    badges: Vec<(&'static str, String)>,
     won_index: Option<usize>,
     invoked_index: Option<usize>,
+    allowed: bool,
 }
 
 // Columna de la pantalla de resultados (renderResults del JS): saldo
@@ -560,6 +580,7 @@ fn results_column<FP, FA, FN, FW, FI>(
     my_slot: Option<usize>,
     final_points: bool,
     targetable: bool,
+    targeting: Option<&Targeting>,
     on_pass: FP,
     on_ability: FA,
     on_nanami: FN,
@@ -585,15 +606,19 @@ where
     for e in won {
         let mut r = e.result.clone();
         let stars = oa_core::engine::card_stars(data, g, &e.opening, pid, &mut r);
+        let allowed = targetable && targeting.map(|t| oa_core::engine::card_targetable_by_taunt(data, g, st, t, pid, e.index, None)).unwrap_or(false);
         let mut class = String::from("history-card");
         if e.result.destroyed { class.push_str(" is-destroyed"); }
         if e.result.shield { class.push_str(" is-shielded"); }
         if is_moved_result(&e.result) { class.push_str(" is-moved"); }
-        if targetable { class.push_str(" is-targetable"); }
-        let mut badges: Vec<(&'static str, &'static str)> = Vec::new();
-        if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo")); }
-        if e.result.protected { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida")); }
-        if oa_core::engine::is_immortal(data, &e.opening, &e.result) { badges.push(("history-card__badge is-immortal-badge", "♾ Inmortal")); }
+        if allowed { class.push_str(" is-targetable"); }
+        let mut badges: Vec<(&'static str, String)> = Vec::new();
+        if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string())); }
+        if e.result.protected { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
+        if oa_core::engine::is_immortal(data, &e.opening, &e.result) { badges.push(("history-card__badge is-immortal-badge", "♾ Inmortal".to_string())); }
+        if e.result.taunt { badges.push(("history-card__badge is-taunt-badge", "😡 Provoca".to_string())); }
+        if e.result.poisoned { badges.push(("history-card__badge is-poisoned-badge", "☠ Envenenada".to_string())); }
+        if e.result.burn_turns > 0 { badges.push(("history-card__badge is-burned-badge", format!("🔥 Quemada · {}", e.result.burn_turns))); }
         cards.push(ResultCardView {
             class,
             opening: e.opening.clone(),
@@ -602,6 +627,7 @@ where
             badges,
             won_index: e.index,
             invoked_index: None,
+            allowed,
         });
     }
     let mut inv_pos = 0usize;
@@ -610,14 +636,18 @@ where
         inv_pos += 1;
         let mut r = e.result.clone();
         let stars = oa_core::engine::card_stars(data, g, &e.opening, pid, &mut r);
+        let allowed = targetable && targeting.map(|t| oa_core::engine::card_targetable_by_taunt(data, g, st, t, pid, None, Some(j))).unwrap_or(false);
         let mut class = String::from("history-card");
         if e.result.destroyed { class.push_str(" is-destroyed"); }
         if e.result.shield { class.push_str(" is-shielded"); }
         if is_moved_result(&e.result) { class.push_str(" is-moved"); }
-        if targetable { class.push_str(" is-targetable"); }
-        let mut badges: Vec<(&'static str, &'static str)> = Vec::new();
-        if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo")); }
-        if e.result.destroyed { badges.push(("history-card__badge is-destroyed-badge", "✕ Eliminada")); }
+        if allowed { class.push_str(" is-targetable"); }
+        let mut badges: Vec<(&'static str, String)> = Vec::new();
+        if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string())); }
+        if e.result.taunt { badges.push(("history-card__badge is-taunt-badge", "😡 Provoca".to_string())); }
+        if e.result.poisoned { badges.push(("history-card__badge is-poisoned-badge", "☠ Envenenada".to_string())); }
+        if e.result.burn_turns > 0 { badges.push(("history-card__badge is-burned-badge", format!("🔥 Quemada · {}", e.result.burn_turns))); }
+        if e.result.destroyed { badges.push(("history-card__badge is-destroyed-badge", "✕ Eliminada".to_string())); }
         cards.push(ResultCardView {
             class,
             opening: e.opening.clone(),
@@ -626,6 +656,7 @@ where
             badges,
             won_index: None,
             invoked_index: Some(j),
+            allowed,
         });
     }
     // Eliminadas: se muestran bajo su dueño aunque las ganara el rival.
@@ -639,9 +670,10 @@ where
                     opening: o.clone(),
                     stars,
                     meta: format!("Ronda {} · ✕ Eliminada", i + 1),
-                    badges: vec![("history-card__badge is-destroyed-badge", "✕ Eliminada")],
+                    badges: vec![("history-card__badge is-destroyed-badge", "✕ Eliminada".to_string())],
                     won_index: None,
                     invoked_index: None,
+                    allowed: false,
                 });
             }
         }
@@ -650,8 +682,9 @@ where
     let cards_view = cards.into_iter().map(|c| {
         let fw = on_won.clone();
         let fi = on_invoked.clone();
-        let ResultCardView { class, opening, stars, meta, badges, won_index, invoked_index } = c;
+        let ResultCardView { class, opening, stars, meta, badges, won_index, invoked_index, allowed } = c;
         let on_click = move |_| {
+            if !allowed { return; }
             if let Some(i) = won_index { fw(i); }
             else if let Some(j) = invoked_index { fi(pid, j); }
         };
@@ -821,8 +854,8 @@ where
                 <p class="results-top">{pool_line}</p>
             </div>
             <div class="results-grid">
-                {results_column(data, g, st, 0, my_slot, final_points, targetable, on_pass.clone(), on_ability.clone(), on_nanami.clone(), on_won.clone(), on_invoked.clone())}
-                {results_column(data, g, st, 1, my_slot, final_points, targetable, on_pass, on_ability, on_nanami, on_won, on_invoked)}
+                {results_column(data, g, st, 0, my_slot, final_points, targetable, targeting.as_ref(), on_pass.clone(), on_ability.clone(), on_nanami.clone(), on_won.clone(), on_invoked.clone())}
+                {results_column(data, g, st, 1, my_slot, final_points, targetable, targeting.as_ref(), on_pass, on_ability, on_nanami, on_won, on_invoked)}
             </div>
             {(!unsold.is_empty()).then(|| view! { <p class="unsold-note">{format!("Sin vender: {}", unsold.join(" · "))}</p> })}
             {(!history.is_empty()).then(|| view! {
@@ -859,6 +892,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     // «Ver puntuación final»: señal de UI (como ui.finalPoints del JS), se
     // reinicia al empezar una partida nueva o al retroceder.
     let (final_points, set_final_points) = create_signal(false);
+    let (auto_pass, set_auto_pass) = create_signal(load_auto_pass());
     // Deshacer provisional de un paso en local (ver undo_local más abajo).
     let (undo_snap, set_undo_snap) = create_signal(Option::<(Game, AbilityState, u64)>::None);
     // Historial fiel: vuelca al registro las entradas que emite el motor (mismo
@@ -932,6 +966,13 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         }
     };
 
+    let run_auto_pass = move |g: &mut Game, st: &mut AbilityState| {
+        if !auto_pass.get_untracked() { return; }
+        let d = data.get_value();
+        let mut rng = rand_with(seed);
+        let _ = oa_core::engine::auto_pass_phase(&d, g, st, &mut rng);
+    };
+
     let resolve_round = move |_| {
         let data = data.get_value();
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
@@ -953,6 +994,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         g.bids[idx] = [c0, c1];
         let mut rng = rand_with(seed);
         oa_core::engine::resolve_blind_round(&data, &mut g, &mut st, &mut rng);
+        if st.auto_targeting.is_none() { run_auto_pass(&mut g, &mut st); }
         let coin_targeting = st.auto_targeting.take();
         let show = |pid: usize, c: i64| if pid == 0 && un0 && bid_inf0.get_untracked() || pid == 1 && un1 && bid_inf1.get_untracked() { "∞".to_string() } else { format!("{c}€") };
         set_log.update(|l| l.push(format!("Puja {idx}: J1={} · J2={}", show(0, c0), show(1, c1))));
@@ -992,8 +1034,9 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         }
         let mut rng = rand_with(seed);
         oa_core::engine::on_round_resolved(&data, &mut g, &mut st, idx, &mut rng);
-        oa_core::engine::end_of_round(&data, &mut g, &mut st);
+        oa_core::engine::end_of_round_with_rng(&data, &mut g, &mut st, &mut rng);
         oa_core::engine::refresh_manual_pendings(&data, &g, &mut st);
+        if st.auto_targeting.is_none() { run_auto_pass(&mut g, &mut st); }
         let coin_targeting = st.auto_targeting.take();
         save_undo();
         set_game.set(Some(g));
@@ -1008,7 +1051,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
         let mut rng = rand_with(seed);
         match activate_manual_ability(&data, &mut g, &mut st, pid, pending_index, &mut rng) {
-            Ok(ActivationOutcome::Direct) => { set_log.update(|l| l.push("Habilidad aplicada.".to_string())); show_fx(set_fx, "⚡ Habilidad aplicada".to_string()); save_undo(); }
+            Ok(ActivationOutcome::Direct) => { set_log.update(|l| l.push("Habilidad aplicada.".to_string())); show_fx(set_fx, "⚡ Habilidad aplicada".to_string()); if st.auto_targeting.is_none() { run_auto_pass(&mut g, &mut st); } save_undo(); }
             Ok(ActivationOutcome::NeedsTargeting(t)) => {
                 set_log.update(|l| l.push(format!("«{}»: elige objetivo en la franja.", t.label)));
                 set_targeting.set(Some(t));
@@ -1035,6 +1078,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 if next.is_none() {
                     if let Some(t2) = st.auto_targeting.take() { next = Some(t2); }
                 }
+                if next.is_none() { run_auto_pass(&mut g, &mut st); }
                 set_targeting.set(next);
                 set_log.update(|l| l.push("Objetivo resuelto.".to_string()));
                 save_undo();
@@ -1061,6 +1105,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 if next.is_none() {
                     if let Some(t2) = st.auto_targeting.take() { next = Some(t2); }
                 }
+                if next.is_none() { run_auto_pass(&mut g, &mut st); }
                 set_targeting.set(next);
                 set_log.update(|l| l.push("Invocada resuelta.".to_string()));
                 save_undo();
@@ -1093,7 +1138,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
         let mut rng = rand_with(seed);
         match discard_nanami(&data, &mut g, &mut st, pid, &mut rng) {
-            Some(paid) => { set_log.update(|l| l.push(format!("Nanami descartada: te devuelven {paid}€."))); show_fx(set_fx, "🪙 Nanami descartada".to_string()); save_undo(); }
+            Some(paid) => { set_log.update(|l| l.push(format!("Nanami descartada: te devuelven {paid}€."))); show_fx(set_fx, "🪙 Nanami descartada".to_string()); run_auto_pass(&mut g, &mut st); save_undo(); }
             None => set_log.update(|l| l.push("Ese jugador no tiene a Nanami.".to_string())),
         }
         set_game.set(Some(g));
@@ -1106,8 +1151,9 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let idx = g.index;
         let mut rng = rand_with(seed);
         if !oa_core::engine::pass_turn_phase(&data, &mut g, &mut st, pid, &mut rng) { return; }
-        save_undo();
         set_log.update(|l| l.push(format!("Turno pasado por {}.", g.players[pid].name)));
+        run_auto_pass(&mut g, &mut st);
+        save_undo();
         if g.index != idx || g.finished {
             set_log.update(|l| l.push(format!("Ambos pasaron turno: {}",
                 if g.finished { "fin de la partida.".to_string() } else { format!("ronda {} lista.", g.index + 1) })));
@@ -1178,6 +1224,19 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                             <option value="blind">"A ciegas"</option>
                                             <option value="spoken">"Estándar"</option>
                                         </select>
+                                    </label>
+                                    <label class="config-field config-field--check">
+                                        <span class="micro-label">"Auto-pasar turno"</span>
+                                        <span class="config-check">
+                                            <input type="checkbox"
+                                                prop:checked=move || auto_pass.get()
+                                                on:change=move |ev| {
+                                                    let checked = event_target_checked(&ev);
+                                                    set_auto_pass.set(checked);
+                                                    save_auto_pass(checked);
+                                                } />
+                                            <span>"Pasar solo si no hay habilidades"</span>
+                                        </span>
                                     </label>
                                 </div>
                                 <p><button class="btn btn--primary btn--xl" on:click=move |_| start_game()>"Empezar partida"</button></p>
@@ -1250,12 +1309,22 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                     if r.shield { tags.push('🛡'); }
                                     if r.protected { tags.push('🔒'); }
                                     if oa_core::engine::is_immortal(&data, o, r) { tags.push('♾'); }
+                                    if r.taunt { tags.push('😡'); }
+                                    if r.poisoned { tags.push('☠'); }
+                                    if r.burn_turns > 0 { tags.push('🔥'); }
                                     (i, o.clone(), r.destroyed, tags, is_moved_result(r), display_image(&data, &g, o, Some(r)))
                                 }))
                                 .collect();
                             // Las movidas/invocadas no ocupan hueco ni van en la franja del equipo.
                             let (moved_rows, won_rows): (Vec<_>, Vec<_>) = rows.into_iter().partition(|row| row.4);
-                            let inv_rows: Vec<_> = g.invoked[pid].iter().enumerate().map(|(i, inv)| (i, inv.card.clone(), inv.destroyed, inv.star_delta, inv.shield)).collect();
+                            let inv_rows: Vec<_> = g.invoked[pid].iter().enumerate().map(|(i, inv)| {
+                                let mut tags = String::new();
+                                if inv.shield { tags.push('🛡'); }
+                                if inv.taunt { tags.push('😡'); }
+                                if inv.poisoned { tags.push('☠'); }
+                                if inv.burn_turns > 0 { tags.push('🔥'); }
+                                (i, inv.card.clone(), inv.destroyed, inv.star_delta, inv.shield, tags)
+                            }).collect();
                             let won_count = won_rows.len() as i64;
                             let has_inv = !inv_rows.is_empty();
                             let has_nanami = g.results.iter().zip(g.openings.iter()).any(|(r, o)| r.winner == Some(pid) && o.id_string() == "133704");
@@ -1340,7 +1409,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                         {(0..(oa_core::state::max_items_for(&g, pid) - won_count).max(0)).map(|_| view! { <span class="team-slot team-slot--empty" title="Hueco libre">"+"</span> }).collect_view()}
                                     </div>
                                     {has_inv.then(|| view! { <div class="owned-strip owned-strip--invoked">
-                                        {inv_rows.into_iter().map(|(i, o, destroyed, sd, shield)| {
+                                        {inv_rows.into_iter().map(|(i, o, destroyed, sd, shield, tags)| {
                                             let stars = card_base_stars(&data, &o) + sd;
                                             let immortal = oa_core::engine::is_immortal(&data, &o, &oa_core::state::RoundResult::default());
                                             let ab = card_ability(&data, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
@@ -1350,7 +1419,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                                     {(!o.image.is_empty()).then(|| view! { <img class=if shield { "is-shielded" } else { "" } src=o.image.clone() alt="" /> })}
                                                     <span class="strip-tag">"INV"</span>
                                                     <span class="strip-stars">{format!("{stars}★")}</span>
-                                                    {(shield || immortal).then(|| view! { <span class="strip-shield">{format!("{}{}", if shield { "🛡️" } else { "" }, if immortal { "♾" } else { "" })}</span> })}
+                                                    {(shield || immortal || !tags.is_empty()).then(|| view! { <span class="strip-shield">{format!("{}{}", if shield { "🛡️" } else { "" }, if immortal { "♾" } else { "" })}{tags}</span> })}
                                                     <span>{if destroyed { "✖" } else { "" }}</span>
                                                 </button>
                                             }
@@ -1389,15 +1458,15 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 let dc = data.get_value();
                 let Some(gc) = game.get() else { return view! { <span></span> }.into_view(); };
                 let pending_target = targeting.get();
-                let targetable = pending_target.is_some();
+                let stc = astate.get();
                 view! {
                     <div class="history-modal">
                         <div class="history-panel">
                             <div class="history-panel__head"><h2>"Colección e historial"</h2><button class="btn btn--quiet btn--sm" on:click=move |_| set_show_collection.set(false)>"Cerrar"</button></div>
-                            {pending_target.map(|t| target_banner(&gc, &t, "Cancelar", cancel_local.clone()))}
+                            {pending_target.clone().map(|t| target_banner(&gc, &t, "Cancelar", cancel_local.clone()))}
                             <div class="history-columns">
-                                {collection_column(&dc, &gc, 0, targetable, move |i| click_won(i), move |j| click_invoked(0, j))}
-                                {collection_column(&dc, &gc, 1, targetable, move |i| click_won(i), move |j| click_invoked(1, j))}
+                                {collection_column(&dc, &gc, &stc, 0, pending_target.as_ref(), move |i| click_won(i), move |j| click_invoked(0, j))}
+                                {collection_column(&dc, &gc, &stc, 1, pending_target.as_ref(), move |i| click_won(i), move |j| click_invoked(1, j))}
                             </div>
                         </div>
                     </div>
@@ -1590,6 +1659,8 @@ fn App() -> impl IntoView {
     // «Ver puntuación final» en online: señal de UI local, se reinicia cuando
     // la partida deja de estar terminada (nueva partida o retroceso).
     let (online_final_points, set_online_final_points) = create_signal(false);
+    let (auto_pass, _set_auto_pass) = create_signal(load_auto_pass());
+    let (online_auto_pass_sent, set_online_auto_pass_sent) = create_signal(Option::<String>::None);
     let (prev_history_len, set_prev_history_len) = create_signal(0usize);
     let (prev_pend_labels, set_prev_pend_labels) = create_signal(vec![Vec::<String>::new(), Vec::<String>::new()]);
     let (prev_destroyed, set_prev_destroyed) = create_signal(std::collections::HashSet::<usize>::new());
@@ -1732,6 +1803,30 @@ fn App() -> impl IntoView {
                                 set_prev_history_len.set(st2.history.len());
                             }
 set_snap_targetings.set(snap.targetings.clone());
+                                        if auto_pass.get_untracked() {
+                                            if let (Some(pl), Some(st_chk), Some(g_chk)) = (player.get_untracked(), snap.state.as_ref(), snap.game.as_ref()) {
+                                                let my = pl as usize;
+                                                let resolved = g_chk.results.get(g_chk.index).map(oa_core::state::is_resolved).unwrap_or(false);
+                                                let my_tgt = snap.targetings.get(my).and_then(|o| o.as_ref());
+                                                let in_phase = resolved && (st_chk.turn_active == my) && !st_chk.turn_passed[my] && my_tgt.is_none();
+                                                if in_phase {
+                                                    let d = data.get_value();
+                                                    if !oa_core::engine::has_usable_manual(&d, g_chk, st_chk, my) {
+                                                        let key = format!("{}:{}:{}:{}:{}:{}:{}", room_code.get_untracked().unwrap_or_default(), g_chk.index, st_chk.turn_round, st_chk.turn_active, st_chk.turn_passed[0], st_chk.turn_passed[1], g_chk.finished);
+                                                        if online_auto_pass_sent.get_untracked().as_deref() != Some(key.as_str()) {
+                                                            set_online_auto_pass_sent.set(Some(key));
+                                                            if let Some(ws) = socket.get_untracked() {
+                                                                let code = room_code.get_untracked().unwrap_or_default();
+                                                                let action = ClientAction { kind: "pass_turn".to_string(), room: Some(code), payload: None };
+                                                                if let Ok(text) = serde_json::to_string(&action) {
+                                                                    let _ = ws.send_with_str(&text);
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
                                         set_log.update(|lines| lines.push("Snapshot recibido.".to_string()));
                                     } else {
                                         set_log.update(|lines| lines.push("Snapshot no válido.".to_string()));
@@ -2174,12 +2269,22 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 if r.shield { tags.push('🛡'); }
                                                 if r.protected { tags.push('🔒'); }
                                                 if oa_core::engine::is_immortal(&data_clone, o, r) { tags.push('♾'); }
+                                                if r.taunt { tags.push('😡'); }
+                                                if r.poisoned { tags.push('☠'); }
+                                                if r.burn_turns > 0 { tags.push('🔥'); }
                                                 (i, o.clone(), r.destroyed, tags, is_moved_result(r), display_image(&data_clone, &g, o, Some(r)))
                                             }))
                                             .collect();
                                         // Las movidas/invocadas no ocupan hueco ni van en la franja del equipo.
                                         let (moved_rows, won_rows): (Vec<_>, Vec<_>) = rows.into_iter().partition(|row| row.4);
-                                        let inv_rows: Vec<_> = g.invoked[pid].iter().enumerate().map(|(i, inv)| (i, inv.card.clone(), inv.destroyed, inv.star_delta, inv.shield)).collect();
+                                        let inv_rows: Vec<_> = g.invoked[pid].iter().enumerate().map(|(i, inv)| {
+                                            let mut tags = String::new();
+                                            if inv.shield { tags.push('🛡'); }
+                                            if inv.taunt { tags.push('😡'); }
+                                            if inv.poisoned { tags.push('☠'); }
+                                            if inv.burn_turns > 0 { tags.push('🔥'); }
+                                            (i, inv.card.clone(), inv.destroyed, inv.star_delta, inv.shield, tags)
+                                        }).collect();
                             let won_count = won_rows.len() as i64;
                             let has_inv = !inv_rows.is_empty();
                                         let has_nanami = g.results.iter().zip(g.openings.iter()).any(|(r, o)| r.winner == Some(pid) && o.id_string() == "133704");
@@ -2219,7 +2324,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                     {(0..(oa_core::state::max_items_for(&g, pid) - won_count).max(0)).map(|_| view! { <span class="team-slot team-slot--empty" title="Hueco libre">"+"</span> }).collect_view()}
                                                 </div>
                                                 {has_inv.then(|| view! { <div class="owned-strip owned-strip--invoked">
-                                                    {inv_rows.into_iter().map(|(i, o, destroyed, sd, shield)| { let sa = send_action_sv.get_value();
+                                                    {inv_rows.into_iter().map(|(i, o, destroyed, sd, shield, tags)| { let sa = send_action_sv.get_value();
                                                         let stars = card_base_stars(&data_clone, &o) + sd;
                                                         let immortal = oa_core::engine::is_immortal(&data_clone, &o, &oa_core::state::RoundResult::default());
                                                         let ab = card_ability(&data_clone, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
@@ -2228,7 +2333,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                             {(!o.image.is_empty()).then(|| view! { <img class=if shield { "is-shielded" } else { "" } src=o.image.clone() alt="" /> })}
                                                             <span class="strip-tag">"INV"</span>
                                                             <span class="strip-stars">{format!("{stars}★")}</span>
-                                                            {(shield || immortal).then(|| view! { <span class="strip-shield">{format!("{}{}", if shield { "🛡️" } else { "" }, if immortal { "♾" } else { "" })}</span> })}
+                                                            {(shield || immortal || !tags.is_empty()).then(|| view! { <span class="strip-shield">{format!("{}{}", if shield { "🛡️" } else { "" }, if immortal { "♾" } else { "" })}{tags}</span> })}
                                                             <span>{if destroyed { "✖" } else { "" }}</span>
                                                         </button> }
                                                     }).collect_view()}
@@ -2268,6 +2373,7 @@ set_snap_targetings.set(snap.targetings.clone());
                             let Some(gc) = snap_game.get() else { return view! { <span></span> }.into_view(); };
                             let my_target = snap_targetings.get().get(player.get().map(|p| p as usize).unwrap_or(0)).cloned().flatten();
                             let targetable = my_target.is_some();
+                            let stc = snap_state.get().unwrap_or_default();
                             let sa = send_action_sv.get_value();
                             let sa_w = sa.clone();
                             let on_won = move |i: usize| { if targetable { sa_w("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } };
@@ -2277,10 +2383,10 @@ set_snap_targetings.set(snap.targetings.clone());
                                 <div class="history-modal">
                                     <div class="history-panel">
                                         <div class="history-panel__head"><h2>"Colección e historial"</h2><button class="btn btn--quiet btn--sm" on:click=move |_| set_show_collection.set(false)>"Cerrar"</button></div>
-                                        {my_target.map(|t| target_banner(&gc, &t, "Cerrar", move || set_show_collection.set(false)))}
+                                        {my_target.clone().map(|t| target_banner(&gc, &t, "Cerrar", move || set_show_collection.set(false)))}
                                         <div class="history-columns">
-                                            {collection_column(&dc, &gc, 0, targetable, on_won.clone(), on_inv.clone())}
-                                            {collection_column(&dc, &gc, 1, targetable, on_won, on_inv)}
+                                            {collection_column(&dc, &gc, &stc, 0, my_target.as_ref(), on_won.clone(), on_inv.clone())}
+                                            {collection_column(&dc, &gc, &stc, 1, my_target.as_ref(), on_won, on_inv)}
                                         </div>
                                     </div>
                                 </div>

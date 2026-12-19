@@ -23,6 +23,7 @@ function makeEl() {
       if (prop === "checked" || prop === "disabled" || prop === "hidden" || prop === "open") return false;
       if (prop === "querySelectorAll") return () => [];
       if (prop === "querySelector") return () => makeEl();
+      if (prop === "parentElement") return makeEl();
       if (prop === "getBoundingClientRect") return () => ({ width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0 });
       if (prop === "closest") return () => makeEl();
       return () => makeEl();
@@ -62,6 +63,7 @@ function loadApp() {
   };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
+  try { sandbox.BAKED_EDITOR_DATA = JSON.parse(read("editor-data.json")); } catch {}
   const ctx = vm.createContext(sandbox);
   for (const file of ["openings.js", "characters.js", "pinky.js", "abilities.js", "state.js"]) {
     vm.runInContext(read(file), ctx, { filename: file });
@@ -71,7 +73,7 @@ function loadApp() {
   assert.ok(tail.test(app), "la inyección espera la cola `init(); })();` de app.js");
   const patched = app.replace(
     tail,
-    "window.__OA_API = { ui, applyAutoAbility, activateManualAbility, resolveTarget, resolveInvokedTarget, characterCatalog, baseStarsForIndex, onRoundResolved, cardStars, customAbilities, pointsForPlayer, snapshotAbilities, restoreAbilitySnapshot, pushInvoked, abilityFor, abilityManaCost, setRandom: (fn) => { Math.random = fn; }, resetRandom: () => { Math.random = __oaOrigRandom; } };\n  const __oaOrigRandom = Math.random;\n  init();\n})();"
+    "window.__OA_API = { ui, applyAutoAbility, activateManualAbility, resolveTarget, resolveInvokedTarget, characterCatalog, baseStarsForIndex, onRoundResolved, cardStars, customAbilities, pointsForPlayer, snapshotAbilities, restoreAbilitySnapshot, pushInvoked, abilityFor, abilityManaCost, maybeAutoPass, hasUsableManualForPid, ensureTurnPhase, passTurn, endOfRoundStates, finalPointsShown, setRandom: (fn) => { Math.random = fn; }, resetRandom: () => { Math.random = __oaOrigRandom; } };\n  const __oaOrigRandom = Math.random;\n  init();\n})();"
   );
   vm.runInContext(patched, ctx, { filename: "app.js" });
   return sandbox.__OA_API;
@@ -426,14 +428,15 @@ test("Aki pierde 1★ y el objetivo 2★", () => {
   assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 3);
 });
 
-test("Roy quita 3★ y gana escudo", () => {
+test("Roy quita 2★ y quema al objetivo", () => {
   const game = freshGame();
   put(game, 0, "68", { winner: 0, price: 1, stars: 2 });
   put(game, 1, "cat-1", { winner: 1, price: 1, stars: 5 });
   assert.ok(startManual(0, "68", "flame-alchemy"));
   api.resolveTarget(1);
-  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 2);
-  assert.equal(game.results[0].shield, true);
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 3);
+  assert.equal(game.results[1].burnTurns, 3);
+  assert.equal(game.results[0].shield, undefined);
 });
 
 // Mafuyu (136844) es max-mana-up desde el lote Pikachu: sube máximo y actual (+1/+1).
@@ -1047,16 +1050,17 @@ test("Asuka: el bono de la más cara se ve en las estrellas de la carta", () => 
 test("Kurapika (Emperor Time): una baja de su equipo tira 1d6 y le da estrellas", () => {
   const game = freshGame();
   put(game, 0, "28", { winner: 0, price: 3, stars: 2 });
-  put(game, 1, "89363", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "89198", { winner: 0, price: 1, stars: 2 });
   put(game, 2, "94", { winner: 1, price: 2, stars: 3 });
   api.setRandom(() => 0.5); // 1d6 = 4
   try {
-    // Darkness se destruye al activar: es una baja del equipo de Kurapika.
-    armManual(1, "89363", "protect-all-destroy-self", { cardMana: 0, params: { shield: 0 } });
+    // Dazai se sacrifica al activar: es una baja del equipo de Kurapika.
+    armManual(1, "89198", "dazai-sacrifice", { cardMana: 0 });
+    api.resolveTarget(2);
   } finally {
     api.resetRandom();
   }
-  assert.equal(game.results[1].destroyed, true, "Darkness se destruye");
+  assert.equal(game.results[1].destroyed, true, "Dazai se destruye");
   assert.equal(game.results[0].stars, 6, "Kurapika 2 + 4 del dado");
 });
 
@@ -1175,16 +1179,28 @@ test("Alluka revive y puede matar a una carta viva del rival (ambos equipos en e
   assert.equal(game.results[0].destroyed, undefined);
 });
 
-test("Kafka limpia las cartas eliminadas de ambos equipos al comprarla", () => {
+test("Kafka limpia las cartas eliminadas de ambos equipos como manual 0◆ 1 vez por partida", () => {
   const game = freshGame();
   resetComplexState();
   api.ui.pendingAbilities = [[], []];
+  api.ui.screen = "start";
   put(game, 0, "mal-187463", { winner: 0, price: 4, stars: 2 });
   put(game, 1, "cat-1", { winner: null, price: null, unsold: true, destroyed: true, destroyedOwner: 0, destroyedPrice: 3 });
   put(game, 2, "cat-2", { winner: null, price: null, unsold: true, destroyed: true, destroyedOwner: 1, destroyedPrice: 2 });
   api.ui.invoked = [[{ id: "cat-8", name: "Invocada muerta", destroyed: true }], [{ id: "cat-9", name: "Otra", destroyed: true }]];
   api.ui.negateArmed = [false, false];
-  api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
+  const ability = api.abilityFor(game.openings[0]);
+  assert.equal(ability.effect, "clean-destroyed");
+  assert.equal(ability.mana, 0);
+  assert.equal(ability.limit, "oncePerGame");
+  api.ui.turnActive = 0;
+  api.ui.turnRound = 0;
+  api.ui.turnPassed = [false, false];
+  api.ui.silenced = [false, false];
+  api.onRoundResolved(0);
+  assert.equal(game.results[1].destroyed, true, "al comprarla ya no se limpia sola");
+  assert.ok(api.ui.pendingAbilities[0].some((pending) => pending.effect === "clean-destroyed"));
+  api.activateManualAbility(0, 0);
   assert.equal(Boolean(game.results[1].destroyed), false);
   assert.equal(game.results[1].unsold, true);
   assert.equal(game.results[1].winner, null);
@@ -1193,6 +1209,9 @@ test("Kafka limpia las cartas eliminadas de ambos equipos al comprarla", () => {
   assert.equal(api.ui.invoked[0].length, 0);
   assert.equal(api.ui.invoked[1].length, 0);
   assert.equal(AuctionState.slotItemsBefore(game, 0, 3), 1, "solo cuenta Kafka: las eliminadas liberan su hueco");
+  game.mana = [5, 5];
+  api.activateManualAbility(0, 0);
+  assert.deepEqual([...game.mana], [5, 5], "1 vez por partida: el segundo intento no hace nada");
 });
 
 test("Orochimaru transforma en un personaje de 3★ base o más", () => {
@@ -1226,4 +1245,478 @@ test("Orochimaru transforma en un personaje de 3★ base o más", () => {
   }
   assert.equal(String(game.openings[1].id), String(high.id), "el candidato de 1-2★ base se descarta");
   assert.deepEqual([...game.mana], [1, 3]);
+});
+
+// Lote 68-2: estados (provocación, veneno, quemadura), personajes y auto-pasar.
+test("Darkness: Provocación (self-taunt) marca taunt en su carta", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(game, 0, "89363", { winner: 0, price: 1, stars: 4 });
+  const ability = api.abilityFor(game.openings[0]);
+  assert.equal(ability.effect, "self-taunt");
+  assert.equal(ability.mana, 1);
+  armManual(0, "89363", "self-taunt", { cardMana: 1 });
+  assert.equal(game.results[0].taunt, true);
+  assert.equal(game.mana[0], 8);
+  assert.ok(api.ui.historyLog.some((entry) => entry.type === "taunt"));
+});
+
+test("Provocación: las habilidades de un solo objetivo deben elegir al provocador; las de área no cambian", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(game, 0, "5187", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "89363", { winner: 1, price: 1, stars: 4, taunt: true });
+  put(game, 2, "40", { winner: 1, price: 1, stars: 4 });
+  game.mana = [9, 9];
+  game.index = 0;
+  api.ui.turnActive = 0;
+  api.ui.turnRound = 0;
+  api.ui.pendingAbilities = [[], []];
+  api.ui.pendingAbilities[0] = [{ id: "5187", effect: "fire-strike", label: "Dragón de fuego", desc: "", params: {}, mana: 2, limit: "unlimited", trigger: "manual" }];
+  api.activateManualAbility(0, 0);
+  assert.equal(api.ui.targeting && api.ui.targeting.effect, "fire-strike");
+  assert.equal(game.mana[0], 7);
+  api.resolveTarget(2);
+  assert.equal(api.cardStars(game.openings[2], 1, game.results[2]), 4, "el no provocador no es objetivo válido");
+  assert.ok(api.ui.targeting, "sigue esperando un objetivo válido");
+  api.resolveTarget(1);
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 3);
+  assert.equal(game.results[1].burnTurns, 3);
+  assert.equal(api.ui.targeting, null);
+
+  const area = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(area, 0, "40882", { winner: 0, price: 1, stars: 2 });
+  put(area, 1, "89363", { winner: 1, price: 1, stars: 4, taunt: true });
+  put(area, 2, "40", { winner: 1, price: 1, stars: 4 });
+  armManual(0, "40882", "retumbar", { cardMana: 2 });
+  assert.equal(area.results[2].stars, 3, "Retumbar (área) sigue golpeando a todos");
+  assert.equal(area.results[1].stars, 3);
+});
+
+test("Provocación: si la provocadora es intocable la habilidad no se puede lanzar; con varias se elige entre ellas", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(game, 0, "5187", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "90169", { winner: 1, price: 1, stars: 3, taunt: true });
+  put(game, 2, "40", { winner: 1, price: 1, stars: 3 });
+  game.mana = [9, 9];
+  game.index = 0;
+  api.ui.turnActive = 0;
+  api.ui.turnRound = 0;
+  api.ui.pendingAbilities = [[], []];
+  api.ui.pendingAbilities[0] = [{ id: "5187", effect: "fire-strike", label: "Dragón", desc: "", params: {}, mana: 2, limit: "unlimited", trigger: "manual" }];
+  api.activateManualAbility(0, 0);
+  assert.equal(api.ui.targeting, null, "no hay provocadora legal");
+  assert.deepEqual([...game.mana], [9, 9], "no cobra maná si no se puede lanzar");
+
+  const multi = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(multi, 0, "5187", { winner: 0, price: 1, stars: 2 });
+  put(multi, 1, "89363", { winner: 1, price: 1, stars: 4, taunt: true });
+  put(multi, 2, "2072", { winner: 1, price: 1, stars: 4, taunt: true });
+  put(multi, 3, "40", { winner: 1, price: 1, stars: 4 });
+  armManual(0, "5187", "fire-strike", { cardMana: 2 });
+  assert.ok(api.ui.targeting);
+  api.resolveTarget(3);
+  assert.ok(api.ui.targeting, "con varias provocadoras el atacante elige entre ellas");
+  api.resolveTarget(2);
+  assert.equal(multi.results[2].burnTurns, 3);
+});
+
+test("Provocación también aplica a provocadoras invocadas", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(game, 0, "136070", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "40", { winner: 1, price: 1, stars: 3 });
+  startManual(0, "136070", "poison-one", [[], [{ id: "136070", name: "Shinobu", stars: 3, taunt: true }]]);
+  assert.equal(api.ui.targeting && api.ui.targeting.effect, "poison-one");
+  api.resolveTarget(1);
+  assert.ok(api.ui.targeting, "la carta en hueco no es la provocadora");
+  api.resolveInvokedTarget(0);
+  assert.equal(api.ui.invoked[1][0].poisoned, true);
+});
+
+test("Veneno: -1★ por ronda, mínimo 1★, nunca destruye y termina al llegar a 1★", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.historyLog = [];
+  put(game, 0, "40", { winner: 0, price: 1, stars: 3, poisoned: true });
+  put(game, 1, "40", { winner: 1, price: 1, stars: 1, poisoned: true });
+  api.endOfRoundStates(game, 0);
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 2);
+  assert.equal(game.results[0].poisoned, true);
+  assert.equal(game.results[1].poisoned, false, "el veneno termina al llegar a 1★");
+  assert.equal(game.results[1].destroyed, undefined, "el veneno nunca destruye");
+  api.endOfRoundStates(game, 0);
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 1);
+  assert.equal(game.results[0].poisoned, false);
+  assert.equal(game.results[0].destroyed, undefined);
+  assert.ok(api.ui.historyLog.some((entry) => entry.type === "poison-tick"));
+  assert.ok(api.ui.historyLog.some((entry) => entry.type === "poison-end"));
+});
+
+test("Chopper: 2★ base, entra como invocada y cura el veneno aliado al final de la ronda", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  api.ui.historyLog = [];
+  const chopperIdx = api.characterCatalog.findIndex((c) => String(c.id) === "309");
+  assert.ok(chopperIdx >= 0);
+  assert.equal(api.baseStarsForIndex(chopperIdx), 2);
+  put(game, 0, "309", { winner: 0, price: 1, stars: 2, poisoned: true });
+  put(game, 1, "40", { winner: 0, price: 1, stars: 3, poisoned: true });
+  api.ui.invoked = [[{ id: "62", name: "Zoro", stars: 3, poisoned: true }], [{ id: "40", name: "Rival", stars: 3, poisoned: true }]];
+  api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
+  assert.equal(game.results[0].movedFrom, 0);
+  assert.equal(game.results[0].slotFreed, true);
+  api.endOfRoundStates(game, 0);
+  assert.equal(game.results[0].poisoned, false);
+  assert.equal(game.results[1].poisoned, false);
+  assert.equal(api.cardStars(game.openings[1], 0, game.results[1]), 3, "curado sin perder estrella");
+  assert.equal(api.ui.invoked[0][0].poisoned, false);
+  assert.equal(api.ui.invoked[0][0].stars, 3);
+  assert.equal(api.ui.invoked[1][0].poisoned, true, "solo cura a los aliados");
+  assert.ok(api.ui.historyLog.some((entry) => entry.type === "poison-cured"));
+});
+
+test("Roxy: +1 maná máximo al final de cada ronda mientras está viva", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.historyLog = [];
+  game.mana = [1, 3];
+  game.maxMana = [3, 3];
+  put(game, 0, "88350", { winner: 0, price: 1, stars: 2 });
+  api.endOfRoundStates(game, 0);
+  assert.deepEqual([...game.maxMana], [4, 3]);
+  assert.deepEqual([...game.mana], [1, 3]);
+  api.endOfRoundStates(game, 0);
+  assert.deepEqual([...game.maxMana], [5, 3]);
+  game.results[0].destroyed = true;
+  api.endOfRoundStates(game, 0);
+  assert.deepEqual([...game.maxMana], [5, 3], "muerta ya no genera");
+});
+
+test("Quemadura: 3 rondas (-1★ cada una), sin suelo, destruye por el camino normal y Mikey reacciona", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.historyLog = [];
+  put(game, 0, "40", { winner: 0, price: 1, stars: 2, burnTurns: 3 });
+  put(game, 1, "145341", { winner: 0, price: 1, stars: 2 });
+  api.endOfRoundStates(game, 0);
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 1);
+  assert.equal(game.results[0].burnTurns, 2);
+  assert.equal(game.results[0].destroyed, undefined);
+  api.endOfRoundStates(game, 0);
+  assert.equal(game.results[0].destroyed, true);
+  assert.equal(game.results[0].destroyedOwner, 0);
+  assert.equal(game.results[0].winner, null);
+  assert.equal(api.cardStars(game.openings[1], 0, game.results[1]), 4, "Mikey gana +2★ por la baja");
+  assert.ok(api.ui.historyLog.some((entry) => entry.type === "burn-tick" && entry.destroyed));
+});
+
+test("Quemadura en invocada: tick y destrucción normal", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.invoked = [[], [{ id: "40", name: "Luffy", stars: 2, burnTurns: 2 }]];
+  put(game, 0, "40", { winner: 0, price: 1, stars: 2 });
+  api.endOfRoundStates(game, 0);
+  assert.equal(api.ui.invoked[1][0].stars, 1);
+  assert.equal(api.ui.invoked[1][0].burnTurns, 1);
+  assert.equal(api.ui.invoked[1][0].destroyed, undefined);
+  api.endOfRoundStates(game, 0);
+  assert.equal(api.ui.invoked[1][0].destroyed, true);
+});
+
+test("Re-aplicar quemadura reinicia a 3 (no acumula)", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(game, 0, "mal-141624", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "40", { winner: 1, price: 1, stars: 5 });
+  armManual(0, "mal-141624", "burn-one", { cardMana: 1 });
+  api.resolveTarget(1);
+  assert.equal(game.results[1].burnTurns, 3);
+  api.endOfRoundStates(game, 0);
+  assert.equal(game.results[1].burnTurns, 2);
+  put(game, 0, "mal-141624", { winner: 0, price: 1, stars: 2 });
+  armManual(0, "mal-141624", "burn-one", { cardMana: 1 });
+  api.resolveTarget(1);
+  assert.equal(game.results[1].burnTurns, 3);
+  api.endOfRoundStates(game, 0);
+  assert.equal(game.results[1].burnTurns, 2);
+});
+
+test("Akame: 2◆, quita 1★ y envenena; el veneno baja al final de ronda", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(game, 0, "63351", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "40", { winner: 1, price: 1, stars: 3 });
+  const ability = api.abilityFor(game.openings[0]);
+  assert.equal(ability.effect, "poison-strike");
+  assert.equal(ability.mana, 2);
+  armManual(0, "63351", "poison-strike", { cardMana: 2 });
+  assert.equal(api.ui.targeting && api.ui.targeting.effect, "poison-strike");
+  api.resolveTarget(1);
+  assert.deepEqual([...game.mana], [7, 9]);
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 2);
+  assert.equal(game.results[1].poisoned, true);
+  api.endOfRoundStates(game, 0);
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 1);
+  assert.equal(game.results[1].poisoned, false);
+});
+
+test("Ace: 2◆, provoca y quema a un enemigo al azar, 1 vez por partida", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(game, 0, "2072", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "40", { winner: 1, price: 1, stars: 4 });
+  put(game, 2, "94", { winner: 1, price: 1, stars: 4 });
+  const ability = api.abilityFor(game.openings[0]);
+  assert.equal(ability.effect, "taunt-burn-random");
+  assert.equal(ability.mana, 2);
+  assert.equal(ability.limit, "oncePerGame");
+  api.setRandom(() => 0);
+  try {
+    armManual(0, "2072", "taunt-burn-random", { cardMana: 2, limit: "oncePerGame" });
+  } finally { api.resetRandom(); }
+  assert.equal(game.results[0].taunt, true);
+  assert.equal(game.results[1].burnTurns, 3);
+  assert.equal(game.results[2].burnTurns, undefined);
+  assert.deepEqual([...game.mana], [7, 9]);
+  game.mana = [9, 9];
+  armManual(0, "2072", "taunt-burn-random", { cardMana: 2, limit: "oncePerGame" });
+  assert.deepEqual([...game.mana], [9, 9], "1 vez por partida no cobra el segundo intento");
+});
+
+test("Rengoku: 4◆ quema a todos los enemigos vivos (hueco e invocadas)", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(game, 0, "129133", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "40", { winner: 1, price: 1, stars: 4 });
+  put(game, 2, "94", { winner: 1, price: 1, stars: 4 });
+  const ability = api.abilityFor(game.openings[0]);
+  assert.equal(ability.effect, "burn-all-enemies");
+  assert.equal(ability.mana, 4);
+  startManual(0, "129133", "burn-all-enemies", [[], [{ id: "62", name: "Zoro", stars: 3 }]]);
+  assert.equal(game.results[1].burnTurns, 3);
+  assert.equal(game.results[2].burnTurns, 3);
+  assert.equal(api.ui.invoked[1][0].burnTurns, 3);
+  assert.equal(game.results[0].burnTurns, undefined);
+});
+
+test("Natsu: 2◆, 1★ de daño + quemadura (y destruye si llega a 0)", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(game, 0, "5187", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "40", { winner: 1, price: 1, stars: 3 });
+  const ability = api.abilityFor(game.openings[0]);
+  assert.equal(ability.effect, "fire-strike");
+  assert.equal(ability.mana, 2);
+  armManual(0, "5187", "fire-strike", { cardMana: 2 });
+  api.resolveTarget(1);
+  assert.equal(api.cardStars(game.openings[1], 1, game.results[1]), 2);
+  assert.equal(game.results[1].burnTurns, 3);
+
+  const lethal = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(lethal, 0, "5187", { winner: 0, price: 1, stars: 2 });
+  put(lethal, 1, "40", { winner: 1, price: 1, stars: 1 });
+  armManual(0, "5187", "fire-strike", { cardMana: 2 });
+  api.resolveTarget(1);
+  assert.equal(lethal.results[1].destroyed, true);
+  assert.equal(lethal.results[1].destroyedOwner, 1);
+});
+
+test("Shinobu: 2◆ envenena a 1 enemigo (hueco o invocada)", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(game, 0, "136070", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "40", { winner: 1, price: 1, stars: 3 });
+  const ability = api.abilityFor(game.openings[0]);
+  assert.equal(ability.effect, "poison-one");
+  assert.equal(ability.mana, 2);
+  armManual(0, "136070", "poison-one", { cardMana: 2 });
+  api.resolveTarget(1);
+  assert.equal(game.results[1].poisoned, true);
+  assert.equal(game.results[1].stars, 3);
+});
+
+test("Shinnosuke: 5◆ invoca 3 personajes femeninos aleatorios del catálogo completo sin repetir", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  api.ui.invoked = [[], []];
+  put(game, 0, "mal-2951", { winner: 0, price: 1, stars: 2 });
+  const ability = api.abilityFor(game.openings[0]);
+  assert.equal(ability.effect, "invoke-random-females");
+  assert.equal(ability.mana, 5);
+  const expected = [];
+  const pool = api.characterCatalog.filter((c) => c.gender === "Female").slice();
+  for (let i = 0; i < 3; i += 1) expected.push(String(pool.shift().id));
+  api.setRandom(() => 0);
+  try {
+    armManual(0, "mal-2951", "invoke-random-females", { cardMana: 5 });
+  } finally { api.resetRandom(); }
+  assert.equal(api.ui.invoked[0].length, 3);
+  assert.deepEqual(api.ui.invoked[0].map((c) => String(c.id)), expected);
+  assert.equal(new Set(expected).size, 3);
+  assert.deepEqual([...game.mana], [4, 9]);
+});
+
+test("Shizuku: 1◆ limpia 1 carta aliada eliminada (sin mencionar a Kafka)", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  put(game, 0, "mal-5833", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "cat-1", { winner: null, price: null, unsold: true, destroyed: true, destroyedOwner: 0, destroyedPrice: 3 });
+  const ability = api.abilityFor(game.openings[0]);
+  assert.equal(ability.effect, "clean-one-destroyed");
+  assert.equal(ability.mana, 1);
+  assert.ok(!ability.desc.toLowerCase().includes("kafka"));
+  armManual(0, "mal-5833", "clean-one-destroyed", { cardMana: 1 });
+  assert.equal(api.ui.targeting && api.ui.targeting.effect, "clean-one-destroyed");
+  api.resolveTarget(1);
+  assert.equal(game.results[1].destroyed, undefined);
+  assert.equal(game.results[1].winner, null);
+  assert.equal(game.results[1].unsold, true);
+  assert.equal(game.results[1].destroyedOwner, undefined);
+  assert.deepEqual([...game.mana], [8, 9]);
+});
+
+test("Sukuna: su aura y Yuuji solo purgan invocaciones enemigas, no las propias", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  api.ui.pendingAbilities = [[], []];
+  api.ui.historyLog = [];
+  api.ui.invoked = [[{ id: "62", name: "Zoro propio", stars: 3 }], [{ id: "727", name: "Shanks rival", stars: 3 }, { id: "40", name: "Luffy rival", stars: 3 }]];
+  put(game, 0, "mal-175198", { winner: 0, price: 1, stars: 2 });
+  game.mana = [3, 3];
+  game.maxMana = [3, 3];
+  api.onRoundResolved(0);
+  assert.equal(api.ui.invoked[0].length, 1);
+  assert.equal(api.ui.invoked[1].length, 0);
+  const sukuna = api.characterCatalog.find((c) => String(c.id) === "mal-175198");
+  const yuuji = api.characterCatalog.find((c) => String(c.id) === "127212");
+  assert.ok(api.abilityFor(sukuna).desc.includes("rival"));
+  assert.ok(api.abilityFor(yuuji).desc.includes("rival"));
+  assert.ok(!api.abilityFor(yuuji).desc.includes("demás"));
+});
+
+test("Auto-pasar: activado pasa solo a quien no tiene manuales ni Nanami; desactivado no hace nada", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  api.ui.screen = "game";
+  api.ui.autoPass = true;
+  api.ui.pendingAbilities = [[], []];
+  api.ui.finalPoints = false;
+  api.ui.historyLog = [];
+  put(game, 0, "cat-0", { winner: 0, price: 1, stars: 2 });
+  for (let i = 1; i < 8; i += 1) put(game, i, `cat-${i}`, { winner: null, price: null, unsold: false });
+  game.index = 0;
+  game.mana = [3, 3];
+  api.ui.turnRound = -1;
+  api.ui.turnActive = null;
+  api.ui.turnPassed = [false, false];
+  api.ui.autoPass = false;
+  assert.equal(api.maybeAutoPass(), false);
+  assert.equal(api.ui.turnActive, null);
+  api.ui.autoPass = true;
+  try {
+    assert.equal(api.maybeAutoPass(), true);
+    assert.equal(game.index, 1, "ambos pasaron y la ronda avanza");
+    assert.deepEqual([...api.ui.turnPassed], [false, false]);
+  } finally {
+    api.ui.screen = "start";
+    api.ui.autoPass = true;
+  }
+});
+
+test("Auto-pasar: con una habilidad manual usable o Nanami no pasa al jugador", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  api.ui.screen = "game";
+  api.ui.autoPass = true;
+  api.ui.pendingAbilities = [[], []];
+  api.ui.finalPoints = false;
+  put(game, 0, "68", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "cat-1", { winner: 1, price: 1, stars: 2 });
+  for (let i = 2; i < 8; i += 1) put(game, i, `cat-${i}`, { winner: null, price: null, unsold: false });
+  game.index = 0;
+  game.mana = [3, 3];
+  api.ui.turnRound = -1;
+  api.ui.turnActive = null;
+  api.ui.turnPassed = [false, false];
+  api.ui.pendingAbilities[0] = [{ id: "68", effect: "flame-alchemy", label: "Alquimia", desc: "", params: {}, mana: 2, limit: "unlimited", trigger: "manual" }];
+  try {
+    api.maybeAutoPass();
+    assert.equal(api.ui.turnPassed[1], true, "el rival sin manuales pasa solo");
+    assert.equal(api.ui.turnActive, 0, "el jugador con habilidad conserva el turno");
+    assert.equal(api.ui.turnPassed[0], false);
+    assert.equal(api.hasUsableManualForPid(0), true);
+  } finally {
+    api.ui.screen = "start";
+    api.ui.pendingAbilities = [[], []];
+  }
+
+  const nanamiGame = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  api.ui.screen = "game";
+  api.ui.autoPass = true;
+  api.ui.pendingAbilities = [[], []];
+  put(nanamiGame, 0, "133704", { winner: 0, price: 2, stars: 2 });
+  put(nanamiGame, 1, "cat-1", { winner: 1, price: 1, stars: 2 });
+  nanamiGame.index = 0;
+  nanamiGame.mana = [3, 3];
+  api.ui.turnRound = -1;
+  api.ui.turnActive = null;
+  api.ui.turnPassed = [false, false];
+  try {
+    api.maybeAutoPass();
+    assert.equal(api.ui.turnActive, 0);
+    assert.equal(api.ui.turnPassed[0], false);
+    assert.equal(api.hasUsableManualForPid(0), true);
+  } finally {
+    api.ui.screen = "start";
+  }
+});
+
+test("Auto-pasar en fase final: si ambos no tienen nada se muestran los puntos finales", () => {
+  const game = freshGame();
+  resetComplexState();
+  api.ui.targeting = null;
+  api.ui.screen = "results";
+  api.ui.autoPass = true;
+  api.ui.pendingAbilities = [[], []];
+  api.ui.finalPoints = false;
+  for (let i = 0; i < 8; i += 1) put(game, i, `cat-${i}`, { winner: i === 7 ? 0 : null, price: i === 7 ? 1 : null, stars: i === 7 ? 2 : undefined, unsold: i === 7 ? false : true });
+  game.index = 7;
+  game.finished = true;
+  api.ui.turnRound = 7;
+  api.ui.turnActive = 1;
+  api.ui.turnPassed = [false, false];
+  try {
+    api.maybeAutoPass();
+    assert.deepEqual([...api.ui.turnPassed], [true, true]);
+    assert.equal(api.finalPointsShown(), true);
+  } finally {
+    api.ui.screen = "start";
+    api.ui.finalPoints = false;
+  }
 });

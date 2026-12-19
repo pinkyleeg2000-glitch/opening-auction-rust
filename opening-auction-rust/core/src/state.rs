@@ -71,6 +71,12 @@ pub struct RoundResult {
     pub protected: bool,
     #[serde(rename = "bunnyForm", default, skip_serializing_if = "std::ops::Not::not")]
     pub bunny_form: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub taunt: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub poisoned: bool,
+    #[serde(rename = "burnTurns", default)]
+    pub burn_turns: u8,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -88,6 +94,12 @@ pub struct InvokedCard {
     pub destroyed: bool,
     #[serde(rename = "ztRolled", default, skip_serializing_if = "std::ops::Not::not")]
     pub zt_rolled: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub taunt: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub poisoned: bool,
+    #[serde(rename = "burnTurns", default)]
+    pub burn_turns: u8,
 }
 
 #[derive(Debug, Clone, Default)]

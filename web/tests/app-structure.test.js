@@ -255,7 +255,8 @@ test("auditoría 2026-12: guardas de escudo y snapshot ampliado están cableados
   const app = read("app.js");
   assert.ok(app.includes("function absorbDirectedHit(") && app.includes("const absorbsDirected ="), "escudo/protección se absorben en una guarda unificada, no por caso");
   assert.ok(app.includes("absorbDirectedHit(owner, entry, result)") && app.includes("if (hancockAbsorbed)") && app.includes("if (neteroAbsorbed)") && app.includes("if (dazaiAbsorbed)"), "Hancock/Netero/Dazai usan la absorción compartida");
-  assert.ok(app.includes('ui.targeting.effect !== "bakugou-dice"'), "Bakugou puede apuntar invocadas");
+  assert.ok(app.includes("INVOKED_TARGET_EFFECTS.has(ui.targeting.effect)"), "las habilidades que apuntan invocadas usan la lista compartida (Bakugou incluido)");
+  assert.ok(app.includes('"bakugou-dice"') && app.includes('"poison-strike"'), "la lista de efectos sobre invocadas incluye Bakugou y los nuevos");
   assert.ok(app.includes("maxItems: game ? game.maxItems"), "el snapshot guarda maxItems para rebobinar a Frieren");
   assert.ok(app.includes("delete result.movedFrom;"), "revivir limpia la marca de movida/invocada");
   assert.ok(app.includes("if (hiroAlive && stars > 0)"), "el bonus de Hiro de Zero Two ya no depende de un dado");
@@ -277,4 +278,34 @@ test("editor-data hornea las nuevas estrellas base de Orochimaru y Neferpitou", 
   const data = JSON.parse(read("editor-data.json"));
   assert.equal(data.stars["mal-2455"], 3);
   assert.equal(data.stars["mal-12300"], 3);
+});
+
+test("Lote 68-2: estados, personajes nuevos y opción auto-pasar cableados en web y cliente", () => {
+  const html = read("index.html");
+  const app = read("app.js");
+  const abilities = read("abilities.js");
+  const client = read("../opening-auction-rust/client/src/main.rs");
+  assert.ok(html.includes('id="config-autopass"') && html.includes("checked"), "falta el checkbox auto-pasar activado por defecto");
+  assert.ok(app.includes("AUTO_PASS_KEY") && app.includes("openingAuctionAutoPassV1"), "el ajuste auto-pasar se persiste en localStorage");
+  assert.ok(app.includes("function maybeAutoPass") && app.includes("function hasUsableManualForPid"), "falta la lógica de auto-pasar");
+  assert.ok(app.includes("endOfRoundStates") && app.includes("poison-cured") && app.includes("burn-tick"), "faltan ticks de veneno/quemadura y Chopper");
+  assert.ok(app.includes("TAUNT_TARGET_EFFECTS") && app.includes("tauntLegalTaunters"), "falta la lógica de provocación");
+  assert.ok(app.includes("AUTO_PASS_KEY") && app.includes("AUTO_PASS_KEY"), "clave auto-pasar");
+  assert.ok(client.includes("load_auto_pass") && client.includes("openingAuctionAutoPassV1"), "el cliente Rust persiste auto-pasar");
+  assert.ok(client.includes("auto_pass_phase") && client.includes("has_usable_manual"), "el cliente Rust usa auto-pasar");
+  const data = JSON.parse(read("editor-data.json"));
+  assert.equal(data.stars["309"], 2, "Chopper debe tener 2★ base horneadas");
+  for (const effect of ["max-mana-per-round", "self-taunt", "poison-strike", "taunt-burn-random", "burn-one", "burn-all-enemies", "fire-strike", "poison-one", "chopper-aura", "invoke-random-females", "clean-one-destroyed"]) {
+    assert.ok(abilities.includes(effect), `falta el efecto ${effect}`);
+  }
+  for (const id of ["88350", "89363", "63351", "2072", "mal-141624", "68", "129133", "5187", "136070", "309", "mal-2951", "mal-5833", "mal-187463"]) {
+    assert.ok(abilities.includes(`"${id}": {`), `falta la habilidad stock de ${id}`);
+  }
+  assert.ok(abilities.includes("mano") || abilities.includes("Médico de a bordo"), "Chopper debe tener habilidad");
+  assert.ok(!abilities.includes("Al comprarla: limpia todas las cartas eliminadas"), "Kafka ya no limpia al comprarla");
+  assert.ok(abilities.includes("Cuando quieras: limpia todas las cartas eliminadas"), "Kafka es manual");
+  assert.ok(app.includes("🔥") && app.includes("😡") && app.includes("☠"), "faltan badges de estados");
+  assert.ok(client.includes("😡") && client.includes("☠") && client.includes("🔥"), "faltan badges de estados en el cliente");
+  assert.ok(client.includes("is-taunt-badge") && client.includes("is-poisoned-badge") && client.includes("is-burned-badge"), "faltan clases de badge en el cliente");
+  assert.ok(app.includes("is-taunt-badge") && app.includes("is-poisoned-badge") && app.includes("is-burned-badge"), "faltan clases de badge en web");
 });

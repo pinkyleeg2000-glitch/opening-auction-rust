@@ -103,7 +103,7 @@
   "effect": "flame-alchemy",
   "mana": 2,
   "label": "Alquimia de llama",
-  "desc": "Cuando quieras: una carta enemiga elegida pierde 3★ y Roy gana un escudo (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★)."
+  "desc": "Cuando quieras: una carta enemiga elegida pierde 2★ y queda quemada (−1★ al final de cada ronda durante 3 rondas)."
  },
  "71": {
   "effect": "protect-choice",
@@ -141,6 +141,11 @@
   "effect": "dynamic-stars-sanji",
   "label": "Pierna negra",
   "desc": "Pasiva: vale 5★ base; +1★ por mujer aliada y −1★ por mujer rival (mínimo 1)."
+ },
+ "309": {
+  "effect": "chopper-aura",
+  "label": "Médico de a bordo",
+  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco). Pasiva: mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas)."
  },
  "417": {
   "effect": "geass-transfer",
@@ -217,6 +222,13 @@
   "label": "Detención estratégica",
   "desc": "Pasiva: las cartas rivales de 2★ o menos no pueden usar su habilidad manual."
  },
+ "2072": {
+  "effect": "taunt-burn-random",
+  "mana": 2,
+  "limit": "oncePerGame",
+  "label": "Puño de fuego",
+  "desc": "Cuando quieras: Ace provoca a los rivales y quema a un enemigo al azar (−1★ al final de cada ronda durante 3 rondas). 1 vez por partida."
+ },
  "2754": {
   "effect": "minus-two-enemies",
   "mana": 2,
@@ -234,6 +246,12 @@
   "limit": "oncePerGame",
   "label": "Star Platinum",
   "desc": "Cuando quieras: silencia al rival hasta el final de su siguiente turno y su próxima compra pierde 1★ (mínimo 1). 1 vez por partida."
+ },
+ "5187": {
+  "effect": "fire-strike",
+  "mana": 2,
+  "label": "Dragón de fuego",
+  "desc": "Cuando quieras: una carta enemiga elegida pierde 1★ y queda quemada (−1★ al final de cada ronda durante 3 rondas)."
  },
  "6356": {
   "effect": "galaxy-impact",
@@ -359,10 +377,10 @@
   "desc": "Cuando quieras: destruye todas las cartas enemigas de 3★ o menos (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)."
  },
  "63351": {
-  "effect": "poison-rival-card",
-  "mana": 1,
+  "effect": "poison-strike",
+  "mana": 2,
   "label": "Veneno de Murasame",
-  "desc": "Cuando quieras: una carta del rival con 1 punto o menos se elimina; si no, pierde 1★ para siempre."
+  "desc": "Cuando quieras: una carta enemiga elegida pierde 1★ y queda envenenada (−1★ al final de cada ronda, mínimo 1★; el veneno termina al llegar a 1★ o si Chopper lo cura)."
  },
  "64769": {
   "effect": "mana-surge",
@@ -457,6 +475,11 @@
   "label": "Hambre",
   "desc": "Cuando quieras: una carta rival elegida pierde 3★ y Kaneki gana las que pierda. 1 vez por ronda."
  },
+ "88350": {
+  "effect": "max-mana-per-round",
+  "label": "Aprendiz de maga",
+  "desc": "Pasiva: al final de cada ronda ganas +1 de maná máximo mientras esté viva en tu equipo."
+ },
  "88572": {
   "effect": "invoke-puck",
   "mana": 1,
@@ -538,13 +561,10 @@
   "desc": "Al final de ronda: ganas 2 € mientras esté en tu equipo."
  },
  "89363": {
-  "effect": "protect-all-destroy-self",
+  "effect": "self-taunt",
   "mana": 1,
-  "params": {
-   "shield": 1
-  },
-  "label": "Muro de escudo",
-  "desc": "Al comprarla: entra con escudo. Cuando quieras: protege todas tus cartas, pero Darkness se elimina."
+  "label": "Provocación",
+  "desc": "Cuando quieras: Darkness provoca a los rivales. Mientras esté viva, las habilidades enemigas de un solo objetivo que quiten estrellas o eliminen cartas deben elegirla (si hay varias provocadoras, el atacante elige entre ellas; las de área no se ven afectadas)."
  },
  "89364": {
   "effect": "income-per-round-end",
@@ -692,7 +712,7 @@
   "effect": "invoke-sukuna",
   "mana": 2,
   "label": "Sukuna, ven",
-  "desc": "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye las demás invocaciones. 1 vez por partida."
+  "desc": "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye todas las invocaciones del rival. 1 vez por partida."
  },
  "127222": {
   "effect": "expand-team-slot",
@@ -732,6 +752,12 @@
   "label": "Trueno",
   "desc": "Pasiva: +5★ si el rival tiene una carta más cara que la que pagaste por Zenitsu. 1 vez por partida."
  },
+ "129133": {
+  "effect": "burn-all-enemies",
+  "mana": 4,
+  "label": "Fuego abrasador",
+  "desc": "Cuando quieras: todas las cartas enemigas vivas quedan quemadas (−1★ al final de cada ronda durante 3 rondas)."
+ },
  "130102": {
   "effect": "invoke-pochita",
   "label": "Pochita",
@@ -766,6 +792,12 @@
   "mana": 4,
   "label": "Restricción celestial",
   "desc": "Cuando quieras: destruye todas las cartas enemigas con menos ★ que Maki (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)."
+ },
+ "136070": {
+  "effect": "poison-one",
+  "mana": 2,
+  "label": "Veneno de mariposa",
+  "desc": "Cuando quieras: una carta enemiga elegida queda envenenada (−1★ al final de cada ronda, mínimo 1★; el veneno termina al llegar a 1★ o si Chopper lo cura)."
  },
  "136837": {
   "effect": "leftover-to-points",
@@ -1039,7 +1071,25 @@
  "mal-175198": {
   "effect": "sukuna-aura",
   "label": "Sukuna",
-  "desc": "Al comprarla: destruye todas las demás invocaciones de ambos equipos."
+  "desc": "Al comprarla: destruye todas las invocaciones del rival."
+ },
+ "mal-141624": {
+  "effect": "burn-one",
+  "mana": 1,
+  "label": "Llamas ardientes",
+  "desc": "Cuando quieras: una carta enemiga elegida queda quemada (−1★ al final de cada ronda durante 3 rondas; si se repite, se reinicia a 3)."
+ },
+ "mal-2951": {
+  "effect": "invoke-random-females",
+  "mana": 5,
+  "label": "¡Vaya, qué interesante!",
+  "desc": "Cuando quieras: invoca 3 personajes femeninos aleatorios del catálogo completo que no estén ya en la partida (sin repetir y sin ocupar hueco)."
+ },
+ "mal-5833": {
+  "effect": "clean-one-destroyed",
+  "mana": 1,
+  "label": "Limpieza",
+  "desc": "Cuando quieras: limpia una carta aliada eliminada; sale del tablero, libera su hueco y ya no cuenta ni puede revivirse."
  },
  "mal-174185": {
   "effect": "point-per-round-end",
@@ -1164,7 +1214,9 @@
  },
  "mal-187463": {
   "effect": "clean-destroyed",
+  "mana": 0,
+  "limit": "oncePerGame",
   "label": "Limpia eliminados",
-  "desc": "Al comprarla: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse."
+  "desc": "Cuando quieras: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse. 1 vez por partida."
  }
 }
