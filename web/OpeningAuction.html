@@ -17342,7 +17342,7 @@ window.ABILITIES = {
   "127212": { effect: "invoke-sukuna", mana: 2, label: "Sukuna, ven", desc: "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye todas las invocaciones del rival. 1 vez por partida." },
   "mal-137541": { effect: "mana-regen-turn", label: "Puck", desc: "Al final de ronda: rellena tu maná hasta el máximo." },
   "mal-175198": { effect: "sukuna-aura", label: "Sukuna", desc: "Al comprarla: destruye todas las invocaciones del rival." },
-  "88350": { effect: "max-mana-per-round", label: "Aprendiz de maga", desc: "Pasiva: al final de cada ronda ganas +1 de maná máximo mientras esté viva en tu equipo." },
+  "88350": { effect: "max-mana-per-round", label: "Aprendiz de maga", desc: "Pasiva: al final de cada ronda ganas +1 de maná máximo y recuperas 1 de maná mientras esté viva en tu equipo." },
   "2072": { effect: "taunt-burn-random", mana: 2, limit: "oncePerGame", label: "Puño de fuego", desc: "Cuando quieras: Ace provoca a los rivales y quema a un enemigo al azar (−1★ al final de cada ronda durante 3 rondas). 1 vez por partida." },
   "mal-141624": { effect: "burn-one", mana: 1, label: "Llamas ardientes", desc: "Cuando quieras: una carta enemiga elegida queda quemada (−1★ al final de cada ronda durante 3 rondas; si se repite, se reinicia a 3)." },
   "129133": { effect: "burn-all-enemies", mana: 4, label: "Fuego abrasador", desc: "Cuando quieras: todas las cartas enemigas vivas quedan quemadas (−1★ al final de cada ronda durante 3 rondas)." },
@@ -17511,7 +17511,7 @@ window.EFFECT_INFO = {
   "invoke-pikachu": { explain: "Invoca a Pikachu como carta amarilla (no ocupa hueco), 1 vez por partida.", desc: "Cuando quieras: invoca a Pikachu (no ocupa hueco). 1 vez por partida.", params: [] },
   "purge-invoked": { explain: "Destruye de golpe todas las cartas invocadas o robadas del rival (las amarillas que no ocupan hueco).", desc: "Cuando quieras: destruye todas las cartas invocadas o robadas del rival (las que no ocupan hueco).", params: [] },
   "clean-destroyed": { explain: "Limpia todas las cartas eliminadas de ambos equipos: salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse (1 vez por partida).", desc: "Cuando quieras: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse. 1 vez por partida.", params: [] },
-  "max-mana-per-round": { explain: "Al final de cada ronda, tu maná máximo sube +1 mientras esta carta esté viva.", desc: "Pasiva: al final de cada ronda ganas +1 de maná máximo mientras esté viva en tu equipo.", params: [] },
+  "max-mana-per-round": { explain: "Al final de cada ronda, tu maná máximo sube +1 y recuperas 1 de maná actual mientras esta carta esté viva.", desc: "Pasiva: al final de cada ronda ganas +1 de maná máximo y recuperas 1 de maná mientras esté viva en tu equipo.", params: [] },
   "self-taunt": { explain: "Provoca: mientras esta carta esté viva, las habilidades enemigas de un solo objetivo que quiten estrellas o eliminen cartas deben elegirla. Si hay varias provocadoras, el atacante elige entre ellas; las de área no se ven afectadas.", desc: "Cuando quieras: provoca a los rivales. Mientras esté viva, las habilidades enemigas de un solo objetivo que quiten estrellas o eliminen cartas deben elegirla (si hay varias provocadoras, el atacante elige entre ellas; las de área no se ven afectadas).", params: [] },
   "poison-strike": { explain: "Daño dirigido: la carta enemiga elegida pierde 1★ y queda envenenada (−1★ al final de cada ronda, mínimo 1★).", desc: "Cuando quieras: una carta enemiga elegida pierde 1★ y queda envenenada (−1★ al final de cada ronda, mínimo 1★; el veneno termina al llegar a 1★ o si Chopper lo cura).", params: [] },
   "taunt-burn-random": { explain: "Provoca y quema a un enemigo al azar (−1★ al final de cada ronda durante 3 rondas; 1 vez por partida).", desc: "Cuando quieras: provoca a los rivales y quema a un enemigo al azar (−1★ al final de cada ronda durante 3 rondas). 1 vez por partida.", params: [] },
@@ -20023,6 +20023,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       if (!Array.isArray(game.maxMana)) game.maxMana = [3, 3];
       if (!Array.isArray(game.mana)) game.mana = [3, 3];
       game.maxMana[owner] = Number(game.maxMana[owner] || 0) + 1;
+      game.mana[owner] = Math.min(game.maxMana[owner], Number(game.mana[owner] || 0) + 1);
       const roxyName = roxy.opening ? (roxy.opening.name || roxy.opening.title || "") : (roxy.name || "");
       const roxyAnime = roxy.opening ? (roxy.opening.anime || "") : (roxy.anime || "");
       logHistory({ type: "mana-max", pid: owner, name: roxyName, anime: roxyAnime, round, amount: 1, label: (abilityFor(roxy.opening || roxy) || {}).label || "Aprendiz de maga" });

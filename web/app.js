@@ -2009,6 +2009,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       if (!Array.isArray(game.maxMana)) game.maxMana = [3, 3];
       if (!Array.isArray(game.mana)) game.mana = [3, 3];
       game.maxMana[owner] = Number(game.maxMana[owner] || 0) + 1;
+      game.mana[owner] = Math.min(game.maxMana[owner], Number(game.mana[owner] || 0) + 1);
       const roxyName = roxy.opening ? (roxy.opening.name || roxy.opening.title || "") : (roxy.name || "");
       const roxyAnime = roxy.opening ? (roxy.opening.anime || "") : (roxy.anime || "");
       logHistory({ type: "mana-max", pid: owner, name: roxyName, anime: roxyAnime, round, amount: 1, label: (abilityFor(roxy.opening || roxy) || {}).label || "Aprendiz de maga" });

@@ -1386,7 +1386,7 @@ test("Chopper: 2★ base, entra como invocada y cura el veneno aliado al final d
   assert.ok(api.ui.historyLog.some((entry) => entry.type === "poison-cured"));
 });
 
-test("Roxy: +1 maná máximo al final de cada ronda mientras está viva", () => {
+test("Roxy: +1 maná máximo y +1 maná actual al final de cada ronda mientras está viva", () => {
   const game = freshGame();
   resetComplexState();
   api.ui.historyLog = [];
@@ -1395,12 +1395,18 @@ test("Roxy: +1 maná máximo al final de cada ronda mientras está viva", () => 
   put(game, 0, "88350", { winner: 0, price: 1, stars: 2 });
   api.endOfRoundStates(game, 0);
   assert.deepEqual([...game.maxMana], [4, 3]);
-  assert.deepEqual([...game.mana], [1, 3]);
+  assert.deepEqual([...game.mana], [2, 3], "también recupera 1 de maná actual");
   api.endOfRoundStates(game, 0);
   assert.deepEqual([...game.maxMana], [5, 3]);
+  assert.deepEqual([...game.mana], [3, 3]);
+  game.mana = [5, 3];
+  api.endOfRoundStates(game, 0);
+  assert.deepEqual([...game.maxMana], [6, 3]);
+  assert.deepEqual([...game.mana], [6, 3], "lleno al nuevo máximo");
   game.results[0].destroyed = true;
   api.endOfRoundStates(game, 0);
-  assert.deepEqual([...game.maxMana], [5, 3], "muerta ya no genera");
+  assert.deepEqual([...game.maxMana], [6, 3], "muerta ya no genera");
+  assert.deepEqual([...game.mana], [6, 3]);
 });
 
 test("Quemadura: 3 rondas (-1★ cada una), sin suelo, destruye por el camino normal y Mikey reacciona", () => {

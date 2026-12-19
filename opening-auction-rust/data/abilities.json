@@ -478,7 +478,7 @@
  "88350": {
   "effect": "max-mana-per-round",
   "label": "Aprendiz de maga",
-  "desc": "Pasiva: al final de cada ronda ganas +1 de maná máximo mientras esté viva en tu equipo."
+  "desc": "Pasiva: al final de cada ronda ganas +1 de maná máximo y recuperas 1 de maná mientras esté viva en tu equipo."
  },
  "88572": {
   "effect": "invoke-puck",

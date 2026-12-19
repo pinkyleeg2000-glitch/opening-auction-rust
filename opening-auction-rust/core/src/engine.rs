@@ -5815,6 +5815,7 @@ pub fn end_of_round_states(data: &GameData, game: &mut Game, state: &mut Ability
     for owner in 0..2usize {
         if let Some(card) = holder_for_effect(data, game, owner, "max-mana-per-round") {
             game.max_mana[owner] += 1;
+            game.mana[owner] = (game.mana[owner] + 1).min(game.max_mana[owner]);
             let label = ability_for(data, &card, None).and_then(|a| a.label).unwrap_or_else(|| "Aprendiz de maga".to_string());
             log_hist2(state, game, HistoryEntry {
                 typ: "mana-max".to_string(), pid: Some(owner), round, label: Some(label),
@@ -16370,12 +16371,18 @@ mod lote68_part2_tests {
         let mut rng = || 0.5f64;
         end_of_round_states(&data, &mut game, &mut state, &mut rng);
         assert_eq!(game.max_mana, [4, 3]);
-        assert_eq!(game.mana, [1, 3]);
+        assert_eq!(game.mana, [2, 3], "también recupera 1 de maná actual");
         end_of_round_states(&data, &mut game, &mut state, &mut rng);
         assert_eq!(game.max_mana, [5, 3]);
+        assert_eq!(game.mana, [3, 3]);
+        game.mana = [5, 3];
+        end_of_round_states(&data, &mut game, &mut state, &mut rng);
+        assert_eq!(game.max_mana, [6, 3]);
+        assert_eq!(game.mana, [6, 3], "lleno al nuevo máximo");
         game.results[0].destroyed = true;
         end_of_round_states(&data, &mut game, &mut state, &mut rng);
-        assert_eq!(game.max_mana, [5, 3]);
+        assert_eq!(game.max_mana, [6, 3]);
+        assert_eq!(game.mana, [6, 3]);
     }
 
     #[test]

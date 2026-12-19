@@ -1143,8 +1143,8 @@
   "params": []
  },
  "max-mana-per-round": {
-  "explain": "Al final de cada ronda, tu maná máximo sube +1 mientras esta carta esté viva.",
-  "desc": "Pasiva: al final de cada ronda ganas +1 de maná máximo mientras esté viva en tu equipo.",
+  "explain": "Al final de cada ronda, tu maná máximo sube +1 y recuperas 1 de maná actual mientras esta carta esté viva.",
+  "desc": "Pasiva: al final de cada ronda ganas +1 de maná máximo y recuperas 1 de maná mientras esté viva en tu equipo.",
   "params": []
  },
  "self-taunt": {
