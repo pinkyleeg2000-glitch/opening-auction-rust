@@ -9,7 +9,7 @@
  },
  "double-points-next": {
   "explain": "La próxima carta que ganes vale el multiplicador de estrellas indicado y queda protegida.",
-  "desc": "Al comprarla: la próxima carta que ganes vale ×{mult} estrellas y queda protegida.",
+  "desc": "Al comprarla o invocarla: la próxima carta que ganes vale ×{mult} estrellas y queda protegida.",
   "params": [
    [
     "mult",
@@ -183,7 +183,7 @@
  },
  "bonus2-next": {
   "explain": "Tu próxima carta ganada gana estrellas extra.",
-  "desc": "Al comprarla: tu próxima carta ganada gana +{points}★ extra.",
+  "desc": "Al comprarla o invocarla: tu próxima carta ganada gana +{points}★ extra.",
   "params": [
    [
     "points",
@@ -196,7 +196,7 @@
  },
  "rival-minus2-best": {
   "explain": "La mejor carta del rival (más ★) pierde estrellas; si llega a 0, se destruye.",
-  "desc": "Al comprarla: la mejor carta del rival pierde {points}★.",
+  "desc": "Al comprarla o invocarla: la mejor carta del rival pierde {points}★.",
   "params": [
    [
     "points",
@@ -209,7 +209,7 @@
  },
  "money-per-rival": {
   "explain": "Ganas euros por cada personaje que tenga el rival en su equipo.",
-  "desc": "Al comprarla: gana {perRival} € por cada carta del rival.",
+  "desc": "Al comprarla o invocarla: gana {perRival} € por cada carta del rival.",
   "params": [
    [
     "perRival",
@@ -222,7 +222,7 @@
  },
  "refund-half-self": {
   "explain": "Te devuelven parte de lo que pagaste por esta misma carta.",
-  "desc": "Al comprarla: te quedas pagando el {keepPercent} % de su precio<manaBonus> y ganas {manaBonus} de maná máximo y actual</manaBonus>.",
+  "desc": "Al comprarla o invocarla: te quedas pagando el {keepPercent} % de su precio<manaBonus> y ganas {manaBonus} de maná máximo y actual</manaBonus>.",
   "params": [
    [
     "keepPercent",
@@ -245,7 +245,7 @@
  },
  "dice-points": {
   "explain": "Tira un dado y suma el resultado como estrellas extra a esta carta.",
-  "desc": "Al comprarla: tira 1d{sides} y esta carta gana ese número de estrellas extra.",
+  "desc": "Al comprarla o invocarla: tira 1d{sides} y esta carta gana ese número de estrellas extra.",
   "params": [
    [
     "sides",
@@ -321,8 +321,8 @@
   ]
  },
  "invoke-same-anime": {
-  "explain": "Al comprarla, invoca a un personaje al azar del mismo anime que aún no esté en la partida.",
-  "desc": "Al comprarla: invoca a un personaje al azar del mismo anime que aún no esté en la partida.",
+  "explain": "Al comprarla o invocarla, invoca a un personaje al azar del mismo anime que aún no esté en la partida.",
+  "desc": "Al comprarla o invocarla: invoca a un personaje al azar del mismo anime que aún no esté en la partida.",
   "params": []
  },
  "ally-random-buff": {
@@ -533,8 +533,8 @@
   ]
  },
  "steal-1-euro": {
-  "explain": "Roba euros del saldo del rival al comprarla.",
-  "desc": "Al comprarla: roba {amount} € al rival.",
+  "explain": "Roba euros del saldo del rival al comprarla o invocarla.",
+  "desc": "Al comprarla o invocarla: roba {amount} € al rival.",
   "params": [
    [
     "amount",
@@ -546,8 +546,8 @@
   ]
  },
  "steal-5-euros": {
-  "explain": "Roba euros del saldo del rival al comprarla.",
-  "desc": "Al comprarla: roba {amount} € al rival.",
+  "explain": "Roba euros del saldo del rival al comprarla o invocarla.",
+  "desc": "Al comprarla o invocarla: roba {amount} € al rival.",
   "params": [
    [
     "amount",
@@ -584,14 +584,14 @@
   "explain": "Todas las cartas enemigas vivas (invocadas incluidas) pierden 1★: el escudo o la protección absorben su golpe (el resto sí lo recibe)."
  },
  "invoke-pochita": {
-  "explain": "Al comprarlo, Pochita se une a tu equipo si aún no está en la partida."
+  "explain": "Al comprarla o invocarla, Pochita se une a tu equipo si aún no está en la partida."
  },
  "double-money": {
   "explain": "Duplica el dinero que te queda tras esta compra."
  },
  "refund-on-win": {
-  "explain": "Al comprarla, la siguiente carta que compres devuelve el porcentaje indicado de su precio.",
-  "desc": "Al comprarla: la siguiente carta que compres te devuelve el {percent} % de su precio.",
+  "explain": "Al comprarla o invocarla, la siguiente carta que compres devuelve el porcentaje indicado de su precio.",
+  "desc": "Al comprarla o invocarla: la siguiente carta que compres te devuelve el {percent} % de su precio.",
   "params": [
    [
     "percent",
@@ -616,8 +616,8 @@
   ]
  },
  "panda-to-invoked": {
-  "explain": "Al comprarla pasa a las invocaciones de su equipo sin ocupar hueco.",
-  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco).",
+  "explain": "Al comprarla o invocarla pasa a las invocaciones de su equipo sin ocupar hueco.",
+  "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco).",
   "params": []
  },
  "yumeko-roll": {
@@ -667,7 +667,7 @@
  },
  "minus1-rival-men": {
   "explain": "Todos los hombres del equipo rival pierden estrellas.",
-  "desc": "Al comprarla: todos los hombres del equipo rival pierden {points}★.",
+  "desc": "Al comprarla o invocarla: todos los hombres del equipo rival pierden {points}★.",
   "params": [
    [
     "points",
@@ -744,8 +744,8 @@
   ]
  },
  "mana-regen-on-buy": {
-  "explain": "Al comprarla, recuperas maná (hasta el tope indicado).",
-  "desc": "Al comprarla: recupera {amount} de maná (máx. {cap}).",
+  "explain": "Al comprarla o invocarla, recuperas maná (hasta el tope indicado).",
+  "desc": "Al comprarla o invocarla: recupera {amount} de maná (máx. {cap}).",
   "params": [
    [
     "amount",
@@ -932,7 +932,7 @@
  },
  "half-fire-next": {
   "explain": "Tu próxima carta ganada cuesta menos y vale estrellas extra.",
-  "desc": "Al comprarla: tu próxima carta ganada cuesta {discount} € menos y vale +{points}★.",
+  "desc": "Al comprarla o invocarla: tu próxima carta ganada cuesta {discount} € menos y vale +{points}★.",
   "params": [
    [
     "discount",
@@ -951,8 +951,8 @@
   ]
  },
  "todoroki-coin": {
-  "explain": "Al comprarla tira una moneda: cara, ella gana estrellas; cruz, el dueño gana maná máximo.",
-  "desc": "Al comprarla: lanza una moneda; cara = +{stars}★, cruz = +{maxGain} de maná máximo.",
+  "explain": "Al comprarla o invocarla tira una moneda: cara, ella gana estrellas; cruz, el dueño gana maná máximo.",
+  "desc": "Al comprarla o invocarla: lanza una moneda; cara = +{stars}★, cruz = +{maxGain} de maná máximo.",
   "params": [
    [
     "stars",
@@ -1014,10 +1014,10 @@
   "explain": "Revive una carta destruida de tu equipo, pero muere una carta viva al azar de cualquiera de los dos equipos (salvo Alluka, la revivida, protegidas e inmortales)."
  },
  "summon-next-meruem": {
-  "explain": "Al comprarla, la siguiente carta del mazo será Meruem."
+  "explain": "Al comprarla o invocarla, la siguiente carta del mazo será Meruem."
  },
  "protect-random-ally": {
-  "explain": "Al comprarla, protege a un aliado al azar."
+  "explain": "Al comprarla o invocarla, protege a un aliado al azar."
  },
  "switch-team-self": {
   "explain": "Este personaje cambia al equipo rival."
@@ -1042,8 +1042,8 @@
   ]
  },
  "summon-miyuki": {
-  "explain": "Al comprarla por el umbral o más, Miyuki se une a tu equipo; si no, al rival.",
-  "desc": "Al comprarla: si pagaste {threshold} € o más, Miyuki se une a tu equipo; si no, al rival (si no está ya en la partida).",
+  "explain": "Al comprarla o invocarla por el umbral o más, Miyuki se une a tu equipo; si no, al rival.",
+  "desc": "Al comprarla o invocarla: si pagaste {threshold} € o más, Miyuki se une a tu equipo; si no, al rival (si no está ya en la partida).",
   "params": [
    [
     "threshold",
@@ -1108,8 +1108,8 @@
   ]
  },
  "max-mana-up": {
-  "explain": "Al comprarla, tu maná máximo sube; además ganas el maná actual indicado (y € si el parámetro lo dice) para el resto de la partida.",
-  "desc": "Al comprarla: +{amount} de maná máximo y +{current} de maná actual para el resto de la partida<euros>, y +{euros} €</euros>.",
+  "explain": "Al comprarla o invocarla, tu maná máximo sube; además ganas el maná actual indicado (y € si el parámetro lo dice) para el resto de la partida.",
+  "desc": "Al comprarla o invocarla: +{amount} de maná máximo y +{current} de maná actual para el resto de la partida<euros>, y +{euros} €</euros>.",
   "params": [
    [
     "amount",
@@ -1190,8 +1190,8 @@
   "params": []
  },
  "chopper-aura": {
-  "explain": "Al comprarla pasa a tus invocaciones (sin hueco). Mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas).",
-  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco). Pasiva: mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas).",
+  "explain": "Al comprarla o invocarla pasa a tus invocaciones (sin hueco). Mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas).",
+  "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco). Pasiva: mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas).",
   "params": []
  },
  "invoke-random-females": {
@@ -1423,8 +1423,8 @@
   ]
  },
  "irina-steal-max": {
-  "explain": "Al comprarla: el rival pierde maná máximo (mínimo 0; su actual se recorta si lo supera) y tú ganas ese máximo extra; tu maná actual no cambia.",
-  "desc": "Al comprarla: roba {amount} de maná máximo al rival y gánalo tú.",
+  "explain": "Al comprarla o invocarla: el rival pierde maná máximo (mínimo 0; su actual se recorta si lo supera) y tú ganas ese máximo extra; tu maná actual no cambia.",
+  "desc": "Al comprarla o invocarla: roba {amount} de maná máximo al rival y gánalo tú.",
   "params": [
    [
     "amount",
@@ -1537,8 +1537,8 @@
   "params": []
  },
  "invoke-zerotwo": {
-  "explain": "Al comprarla, invoca gratis a Zero Two en tu zona de invocadas (1 vez por partida).",
-  "desc": "Al comprarla: invoca gratis a Zero Two si no está ya en la partida. 1 vez por partida.",
+  "explain": "Al comprarla o invocarla, invoca gratis a Zero Two en tu zona de invocadas (1 vez por partida).",
+  "desc": "Al comprarla o invocarla: invoca gratis a Zero Two si no está ya en la partida. 1 vez por partida.",
   "params": []
  },
  "zerotwo-coin-kill": {
@@ -1555,8 +1555,8 @@
   ]
  },
  "ichigo-mana-drain": {
-  "explain": "Al comprarla consume maná al rival (1 vez por partida).",
-  "desc": "Al comprarla: el rival pierde {amount} de maná. 1 vez por partida.",
+  "explain": "Al comprarla o invocarla consume maná al rival (1 vez por partida).",
+  "desc": "Al comprarla o invocarla: el rival pierde {amount} de maná. 1 vez por partida.",
   "params": [
    [
     "amount",
@@ -1681,13 +1681,13 @@
   ]
  },
  "quint-to-invoked": {
-  "explain": "Al comprarla pasa a las invocaciones de su equipo (sin ocupar hueco) y vale 2★ base; con las cinco vivas en un equipo, ese jugador gana la partida.",
-  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida.",
+  "explain": "Al comprarla o invocarla pasa a las invocaciones de su equipo (sin ocupar hueco) y vale 2★ base; con las cinco vivas en un equipo, ese jugador gana la partida.",
+  "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida.",
   "params": []
  },
  "invoke-quints": {
-  "explain": "Al comprarlo invoca las quintillizas indicadas al azar que aún no estén en juego.",
-  "desc": "Al comprarla: invoca a {count} quintillizas al azar que no estén ya en juego.",
+  "explain": "Al comprarla o invocarla invoca las quintillizas indicadas al azar que aún no estén en juego.",
+  "desc": "Al comprarla o invocarla: invoca a {count} quintillizas al azar que no estén ya en juego.",
   "params": [
    [
     "count",
@@ -1717,13 +1717,13 @@
   "params": []
  },
  "enter-as-invoked": {
-  "explain": "Al comprarla pasa a las invocaciones de su equipo sin ocupar hueco, pero cuenta estrellas y puntos y puede recibir escudos.",
-  "desc": "Al comprarla: pasa a tus invocaciones (no ocupa hueco), cuenta ★ y puntos y puede recibir escudos.",
+  "explain": "Al comprarla o invocarla pasa a las invocaciones de su equipo sin ocupar hueco, pero cuenta estrellas y puntos y puede recibir escudos.",
+  "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco), cuenta ★ y puntos y puede recibir escudos.",
   "params": []
  },
  "mana-surge": {
-  "explain": "Al comprarla, tu maná máximo sube y recuperas maná actual al instante.",
-  "desc": "Al comprarla: +{maxMana} de maná máximo y recupera {refill} de maná actual.",
+  "explain": "Al comprarla o invocarla, tu maná máximo sube y recuperas maná actual al instante.",
+  "desc": "Al comprarla o invocarla: +{maxMana} de maná máximo y recupera {refill} de maná actual.",
   "params": [
    [
     "maxMana",
@@ -1742,11 +1742,11 @@
   ]
  },
  "absolute-defense": {
-  "explain": "Al comprarla, un aliado vivo al azar (él mismo si no hay otro) gana un escudo que absorbe el primer golpe.",
+  "explain": "Al comprarla o invocarla, un aliado vivo al azar (él mismo si no hay otro) gana un escudo que absorbe el primer golpe.",
   "params": []
  },
  "impossible-jump": {
-  "explain": "Al comprarla, invoca a Tetsuya Kuroko si no está ya en la partida.",
+  "explain": "Al comprarla o invocarla, invoca a Tetsuya Kuroko si no está ya en la partida.",
   "params": []
  },
  "social-pressure": {

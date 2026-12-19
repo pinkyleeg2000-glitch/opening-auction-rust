@@ -242,8 +242,8 @@ test("Mafuyu Satou (136844) sube el maná máximo al comprarla y el contador mue
   assert.equal(mafuyu.effect, "max-mana-up", "su efecto sube el maná máximo y el actual al comprarla");
   assert.ok(!("mana" in mafuyu), "es automática al ganar, sin botón ni coste");
   const app = read("app.js");
-  assert.ok(app.includes('abilityNow.effect === "max-mana-up"'), "la resolución aplica la subida de maná al ganar");
-  assert.ok(app.includes("game.maxMana[result.winner]"), "la subida suma al máximo guardado");
+  assert.ok(app.includes('ability.effect === "max-mana-up"'), "la resolución aplica la subida de maná al ganar o invocar");
+  assert.ok(app.includes("ui.game.maxMana[pid]") && app.includes("applyOnBuySpecial(result.winner"), "la subida suma al máximo guardado");
   assert.ok(app.includes("◇"), "el contador muestra los huecos (llenos y vacíos)");
   assert.ok(app.includes("mana--gain") && app.includes("mana--spend"), "cambiar de maná hace flash");
   assert.ok(app.includes('"mana-max"'), "la subida queda en el historial");

@@ -17216,21 +17216,21 @@ window.FULL_POOL_IDS = [
 // Effects auto-apply when the character is won (see applyAutoAbility in app.js).
 window.ABILITIES = {
   "127691": { effect: "win-current-auction", mana: 1, limit: "oncePerGame", label: "Infinito", desc: "Cuando quieras, durante una puja sin resolver: ganas la puja actual sin pagar nada (0 €). 1 vez por partida." },
-  "40": { effect: "double-points-next", label: "Gomu Gomu", desc: "Al comprarla: la próxima carta que ganes vale ×2 estrellas y queda protegida." },
+  "40": { effect: "double-points-next", label: "Gomu Gomu", desc: "Al comprarla o invocarla: la próxima carta que ganes vale ×2 estrellas y queda protegida." },
   "mal-10138": { effect: "dice-stars", params: { sides: 6 }, label: "Instinto de batalla", desc: "Al comprarla o invocarla: tira 1d6 y gana ese número de estrellas; si sale 6, consigue un escudo." },
   "45627": { effect: "delete-random-rival", mana: 2, label: "Corte limpio", desc: "Cuando quieras: borra una carta aleatoria del rival (la protegida se salva con aviso y la que tiene escudo lo pierde)." },
   "80": { effect: "death-note", mana: 3, label: "Nota de muerte", desc: "Cuando quieras: elimina una carta del rival que no sea protegida, con escudo, inmortal ni intocable." },
-  "40881": { effect: "protect-most-expensive", label: "Defensa total", desc: "Al comprarla: protege tu carta más cara." },
+  "40881": { effect: "protect-most-expensive", label: "Defensa total", desc: "Al comprarla o invocarla: protege tu carta más cara." },
   "71": { effect: "protect-choice", mana: 1, label: "Identidad oculta", desc: "Cuando quieras: protege una de tus cartas." },
   "27": { effect: "reroll-current", mana: 1, label: "Velocidad del rayo", desc: "Durante una puja: descarta la carta actual y sale otra al azar; las pujas se reinician." },
   "88572": { effect: "invoke-puck", mana: 1, label: "Puck", desc: "Cuando quieras: invoca a Puck en tu equipo sin ocupar hueco. 1 vez por partida." },
   "417": { effect: "geass-transfer", mana: 1, label: "Geass", desc: "Cuando quieras: primero elige un aliado (gana +1★) y después un enemigo (pierde 1★)." },
   "87275": { effect: "steal-3-stars", mana: 2, label: "Hambre", desc: "Cuando quieras: una carta rival elegida pierde 3★ y Kaneki gana las que pierda. 1 vez por ronda." },
   "40882": { effect: "retumbar", mana: 2, label: "Retumbar", desc: "Cuando quieras: todas las cartas vivas del rival pierden 1★." },
-  "35252": { effect: "refund-half-self", params: { keepPercent: 0 }, label: "Bucle temporal", desc: "Al comprarla: te devuelven todo lo que pagaste por ella." },
-  "1": { effect: "refund-half-self", params: { manaBonus: 1 }, label: "Bucle temporal", desc: "Al comprarla: te devuelven la mitad de lo pagado (redondeo abajo) y ganas 1 de maná máximo y 1 actual." },
+  "35252": { effect: "refund-half-self", params: { keepPercent: 0 }, label: "Bucle temporal", desc: "Al comprarla o invocarla: te devuelven todo lo que pagaste por ella." },
+  "1": { effect: "refund-half-self", params: { manaBonus: 1 }, label: "Bucle temporal", desc: "Al comprarla o invocarla: te devuelven la mitad de lo pagado (redondeo abajo) y ganas 1 de maná máximo y 1 actual." },
   "11": { effect: "swap-one-anime", mana: 2, label: "Intercambio equivalente", desc: "Cuando quieras: elige una carta de tu equipo y se intercambia por otra aleatoria de su mismo anime que tenga habilidad y no esté ya en la partida." },
-  "17": { effect: "dice-points", label: "Rasengan", desc: "Al comprarla: tira 1d6 y gana ese número de estrellas extra." },
+  "17": { effect: "dice-points", label: "Rasengan", desc: "Al comprarla o invocarla: tira 1d6 y gana ese número de estrellas extra." },
   "62": { effect: "divide-stars", mana: 1, label: "Santoryu", desc: "Cuando quieras: una carta rival elegida divide sus ★ entre 2 (hacia abajo); si queda a 0, se destruye. 1 vez por ronda (sin límite en la final)." },
   "23277": { effect: "conditional-triple-komugi", label: "Rey hormiga", desc: "Pasiva: vale ×3 estrellas mientras Komugi esté en tu equipo." },
   "305": { effect: "dynamic-stars-sanji", label: "Pierna negra", desc: "Pasiva: vale 5★ base; +1★ por mujer aliada y −1★ por mujer rival (mínimo 1)." },
@@ -17239,15 +17239,15 @@ window.ABILITIES = {
   "71121": { effect: "titan-curiosity", params: { thresholdStars: 10, bonus: 5 }, label: "Curiosidad titánica", desc: "Pasiva: +5★ mientras alguna carta viva de la partida tenga más de 10★." },
   "mal-22253": { effect: "precision-shot", params: { bonusPer: 3 }, label: "Tiro de precisión", desc: "Pasiva: +3★ por cada personaje vivo de Kuroko's Basketball en la partida (ambos equipos, incluida ella)." },
   "137081": { effect: "demon-hunt", mana: 0, label: "Caza de demonios", desc: "Cuando quieras: elige una carta enemiga (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★); Aki pierde 1★ y el objetivo recibe 2★ de daño (se destruye a 0★)." },
-  "126635": { effect: "invoke-random-1star", label: "Ritual de las sombras", desc: "Al comprarla: invoca a un personaje aleatorio de 1★ base que no esté ya en la partida." },
-  "mal-3331": { effect: "negate-rival-ability", label: "Oscuridad", desc: "Al comprarla: anula la siguiente habilidad que gane el rival." },
+  "126635": { effect: "invoke-random-1star", label: "Ritual de las sombras", desc: "Al comprarla o invocarla: invoca a un personaje aleatorio de 1★ base que no esté ya en la partida." },
+  "mal-3331": { effect: "negate-rival-ability", label: "Oscuridad", desc: "Al comprarla o invocarla: anula la siguiente habilidad que gane el rival." },
   "mal-2455": { effect: "transform-own", mana: 2, params: { minStars: 3 }, label: "Cuerpo robado", desc: "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de 3★ base o más con habilidad que no esté en la partida." },
   "9377": { effect: "satan-gold", label: "Campeón del pueblo", desc: "Al comprarla: ganas 10 € al instante." },
   "137080": { effect: "steal-one-star-men", mana: 1, label: "Control", desc: "Cuando quieras: roba las cartas del rival de 2★ base o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú. 1 vez por partida." },
   "133704": { effect: "discard-refund", label: "Trabajo duro", desc: "Durante una puja o en tu turno: Nanami se descarta y te devuelven lo que pagaste por él." },
-  "mal-144582": { effect: "invoke-random", label: "Fiesta", desc: "Al comprarla: invoca gratis a un personaje aleatorio que no esté ya en la partida." },
-  "mal-144581": { effect: "invoke-random", label: "Trago de bienvenida", desc: "Al comprarla: invoca gratis a un personaje aleatorio que no esté ya en la partida." },
-  "mal-29": { effect: "double-money", label: "Cazador de recompensas", desc: "Al comprarla: duplica el dinero que te queda tras la compra." },
+  "mal-144582": { effect: "invoke-random", label: "Fiesta", desc: "Al comprarla o invocarla: invoca gratis a un personaje aleatorio que no esté ya en la partida." },
+  "mal-144581": { effect: "invoke-random", label: "Trago de bienvenida", desc: "Al comprarla o invocarla: invoca gratis a un personaje aleatorio que no esté ya en la partida." },
+  "mal-29": { effect: "double-money", label: "Cazador de recompensas", desc: "Al comprarla o invocarla: duplica el dinero que te queda tras la compra." },
   "89361": { effect: "explosion-both", mana: 1, limit: "oncePerGame", params: { canHitUntargetable: true }, label: "¡Explosión!", desc: "Cuando quieras: borra una carta aleatoria (tuya o del rival). También puede elegir intocables. 1 vez por partida." },
   "73935": { effect: "saitama-punch", mana: 3, label: "Golpe serio", desc: "Cuando quieras: elimina a la carta más fuerte del rival (más ★, desempate por precio)." },
   "13767": { effect: "law-swap", mana: 3, label: "Intercambio de posición", desc: "Cuando quieras: elige dos cartas vivas e intercambia sus equipos. 1 vez por partida." },
@@ -17260,24 +17260,24 @@ window.ABILITIES = {
   "88575": { effect: "rem-silence", mana: 2, label: "Corazón de sirvienta", desc: "Cuando quieras: inutiliza para siempre la habilidad manual de una carta enemiga viva. 1 vez por partida." },
   "89198": { effect: "dazai-sacrifice", mana: 2, label: "Indigno de ser humano", desc: "Cuando quieras: elimina a Dazai y a una carta enemiga en hueco que elijas (ambos ocupan hueco). 1 vez por partida." },
   "88892": { effect: "bakugou-dice", mana: 4, params: { sides: 2, aoe: 1 }, label: "Sudor explosivo", desc: "Cuando quieras: tira 1d2 y todas las cartas vivas del rival pierden ese número de ★." },
-  "mal-155678": { effect: "invoke-zerotwo", label: "¡Zero Two!", desc: "Al comprarla: invoca gratis a Zero Two si no está ya en la partida. 1 vez por partida." },
+  "mal-155678": { effect: "invoke-zerotwo", label: "¡Zero Two!", desc: "Al comprarla o invocarla: invoca gratis a Zero Two si no está ya en la partida. 1 vez por partida." },
   "124381": { effect: "zerotwo-coin-kill", params: { stars: 1 }, label: "¿A quién mato hoy?", desc: "Al comprarla o invocarla: elimina una carta viva al azar que no seas tú y, si Hiro está vivo en tu equipo, gana 1★. 1 vez por partida." },
-  "124382": { effect: "ichigo-mana-drain", params: { amount: 1 }, label: "Interferencia", desc: "Al comprarla: el rival pierde 1 de maná. 1 vez por partida." },
+  "124382": { effect: "ichigo-mana-drain", params: { amount: 1 }, label: "Interferencia", desc: "Al comprarla o invocarla: el rival pierde 1 de maná. 1 vez por partida." },
   "6356": { effect: "galaxy-impact", mana: 2, params: { damage: 1 }, limit: "unlimited", label: "Onda Hamon", desc: "Cuando quieras: todas las cartas vivas del rival pierden 1★." },
-  "mal-161470": { effect: "quint-to-invoked", label: "Clase particular", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida." },
-  "126372": { effect: "quint-to-invoked", label: "Clase particular", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida." },
-  "126373": { effect: "quint-to-invoked", label: "Clase particular", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida." },
-  "126374": { effect: "quint-to-invoked", label: "Clase particular", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida." },
-  "126375": { effect: "quint-to-invoked", label: "Clase particular", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida." },
-  "mal-159332": { effect: "invoke-quints", params: { count: 2 }, label: "El tutor", desc: "Al comprarla: invoca a 2 quintillizas al azar que no estén ya en juego." },
+  "mal-161470": { effect: "quint-to-invoked", label: "Clase particular", desc: "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida." },
+  "126372": { effect: "quint-to-invoked", label: "Clase particular", desc: "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida." },
+  "126373": { effect: "quint-to-invoked", label: "Clase particular", desc: "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida." },
+  "126374": { effect: "quint-to-invoked", label: "Clase particular", desc: "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida." },
+  "126375": { effect: "quint-to-invoked", label: "Clase particular", desc: "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida." },
+  "mal-159332": { effect: "invoke-quints", params: { count: 2 }, label: "El tutor", desc: "Al comprarla o invocarla: invoca a 2 quintillizas al azar que no estén ya en juego." },
   "mal-1375": { effect: "exodia-pair", label: "Exodia", desc: "Al final de ronda: si dos aliados comparten anime, ganas 10★. 1 vez por partida." },
   "mal-18769": { effect: "kuroko-discount", mana: 0, params: { amount: 1 }, label: "Pase fantasma", desc: "Cuando quieras: una habilidad aliada de 2 o más maná cuesta 1 menos el resto de la partida. 1 vez por partida." },
-  "723": { effect: "steal-5-euros", label: "Gata ladrona", desc: "Al comprarla: roba 5 € al rival (hasta lo que le quede)." },
+  "723": { effect: "steal-5-euros", label: "Gata ladrona", desc: "Al comprarla o invocarla: roba 5 € al rival (hasta lo que le quede)." },
   "30": { effect: "dice-money", label: "Piedra, papel, tijera", desc: "Al comprarla o invocarla: tira 1d6 y gana ese dinero en €." },
   "89364": { effect: "income-per-round-end", params: { euros: 2 }, label: "Aventurero inútil", desc: "Al final de ronda: ganas 2 € mientras esté en tu equipo." },
   "121103": { effect: "chika-point", label: "Coro del amor", desc: "Pasiva: cada vez que tu equipo gana una carta, Chika gana +1★." },
   "246": { effect: "saiyan-bonus", altImage: "https://cdn.myanimelist.net/images/characters/9/46566.jpg", label: "Super Saiyan", desc: "Pasiva: si destruyen a un compañero de tu equipo, Goku gana +10★. 1 vez por partida." },
-  "136844": { effect: "max-mana-up", label: "Voz", desc: "Al comprarla: +1 de maná máximo y +1 de maná actual para el resto de la partida." },
+  "136844": { effect: "max-mana-up", label: "Voz", desc: "Al comprarla o invocarla: +1 de maná máximo y +1 de maná actual para el resto de la partida." },
   "mal-12300": { effect: "discard-delete-rival", mana: 2, label: "Por el rey", desc: "Cuando quieras: descarta a Neferpitou y elimina una carta del rival de 4★ base o menos." },
   "176754": { effect: "extend-slots", mana: 0, label: "Mil años", desc: "Cuando quieras: la subasta gana 1 hueco para cada jugador. 1 vez por partida." },
   "63351": { effect: "poison-strike", mana: 2, label: "Veneno de Murasame", desc: "Cuando quieras: una carta enemiga elegida pierde 1★ y queda envenenada (−1★ al final de cada ronda, mínimo 1★; el veneno termina al llegar a 1★ o si Chopper lo cura)." },
@@ -17286,12 +17286,12 @@ window.ABILITIES = {
   "148740": { effect: "coin-steal-money", mana: 1, params: { amount: 5, loseAmount: 2 }, label: "Bomba", desc: "Cuando quieras: lanza una moneda; cara = ganas 5 €, cruz = pierdes 2 € (hasta lo que tengas)." },
   "138102": { effect: "pay5-delete-any", mana: 2, label: "Espinas", desc: "Cuando quieras: paga 5 € y elimina una carta del rival (el escudo o la protección absorben el golpe)." },
   "129131": { effect: "zenitsu-bonus", label: "Trueno", desc: "Pasiva: +5★ si el rival tiene una carta más cara que la que pagaste por Zenitsu. 1 vez por partida." },
-  "129130": { effect: "star-drain-all-enemies", label: "Poder del jabalí", desc: "Al comprarla: todas las cartas enemigas vivas pierden 1★, incluidas las invocadas; el escudo o la protección absorben su golpe (el resto sí lo recibe)." },
+  "129130": { effect: "star-drain-all-enemies", label: "Poder del jabalí", desc: "Al comprarla o invocarla: todas las cartas enemigas vivas pierden 1★, incluidas las invocadas; el escudo o la protección absorben su golpe (el resto sí lo recibe)." },
   "126071": { effect: "revive-own-destroyed", mana: 2, label: "Respiración", desc: "Cuando quieras: revive una de tus cartas destruidas con su precio original." },
   "172759": { effect: "ai-per-incorporation", label: "Las mentiras son amor", desc: "Pasiva: +1★ por cada carta que entre en tu equipo además de ella." },
   "123212": { effect: "comeback-bonus", label: "Plan maestro", desc: "Al final de la partida: si vas por detrás en estrellas, gana +3★." },
   "145341": { effect: "mikey-vengeance", params: { perDestroyed: 2, maxBonus: 99 }, label: "Venganza", desc: "Pasiva: +2★ por cada carta destruida en la partida (sin límite)." },
-  "89220": { effect: "todoroki-coin", params: { stars: 2, maxGain: 1 }, label: "Hielo y fuego", desc: "Al comprarla: lanza una moneda; cara = +2★, cruz = +1 de maná máximo." },
+  "89220": { effect: "todoroki-coin", params: { stars: 2, maxGain: 1 }, label: "Hielo y fuego", desc: "Al comprarla o invocarla: lanza una moneda; cara = +2★, cruz = +1 de maná máximo." },
   "126824": { effect: "team-plus-one", label: "Elixir", desc: "Al comprarla: todas tus cartas ganan 1★ permanente." },
   "14": { effect: "rival-even-bids", label: "Tsukuyomi", desc: "Pasiva: el rival solo puede pujar cantidades pares (mínimo 2) mientras esta carta esté en tu equipo." },
   "88573": { effect: "immortal", label: "Retorno por muerte", desc: "Pasiva: no puedes ser destruido por ninguna habilidad." },
@@ -17299,17 +17299,17 @@ window.ABILITIES = {
   "31": { effect: "steal-up-to-3-stars", mana: 2, params: { maxStars: 2 }, label: "Bungee Gum", desc: "Cuando quieras: envía una carta enemiga de 2★ o menos a tus invocaciones (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★), sin pagar euros." },
   "724": { effect: "send-last-won", mana: 0, label: "Te lo regalo", desc: "Cuando quieras: regala al rival la última carta que ganaste después de Usopp; ocupa su hueco y la sigues pagando tú. 1 vez por partida." },
   "mal-52425": { effect: "alluka-trade-revive", mana: 1, label: "Nanika", desc: "Cuando quieras: revive una carta destruida de tu equipo, pero muere una carta viva al azar de cualquiera de los dos equipos." },
-  "mal-14313": { effect: "summon-next-meruem", label: "Te aguardo", desc: "Al comprarla: la siguiente carta del mazo será Meruem." },
-  "mal-7": { effect: "protect-random-ally", label: "Escudo celestial", desc: "Al comprarla: protege a un aliado al azar." },
+  "mal-14313": { effect: "summon-next-meruem", label: "Te aguardo", desc: "Al comprarla o invocarla: la siguiente carta del mazo será Meruem." },
+  "mal-7": { effect: "protect-random-ally", label: "Escudo celestial", desc: "Al comprarla o invocarla: protege a un aliado al azar." },
   "13": { effect: "switch-team-self", mana: 1, label: "Cambio de equipo", desc: "Cuando quieras: Sasuke cambia al equipo rival." },
   "mal-4875": { effect: "equalize-ally-points", mana: 2, label: "Copia exacta", desc: "Cuando quieras: elige un aliado y copia sus estrellas." },
   "85": { effect: "copy-ability", mana: 1, label: "Sharingan", desc: "Cuando quieras: copia una habilidad activable (⚡) de un personaje vivo de la partida para usarla cuando quieras." },
-  "130102": { effect: "invoke-pochita", label: "Pochita", desc: "Al comprarla: invoca a Pochita si no está ya en la partida." },
+  "130102": { effect: "invoke-pochita", label: "Pochita", desc: "Al comprarla o invocarla: invoca a Pochita si no está ya en la partida." },
   "89616": { effect: "move-up-to-3-stars", mana: 2, label: "Poder psíquico", desc: "Cuando quieras: mueve una carta de 3★ o menos al otro equipo." },
-  "120649": { effect: "summon-miyuki", label: "Orden real", desc: "Al comprarla: si pagaste 15 € o más, Miyuki se une a tu equipo; si no, al rival (si no está ya en la partida)." },
+  "120649": { effect: "summon-miyuki", label: "Orden real", desc: "Al comprarla o invocarla: si pagaste 15 € o más, Miyuki se une a tu equipo; si no, al rival (si no está ya en la partida)." },
   "121101": { effect: "kaguya-five-stars", label: "Presidenta", desc: "Pasiva: vale al menos 5★ mientras Kaguya esté en juego." },
-  "3180": { effect: "dice-points", label: "Shinra Tensei", desc: "Al comprarla: tira 1d6 y gana ese número de estrellas extra." },
-  "mal-94239": { effect: "dice-points", label: "King Engine", desc: "Al comprarla: tira 1d6 y gana ese número de estrellas extra." },
+  "3180": { effect: "dice-points", label: "Shinra Tensei", desc: "Al comprarla o invocarla: tira 1d6 y gana ese número de estrellas extra." },
+  "mal-94239": { effect: "dice-points", label: "King Engine", desc: "Al comprarla o invocarla: tira 1d6 y gana ese número de estrellas extra." },
   "2754": { effect: "minus-two-enemies", mana: 2, label: "Parásito", desc: "Cuando quieras: elige 2 cartas del rival; cada una pierde 1★." },
   "mal-906": { effect: "renji-roar", mana: 1, label: "Ruge Zabimaru!", desc: "Cuando quieras: Renji gana 1★ y una carta rival elegida pierde 1★." },
   "5": { effect: "bankai", mana: 1, limit: "oncePerRound", params: { extraMana: 0 }, label: "Bankai", desc: "Cuando quieras: Ichigo gana 1★ la primera vez y 1★ más cada uso siguiente. 1 vez por ronda." },
@@ -17322,7 +17322,7 @@ window.ABILITIES = {
   "65643": { effect: "koro-teach", mana: 2, label: "Clase 3-E", desc: "Cuando quieras: elige hasta 2 aliados con menos ★ que Koro-sensei y duplica sus estrellas." },
   "170266": { effect: "pochita-bite", mana: 0, label: "Mordisco", desc: "Cuando quieras: una carta rival elegida pierde 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida." },
   "672": { effect: "transform-five", mana: 2, label: "Transformación", desc: "Cuando quieras: transfórmate en un personaje de 5★ que aún no haya salido y gana su habilidad. 1 vez por partida." },
-  "257562": { effect: "max-mana-up", label: "Presentación en directo", params: { amount: 1, current: 1, euros: 1 }, desc: "Al comprarla: +1 de maná máximo, +1 de maná actual y +1 €." },
+  "257562": { effect: "max-mana-up", label: "Presentación en directo", params: { amount: 1, current: 1, euros: 1 }, desc: "Al comprarla o invocarla: +1 de maná máximo, +1 de maná actual y +1 €." },
   "mal-16412": { effect: "protect-choice", mana: 1, label: "Mano celestial", desc: "Cuando quieras: protege una carta de tu equipo." },
   "90107": { effect: "psychic-destroy-weaker", mana: 2, label: "Desintegración psíquica", desc: "Cuando quieras: destruye una carta enemiga viva con menos ★ que Saiki (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocable)." },
   "68": { effect: "flame-alchemy", mana: 2, label: "Alquimia de llama", desc: "Cuando quieras: una carta enemiga elegida pierde 2★ y queda quemada (−1★ al final de cada ronda durante 3 rondas)." },
@@ -17338,7 +17338,7 @@ window.ABILITIES = {
   "mal-76348": { effect: "beerus-hakai", mana: 2, label: "Hakai", desc: "Cuando quieras: elimina una carta enemiga tenga las ★ que tenga (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan). 1 vez por partida." },
   "89334": { effect: "unprotect", mana: 1, label: "Al descubierto", desc: "Cuando quieras: la carta del rival que elijas pierde su protección o su escudo." },
   "422": { effect: "guts-shield", label: "Furia contenida", desc: "Pasiva: absorbe la siguiente habilidad dirigida contra ella y gana 2★." },
-  "34470": { effect: "max-mana-up", params: { amount: 3, current: 3 }, label: "Reserva", desc: "Al comprarla: +3 de maná máximo y +3 de maná actual para el resto de la partida." },
+  "34470": { effect: "max-mana-up", params: { amount: 3, current: 3 }, label: "Reserva", desc: "Al comprarla o invocarla: +3 de maná máximo y +3 de maná actual para el resto de la partida." },
   "127212": { effect: "invoke-sukuna", mana: 2, label: "Sukuna, ven", desc: "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye todas las invocaciones del rival. 1 vez por partida." },
   "mal-137541": { effect: "mana-regen-turn", label: "Puck", desc: "Al final de ronda: rellena tu maná hasta el máximo." },
   "mal-175198": { effect: "sukuna-aura", label: "Sukuna", desc: "Al comprarla: destruye todas las invocaciones del rival." },
@@ -17348,16 +17348,16 @@ window.ABILITIES = {
   "129133": { effect: "burn-all-enemies", mana: 4, label: "Fuego abrasador", desc: "Cuando quieras: todas las cartas enemigas vivas quedan quemadas (−1★ al final de cada ronda durante 3 rondas)." },
   "5187": { effect: "fire-strike", mana: 2, label: "Dragón de fuego", desc: "Cuando quieras: una carta enemiga elegida pierde 1★ y queda quemada (−1★ al final de cada ronda durante 3 rondas)." },
   "136070": { effect: "poison-one", mana: 2, label: "Veneno de mariposa", desc: "Cuando quieras: una carta enemiga elegida queda envenenada (−1★ al final de cada ronda, mínimo 1★; el veneno termina al llegar a 1★ o si Chopper lo cura)." },
-  "309": { effect: "chopper-aura", label: "Médico de a bordo", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco). Pasiva: mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas)." },
+  "309": { effect: "chopper-aura", label: "Médico de a bordo", desc: "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco). Pasiva: mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas)." },
   "mal-2951": { effect: "invoke-random-females", mana: 5, label: "¡Vaya, qué interesante!", desc: "Cuando quieras: invoca 3 personajes femeninos aleatorios del catálogo completo que no estén ya en la partida (sin repetir y sin ocupar hueco)." },
   "mal-5833": { effect: "clean-one-destroyed", mana: 1, label: "Limpieza", desc: "Cuando quieras: limpia una carta aliada eliminada; sale del tablero, libera su hueco y ya no cuenta ni puede revivirse." },
   "mal-174185": { effect: "point-per-round-end", label: "Monarca", desc: "Al final de ronda: gana 1★ mientras esté en tu equipo; al llegar a 5★ consigue un escudo (1 vez)." },
   "mal-123868": { effect: "pay5-invoke-ally", mana: 2, label: "Tienda de magia", desc: "Cuando quieras: paga 5 € e invoca un aliado aleatorio de 2★ o menos." },
   "mal-725": { effect: "split-money", mana: 3, label: "Tesoro dividido", desc: "Cuando quieras: reparte el dinero restante entre ambos equipos por igual (tú te quedas el medio de arriba si es impar)." },
   "136837": { effect: "leftover-to-points", label: "Avaricia", desc: "Al final de la partida: +1 punto por cada euro que te sobre." },
-  "mal-226939": { effect: "refund-on-win", params: { percent: 50 }, label: "De oferta", desc: "Al comprarla: la siguiente carta que compres te devuelve el 50 % de su precio." },
+  "mal-226939": { effect: "refund-on-win", params: { percent: 50 }, label: "De oferta", desc: "Al comprarla o invocarla: la siguiente carta que compres te devuelve el 50 % de su precio." },
   "133700": { effect: "nobara-sting", mana: 1, params: { damage: 2 }, label: "Clavo de paja", desc: "Cuando quieras: inflige 2 de daño a una invocación rival. 1 vez por partida." },
-  "mal-164476": { effect: "panda-to-invoked", label: "Modo panda", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco)." },
+  "mal-164476": { effect: "panda-to-invoked", label: "Modo panda", desc: "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco)." },
   "121889": { effect: "yumeko-roll", mana: 1, params: { sides: 13, needed: 13, stars: 10 }, label: "Ruleta", desc: "Cuando quieras: tira 1d13; si sale 13, gana 10★ y un escudo." },
   "184313": { effect: "bakugou-dice", mana: 3, params: { sides: 6, shield: 1 }, label: "Hachazo", desc: "Al comprarla: entra con escudo. Cuando quieras: tira 1d6 y una carta enemiga elegida pierde ese número de ★." },
   "mal-678": { effect: "manual-dice-money", mana: 1, label: "¡Dinero!", desc: "Cuando quieras: tira 1d6 y gana ese dinero en €." },
@@ -17366,12 +17366,12 @@ window.ABILITIES = {
   "mal-8064": { effect: "galaxy-impact", mana: 5, params: { damage: 3 }, label: "Galaxy Impact", desc: "Cuando quieras: todas las cartas vivas del rival pierden 3★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida." },
   "727": { effect: "kamusari", mana: 2, params: { targetStars: 1 }, label: "Kamusari", desc: "Al comprarla: entra con escudo. Cuando quieras: una carta rival elegida queda a 1★. 1 vez por partida." },
   "mal-9323": { effect: "marco-heal", mana: 3, label: "Llamarada curativa", desc: "Pasiva: Marco nunca pierde estrellas (pero puede ser eliminado). Cuando quieras: una carta de tu equipo vuelve a sus ★ base." },
-  "mal-138312": { effect: "invoke-same-anime", label: "Sintonía", desc: "Al comprarla: invoca a un personaje al azar del mismo anime que no esté en la partida." },
+  "mal-138312": { effect: "invoke-same-anime", label: "Sintonía", desc: "Al comprarla o invocarla: invoca a un personaje al azar del mismo anime que no esté en la partida." },
   "mal-138197": { effect: "ally-random-buff", params: { stars: 2 }, label: "Acorde", desc: "Al comprarla o invocarla: una carta aliada al azar (puede ser la misma) gana +2★." },
   "mal-137915": { effect: "dice-money", params: { sides: 6 }, label: "Batería", desc: "Al comprarla o invocarla: tira 1d6 y gana ese dinero en €." },
   "65645": { effect: "nagisa-observer", label: "Observador", desc: "Pasiva: cuando tu equipo activa una habilidad manual, Nagisa gana 1★." },
   "mal-73881": { effect: "karasuma-drill", mana: 3, label: "Entrenamiento intensivo", desc: "Cuando quieras: todas tus cartas vivas (hueco e invocadas) ganan 1★." },
-  "73883": { effect: "irina-steal-max", label: "Soborno", desc: "Al comprarla: roba 1 de maná máximo al rival y gánalo tú." },
+  "73883": { effect: "irina-steal-max", label: "Soborno", desc: "Al comprarla o invocarla: roba 1 de maná máximo al rival y gánalo tú." },
   "125886": { effect: "mana-regen-turn", label: "Tesorería", desc: "Al final de ronda: rellena tu maná hasta el máximo." },
   "61": { effect: "rem-silence", mana: 1, label: "Mil Fleur", desc: "Cuando quieras: inutiliza para siempre la habilidad manual de una carta enemiga viva. 1 vez por partida." },
   "94": { effect: "asuka-rich", params: { points: 12 }, label: "La más importante", desc: "Pasiva: al final de la partida, si estás viva y eres la carta viva más cara (sin empates), tu equipo gana 12★." },
@@ -17387,10 +17387,10 @@ window.ABILITIES = {
   "89028": { effect: "izuku-coin", label: "Plus Ultra", desc: "Al final de tu turno: lanza una moneda; cara = gana 1★." },
   "71933": { effect: "karma-sting", mana: 1, params: { damage: 1 }, label: "Ataque sorpresa", desc: "Cuando quieras: inflige 1 de daño a una carta enemiga con menos ★ que Karma (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★)." },
   "13020": { effect: "askeladd-double", mana: 0, params: { mult: 2, euros: 5 }, label: "Guerrero elegido", desc: "Cuando quieras: paga 5 € y un aliado con menos ★ que Askeladd duplica sus estrellas. 1 vez por partida." },
-  "22037": { effect: "enter-as-invoked", label: "Peso de cangrejo", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco), cuenta ★ y puntos y puede recibir escudos." },
-  "64769": { effect: "mana-surge", params: { maxMana: 2, refill: 2 }, label: "Remate", desc: "Al comprarla: +2 de maná máximo y recupera 2 de maná actual." },
-  "mal-36976": { effect: "absolute-defense", label: "Defensa absoluta", desc: "Al comprarla: un aliado vivo al azar gana escudo (él mismo si no hay otro)." },
-  "mal-18770": { effect: "impossible-jump", label: "Salto imposible", desc: "Al comprarla: invoca a Tetsuya Kuroko si no está ya en la partida." },
+  "22037": { effect: "enter-as-invoked", label: "Peso de cangrejo", desc: "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco), cuenta ★ y puntos y puede recibir escudos." },
+  "64769": { effect: "mana-surge", params: { maxMana: 2, refill: 2 }, label: "Remate", desc: "Al comprarla o invocarla: +2 de maná máximo y recupera 2 de maná actual." },
+  "mal-36976": { effect: "absolute-defense", label: "Defensa absoluta", desc: "Al comprarla o invocarla: un aliado vivo al azar gana escudo (él mismo si no hay otro)." },
+  "mal-18770": { effect: "impossible-jump", label: "Salto imposible", desc: "Al comprarla o invocarla: invoca a Tetsuya Kuroko si no está ya en la partida." },
   "121102": { effect: "social-pressure", mana: 3, limit: "oncePerGame", label: "Presión social", desc: "Cuando quieras: el rival pierde 1 hueco de fichar el resto de la partida. 1 vez por partida." },
   "4003": { effect: "star-platinum", mana: 1, limit: "oncePerGame", label: "Star Platinum", desc: "Cuando quieras: silencia al rival hasta el final de su siguiente turno y su próxima compra pierde 1★ (mínimo 1). 1 vez por partida." },
   "123285": { effect: "anti-magic", mana: 1, limit: "oncePerGame", label: "Anti-magia", desc: "Cuando quieras: las habilidades manuales del rival cuestan +1 maná el resto de la partida. 1 vez por partida." },
@@ -17418,7 +17418,7 @@ window.ABILITIES = {
 window.EFFECT_INFO = {
   "infinite-next": { explain: "La próxima ronda se puja sin límite de dinero y, si ganas, la carta sale gratis (0 €)." },
   "win-current-auction": { explain: "Durante una puja sin resolver, ganas la puja actual sin pagar euros (1 vez por partida).", desc: "Cuando quieras, durante una puja sin resolver: ganas la puja actual sin pagar nada (0 €). 1 vez por partida.", params: [] },
-  "double-points-next": { explain: "La próxima carta que ganes vale el multiplicador de estrellas indicado y queda protegida.", desc: "Al comprarla: la próxima carta que ganes vale ×{mult} estrellas y queda protegida.", params: [["mult", "Multiplicador de estrellas", 2, 1, 5]] },
+  "double-points-next": { explain: "La próxima carta que ganes vale el multiplicador de estrellas indicado y queda protegida.", desc: "Al comprarla o invocarla: la próxima carta que ganes vale ×{mult} estrellas y queda protegida.", params: [["mult", "Multiplicador de estrellas", 2, 1, 5]] },
   "delete-random-rival": { explain: "Borra una carta al azar del rival: la protegida se salva con aviso y la que tiene escudo lo pierde; inmortales e intocables no entran en el sorteo." },
   "delete-cheapest-rival": { explain: "Borra la carta más barata del rival (la que pagó menos €)." },
   "protect-most-expensive": { explain: "Al ganarla, protege tu carta más cara." },
@@ -17435,18 +17435,18 @@ window.EFFECT_INFO = {
   "garou-hunt": { explain: "Elimina la carta enemiga elegida si tiene {starsLimit}★ o menos (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★).", desc: "Cuando quieras: elimina una carta enemiga de {starsLimit}★ o menos (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★).", params: [["starsLimit", "Máximo de estrellas del objetivo", 3, 0, 9]] },
   "reroll-current": { explain: "Durante una puja, descarta la carta actual y sale otra al azar; las pujas se reinician." },
   "peek-next": { explain: "Ves quién es la siguiente carta antes de pujar." },
-  "bonus2-next": { explain: "Tu próxima carta ganada gana estrellas extra.", desc: "Al comprarla: tu próxima carta ganada gana +{points}★ extra.", params: [["points", "Estrellas extra", 2, 0, 20]] },
-  "rival-minus2-best": { explain: "La mejor carta del rival (más ★) pierde estrellas; si llega a 0, se destruye.", desc: "Al comprarla: la mejor carta del rival pierde {points}★.", params: [["points", "Estrellas que pierde", 2, 0, 10]] },
-  "money-per-rival": { explain: "Ganas euros por cada personaje que tenga el rival en su equipo.", desc: "Al comprarla: gana {perRival} € por cada carta del rival.", params: [["perRival", "Euros por personaje rival", 3, 0, 20]] },
-  "refund-half-self": { explain: "Te devuelven parte de lo que pagaste por esta misma carta.", desc: "Al comprarla: te quedas pagando el {keepPercent} % de su precio<manaBonus> y ganas {manaBonus} de maná máximo y actual</manaBonus>.", params: [["keepPercent", "Te quedas pagando (%)", 50, 0, 100], ["manaBonus", "Maná extra (actual y máximo)", 0, 0, 5]] },
+  "bonus2-next": { explain: "Tu próxima carta ganada gana estrellas extra.", desc: "Al comprarla o invocarla: tu próxima carta ganada gana +{points}★ extra.", params: [["points", "Estrellas extra", 2, 0, 20]] },
+  "rival-minus2-best": { explain: "La mejor carta del rival (más ★) pierde estrellas; si llega a 0, se destruye.", desc: "Al comprarla o invocarla: la mejor carta del rival pierde {points}★.", params: [["points", "Estrellas que pierde", 2, 0, 10]] },
+  "money-per-rival": { explain: "Ganas euros por cada personaje que tenga el rival en su equipo.", desc: "Al comprarla o invocarla: gana {perRival} € por cada carta del rival.", params: [["perRival", "Euros por personaje rival", 3, 0, 20]] },
+  "refund-half-self": { explain: "Te devuelven parte de lo que pagaste por esta misma carta.", desc: "Al comprarla o invocarla: te quedas pagando el {keepPercent} % de su precio<manaBonus> y ganas {manaBonus} de maná máximo y actual</manaBonus>.", params: [["keepPercent", "Te quedas pagando (%)", 50, 0, 100], ["manaBonus", "Maná extra (actual y máximo)", 0, 0, 5]] },
   "swap-one-anime": { explain: "Elige una carta de tu equipo y se intercambia por otra aleatoria de su mismo anime que tenga habilidad y no esté ya en la partida." },
-  "dice-points": { explain: "Tira un dado y suma el resultado como estrellas extra a esta carta.", desc: "Al comprarla: tira 1d{sides} y esta carta gana ese número de estrellas extra.", params: [["sides", "Caras del dado", 6, 2, 20]] },
+  "dice-points": { explain: "Tira un dado y suma el resultado como estrellas extra a esta carta.", desc: "Al comprarla o invocarla: tira 1d{sides} y esta carta gana ese número de estrellas extra.", params: [["sides", "Caras del dado", 6, 2, 20]] },
   "dice-money": { explain: "Tira un dado y gana ese dinero en €.", desc: "Al comprarla o invocarla: tira 1d{sides} y gana ese dinero en €.", params: [["sides", "Caras del dado", 6, 2, 20]] },
   "dice-stars": { explain: "Tira un dado y gana ese número de estrellas; con el parámetro de escudo activo, la tirada máxima da un escudo.", desc: "Al comprarla o invocarla: tira 1d{sides} y gana ese número de estrellas<shield>; si sale {sides}, consigue un escudo</shield>.", params: [["sides", "Caras del dado", 6, 2, 20], ["shield", "Escudo si sale el máximo (1=sí)", 1, 0, 1]] },
   "izuku-coin": { explain: "Al acabar tu turno tira una moneda: si sale cara, esta carta gana 1★.", desc: "Al final de tu turno: lanza una moneda; cara = gana 1★.", params: [] },
   "karma-sting": { explain: "Inflige {damage} de daño a una carta enemiga con menos estrellas que Karma (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★).", desc: "Cuando quieras: inflige {damage} de daño a una carta enemiga con menos ★ que Karma (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★).", params: [["damage", "Daño infligido", 1, 0, 5]] },
   "manual-dice-money": { explain: "Tira un dado y gana ese dinero en €.", desc: "Cuando quieras: tira 1d{sides} y gana ese dinero en €.", params: [["sides", "Caras del dado", 6, 2, 20]] },
-  "invoke-same-anime": { explain: "Al comprarla, invoca a un personaje al azar del mismo anime que aún no esté en la partida.", desc: "Al comprarla: invoca a un personaje al azar del mismo anime que aún no esté en la partida.", params: [] },
+  "invoke-same-anime": { explain: "Al comprarla o invocarla, invoca a un personaje al azar del mismo anime que aún no esté en la partida.", desc: "Al comprarla o invocarla: invoca a un personaje al azar del mismo anime que aún no esté en la partida.", params: [] },
   "ally-random-buff": { explain: "Al comprarla o invocarla, una carta aliada viva al azar (puede ser la misma) gana estrellas extra.", desc: "Al comprarla o invocarla: una carta aliada al azar (puede ser la misma) gana +{stars}★.", params: [["stars", "Estrellas extra", 2, 0, 5]] },
   "conditional-double-mihawk": { explain: "Vale el doble de estrellas mientras Mihawk esté en el equipo rival.", desc: "Pasiva: vale ×{mult} estrellas mientras Mihawk esté en el equipo rival.", params: [["mult", "Multiplicador", 2, 1, 5]] },
   "conditional-double-chrollo": { explain: "Vale el doble de estrellas mientras Chrollo esté en el equipo rival.", desc: "Pasiva: vale ×{mult} estrellas mientras Chrollo esté en el equipo rival.", params: [["mult", "Multiplicador", 2, 1, 5]] },
@@ -17461,29 +17461,29 @@ window.EFFECT_INFO = {
   "kaguya-five-stars": { explain: "Vale al menos 5★ mientras Kaguya esté viva en la partida.", desc: "Pasiva: vale al menos {stars}★ mientras Kaguya esté viva en la partida.", params: [["stars", "Estrellas", 5, 1, 5]] },
   "negate-rival-ability": { explain: "Anula la siguiente habilidad que gane el rival (incluidas las manuales ya listas)." },
   "transform-own": { explain: "Una carta tuya al azar se convierte en un personaje aleatorio con habilidad, de al menos las estrellas base indicadas, que no está en la partida.", desc: "Cuando quieras: una carta tuya al azar se convierte en un personaje aleatorio de {minStars}★ base o más con habilidad que no esté en la partida.", params: [["minStars", "Estrellas mínimas del nuevo personaje", 1, 1, 5]] },
-  "steal-1-euro": { explain: "Roba euros del saldo del rival al comprarla.", desc: "Al comprarla: roba {amount} € al rival.", params: [["amount", "Euros robados", 1, 0, 20]] },
-  "steal-5-euros": { explain: "Roba euros del saldo del rival al comprarla.", desc: "Al comprarla: roba {amount} € al rival.", params: [["amount", "Euros robados", 5, 0, 20]] },
+  "steal-1-euro": { explain: "Roba euros del saldo del rival al comprarla o invocarla.", desc: "Al comprarla o invocarla: roba {amount} € al rival.", params: [["amount", "Euros robados", 1, 0, 20]] },
+  "steal-5-euros": { explain: "Roba euros del saldo del rival al comprarla o invocarla.", desc: "Al comprarla o invocarla: roba {amount} € al rival.", params: [["amount", "Euros robados", 5, 0, 20]] },
   "steal-one-star-men": { explain: "Roba todas las cartas del rival de 2★ base o menos: van a tus huecos amarillos sin ocupar hueco normal.", desc: "Cuando quieras: roba las cartas del rival de {maxStars}★ base o menos; van a tus huecos amarillos, sin ocupar hueco ni pagarlas tú. 1 vez por partida.", params: [["maxStars", "Estrellas base máximas robables", 2, 1, 5]] },
   "discard-refund": { explain: "En tu turno o durante una puja: se elimina esta carta y te devuelven todo lo que pagaste por ella." },
   "invoke-random": { explain: "Invoca gratis un personaje aleatorio que no esté ya en la partida (hueco amarillo, sin repetir)." },
   "invoke-random-1star": { explain: "Invoca para tu equipo un personaje aleatorio de 1★ base que no esté ya en la partida (hueco amarillo)." },
   "star-drain-all-enemies": { explain: "Todas las cartas enemigas vivas (invocadas incluidas) pierden 1★: el escudo o la protección absorben su golpe (el resto sí lo recibe)." },
-  "invoke-pochita": { explain: "Al comprarlo, Pochita se une a tu equipo si aún no está en la partida." },
+  "invoke-pochita": { explain: "Al comprarla o invocarla, Pochita se une a tu equipo si aún no está en la partida." },
   "double-money": { explain: "Duplica el dinero que te queda tras esta compra." },
-  "refund-on-win": { explain: "Al comprarla, la siguiente carta que compres devuelve el porcentaje indicado de su precio.", desc: "Al comprarla: la siguiente carta que compres te devuelve el {percent} % de su precio.", params: [["percent", "Porcentaje devuelto de la siguiente compra", 50, 0, 100]] },
+  "refund-on-win": { explain: "Al comprarla o invocarla, la siguiente carta que compres devuelve el porcentaje indicado de su precio.", desc: "Al comprarla o invocarla: la siguiente carta que compres te devuelve el {percent} % de su precio.", params: [["percent", "Porcentaje devuelto de la siguiente compra", 50, 0, 100]] },
   "nobara-sting": { explain: "Inflige {damage} de daño a una invocación rival elegida (el escudo lo absorbe). 1 vez por partida.", desc: "Cuando quieras: inflige {damage} de daño a una invocación rival. 1 vez por partida.", params: [["damage", "Daño a la invocación", 2, 0, 5]] },
-  "panda-to-invoked": { explain: "Al comprarla pasa a las invocaciones de su equipo sin ocupar hueco.", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco).", params: [] },
+  "panda-to-invoked": { explain: "Al comprarla o invocarla pasa a las invocaciones de su equipo sin ocupar hueco.", desc: "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco).", params: [] },
   "yumeko-roll": { explain: "Tira un dado de {sides} caras: si sale exactamente {needed}, Yumeko gana {stars}★ y un escudo.", desc: "Cuando quieras: tira 1d{sides}; si sale {needed}, gana {stars}★ y un escudo.", params: [["sides", "Caras del dado", 13, 2, 20], ["needed", "Resultado premiado", 13, 1, 20], ["stars", "Estrellas si acierta", 10, 0, 20]] },
   "explosion-both": { explain: "Borra una carta aleatoria (tuya o del rival, salvo protegidas e inmortales).", params: [["canHitUntargetable", "También puede elegir intocables", 0, 0, 1]] },
   "coin-toss": { explain: "Lanza una moneda: con cara eliges una carta del rival para eliminarla; con cruz no pasa nada." },
   "law-swap": { explain: "Elige dos cartas vivas e intercambia sus equipos." },
-  "minus1-rival-men": { explain: "Todos los hombres del equipo rival pierden estrellas.", desc: "Al comprarla: todos los hombres del equipo rival pierden {points}★.", params: [["points", "Estrellas que pierde cada uno", 1, 0, 10]] },
+  "minus1-rival-men": { explain: "Todos los hombres del equipo rival pierden estrellas.", desc: "Al comprarla o invocarla: todos los hombres del equipo rival pierden {points}★.", params: [["points", "Estrellas que pierde cada uno", 1, 0, 10]] },
   "income-per-round-end": { explain: "Al final de cada puja ganas euros mientras esté en tu equipo.", desc: "Al final de ronda: ganas {euros} € mientras esté en tu equipo.", params: [["euros", "Euros por ronda", 1, 0, 10]] },
   "rent-per-round": { explain: "Al final de cada puja roba euros del rival mientras la carta esté viva en tu equipo.", desc: "Al final de ronda: si está viva en tu equipo, roba {amount} € al rival.", params: [["amount", "Euros robados por ronda", 1, 0, 20]] },
   "point-per-round-end": { explain: "Al acabar cada puja esta carta gana estrellas mientras esté en tu equipo; al llegar a 5★ consigue un escudo (1 vez).", desc: "Al final de ronda: gana {points}★ mientras esté en tu equipo; al llegar a 5★ consigue un escudo (1 vez).", params: [["points", "Estrellas por ronda", 1, 0, 10]] },
   "chika-point": { explain: "Cada vez que tu equipo gane una carta, Chika gana estrellas extra.", desc: "Pasiva: cada vez que tu equipo gana una carta, Chika gana +{points}★.", params: [["points", "Estrellas por carta nueva", 1, 0, 10]] },
   "saiyan-bonus": { explain: "Si destruyen a un compañero de tu equipo, Goku gana estrellas extra (1 vez).", desc: "Pasiva: si destruyen a un compañero de tu equipo, Goku gana +{points}★. 1 vez por partida.", params: [["points", "Estrellas extra", 10, 0, 50]] },
-  "mana-regen-on-buy": { explain: "Al comprarla, recuperas maná (hasta el tope indicado).", desc: "Al comprarla: recupera {amount} de maná (máx. {cap}).", params: [["amount", "Maná recuperado", 1, 0, 3], ["cap", "Maná máximo", 3, 1, 3]] },
+  "mana-regen-on-buy": { explain: "Al comprarla o invocarla, recuperas maná (hasta el tope indicado).", desc: "Al comprarla o invocarla: recupera {amount} de maná (máx. {cap}).", params: [["amount", "Maná recuperado", 1, 0, 3], ["cap", "Maná máximo", 3, 1, 3]] },
   "discard-delete-rival": { explain: "Descarta este personaje para eliminar una carta rival de pocas ★.", desc: "Cuando quieras: descarta a este personaje y elimina una carta del rival de {maxStars}★ base o menos.", params: [["maxStars", "Estrellas máximas a eliminar", 4, 1, 5]] },
   "extend-slots": { explain: "La subasta gana huecos para cada jugador.", desc: "Cuando quieras: la subasta gana {slots} hueco(s) para cada jugador. 1 vez por partida.", params: [["slots", "Huecos extra por jugador", 1, 0, 5]] },
   "expand-team-slot": { explain: "Tu equipo gana huecos extra y Mai se pone su traje de coneja.", desc: "Cuando quieras: tu equipo gana {slots} hueco(s) más y Mai se pone su traje de coneja. 1 vez por partida.", params: [["slots", "Huecos extra de equipo", 1, 0, 5]] },
@@ -17496,8 +17496,8 @@ window.EFFECT_INFO = {
   "ai-per-incorporation": { explain: "Vale estrellas por cada carta que entre en tu equipo además de ella.", desc: "Pasiva: +{perCard}★ por cada carta que entre en tu equipo además de ella.", params: [["perCard", "Estrellas por carta de equipo", 1, 0, 10]] },
   "comeback-bonus": { explain: "Al final de la partida: si vas por detrás en estrellas, gana estrellas extra.", desc: "Al final de la partida: si vas por detrás en estrellas, gana +{points}★.", params: [["points", "Estrellas extra si vas detrás", 3, 0, 20]] },
   "mikey-vengeance": { explain: "Vale estrellas por cada carta destruida en la partida (sin tope práctico).", desc: "Pasiva: +{perDestroyed}★ por cada carta destruida en la partida.", params: [["perDestroyed", "Estrellas por carta destruida", 1, 0, 10], ["maxBonus", "Bonus máximo (99 = sin tope práctico)", 99, 0, 99]] },
-  "half-fire-next": { explain: "Tu próxima carta ganada cuesta menos y vale estrellas extra.", desc: "Al comprarla: tu próxima carta ganada cuesta {discount} € menos y vale +{points}★.", params: [["discount", "Descuento en euros", 1, 0, 10], ["points", "Estrellas extra", 1, 0, 20]] },
-  "todoroki-coin": { explain: "Al comprarla tira una moneda: cara, ella gana estrellas; cruz, el dueño gana maná máximo.", desc: "Al comprarla: lanza una moneda; cara = +{stars}★, cruz = +{maxGain} de maná máximo.", params: [["stars", "Estrellas si sale cara", 2, 0, 5], ["maxGain", "Maná máximo si sale cruz", 1, 0, 3]] },
+  "half-fire-next": { explain: "Tu próxima carta ganada cuesta menos y vale estrellas extra.", desc: "Al comprarla o invocarla: tu próxima carta ganada cuesta {discount} € menos y vale +{points}★.", params: [["discount", "Descuento en euros", 1, 0, 10], ["points", "Estrellas extra", 1, 0, 20]] },
+  "todoroki-coin": { explain: "Al comprarla o invocarla tira una moneda: cara, ella gana estrellas; cruz, el dueño gana maná máximo.", desc: "Al comprarla o invocarla: lanza una moneda; cara = +{stars}★, cruz = +{maxGain} de maná máximo.", params: [["stars", "Estrellas si sale cara", 2, 0, 5], ["maxGain", "Maná máximo si sale cruz", 1, 0, 3]] },
   "chrollo-copy": { explain: "Elige una carta rival y usa su habilidad manual como si fuera tuya: la primera vez gratis, después pagando su coste.", desc: "Cuando quieras: usa la habilidad manual de una carta rival elegida. La primera vez es gratis; después pagas su coste de maná.", params: [] },
   "untargetable": { explain: "Ninguna habilidad puede señalarte: ni los borrados al azar te eligen." },
   "rival-even-bids": { explain: "Tu rival solo puede pujar cantidades pares (con un mínimo) mientras esta carta esté en tu equipo.", desc: "Pasiva: el rival solo puede pujar cantidades pares (mínimo {minBid}) mientras esta carta esté en tu equipo.", params: [["minBid", "Puja mínima", 2, 2, 20]] },
@@ -17505,17 +17505,17 @@ window.EFFECT_INFO = {
   "steal-up-to-3-stars": { explain: "Envía una carta enemiga de pocas ★ a tus invocaciones (no protegida, inmortal ni intocable), sin pagar euros.", desc: "Cuando quieras: envía una carta enemiga de {maxStars}★ o menos a tus invocaciones (no protegida, inmortal ni intocable), sin pagar euros.", params: [["maxStars", "Estrellas máximas robables", 3, 1, 5]] },
   "send-last-won": { explain: "Una sola vez: envía al rival la última carta que ganaste después de Usopp; ocupa hueco suyo y la sigues pagando tú." },
   "alluka-trade-revive": { explain: "Revive una carta destruida de tu equipo, pero muere una carta viva al azar de cualquiera de los dos equipos (salvo Alluka, la revivida, protegidas e inmortales)." },
-  "summon-next-meruem": { explain: "Al comprarla, la siguiente carta del mazo será Meruem." },
-  "protect-random-ally": { explain: "Al comprarla, protege a un aliado al azar." },
+  "summon-next-meruem": { explain: "Al comprarla o invocarla, la siguiente carta del mazo será Meruem." },
+  "protect-random-ally": { explain: "Al comprarla o invocarla, protege a un aliado al azar." },
   "switch-team-self": { explain: "Este personaje cambia al equipo rival." },
   "equalize-ally-points": { explain: "Elige un aliado; esta carta copia sus estrellas." },
   "copy-ability": { explain: "Copia una habilidad activable (⚡) de un personaje vivo de la partida para usarla cuando quieras." },
   "move-up-to-3-stars": { explain: "Mueve una carta de pocas ★ de un equipo al otro.", desc: "Cuando quieras: mueve una carta de {maxStars}★ o menos al otro equipo.", params: [["maxStars", "Estrellas máximas movibles", 3, 1, 5]] },
-  "summon-miyuki": { explain: "Al comprarla por el umbral o más, Miyuki se une a tu equipo; si no, al rival.", desc: "Al comprarla: si pagaste {threshold} € o más, Miyuki se une a tu equipo; si no, al rival (si no está ya en la partida).", params: [["threshold", "Umbral de precio (€)", 15, 0, 99]] },
+  "summon-miyuki": { explain: "Al comprarla o invocarla por el umbral o más, Miyuki se une a tu equipo; si no, al rival.", desc: "Al comprarla o invocarla: si pagaste {threshold} € o más, Miyuki se une a tu equipo; si no, al rival (si no está ya en la partida).", params: [["threshold", "Umbral de precio (€)", 15, 0, 99]] },
   "minus-two-enemies": { explain: "Elige cartas del rival; cada una pierde estrellas (puede destruirse si llega a 0).", desc: "Cuando quieras: elige {count} cartas del rival; cada una pierde {damage}★.", params: [["count", "Cartas afectadas", 2, 1, 5], ["damage", "Estrellas que pierde cada una", 1, 0, 5]] },
   "renji-roar": { explain: "Esta carta gana estrellas al instante y la carta rival que elijas pierde estrellas (si llega a 0, se destruye).", desc: "Cuando quieras: Renji gana {gain}★ y la carta rival elegida pierde {damage}★.", params: [["gain", "Estrellas que gana esta carta", 1, 0, 5], ["damage", "Estrellas que pierde la carta rival", 1, 0, 5]] },
   "divide-stars": { explain: "La carta rival elegida divide sus estrellas entre el divisor hacia abajo; si llega a 0, se destruye.", desc: "Cuando quieras: una carta rival elegida divide sus ★ entre {divisor} (hacia abajo); si queda a 0, se destruye. 1 vez por ronda (sin límite en la final).", params: [["divisor", "Divisor de estrellas", 2, 2, 5]] },
-  "max-mana-up": { explain: "Al comprarla, tu maná máximo sube; además ganas el maná actual indicado (y € si el parámetro lo dice) para el resto de la partida.", desc: "Al comprarla: +{amount} de maná máximo y +{current} de maná actual para el resto de la partida<euros>, y +{euros} €</euros>.", params: [["amount", "Maná máximo extra", 1, 1, 3], ["current", "Maná actual que ganas (0 = solo sube el máximo)", 1, 0, 3], ["euros", "€ extra al comprarla", 0, 0, 10]] },
+  "max-mana-up": { explain: "Al comprarla o invocarla, tu maná máximo sube; además ganas el maná actual indicado (y € si el parámetro lo dice) para el resto de la partida.", desc: "Al comprarla o invocarla: +{amount} de maná máximo y +{current} de maná actual para el resto de la partida<euros>, y +{euros} €</euros>.", params: [["amount", "Maná máximo extra", 1, 1, 3], ["current", "Maná actual que ganas (0 = solo sube el máximo)", 1, 0, 3], ["euros", "€ extra al comprarla", 0, 0, 10]] },
   "invoke-pikachu": { explain: "Invoca a Pikachu como carta amarilla (no ocupa hueco), 1 vez por partida.", desc: "Cuando quieras: invoca a Pikachu (no ocupa hueco). 1 vez por partida.", params: [] },
   "purge-invoked": { explain: "Destruye de golpe todas las cartas invocadas o robadas del rival (las amarillas que no ocupan hueco).", desc: "Cuando quieras: destruye todas las cartas invocadas o robadas del rival (las que no ocupan hueco).", params: [] },
   "clean-destroyed": { explain: "Limpia todas las cartas eliminadas de ambos equipos: salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse (1 vez por partida).", desc: "Cuando quieras: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse. 1 vez por partida.", params: [] },
@@ -17527,7 +17527,7 @@ window.EFFECT_INFO = {
   "burn-all-enemies": { explain: "Quema a todas las cartas enemigas vivas: −1★ al final de cada ronda durante 3 rondas.", desc: "Cuando quieras: todas las cartas enemigas vivas quedan quemadas (−1★ al final de cada ronda durante 3 rondas).", params: [] },
   "fire-strike": { explain: "Daño dirigido: la carta enemiga elegida pierde 1★ y queda quemada (−1★ al final de cada ronda durante 3 rondas).", desc: "Cuando quieras: una carta enemiga elegida pierde 1★ y queda quemada (−1★ al final de cada ronda durante 3 rondas).", params: [] },
   "poison-one": { explain: "Envenena a la carta enemiga elegida: −1★ al final de cada ronda, mínimo 1★ (termina al llegar a 1★ o si Chopper lo cura).", desc: "Cuando quieras: una carta enemiga elegida queda envenenada (−1★ al final de cada ronda, mínimo 1★; el veneno termina al llegar a 1★ o si Chopper lo cura).", params: [] },
-  "chopper-aura": { explain: "Al comprarla pasa a tus invocaciones (sin hueco). Mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas).", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco). Pasiva: mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas).", params: [] },
+  "chopper-aura": { explain: "Al comprarla o invocarla pasa a tus invocaciones (sin hueco). Mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas).", desc: "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco). Pasiva: mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas).", params: [] },
   "invoke-random-females": { explain: "Invoca 3 personajes femeninos aleatorios del catálogo completo que no estén ya en la partida, sin repetir y sin ocupar hueco.", desc: "Cuando quieras: invoca 3 personajes femeninos aleatorios del catálogo completo que no estén ya en la partida (sin repetir y sin ocupar hueco).", params: [] },
   "clean-one-destroyed": { explain: "Limpia una carta aliada eliminada: sale del tablero, libera su hueco y ya no cuenta ni puede revivirse.", desc: "Cuando quieras: limpia una carta aliada eliminada; sale del tablero, libera su hueco y ya no cuenta ni puede revivirse.", params: [] },
   "final-flash": { explain: "Daño dirigido con salpicadura: una carta rival pierde más estrellas y el resto del equipo rival pierde menos (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida.", desc: "Cuando quieras: una carta rival elegida pierde {targetDamage}★ y el resto de sus cartas vivas pierde {splashDamage}★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida.", params: [["targetDamage", "Estrellas que pierde el objetivo", 2, 0, 5], ["splashDamage", "Estrellas que pierde el resto del rival", 1, 0, 5]] },
@@ -17549,7 +17549,7 @@ window.EFFECT_INFO = {
   "inuyasha-reflect": { explain: "Pasiva: cada vez que una habilidad le quite estrellas sin destruirle, devuelve {mult}× ese daño al emisor. No refleja si el escudo absorbe el golpe ni si el daño lo destruye.", desc: "Pasiva: cuando una habilidad le quite ★ sin destruirle, devuelve el {mult}× de ese daño al emisor.", params: [["mult", "Multiplicador del daño devuelto", 2, 0, 5]] },
   "nagisa-observer": { explain: "Pasiva: cada activación manual pagada por tu equipo le da estrellas a esta carta (esté en hueco o invocada).", desc: "Pasiva: cada vez que tu equipo activa una habilidad manual, gana {stars}★.", params: [["stars", "Estrellas por activación aliada", 1, 0, 5]] },
   "karasuma-drill": { explain: "Todas tus cartas vivas (hueco e invocadas) ganan estrellas, incluida esta.", desc: "Cuando quieras: todas tus cartas vivas (hueco e invocadas) ganan {stars}★.", params: [["stars", "Estrellas para todo el equipo", 1, 0, 3]] },
-  "irina-steal-max": { explain: "Al comprarla: el rival pierde maná máximo (mínimo 0; su actual se recorta si lo supera) y tú ganas ese máximo extra; tu maná actual no cambia.", desc: "Al comprarla: roba {amount} de maná máximo al rival y gánalo tú.", params: [["amount", "Maná máximo robado", 1, 0, 3]] },
+  "irina-steal-max": { explain: "Al comprarla o invocarla: el rival pierde maná máximo (mínimo 0; su actual se recorta si lo supera) y tú ganas ese máximo extra; tu maná actual no cambia.", desc: "Al comprarla o invocarla: roba {amount} de maná máximo al rival y gánalo tú.", params: [["amount", "Maná máximo robado", 1, 0, 3]] },
   "retumbar": { explain: "Daño en área: todas las cartas vivas del rival pierden estrellas.", desc: "Cuando quieras: todas las cartas vivas del rival pierden {damage}★.", params: [["damage", "Estrellas que pierde cada carta rival", 1, 0, 3]] },
   "geass-transfer": { explain: "Mueves estrellas a tu elección: primero eliges una carta tuya que gana y después una del rival que pierde.", desc: "Cuando quieras: primero elige un aliado (gana {gain}★) y después un enemigo (pierde {damage}★).", params: [["gain", "Estrella que gana tu aliado", 1, 0, 3], ["damage", "Estrella que pierde el enemigo", 1, 0, 3]] },
   "rem-silence": { explain: "Inutiliza la habilidad manual de una carta enemiga viva el resto de la partida (1 vez por partida).", desc: "Cuando quieras: inutiliza para siempre la habilidad manual de una carta enemiga viva. 1 vez por partida.", params: [] },
@@ -17558,9 +17558,9 @@ window.EFFECT_INFO = {
   "dazai-sacrifice": { explain: "Te eliminas junto a una carta enemiga elegida: ambos destruidos ocupando hueco (1 vez por partida).", desc: "Cuando quieras: elimina a Dazai y a una carta enemiga en hueco (ambos ocupan hueco). 1 vez por partida.", params: [] },
   "bakugou-dice": { explain: "Tira un dado: con área, todas las cartas vivas del rival pierden ese número de estrellas; sin área, la carta enemiga elegida (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).", desc: "<shield>Al comprarla entra con escudo. </shield>Cuando quieras: tira 1d{sides} y<aoe> todas las cartas vivas del rival pierden ese número de ★</aoe><aoe=0> una carta enemiga elegida pierde ese número de ★</aoe=0>.", params: [["sides", "Caras del dado", 2, 2, 20], ["shield", "Sale con escudo (1=sí)", 0, 0, 1], ["aoe", "Daño en área (1=sí)", 0, 0, 1]] },
   "ulquiorra-peek": { explain: "Al comprarla, ves la siguiente puja y puedes cambiarla gratis una vez en esa puja (solo si hay siguiente puja).", desc: "Al comprarla: ves la siguiente puja y puedes cambiarla gratis una vez en esa puja.", params: [] },
-  "invoke-zerotwo": { explain: "Al comprarla, invoca gratis a Zero Two en tu zona de invocadas (1 vez por partida).", desc: "Al comprarla: invoca gratis a Zero Two si no está ya en la partida. 1 vez por partida.", params: [] },
+  "invoke-zerotwo": { explain: "Al comprarla o invocarla, invoca gratis a Zero Two en tu zona de invocadas (1 vez por partida).", desc: "Al comprarla o invocarla: invoca gratis a Zero Two si no está ya en la partida. 1 vez por partida.", params: [] },
   "zerotwo-coin-kill": { explain: "Al entrar en juego elimina a una carta viva al azar que no sea ella (1 vez por partida); si Hiro está vivo en tu equipo, gana estrellas.", desc: "Al comprarla o invocarla: elimina una carta viva al azar que no seas tú y, si Hiro está vivo en tu equipo, gana {stars}★. 1 vez por partida.", params: [["stars", "Estrellas si Hiro está vivo", 1, 0, 5]] },
-  "ichigo-mana-drain": { explain: "Al comprarla consume maná al rival (1 vez por partida).", desc: "Al comprarla: el rival pierde {amount} de maná. 1 vez por partida.", params: [["amount", "Maná que consume al rival", 1, 0, 3]] },
+  "ichigo-mana-drain": { explain: "Al comprarla o invocarla consume maná al rival (1 vez por partida).", desc: "Al comprarla o invocarla: el rival pierde {amount} de maná. 1 vez por partida.", params: [["amount", "Maná que consume al rival", 1, 0, 3]] },
   "invoke-puck": { explain: "Invoca a Puck como aliado extra que no ocupa hueco (1 vez por partida).", desc: "Cuando quieras: invoca a Puck en tu equipo sin ocupar hueco. 1 vez por partida.", params: [] },
   "mana-regen-turn": { explain: "Al terminar la puja rellena tu maná hasta el máximo.", desc: "Al final de ronda: rellena tu maná hasta el máximo.", params: [] },
   "steal-3-stars": { explain: "Roba estrellas de una carta rival: esta carta gana las que pierda el objetivo.", desc: "Cuando quieras: una carta rival elegida pierde {amount}★ y esta carta gana las que pierda.", params: [["amount", "Estrellas robadas", 3, 0, 5]] },
@@ -17573,14 +17573,14 @@ window.EFFECT_INFO = {
   "split-money": { explain: "Reparte el dinero que queda entre ambos equipos por igual." },
   "leftover-to-points": { explain: "Al final de la partida: ganas puntos por cada euro que te sobre.", desc: "Al final de la partida: gana +{perEuro} punto(s) por cada euro que te sobre.", params: [["perEuro", "Estrellas por euro sobrante", 1, 0, 10]] },
   "galaxy-impact": { explain: "Daño en área: todas las cartas vivas del rival pierden estrellas (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).", desc: "Cuando quieras: todas las cartas vivas del rival pierden {damage}★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).", params: [["damage", "Estrellas que pierde cada carta rival", 3, 0, 5]] },
-  "quint-to-invoked": { explain: "Al comprarla pasa a las invocaciones de su equipo (sin ocupar hueco) y vale 2★ base; con las cinco vivas en un equipo, ese jugador gana la partida.", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida.", params: [] },
-  "invoke-quints": { explain: "Al comprarlo invoca las quintillizas indicadas al azar que aún no estén en juego.", desc: "Al comprarla: invoca a {count} quintillizas al azar que no estén ya en juego.", params: [["count", "Quintillizas invocadas", 2, 0, 5]] },
+  "quint-to-invoked": { explain: "Al comprarla o invocarla pasa a las invocaciones de su equipo (sin ocupar hueco) y vale 2★ base; con las cinco vivas en un equipo, ese jugador gana la partida.", desc: "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida.", params: [] },
+  "invoke-quints": { explain: "Al comprarla o invocarla invoca las quintillizas indicadas al azar que aún no estén en juego.", desc: "Al comprarla o invocarla: invoca a {count} quintillizas al azar que no estén ya en juego.", params: [["count", "Quintillizas invocadas", 2, 0, 5]] },
   "kamusari": { explain: "Entra con escudo. Kamusari deja a una carta rival en las estrellas indicadas (1 vez por partida).", desc: "Al comprarla: entra con escudo. Cuando quieras: una carta rival elegida queda a {targetStars}★. 1 vez por partida.", params: [["targetStars", "Estrellas con las que queda el objetivo", 1, 1, 5]] },
   "marco-heal": { explain: "Esta carta no puede perder estrellas (sí puede ser eliminada). Cura a un aliado hasta sus estrellas base.", desc: "Pasiva: Marco nunca pierde estrellas (pero puede ser eliminado). Cuando quieras: una carta de tu equipo vuelve a sus ★ base.", params: [] },
-  "enter-as-invoked": { explain: "Al comprarla pasa a las invocaciones de su equipo sin ocupar hueco, pero cuenta estrellas y puntos y puede recibir escudos.", desc: "Al comprarla: pasa a tus invocaciones (no ocupa hueco), cuenta ★ y puntos y puede recibir escudos.", params: [] },
-  "mana-surge": { explain: "Al comprarla, tu maná máximo sube y recuperas maná actual al instante.", desc: "Al comprarla: +{maxMana} de maná máximo y recupera {refill} de maná actual.", params: [["maxMana", "Maná máximo extra", 2, 0, 3], ["refill", "Maná actual recuperado", 2, 0, 3]] },
-  "absolute-defense": { explain: "Al comprarla, un aliado vivo al azar (él mismo si no hay otro) gana un escudo que absorbe el primer golpe.", params: [] },
-  "impossible-jump": { explain: "Al comprarla, invoca a Tetsuya Kuroko si no está ya en la partida.", params: [] },
+  "enter-as-invoked": { explain: "Al comprarla o invocarla pasa a las invocaciones de su equipo sin ocupar hueco, pero cuenta estrellas y puntos y puede recibir escudos.", desc: "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco), cuenta ★ y puntos y puede recibir escudos.", params: [] },
+  "mana-surge": { explain: "Al comprarla o invocarla, tu maná máximo sube y recuperas maná actual al instante.", desc: "Al comprarla o invocarla: +{maxMana} de maná máximo y recupera {refill} de maná actual.", params: [["maxMana", "Maná máximo extra", 2, 0, 3], ["refill", "Maná actual recuperado", 2, 0, 3]] },
+  "absolute-defense": { explain: "Al comprarla o invocarla, un aliado vivo al azar (él mismo si no hay otro) gana un escudo que absorbe el primer golpe.", params: [] },
+  "impossible-jump": { explain: "Al comprarla o invocarla, invoca a Tetsuya Kuroko si no está ya en la partida.", params: [] },
   "social-pressure": { explain: "El rival pierde 1 hueco de equipo el resto de la partida (mínimo 0); las cartas ya colocadas no se descartan.", params: [] },
   "star-platinum": { explain: "Silencia al rival hasta el final de su siguiente turno y su próxima compra pierde 1 estrella (mínimo 1; solo compras, no invocadas). Los escudos no interactúan.", params: [] },
   "anti-magic": { explain: "Las habilidades manuales del rival cuestan 1 maná más el resto de la partida.", params: [] },
@@ -19446,9 +19446,9 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     return up;
   }
 
-  function allyRandomBuff(pid, ability, round) {
+  function allyRandomBuff(pid, ability, round, receiver, invoked) {
     if (!ui.game) return 0;
-    const pool = S.itemsFor(ui.game, pid).filter(({ result }) => !result.destroyed);
+    const pool = ownJoinItems(pid, receiver, invoked).filter(({ result }) => !result.destroyed);
     if (!pool.length) return 0;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     const stars = (ability ? paramOf(ability, "stars") : undefined) ?? 2;
@@ -19523,33 +19523,78 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     }
     return winner;
   }
-  function fireJoinEffects(pid, entry) {
-    const ability = abilityFor(entry);
+  let joinEffectsDepth = 0;
+  function ownJoinItems(pid, receiver, invoked) {
+    const own = S.itemsFor(ui.game, pid);
+    return invoked && receiver ? own.concat([{ opening: receiver, result: receiver, index: -1 }]) : own;
+  }
+  // Special on-buy passives (same block for bought and invoked receivers).
+  function applyOnBuySpecial(pid, entry, ability, result, index, round, invoked) {
     if (!ability || !ui.game) return;
-    const round = ui.game.results.length || 1;
-    // Join effects that mutate the joining card must land on the pushed copy
-    // in ui.invoked, not on the catalog object the callers pass in.
-    const joined = (ui.invoked[pid] || []).filter((c) => !c.destroyed && String(c.id) === String(entry.id)).pop() || entry;
-    if (ability.effect === "dice-money") rollDiceMoneyAuto(pid, entry, round);
-    else if (ability.effect === "dice-stars") rollDiceStarsAuto(pid, joined, round, joined);
-    else if (ability.effect === "ally-random-buff") allyRandomBuff(pid, ability, round);
-    else if (ability.effect === "zerotwo-coin-kill") zerotwoJoin(pid, joined, joined);
-    else if (ability.effect === "coin-steal-stars") rollCoinStealStars(pid, joined, round, joined);
-    else if (ability.effect === "shield-burst") {
-      if (Number(paramOf(ability, "shield")) > 0) joined.shield = true;
-    } else if (ability.effect === "mana-invoke-same-anime") {
-      grantMaxManaUp(pid, ability, joined, round);
-      invokeSameAnime(pid, joined, undefined, round, ability);
+    const name = entry.name || entry.title || "";
+    if (ability.effect === "guts-shield" || ability.effect === "kamusari" || ((ability.effect === "bakugou-dice" || ability.effect === "protect-all-destroy-self" || ability.effect === "shield-burst") && Number(paramOf(ability, "shield")) > 0)) result.shield = true;
+    if (ability.effect === "team-plus-one") {
+      const teamGain = paramOf(ability, "gain") ?? 1;
+      ownJoinItems(pid, result, invoked).forEach(({ opening: teamOpening, result: teamResult }) => { if (!teamResult.destroyed) addCardStars(teamOpening, pid, teamResult, teamGain); });
+      logHistory({ type: "team-plus", pid, name, anime: entry.anime || "", round, amount: teamGain, label: ability.label || "" });
+    }
+    if (ability.effect === "sukuna-aura") sukunaPurgeOthers(pid);
+    if (ability.effect === "mana-regen-on-buy") {
+      if (!Array.isArray(ui.game.mana)) ui.game.mana = [3, 3];
+      const manaBefore = ui.game.mana[pid] || 0;
+      ui.game.mana[pid] = Math.min(paramOf(ability, "cap") ?? 3, manaBefore + (paramOf(ability, "amount") ?? 1));
+      if (ui.game.mana[pid] > manaBefore) {
+        logHistory({ type: "mana-regen", pid, name, anime: entry.anime || "", round, amount: paramOf(ability, "amount") ?? 1, label: ability.label || "" });
+      }
+    }
+    if (ability.effect === "max-mana-up") {
+      if (!Array.isArray(ui.game.mana)) ui.game.mana = [3, 3];
+      if (!Array.isArray(ui.game.maxMana)) ui.game.maxMana = [3, 3];
+      const up = paramOf(ability, "amount") ?? 1;
+      const curGain = paramOf(ability, "current") ?? up;
+      ui.game.maxMana[pid] = Number(ui.game.maxMana[pid] || 3) + up;
+      ui.game.mana[pid] = Number(ui.game.mana[pid] || 0) + curGain;
+      logHistory({ type: "mana-max", pid, name, anime: entry.anime || "", round, amount: up, label: ability.label || "" });
+      const eurosGain = paramOf(ability, "euros") ?? 0;
+      if (eurosGain > 0) {
+        if (!Array.isArray(ui.game.moneyBonus)) ui.game.moneyBonus = [0, 0];
+        ui.game.moneyBonus[pid] = Number(ui.game.moneyBonus[pid] || 0) + eurosGain;
+        logHistory({ type: "satan-gold", pid, name, anime: entry.anime || "", round, amount: eurosGain, label: ability.label || "" });
+      }
+    }
+    if (ability.effect === "satan-gold") {
+      if (!Array.isArray(ui.game.moneyBonus)) ui.game.moneyBonus = [0, 0];
+      const goldAmount = paramOf(ability, "amount") ?? 10;
+      ui.game.moneyBonus[pid] = Number(ui.game.moneyBonus[pid] || 0) + goldAmount;
+      logHistory({ type: "satan-gold", pid, name, anime: entry.anime || "", round, amount: goldAmount, label: ability.label || "" });
+    }
+    if (ability.effect === "ulquiorra-peek" && !invoked && index !== null && index + 1 < ui.game.openings.length) ui.ulquiorraPeek[pid] = index + 1;
+  }
+  function fireJoinEffects(pid, entry) {
+    if (!entry || !ui.game || joinEffectsDepth >= 16) return;
+    joinEffectsDepth += 1;
+    try {
+      const joined = (ui.invoked[pid] || []).filter((c) => !c.destroyed && String(c.id) === String(entry.id)).pop() || entry;
+      const ability = abilityFor(joined);
+      if (!ability) return;
+      const round = ui.game.results.length || 1;
+      applyOnBuySpecial(pid, joined, ability, joined, null, round, true);
+      if (!MANUAL_EFFECTS.has(ability.effect)) applyAutoAbilityCore(pid, joined, null, round, joined, true);
+    } finally {
+      joinEffectsDepth -= 1;
     }
   }
 
   function applyAutoAbility(pid, entry, index, result) {
+    applyAutoAbilityCore(pid, entry, index, index + 1, result, false);
+  }
+  function applyAutoAbilityCore(pid, entry, index, round, result, invoked) {
     const ability = abilityFor(entry);
     if (!ability || !ui.game) return;
     const rival = 1 - pid;
     const name = entry.name || entry.title || "";
     const base = {
-      pid, name, anime: entry.anime || "", round: index + 1, label: ability.label, effect: ability.effect,
+      pid, name, anime: entry.anime || "", round, label: ability.label, effect: ability.effect,
     };
 
     // Teach's darkness: a ready negation voids the rival's gain once.
@@ -19573,7 +19618,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       case "infinite-next": ui.activeInfinite[pid] = true; break;
       case "double-points-next": ui.activeDouble[pid] = true; break;
       case "peek-next": ui.peekNext[pid] = true; break;
-      case "ulquiorra-peek": if (index + 1 < ui.game.openings.length) ui.ulquiorraPeek[pid] = index + 1; break;
+      case "ulquiorra-peek": if (!invoked && index !== null && index + 1 < ui.game.openings.length) ui.ulquiorraPeek[pid] = index + 1; break;
       case "negate-rival-ability": ui.negateArmed[pid] = true; break;
       case "delete-random-rival": {
         let rivals = deletableItems(pid, true);
@@ -19610,12 +19655,12 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "protect-most-expensive": {
-        const own = S.itemsFor(ui.game, pid);
+        const own = ownJoinItems(pid, result, invoked);
         if (own.length) {
           const target = own.reduce((best, item) => (Number(item.result.price || 0) > Number(best.result.price || 0) ? item : best), own[0]);
           const targetId = String(target.opening.id);
           if (!ui.protectedIds[pid].includes(targetId)) ui.protectedIds[pid].push(targetId);
-          logHistory({ type: "protect", pid, name: target.opening.name || target.opening.title || "", anime: target.opening.anime || "", round: target.index + 1, label: ability.label });
+          logHistory({ type: "protect", pid, name: target.opening.name || target.opening.title || "", anime: target.opening.anime || "", round: target.index >= 0 ? target.index + 1 : round, label: ability.label });
         }
         break;
       }
@@ -19633,6 +19678,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "summon-next-meruem": {
+        if (invoked || index === null) break;
         const meruemAt = ui.game.openings.findIndex((opening, openingIndex) => openingIndex > index && String(opening.id) === ID.meruem);
         if (meruemAt > index + 1) {
           const nextCard = ui.game.openings[index + 1];
@@ -19643,31 +19689,32 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "protect-random-ally": {
-        const candidates = S.itemsFor(ui.game, pid).filter(({ opening }) => String(opening.id) !== String(entry.id) && !ui.protectedIds[pid].includes(String(opening.id)) && !isImmortal(opening));
-        const pool = candidates.length ? candidates : S.itemsFor(ui.game, pid).filter(({ opening }) => !ui.protectedIds[pid].includes(String(opening.id)));
+        const own = ownJoinItems(pid, result, invoked);
+        const candidates = own.filter(({ opening }) => String(opening.id) !== String(entry.id) && !ui.protectedIds[pid].includes(String(opening.id)) && !isImmortal(opening));
+        const pool = candidates.length ? candidates : own.filter(({ opening }) => !ui.protectedIds[pid].includes(String(opening.id)));
         if (pool.length) {
           const pick = pool[Math.floor(Math.random() * pool.length)];
           const pickId = String(pick.opening.id);
           if (!ui.protectedIds[pid].includes(pickId)) ui.protectedIds[pid].push(pickId);
-          logHistory({ type: "protect-random", pid, name: pick.opening.name || pick.opening.title || "", round: pick.index + 1, label: ability.label });
+          logHistory({ type: "protect-random", pid, name: pick.opening.name || pick.opening.title || "", round: pick.index >= 0 ? pick.index + 1 : round, label: ability.label });
         }
         break;
       }
       case "absolute-defense": {
-        const own = S.itemsFor(ui.game, pid).filter(({ result: ownResult }) => !ownResult.destroyed);
+        const own = ownJoinItems(pid, result, invoked).filter(({ result: ownResult }) => !ownResult.destroyed);
         const others = own.filter((item) => item.result !== result);
         const pool = others.length ? others : own;
         if (pool.length) {
           const pick = pool[Math.floor(Math.random() * pool.length)];
           pick.result.shield = true;
-          logHistory({ ...base, type: "shield-ally", name: pick.opening.name || "", round: pick.index + 1 });
+          logHistory({ ...base, type: "shield-ally", name: pick.opening.name || "", round: pick.index >= 0 ? pick.index + 1 : round });
         }
         break;
       }
       case "money-per-rival": {
         const rivalCount = S.itemsFor(ui.game, rival).length;
         if (Array.isArray(ui.game.moneyBonus)) ui.game.moneyBonus[pid] += (paramOf(ability, "perRival") ?? 3) * rivalCount;
-        logHistory({ type: "money-per-rival", pid, name, round: index + 1, amount: (paramOf(ability, "perRival") ?? 3) * rivalCount, label: ability.label });
+        logHistory({ type: "money-per-rival", pid, name, round, amount: (paramOf(ability, "perRival") ?? 3) * rivalCount, label: ability.label });
         break;
       }
       case "refund-half-self": {
@@ -19691,6 +19738,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "swap-one-anime": {
+        if (invoked) break;
         const own = S.itemsFor(ui.game, pid).filter((item) => item.index !== index);
         if (own.length) {
           const target = own[Math.floor(Math.random() * own.length)];
@@ -19703,6 +19751,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "transform-own": {
+        if (invoked) break;
         const own = S.itemsFor(ui.game, pid).filter((item) => (
           item.index !== index && !ui.protectedIds[pid].includes(String(item.opening.id))
         ));
@@ -19729,7 +19778,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           item.result.stolenMakima = true;
         });
         rivals.forEach((item) => grantAiOnJoin(pid, item.opening));
-        if (rivals.length) logHistory({ type: "makima", pid, targetPid: rival, name: `${rivals.length} carta(s) de 1-${paramOf(ability, "maxStars") ?? 2}★`, round: index + 1, label: ability.label });
+        if (rivals.length) logHistory({ type: "makima", pid, targetPid: rival, name: `${rivals.length} carta(s) de 1-${paramOf(ability, "maxStars") ?? 2}★`, round, label: ability.label });
         break;
       }
       case "invoke-random": {
@@ -19737,7 +19786,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         if (replacement) {
           pushInvoked(pid, { ...replacement });
           grantAiOnJoin(pid, replacement);
-          logHistory({ type: "invoke", pid, name: replacement.name || "", anime: replacement.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "invoke", pid, name: replacement.name || "", anime: replacement.anime || "", round, label: ability.label });
           fireJoinEffects(pid, replacement);
         }
         break;
@@ -19751,17 +19800,17 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           const replacement = candidates[Math.floor(Math.random() * candidates.length)];
           pushInvoked(pid, { ...replacement });
           grantAiOnJoin(pid, replacement);
-          logHistory({ type: "invoke", pid, name: replacement.name || "", anime: replacement.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "invoke", pid, name: replacement.name || "", anime: replacement.anime || "", round, label: ability.label });
           fireJoinEffects(pid, replacement);
         }
         break;
       }
       case "invoke-same-anime": {
-        invokeSameAnime(pid, entry, index, index + 1, ability);
+        invokeSameAnime(pid, entry, invoked ? undefined : index, round, ability);
         break;
       }
       case "ally-random-buff": {
-        allyRandomBuff(pid, ability, index + 1);
+        allyRandomBuff(pid, ability, round, result, invoked);
         break;
       }
       case "invoke-pochita": {
@@ -19770,7 +19819,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           pushInvoked(pid, { ...pochita });
           grantAiOnJoin(pid, pochita);
           fireJoinEffects(pid, pochita);
-          logHistory({ type: "invoke", pid, name: pochita.name || "Pochita", anime: pochita.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "invoke", pid, name: pochita.name || "Pochita", anime: pochita.anime || "", round, label: ability.label });
         }
         break;
       }
@@ -19780,11 +19829,12 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           pushInvoked(pid, { ...kuroko });
           grantAiOnJoin(pid, kuroko);
           fireJoinEffects(pid, kuroko);
-          logHistory({ type: "invoke", pid, name: kuroko.name || "Kuroko", anime: kuroko.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "invoke", pid, name: kuroko.name || "Kuroko", anime: kuroko.anime || "", round, label: ability.label });
         }
         break;
       }
       case "panda-to-invoked": {
+        if (invoked) break;
         result.movedFrom = pid;
         result.slotFreed = true;
         moveCardResult(result, pid);
@@ -19793,6 +19843,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "quint-to-invoked": {
+        if (invoked) break;
         result.movedFrom = pid;
         result.slotFreed = true;
         moveCardResult(result, pid);
@@ -19801,6 +19852,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "enter-as-invoked": {
+        if (invoked) break;
         result.movedFrom = pid;
         result.slotFreed = true;
         moveCardResult(result, pid);
@@ -19809,6 +19861,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "chopper-aura": {
+        if (invoked) break;
         result.movedFrom = pid;
         result.slotFreed = true;
         moveCardResult(result, pid);
@@ -19822,7 +19875,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           pushInvoked(pid, { ...zeroTwo });
           grantAiOnJoin(pid, zeroTwo);
           fireJoinEffects(pid, zeroTwo);
-          logHistory({ type: "invoke", pid, name: zeroTwo.name || "Zero Two", anime: zeroTwo.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "invoke", pid, name: zeroTwo.name || "Zero Two", anime: zeroTwo.anime || "", round, label: ability.label });
         }
         break;
       }
@@ -19837,7 +19890,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           pushInvoked(pid, { ...quint });
           grantAiOnJoin(pid, quint);
           fireJoinEffects(pid, quint);
-          logHistory({ type: "invoke", pid, name: quint.name || "", anime: quint.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "invoke", pid, name: quint.name || "", anime: quint.anime || "", round, label: ability.label });
         });
         if (picks.length) showToast(`🎓 Fuutarou invoca a ${picks.length} quintilliza(s) al azar.`);
         break;
@@ -19849,7 +19902,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           pushInvoked(targetPid, { ...miyuki });
           grantAiOnJoin(targetPid, miyuki);
           fireJoinEffects(targetPid, miyuki);
-          logHistory({ type: "miyuki-summon", pid, targetPid, name: miyuki.name || "Miyuki Shirogane", anime: miyuki.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "miyuki-summon", pid, targetPid, name: miyuki.name || "Miyuki Shirogane", anime: miyuki.anime || "", round, label: ability.label });
         }
         break;
       }
@@ -19901,7 +19954,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         ui.bonusNextLabel[pid] = "Geass";
         break;
       case "coin-steal-stars": {
-        rollCoinStealStars(pid, entry, index + 1, result);
+        rollCoinStealStars(pid, entry, round, result);
         break;
       }
       case "shield-burst": {
@@ -19909,8 +19962,8 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "mana-invoke-same-anime": {
-        grantMaxManaUp(pid, ability, entry, index + 1);
-        invokeSameAnime(pid, entry, index, index + 1, ability);
+        grantMaxManaUp(pid, ability, entry, round);
+        invokeSameAnime(pid, entry, invoked ? undefined : index, round, ability);
         break;
       }
       case "todoroki-coin": {
@@ -19919,12 +19972,12 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         if (todorokiHeads) {
           const todorokiStars = paramOf(ability, "stars") ?? 2;
           addCardStars(entry, pid, result, todorokiStars);
-          logHistory({ type: "todoroki-coin", pid, name, anime: entry.anime || "", round: index + 1, label: ability.label, heads: true, amount: todorokiStars });
+          logHistory({ type: "todoroki-coin", pid, name, anime: entry.anime || "", round, label: ability.label, heads: true, amount: todorokiStars });
           showToast(`❄️🔥 ${ability.label}: ¡cara! Todoroki gana +${todorokiStars}★.`);
         } else {
           const todorokiMax = paramOf(ability, "maxGain") ?? 1;
           ui.game.maxMana[pid] = (ui.game.maxMana[pid] || 0) + todorokiMax;
-          logHistory({ type: "todoroki-coin", pid, name, anime: entry.anime || "", round: index + 1, label: ability.label, heads: false, amount: todorokiMax });
+          logHistory({ type: "todoroki-coin", pid, name, anime: entry.anime || "", round, label: ability.label, heads: false, amount: todorokiMax });
           showToast(`❄️🔥 ${ability.label}: cruz. Ganas +${todorokiMax} de maná máximo.`);
         }
         break;
@@ -19938,20 +19991,20 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         const roll = 1 + Math.floor(Math.random() * (paramOf(ability, "sides") ?? 6));
         addCardStars(entry, pid, result, roll);
         showDiceAnim(roll, `🎲 ${name || entry.name || "Dado"}: +${roll} ★`);
-        logHistory({ type: "dice", pid, name, round: index + 1, roll, sides: paramOf(ability, "sides") ?? 6, label: ability.label });
+        logHistory({ type: "dice", pid, name, round, roll, sides: paramOf(ability, "sides") ?? 6, label: ability.label });
         break;
       }
       case "dice-money": {
-        rollDiceMoneyAuto(pid, entry, index + 1);
+        rollDiceMoneyAuto(pid, entry, round);
         break;
       }
       case "dice-stars": {
-        rollDiceStarsAuto(pid, entry, index + 1, result);
+        rollDiceStarsAuto(pid, entry, round, result);
         break;
       }
       case "refund-on-win": {
         ui.refundNext[pid] = paramOf(ability, "percent") ?? 50;
-        logHistory({ type: "refund-next", pid, name, round: index + 1, amount: ui.refundNext[pid], label: ability.label });
+        logHistory({ type: "refund-next", pid, name, round, amount: ui.refundNext[pid], label: ability.label });
         break;
       }
       case "minus1-rival-men": {
@@ -19989,7 +20042,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           ui.game.moneyBonus[pid] += stolen;
           ui.game.moneyBonus[rival] -= stolen;
         }
-        logHistory({ type: "steal-5", pid, targetPid: rival, name, round: index + 1, amount: stolen, label: ability.label });
+        logHistory({ type: "steal-5", pid, targetPid: rival, name, round, amount: stolen, label: ability.label });
         break;
       }
       case "explosion-both": {
@@ -20021,7 +20074,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       }
       case "emperor-eye": {
         const spread = Math.max(0, Math.floor(paramOf(ability, "spread") ?? 5));
-        const allies = S.itemsFor(ui.game, pid).filter(({ result: allyResult }) => !allyResult.destroyed);
+        const allies = ownJoinItems(pid, result, invoked).filter(({ result: allyResult }) => !allyResult.destroyed);
         if (allies.length && spread > 0) {
           for (let i = 0; i < spread; i += 1) {
             const ally = allies[i % allies.length];
@@ -20031,17 +20084,17 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "zona": {
-        const aomine = S.itemsFor(ui.game, pid).find(({ opening }) => String(opening.id) === String(entry.id));
-        if (!aomine || (ability.limit === "oncePerGame" && hasUsedOnce(aomine.result, "zona"))) break;
-        markUsedOnce(aomine.result, "zona");
+        const aomineResult = invoked ? result : (S.itemsFor(ui.game, pid).find(({ opening }) => String(opening.id) === String(entry.id)) || {}).result;
+        if (!aomineResult || (ability.limit === "oncePerGame" && hasUsedOnce(aomineResult, "zona"))) break;
+        markUsedOnce(aomineResult, "zona");
         if (!Array.isArray(ui.zonaPending)) ui.zonaPending = [false, false];
         ui.zonaPending[1 - pid] = true; // la próxima carta del rival entra a la mitad
         break;
       }
       case "perfect-copy": {
-        const kise = S.itemsFor(ui.game, pid).find(({ opening }) => String(opening.id) === String(entry.id));
-        if (!kise || (ability.limit === "oncePerGame" && hasUsedOnce(kise.result, "perfect-copy"))) break;
-        markUsedOnce(kise.result, "perfect-copy");
+        const kiseResult = invoked ? result : (S.itemsFor(ui.game, pid).find(({ opening }) => String(opening.id) === String(entry.id)) || {}).result;
+        if (!kiseResult || (ability.limit === "oncePerGame" && hasUsedOnce(kiseResult, "perfect-copy"))) break;
+        markUsedOnce(kiseResult, "perfect-copy");
         if (!Array.isArray(ui.perfectCopyArmed)) ui.perfectCopyArmed = [false, false];
         ui.perfectCopyArmed[pid] = true;
         break;
@@ -20345,43 +20398,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           showToast(`🌀 Zona: «${name}» entra con ${zonaHalf}★.`);
         }
         const abilityNow = abilityFor(entry);
-        if (abilityNow && (abilityNow.effect === "guts-shield" || abilityNow.effect === "kamusari" || (abilityNow.effect === "bakugou-dice" && Number(paramOf(abilityNow, "shield")) > 0) || (abilityNow.effect === "protect-all-destroy-self" && Number(paramOf(abilityNow, "shield")) > 0) || (abilityNow.effect === "shield-burst" && Number(paramOf(abilityNow, "shield")) > 0))) result.shield = true;
-        if (abilityNow && abilityNow.effect === "team-plus-one") {
-          const teamGain = paramOf(abilityNow, "gain") ?? 1;
-          S.itemsFor(game, result.winner).forEach(({ opening: teamOpening, result: teamResult }) => { if (!teamResult.destroyed) addCardStars(teamOpening, result.winner, teamResult, teamGain); });
-          logHistory({ type: "team-plus", pid: result.winner, name, anime: entry.anime || "", round: index + 1, amount: teamGain, label: abilityNow.label || "" });
-        }
-        if (String(entry.id) === "mal-175198") sukunaPurgeOthers(result.winner);
-        if (abilityNow && abilityNow.effect === "mana-regen-on-buy") {
-          if (!Array.isArray(game.mana)) game.mana = [3, 3];
-          const manaBefore = game.mana[result.winner] || 0;
-          game.mana[result.winner] = Math.min(paramOf(abilityNow, "cap") ?? 3, manaBefore + (paramOf(abilityNow, "amount") ?? 1));
-          if (game.mana[result.winner] > manaBefore) {
-            logHistory({ type: "mana-regen", pid: result.winner, name, anime: entry.anime || "", round: index + 1, amount: paramOf(abilityNow, "amount") ?? 1, label: abilityNow.label || "" });
-          }
-        }
-        if (abilityNow && abilityNow.effect === "max-mana-up") {
-          if (!Array.isArray(game.mana)) game.mana = [3, 3];
-          if (!Array.isArray(game.maxMana)) game.maxMana = [3, 3];
-          const up = paramOf(abilityNow, "amount") ?? 1;
-          const curGain = paramOf(abilityNow, "current") ?? up;
-          game.maxMana[result.winner] = Number(game.maxMana[result.winner] || 3) + up;
-          game.mana[result.winner] = Number(game.mana[result.winner] || 0) + curGain;
-          logHistory({ type: "mana-max", pid: result.winner, name, anime: entry.anime || "", round: index + 1, amount: up, label: abilityNow.label || "" });
-          const eurosGain = paramOf(abilityNow, "euros") ?? 0;
-          if (eurosGain > 0) {
-            if (!Array.isArray(game.moneyBonus)) game.moneyBonus = [0, 0];
-            game.moneyBonus[result.winner] = Number(game.moneyBonus[result.winner] || 0) + eurosGain;
-            logHistory({ type: "satan-gold", pid: result.winner, name, anime: entry.anime || "", round: index + 1, amount: eurosGain, label: abilityNow.label || "" });
-          }
-        }
-        if (abilityNow && abilityNow.effect === "satan-gold") {
-          if (!Array.isArray(game.moneyBonus)) game.moneyBonus = [0, 0];
-          const goldAmount = paramOf(abilityNow, "amount") ?? 10;
-          game.moneyBonus[result.winner] = Number(game.moneyBonus[result.winner] || 0) + goldAmount;
-          logHistory({ type: "satan-gold", pid: result.winner, name, anime: entry.anime || "", round: index + 1, amount: goldAmount, label: abilityNow.label || "" });
-        }
-        if (abilityNow && abilityNow.effect === "ulquiorra-peek" && index + 1 < game.openings.length) ui.ulquiorraPeek[result.winner] = index + 1;
+        applyOnBuySpecial(result.winner, entry, abilityNow, result, index, index + 1, false);
         if (abilityNow && MANUAL_EFFECTS.has(abilityNow.effect)) {
           awardManualAbility(result.winner, entry, index, result);
         } else {
@@ -22535,16 +22552,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       if (invokedAlly) {
         ui.game.moneyBonus[pid] -= P("cost", 5);
         pushInvoked(pid, { ...invokedAlly });
-        if (String(invokedAlly.id) === "mal-175198") sukunaPurgeOthers(pid);
-        if (String(invokedAlly.id) === "mal-3891") {
-          if (!Array.isArray(ui.game.maxMana)) ui.game.maxMana = [3, 3];
-          if (!Array.isArray(ui.game.mana)) ui.game.mana = [3, 3];
-          const pikaUp2 = paramForEntry(invokedAlly, "amount") ?? 1;
-          ui.game.maxMana[pid] = Number(ui.game.maxMana[pid] || 3) + pikaUp2;
-          ui.game.mana[pid] = Number(ui.game.mana[pid] || 0) + pikaUp2;
-          logHistory({ type: "mana-max", pid, name: invokedAlly.name || "", anime: invokedAlly.anime || "", round, amount: pikaUp2, label: "Batería" });
-        }
-
         grantAiOnJoin(pid, invokedAlly);
         fireJoinEffects(pid, invokedAlly);
         logHistory({ type: "wiz-invoke", pid, name: invokedAlly.name || "", anime: invokedAlly.anime || "", round, label, amount: P("cost", 5) });
@@ -22576,17 +22583,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       const pikachu = characterCatalog.find((c) => String(c.id) === "mal-3891");
       if (ashItem && pikachu) {
         markUsedOnce(ashItem.result, "invoke-pikachu");
-        const pikaAlready = alreadySummonedOrOwned("mal-3891");
         pushInvoked(pid, { ...pikachu });
-        if (!Array.isArray(ui.game.maxMana)) ui.game.maxMana = [3, 3];
-        if (!Array.isArray(ui.game.mana)) ui.game.mana = [3, 3];
-        if (!pikaAlready) {
-          const pikaUp = paramForEntry(pikachu, "amount") ?? 1;
-          ui.game.maxMana[pid] = Number(ui.game.maxMana[pid] || 3) + pikaUp;
-          ui.game.mana[pid] = Number(ui.game.mana[pid] || 0) + pikaUp;
-          logHistory({ type: "mana-max", pid, name: pikachu.name || "", anime: pikachu.anime || "", round, amount: pikaUp, label: "Batería" });
-        }
-
         grantAiOnJoin(pid, pikachu);
         fireJoinEffects(pid, pikachu);
         logHistory({ type: "invoke", pid, name: pikachu.name || "", anime: pikachu.anime || "", round, label });
@@ -22800,9 +22797,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         pushInvoked(pid, { ...sukuna });
         grantAiOnJoin(pid, sukuna);
         fireJoinEffects(pid, sukuna);
-        const purgedSukuna = sukunaPurgeOthers(pid);
         logHistory({ type: "invoke", pid, name: sukuna.name || "", anime: sukuna.anime || "", round, label });
-        showToast("⚡ " + label + ": Sukuna entra en tu equipo (no ocupa hueco)" + (purgedSukuna ? ", y destruye " + purgedSukuna + " invocación(es)." : "."));
+        showToast("⚡ " + label + ": Sukuna entra en tu equipo (no ocupa hueco).");
       }
     } else if (ability.effect === "steal-3-stars") {
       ui.targeting = { pid, effect: "steal-3-stars", label, desc, sourceId: ability.id };

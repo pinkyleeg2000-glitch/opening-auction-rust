@@ -104,6 +104,8 @@ pub struct InvokedCard {
     pub poisoned: bool,
     #[serde(rename = "burnTurns", default)]
     pub burn_turns: u8,
+    #[serde(default, skip_serializing_if = "std::collections::HashMap::is_empty")]
+    pub flags: std::collections::HashMap<String, i64>,
 }
 
 #[derive(Debug, Clone, Default)]

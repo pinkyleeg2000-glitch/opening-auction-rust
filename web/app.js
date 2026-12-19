@@ -1413,9 +1413,9 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     return up;
   }
 
-  function allyRandomBuff(pid, ability, round) {
+  function allyRandomBuff(pid, ability, round, receiver, invoked) {
     if (!ui.game) return 0;
-    const pool = S.itemsFor(ui.game, pid).filter(({ result }) => !result.destroyed);
+    const pool = ownJoinItems(pid, receiver, invoked).filter(({ result }) => !result.destroyed);
     if (!pool.length) return 0;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     const stars = (ability ? paramOf(ability, "stars") : undefined) ?? 2;
@@ -1490,33 +1490,78 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     }
     return winner;
   }
-  function fireJoinEffects(pid, entry) {
-    const ability = abilityFor(entry);
+  let joinEffectsDepth = 0;
+  function ownJoinItems(pid, receiver, invoked) {
+    const own = S.itemsFor(ui.game, pid);
+    return invoked && receiver ? own.concat([{ opening: receiver, result: receiver, index: -1 }]) : own;
+  }
+  // Special on-buy passives (same block for bought and invoked receivers).
+  function applyOnBuySpecial(pid, entry, ability, result, index, round, invoked) {
     if (!ability || !ui.game) return;
-    const round = ui.game.results.length || 1;
-    // Join effects that mutate the joining card must land on the pushed copy
-    // in ui.invoked, not on the catalog object the callers pass in.
-    const joined = (ui.invoked[pid] || []).filter((c) => !c.destroyed && String(c.id) === String(entry.id)).pop() || entry;
-    if (ability.effect === "dice-money") rollDiceMoneyAuto(pid, entry, round);
-    else if (ability.effect === "dice-stars") rollDiceStarsAuto(pid, joined, round, joined);
-    else if (ability.effect === "ally-random-buff") allyRandomBuff(pid, ability, round);
-    else if (ability.effect === "zerotwo-coin-kill") zerotwoJoin(pid, joined, joined);
-    else if (ability.effect === "coin-steal-stars") rollCoinStealStars(pid, joined, round, joined);
-    else if (ability.effect === "shield-burst") {
-      if (Number(paramOf(ability, "shield")) > 0) joined.shield = true;
-    } else if (ability.effect === "mana-invoke-same-anime") {
-      grantMaxManaUp(pid, ability, joined, round);
-      invokeSameAnime(pid, joined, undefined, round, ability);
+    const name = entry.name || entry.title || "";
+    if (ability.effect === "guts-shield" || ability.effect === "kamusari" || ((ability.effect === "bakugou-dice" || ability.effect === "protect-all-destroy-self" || ability.effect === "shield-burst") && Number(paramOf(ability, "shield")) > 0)) result.shield = true;
+    if (ability.effect === "team-plus-one") {
+      const teamGain = paramOf(ability, "gain") ?? 1;
+      ownJoinItems(pid, result, invoked).forEach(({ opening: teamOpening, result: teamResult }) => { if (!teamResult.destroyed) addCardStars(teamOpening, pid, teamResult, teamGain); });
+      logHistory({ type: "team-plus", pid, name, anime: entry.anime || "", round, amount: teamGain, label: ability.label || "" });
+    }
+    if (ability.effect === "sukuna-aura") sukunaPurgeOthers(pid);
+    if (ability.effect === "mana-regen-on-buy") {
+      if (!Array.isArray(ui.game.mana)) ui.game.mana = [3, 3];
+      const manaBefore = ui.game.mana[pid] || 0;
+      ui.game.mana[pid] = Math.min(paramOf(ability, "cap") ?? 3, manaBefore + (paramOf(ability, "amount") ?? 1));
+      if (ui.game.mana[pid] > manaBefore) {
+        logHistory({ type: "mana-regen", pid, name, anime: entry.anime || "", round, amount: paramOf(ability, "amount") ?? 1, label: ability.label || "" });
+      }
+    }
+    if (ability.effect === "max-mana-up") {
+      if (!Array.isArray(ui.game.mana)) ui.game.mana = [3, 3];
+      if (!Array.isArray(ui.game.maxMana)) ui.game.maxMana = [3, 3];
+      const up = paramOf(ability, "amount") ?? 1;
+      const curGain = paramOf(ability, "current") ?? up;
+      ui.game.maxMana[pid] = Number(ui.game.maxMana[pid] || 3) + up;
+      ui.game.mana[pid] = Number(ui.game.mana[pid] || 0) + curGain;
+      logHistory({ type: "mana-max", pid, name, anime: entry.anime || "", round, amount: up, label: ability.label || "" });
+      const eurosGain = paramOf(ability, "euros") ?? 0;
+      if (eurosGain > 0) {
+        if (!Array.isArray(ui.game.moneyBonus)) ui.game.moneyBonus = [0, 0];
+        ui.game.moneyBonus[pid] = Number(ui.game.moneyBonus[pid] || 0) + eurosGain;
+        logHistory({ type: "satan-gold", pid, name, anime: entry.anime || "", round, amount: eurosGain, label: ability.label || "" });
+      }
+    }
+    if (ability.effect === "satan-gold") {
+      if (!Array.isArray(ui.game.moneyBonus)) ui.game.moneyBonus = [0, 0];
+      const goldAmount = paramOf(ability, "amount") ?? 10;
+      ui.game.moneyBonus[pid] = Number(ui.game.moneyBonus[pid] || 0) + goldAmount;
+      logHistory({ type: "satan-gold", pid, name, anime: entry.anime || "", round, amount: goldAmount, label: ability.label || "" });
+    }
+    if (ability.effect === "ulquiorra-peek" && !invoked && index !== null && index + 1 < ui.game.openings.length) ui.ulquiorraPeek[pid] = index + 1;
+  }
+  function fireJoinEffects(pid, entry) {
+    if (!entry || !ui.game || joinEffectsDepth >= 16) return;
+    joinEffectsDepth += 1;
+    try {
+      const joined = (ui.invoked[pid] || []).filter((c) => !c.destroyed && String(c.id) === String(entry.id)).pop() || entry;
+      const ability = abilityFor(joined);
+      if (!ability) return;
+      const round = ui.game.results.length || 1;
+      applyOnBuySpecial(pid, joined, ability, joined, null, round, true);
+      if (!MANUAL_EFFECTS.has(ability.effect)) applyAutoAbilityCore(pid, joined, null, round, joined, true);
+    } finally {
+      joinEffectsDepth -= 1;
     }
   }
 
   function applyAutoAbility(pid, entry, index, result) {
+    applyAutoAbilityCore(pid, entry, index, index + 1, result, false);
+  }
+  function applyAutoAbilityCore(pid, entry, index, round, result, invoked) {
     const ability = abilityFor(entry);
     if (!ability || !ui.game) return;
     const rival = 1 - pid;
     const name = entry.name || entry.title || "";
     const base = {
-      pid, name, anime: entry.anime || "", round: index + 1, label: ability.label, effect: ability.effect,
+      pid, name, anime: entry.anime || "", round, label: ability.label, effect: ability.effect,
     };
 
     // Teach's darkness: a ready negation voids the rival's gain once.
@@ -1540,7 +1585,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       case "infinite-next": ui.activeInfinite[pid] = true; break;
       case "double-points-next": ui.activeDouble[pid] = true; break;
       case "peek-next": ui.peekNext[pid] = true; break;
-      case "ulquiorra-peek": if (index + 1 < ui.game.openings.length) ui.ulquiorraPeek[pid] = index + 1; break;
+      case "ulquiorra-peek": if (!invoked && index !== null && index + 1 < ui.game.openings.length) ui.ulquiorraPeek[pid] = index + 1; break;
       case "negate-rival-ability": ui.negateArmed[pid] = true; break;
       case "delete-random-rival": {
         let rivals = deletableItems(pid, true);
@@ -1577,12 +1622,12 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "protect-most-expensive": {
-        const own = S.itemsFor(ui.game, pid);
+        const own = ownJoinItems(pid, result, invoked);
         if (own.length) {
           const target = own.reduce((best, item) => (Number(item.result.price || 0) > Number(best.result.price || 0) ? item : best), own[0]);
           const targetId = String(target.opening.id);
           if (!ui.protectedIds[pid].includes(targetId)) ui.protectedIds[pid].push(targetId);
-          logHistory({ type: "protect", pid, name: target.opening.name || target.opening.title || "", anime: target.opening.anime || "", round: target.index + 1, label: ability.label });
+          logHistory({ type: "protect", pid, name: target.opening.name || target.opening.title || "", anime: target.opening.anime || "", round: target.index >= 0 ? target.index + 1 : round, label: ability.label });
         }
         break;
       }
@@ -1600,6 +1645,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "summon-next-meruem": {
+        if (invoked || index === null) break;
         const meruemAt = ui.game.openings.findIndex((opening, openingIndex) => openingIndex > index && String(opening.id) === ID.meruem);
         if (meruemAt > index + 1) {
           const nextCard = ui.game.openings[index + 1];
@@ -1610,31 +1656,32 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "protect-random-ally": {
-        const candidates = S.itemsFor(ui.game, pid).filter(({ opening }) => String(opening.id) !== String(entry.id) && !ui.protectedIds[pid].includes(String(opening.id)) && !isImmortal(opening));
-        const pool = candidates.length ? candidates : S.itemsFor(ui.game, pid).filter(({ opening }) => !ui.protectedIds[pid].includes(String(opening.id)));
+        const own = ownJoinItems(pid, result, invoked);
+        const candidates = own.filter(({ opening }) => String(opening.id) !== String(entry.id) && !ui.protectedIds[pid].includes(String(opening.id)) && !isImmortal(opening));
+        const pool = candidates.length ? candidates : own.filter(({ opening }) => !ui.protectedIds[pid].includes(String(opening.id)));
         if (pool.length) {
           const pick = pool[Math.floor(Math.random() * pool.length)];
           const pickId = String(pick.opening.id);
           if (!ui.protectedIds[pid].includes(pickId)) ui.protectedIds[pid].push(pickId);
-          logHistory({ type: "protect-random", pid, name: pick.opening.name || pick.opening.title || "", round: pick.index + 1, label: ability.label });
+          logHistory({ type: "protect-random", pid, name: pick.opening.name || pick.opening.title || "", round: pick.index >= 0 ? pick.index + 1 : round, label: ability.label });
         }
         break;
       }
       case "absolute-defense": {
-        const own = S.itemsFor(ui.game, pid).filter(({ result: ownResult }) => !ownResult.destroyed);
+        const own = ownJoinItems(pid, result, invoked).filter(({ result: ownResult }) => !ownResult.destroyed);
         const others = own.filter((item) => item.result !== result);
         const pool = others.length ? others : own;
         if (pool.length) {
           const pick = pool[Math.floor(Math.random() * pool.length)];
           pick.result.shield = true;
-          logHistory({ ...base, type: "shield-ally", name: pick.opening.name || "", round: pick.index + 1 });
+          logHistory({ ...base, type: "shield-ally", name: pick.opening.name || "", round: pick.index >= 0 ? pick.index + 1 : round });
         }
         break;
       }
       case "money-per-rival": {
         const rivalCount = S.itemsFor(ui.game, rival).length;
         if (Array.isArray(ui.game.moneyBonus)) ui.game.moneyBonus[pid] += (paramOf(ability, "perRival") ?? 3) * rivalCount;
-        logHistory({ type: "money-per-rival", pid, name, round: index + 1, amount: (paramOf(ability, "perRival") ?? 3) * rivalCount, label: ability.label });
+        logHistory({ type: "money-per-rival", pid, name, round, amount: (paramOf(ability, "perRival") ?? 3) * rivalCount, label: ability.label });
         break;
       }
       case "refund-half-self": {
@@ -1658,6 +1705,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "swap-one-anime": {
+        if (invoked) break;
         const own = S.itemsFor(ui.game, pid).filter((item) => item.index !== index);
         if (own.length) {
           const target = own[Math.floor(Math.random() * own.length)];
@@ -1670,6 +1718,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "transform-own": {
+        if (invoked) break;
         const own = S.itemsFor(ui.game, pid).filter((item) => (
           item.index !== index && !ui.protectedIds[pid].includes(String(item.opening.id))
         ));
@@ -1696,7 +1745,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           item.result.stolenMakima = true;
         });
         rivals.forEach((item) => grantAiOnJoin(pid, item.opening));
-        if (rivals.length) logHistory({ type: "makima", pid, targetPid: rival, name: `${rivals.length} carta(s) de 1-${paramOf(ability, "maxStars") ?? 2}★`, round: index + 1, label: ability.label });
+        if (rivals.length) logHistory({ type: "makima", pid, targetPid: rival, name: `${rivals.length} carta(s) de 1-${paramOf(ability, "maxStars") ?? 2}★`, round, label: ability.label });
         break;
       }
       case "invoke-random": {
@@ -1704,7 +1753,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         if (replacement) {
           pushInvoked(pid, { ...replacement });
           grantAiOnJoin(pid, replacement);
-          logHistory({ type: "invoke", pid, name: replacement.name || "", anime: replacement.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "invoke", pid, name: replacement.name || "", anime: replacement.anime || "", round, label: ability.label });
           fireJoinEffects(pid, replacement);
         }
         break;
@@ -1718,17 +1767,17 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           const replacement = candidates[Math.floor(Math.random() * candidates.length)];
           pushInvoked(pid, { ...replacement });
           grantAiOnJoin(pid, replacement);
-          logHistory({ type: "invoke", pid, name: replacement.name || "", anime: replacement.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "invoke", pid, name: replacement.name || "", anime: replacement.anime || "", round, label: ability.label });
           fireJoinEffects(pid, replacement);
         }
         break;
       }
       case "invoke-same-anime": {
-        invokeSameAnime(pid, entry, index, index + 1, ability);
+        invokeSameAnime(pid, entry, invoked ? undefined : index, round, ability);
         break;
       }
       case "ally-random-buff": {
-        allyRandomBuff(pid, ability, index + 1);
+        allyRandomBuff(pid, ability, round, result, invoked);
         break;
       }
       case "invoke-pochita": {
@@ -1737,7 +1786,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           pushInvoked(pid, { ...pochita });
           grantAiOnJoin(pid, pochita);
           fireJoinEffects(pid, pochita);
-          logHistory({ type: "invoke", pid, name: pochita.name || "Pochita", anime: pochita.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "invoke", pid, name: pochita.name || "Pochita", anime: pochita.anime || "", round, label: ability.label });
         }
         break;
       }
@@ -1747,11 +1796,12 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           pushInvoked(pid, { ...kuroko });
           grantAiOnJoin(pid, kuroko);
           fireJoinEffects(pid, kuroko);
-          logHistory({ type: "invoke", pid, name: kuroko.name || "Kuroko", anime: kuroko.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "invoke", pid, name: kuroko.name || "Kuroko", anime: kuroko.anime || "", round, label: ability.label });
         }
         break;
       }
       case "panda-to-invoked": {
+        if (invoked) break;
         result.movedFrom = pid;
         result.slotFreed = true;
         moveCardResult(result, pid);
@@ -1760,6 +1810,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "quint-to-invoked": {
+        if (invoked) break;
         result.movedFrom = pid;
         result.slotFreed = true;
         moveCardResult(result, pid);
@@ -1768,6 +1819,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "enter-as-invoked": {
+        if (invoked) break;
         result.movedFrom = pid;
         result.slotFreed = true;
         moveCardResult(result, pid);
@@ -1776,6 +1828,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "chopper-aura": {
+        if (invoked) break;
         result.movedFrom = pid;
         result.slotFreed = true;
         moveCardResult(result, pid);
@@ -1789,7 +1842,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           pushInvoked(pid, { ...zeroTwo });
           grantAiOnJoin(pid, zeroTwo);
           fireJoinEffects(pid, zeroTwo);
-          logHistory({ type: "invoke", pid, name: zeroTwo.name || "Zero Two", anime: zeroTwo.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "invoke", pid, name: zeroTwo.name || "Zero Two", anime: zeroTwo.anime || "", round, label: ability.label });
         }
         break;
       }
@@ -1804,7 +1857,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           pushInvoked(pid, { ...quint });
           grantAiOnJoin(pid, quint);
           fireJoinEffects(pid, quint);
-          logHistory({ type: "invoke", pid, name: quint.name || "", anime: quint.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "invoke", pid, name: quint.name || "", anime: quint.anime || "", round, label: ability.label });
         });
         if (picks.length) showToast(`🎓 Fuutarou invoca a ${picks.length} quintilliza(s) al azar.`);
         break;
@@ -1816,7 +1869,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           pushInvoked(targetPid, { ...miyuki });
           grantAiOnJoin(targetPid, miyuki);
           fireJoinEffects(targetPid, miyuki);
-          logHistory({ type: "miyuki-summon", pid, targetPid, name: miyuki.name || "Miyuki Shirogane", anime: miyuki.anime || "", round: index + 1, label: ability.label });
+          logHistory({ type: "miyuki-summon", pid, targetPid, name: miyuki.name || "Miyuki Shirogane", anime: miyuki.anime || "", round, label: ability.label });
         }
         break;
       }
@@ -1868,7 +1921,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         ui.bonusNextLabel[pid] = "Geass";
         break;
       case "coin-steal-stars": {
-        rollCoinStealStars(pid, entry, index + 1, result);
+        rollCoinStealStars(pid, entry, round, result);
         break;
       }
       case "shield-burst": {
@@ -1876,8 +1929,8 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "mana-invoke-same-anime": {
-        grantMaxManaUp(pid, ability, entry, index + 1);
-        invokeSameAnime(pid, entry, index, index + 1, ability);
+        grantMaxManaUp(pid, ability, entry, round);
+        invokeSameAnime(pid, entry, invoked ? undefined : index, round, ability);
         break;
       }
       case "todoroki-coin": {
@@ -1886,12 +1939,12 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         if (todorokiHeads) {
           const todorokiStars = paramOf(ability, "stars") ?? 2;
           addCardStars(entry, pid, result, todorokiStars);
-          logHistory({ type: "todoroki-coin", pid, name, anime: entry.anime || "", round: index + 1, label: ability.label, heads: true, amount: todorokiStars });
+          logHistory({ type: "todoroki-coin", pid, name, anime: entry.anime || "", round, label: ability.label, heads: true, amount: todorokiStars });
           showToast(`❄️🔥 ${ability.label}: ¡cara! Todoroki gana +${todorokiStars}★.`);
         } else {
           const todorokiMax = paramOf(ability, "maxGain") ?? 1;
           ui.game.maxMana[pid] = (ui.game.maxMana[pid] || 0) + todorokiMax;
-          logHistory({ type: "todoroki-coin", pid, name, anime: entry.anime || "", round: index + 1, label: ability.label, heads: false, amount: todorokiMax });
+          logHistory({ type: "todoroki-coin", pid, name, anime: entry.anime || "", round, label: ability.label, heads: false, amount: todorokiMax });
           showToast(`❄️🔥 ${ability.label}: cruz. Ganas +${todorokiMax} de maná máximo.`);
         }
         break;
@@ -1905,20 +1958,20 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         const roll = 1 + Math.floor(Math.random() * (paramOf(ability, "sides") ?? 6));
         addCardStars(entry, pid, result, roll);
         showDiceAnim(roll, `🎲 ${name || entry.name || "Dado"}: +${roll} ★`);
-        logHistory({ type: "dice", pid, name, round: index + 1, roll, sides: paramOf(ability, "sides") ?? 6, label: ability.label });
+        logHistory({ type: "dice", pid, name, round, roll, sides: paramOf(ability, "sides") ?? 6, label: ability.label });
         break;
       }
       case "dice-money": {
-        rollDiceMoneyAuto(pid, entry, index + 1);
+        rollDiceMoneyAuto(pid, entry, round);
         break;
       }
       case "dice-stars": {
-        rollDiceStarsAuto(pid, entry, index + 1, result);
+        rollDiceStarsAuto(pid, entry, round, result);
         break;
       }
       case "refund-on-win": {
         ui.refundNext[pid] = paramOf(ability, "percent") ?? 50;
-        logHistory({ type: "refund-next", pid, name, round: index + 1, amount: ui.refundNext[pid], label: ability.label });
+        logHistory({ type: "refund-next", pid, name, round, amount: ui.refundNext[pid], label: ability.label });
         break;
       }
       case "minus1-rival-men": {
@@ -1956,7 +2009,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           ui.game.moneyBonus[pid] += stolen;
           ui.game.moneyBonus[rival] -= stolen;
         }
-        logHistory({ type: "steal-5", pid, targetPid: rival, name, round: index + 1, amount: stolen, label: ability.label });
+        logHistory({ type: "steal-5", pid, targetPid: rival, name, round, amount: stolen, label: ability.label });
         break;
       }
       case "explosion-both": {
@@ -1988,7 +2041,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       }
       case "emperor-eye": {
         const spread = Math.max(0, Math.floor(paramOf(ability, "spread") ?? 5));
-        const allies = S.itemsFor(ui.game, pid).filter(({ result: allyResult }) => !allyResult.destroyed);
+        const allies = ownJoinItems(pid, result, invoked).filter(({ result: allyResult }) => !allyResult.destroyed);
         if (allies.length && spread > 0) {
           for (let i = 0; i < spread; i += 1) {
             const ally = allies[i % allies.length];
@@ -1998,17 +2051,17 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         break;
       }
       case "zona": {
-        const aomine = S.itemsFor(ui.game, pid).find(({ opening }) => String(opening.id) === String(entry.id));
-        if (!aomine || (ability.limit === "oncePerGame" && hasUsedOnce(aomine.result, "zona"))) break;
-        markUsedOnce(aomine.result, "zona");
+        const aomineResult = invoked ? result : (S.itemsFor(ui.game, pid).find(({ opening }) => String(opening.id) === String(entry.id)) || {}).result;
+        if (!aomineResult || (ability.limit === "oncePerGame" && hasUsedOnce(aomineResult, "zona"))) break;
+        markUsedOnce(aomineResult, "zona");
         if (!Array.isArray(ui.zonaPending)) ui.zonaPending = [false, false];
         ui.zonaPending[1 - pid] = true; // la próxima carta del rival entra a la mitad
         break;
       }
       case "perfect-copy": {
-        const kise = S.itemsFor(ui.game, pid).find(({ opening }) => String(opening.id) === String(entry.id));
-        if (!kise || (ability.limit === "oncePerGame" && hasUsedOnce(kise.result, "perfect-copy"))) break;
-        markUsedOnce(kise.result, "perfect-copy");
+        const kiseResult = invoked ? result : (S.itemsFor(ui.game, pid).find(({ opening }) => String(opening.id) === String(entry.id)) || {}).result;
+        if (!kiseResult || (ability.limit === "oncePerGame" && hasUsedOnce(kiseResult, "perfect-copy"))) break;
+        markUsedOnce(kiseResult, "perfect-copy");
         if (!Array.isArray(ui.perfectCopyArmed)) ui.perfectCopyArmed = [false, false];
         ui.perfectCopyArmed[pid] = true;
         break;
@@ -2312,43 +2365,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
           showToast(`🌀 Zona: «${name}» entra con ${zonaHalf}★.`);
         }
         const abilityNow = abilityFor(entry);
-        if (abilityNow && (abilityNow.effect === "guts-shield" || abilityNow.effect === "kamusari" || (abilityNow.effect === "bakugou-dice" && Number(paramOf(abilityNow, "shield")) > 0) || (abilityNow.effect === "protect-all-destroy-self" && Number(paramOf(abilityNow, "shield")) > 0) || (abilityNow.effect === "shield-burst" && Number(paramOf(abilityNow, "shield")) > 0))) result.shield = true;
-        if (abilityNow && abilityNow.effect === "team-plus-one") {
-          const teamGain = paramOf(abilityNow, "gain") ?? 1;
-          S.itemsFor(game, result.winner).forEach(({ opening: teamOpening, result: teamResult }) => { if (!teamResult.destroyed) addCardStars(teamOpening, result.winner, teamResult, teamGain); });
-          logHistory({ type: "team-plus", pid: result.winner, name, anime: entry.anime || "", round: index + 1, amount: teamGain, label: abilityNow.label || "" });
-        }
-        if (String(entry.id) === "mal-175198") sukunaPurgeOthers(result.winner);
-        if (abilityNow && abilityNow.effect === "mana-regen-on-buy") {
-          if (!Array.isArray(game.mana)) game.mana = [3, 3];
-          const manaBefore = game.mana[result.winner] || 0;
-          game.mana[result.winner] = Math.min(paramOf(abilityNow, "cap") ?? 3, manaBefore + (paramOf(abilityNow, "amount") ?? 1));
-          if (game.mana[result.winner] > manaBefore) {
-            logHistory({ type: "mana-regen", pid: result.winner, name, anime: entry.anime || "", round: index + 1, amount: paramOf(abilityNow, "amount") ?? 1, label: abilityNow.label || "" });
-          }
-        }
-        if (abilityNow && abilityNow.effect === "max-mana-up") {
-          if (!Array.isArray(game.mana)) game.mana = [3, 3];
-          if (!Array.isArray(game.maxMana)) game.maxMana = [3, 3];
-          const up = paramOf(abilityNow, "amount") ?? 1;
-          const curGain = paramOf(abilityNow, "current") ?? up;
-          game.maxMana[result.winner] = Number(game.maxMana[result.winner] || 3) + up;
-          game.mana[result.winner] = Number(game.mana[result.winner] || 0) + curGain;
-          logHistory({ type: "mana-max", pid: result.winner, name, anime: entry.anime || "", round: index + 1, amount: up, label: abilityNow.label || "" });
-          const eurosGain = paramOf(abilityNow, "euros") ?? 0;
-          if (eurosGain > 0) {
-            if (!Array.isArray(game.moneyBonus)) game.moneyBonus = [0, 0];
-            game.moneyBonus[result.winner] = Number(game.moneyBonus[result.winner] || 0) + eurosGain;
-            logHistory({ type: "satan-gold", pid: result.winner, name, anime: entry.anime || "", round: index + 1, amount: eurosGain, label: abilityNow.label || "" });
-          }
-        }
-        if (abilityNow && abilityNow.effect === "satan-gold") {
-          if (!Array.isArray(game.moneyBonus)) game.moneyBonus = [0, 0];
-          const goldAmount = paramOf(abilityNow, "amount") ?? 10;
-          game.moneyBonus[result.winner] = Number(game.moneyBonus[result.winner] || 0) + goldAmount;
-          logHistory({ type: "satan-gold", pid: result.winner, name, anime: entry.anime || "", round: index + 1, amount: goldAmount, label: abilityNow.label || "" });
-        }
-        if (abilityNow && abilityNow.effect === "ulquiorra-peek" && index + 1 < game.openings.length) ui.ulquiorraPeek[result.winner] = index + 1;
+        applyOnBuySpecial(result.winner, entry, abilityNow, result, index, index + 1, false);
         if (abilityNow && MANUAL_EFFECTS.has(abilityNow.effect)) {
           awardManualAbility(result.winner, entry, index, result);
         } else {
@@ -4502,16 +4519,6 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       if (invokedAlly) {
         ui.game.moneyBonus[pid] -= P("cost", 5);
         pushInvoked(pid, { ...invokedAlly });
-        if (String(invokedAlly.id) === "mal-175198") sukunaPurgeOthers(pid);
-        if (String(invokedAlly.id) === "mal-3891") {
-          if (!Array.isArray(ui.game.maxMana)) ui.game.maxMana = [3, 3];
-          if (!Array.isArray(ui.game.mana)) ui.game.mana = [3, 3];
-          const pikaUp2 = paramForEntry(invokedAlly, "amount") ?? 1;
-          ui.game.maxMana[pid] = Number(ui.game.maxMana[pid] || 3) + pikaUp2;
-          ui.game.mana[pid] = Number(ui.game.mana[pid] || 0) + pikaUp2;
-          logHistory({ type: "mana-max", pid, name: invokedAlly.name || "", anime: invokedAlly.anime || "", round, amount: pikaUp2, label: "Batería" });
-        }
-
         grantAiOnJoin(pid, invokedAlly);
         fireJoinEffects(pid, invokedAlly);
         logHistory({ type: "wiz-invoke", pid, name: invokedAlly.name || "", anime: invokedAlly.anime || "", round, label, amount: P("cost", 5) });
@@ -4543,17 +4550,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       const pikachu = characterCatalog.find((c) => String(c.id) === "mal-3891");
       if (ashItem && pikachu) {
         markUsedOnce(ashItem.result, "invoke-pikachu");
-        const pikaAlready = alreadySummonedOrOwned("mal-3891");
         pushInvoked(pid, { ...pikachu });
-        if (!Array.isArray(ui.game.maxMana)) ui.game.maxMana = [3, 3];
-        if (!Array.isArray(ui.game.mana)) ui.game.mana = [3, 3];
-        if (!pikaAlready) {
-          const pikaUp = paramForEntry(pikachu, "amount") ?? 1;
-          ui.game.maxMana[pid] = Number(ui.game.maxMana[pid] || 3) + pikaUp;
-          ui.game.mana[pid] = Number(ui.game.mana[pid] || 0) + pikaUp;
-          logHistory({ type: "mana-max", pid, name: pikachu.name || "", anime: pikachu.anime || "", round, amount: pikaUp, label: "Batería" });
-        }
-
         grantAiOnJoin(pid, pikachu);
         fireJoinEffects(pid, pikachu);
         logHistory({ type: "invoke", pid, name: pikachu.name || "", anime: pikachu.anime || "", round, label });
@@ -4767,9 +4764,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         pushInvoked(pid, { ...sukuna });
         grantAiOnJoin(pid, sukuna);
         fireJoinEffects(pid, sukuna);
-        const purgedSukuna = sukunaPurgeOthers(pid);
         logHistory({ type: "invoke", pid, name: sukuna.name || "", anime: sukuna.anime || "", round, label });
-        showToast("⚡ " + label + ": Sukuna entra en tu equipo (no ocupa hueco)" + (purgedSukuna ? ", y destruye " + purgedSukuna + " invocación(es)." : "."));
+        showToast("⚡ " + label + ": Sukuna entra en tu equipo (no ocupa hueco).");
       }
     } else if (ability.effect === "steal-3-stars") {
       ui.targeting = { pid, effect: "steal-3-stars", label, desc, sourceId: ability.id };

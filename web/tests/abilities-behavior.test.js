@@ -1921,8 +1921,9 @@ test("Chisa: al comprar o invocar da +1 maná máximo/actual e invoca a alguien 
   try { api.applyAutoAbility(0, game.openings[0], 0, game.results[0]); } finally { api.resetRandom(); }
   assert.deepEqual([...game.maxMana], [4, 3]);
   assert.deepEqual([...game.mana], [3, 3]);
-  assert.equal(api.ui.invoked[0].length, 1);
+  assert.equal(api.ui.invoked[0].length, 2, "encadena la habilidad al invocar a Trago de bienvenida");
   assert.equal(String(api.ui.invoked[0][0].id), "mal-144581");
+  assert.equal(String(api.ui.invoked[0][1].id), "cat-2");
 
   const game2 = freshGame();
   api.ui.invoked = [[{ id: "mal-145329", name: "Chisa", anime: "Grand Blue Dreaming", starDelta: 0 }], []];
@@ -1937,8 +1938,9 @@ test("Chisa: al comprar o invocar da +1 maná máximo/actual e invoca a alguien 
   try { api.fireJoinEffects(0, api.ui.invoked[0][0]); } finally { api.resetRandom(); }
   assert.deepEqual([...game2.maxMana], [4, 3]);
   assert.deepEqual([...game2.mana], [3, 3]);
-  assert.equal(api.ui.invoked[0].length, 2);
+  assert.equal(api.ui.invoked[0].length, 3, "Chisa y la cadena de invocaciones de su anime");
   assert.equal(String(api.ui.invoked[0][1].id), "mal-144581");
+  assert.equal(String(api.ui.invoked[0][2].id), "cat-2");
 });
 
 test("Yuujirou Hanma: «Depilate» 7 maná, 1d69 estrellas y escudo", () => {
@@ -2002,4 +2004,229 @@ test("split-money: el actor recibe la mitad de arriba también siendo el jugador
   }
   assert.equal(AuctionState.saldoBefore(game, 0, game.results.length), 16);
   assert.equal(AuctionState.saldoBefore(game, 1, game.results.length), 17);
+});
+
+// Lote 68 - on-buy genérico al invocar (invocadas).
+const onBuyCard = (id) => api.characterCatalog.find((c) => String(c.id) === String(id));
+function resetInvokedUi() {
+  api.ui.invoked = [[], []];
+  api.ui.protectedIds = [[], []];
+  api.ui.pendingAbilities = [[], []];
+  api.ui.negateArmed = [false, false];
+  api.ui.activeDouble = [false, false];
+  api.ui.historyLog = [];
+}
+
+test("Invocadas: Sukuna por Yuuji y por invocación aleatoria purga las invocaciones rivales", () => {
+  const game = freshGame();
+  resetInvokedUi();
+  api.ui.invoked = [[{ id: "62", name: "Zoro propio", stars: 3 }], [{ id: "727", name: "Shanks rival", stars: 3 }, { id: "40", name: "Luffy rival", stars: 3 }]];
+  api.ui.turnActive = 0; api.ui.turnRound = 0; api.ui.turnPassed = [false, false]; api.ui.silenced = [false, false];
+  game.index = 0; game.mana = [3, 3];
+  put(game, 0, "127212", { winner: 0, price: 1, stars: 2 });
+  api.ui.pendingAbilities[0] = [{ id: "127212", effect: "invoke-sukuna", label: "Sukuna, ven", desc: "", params: {}, mana: 2, limit: "oncePerGame", trigger: "manual" }];
+  api.activateManualAbility(0, 0);
+  assert.equal(api.ui.invoked[0].length, 2);
+  assert.equal(String(api.ui.invoked[0][1].id), "mal-175198");
+  assert.equal(api.ui.invoked[1].length, 0, "Yuuji purga las invocaciones rivales");
+  assert.equal(String(api.ui.invoked[0][0].id), "62", "las propias quedan");
+
+  const g2 = freshGame();
+  resetInvokedUi();
+  g2.index = 1;
+  g2.openings[0] = { ...onBuyCard("mal-175198") };
+  g2.results[0] = { winner: null, price: null, unsold: false };
+  api.ui.invoked = [[{ ...onBuyCard("mal-144582"), stars: 2, starDelta: 0 }], [{ id: "727", name: "Shanks rival", stars: 3 }]];
+  api.setRandom(() => 0);
+  try { api.fireJoinEffects(0, api.ui.invoked[0][0]); } finally { api.resetRandom(); }
+  assert.deepEqual(api.ui.invoked[0].map((c) => String(c.id)), ["mal-144582", "mal-175198"]);
+  assert.equal(api.ui.invoked[1].length, 0, "la invocación aleatoria de Sukuna también purga");
+});
+
+test("Invocadas: dice-stars da las mismas estrellas y escudo que al comprarla", () => {
+  const game = freshGame();
+  resetInvokedUi();
+  put(game, 0, "mal-10138", { winner: 0, price: 1, stars: 2 });
+  api.setRandom(() => 0.99);
+  try { api.applyAutoAbility(0, game.openings[0], 0, game.results[0]); } finally { api.resetRandom(); }
+  assert.equal(api.cardStars(game.openings[0], 0, game.results[0]), 8);
+  assert.equal(game.results[0].shield, true);
+
+  const g2 = freshGame();
+  resetInvokedUi();
+  api.ui.invoked = [[{ ...onBuyCard("mal-10138"), stars: 2, starDelta: 0 }], []];
+  api.setRandom(() => 0.99);
+  try { api.fireJoinEffects(0, api.ui.invoked[0][0]); } finally { api.resetRandom(); }
+  assert.equal(api.ui.invoked[0][0].starDelta, 6);
+  assert.equal(api.ui.invoked[0][0].shield, true);
+  assert.equal(api.cardStars(api.ui.invoked[0][0], 0, api.ui.invoked[0][0]), 8);
+  assert.ok(api.ui.historyLog.some((h) => h.type === "ability-auto" && h.round === (g2.results.length || 1)));
+});
+
+test("Invocadas: max-mana-up sube máximo, actual y euros igual que al comprarla", () => {
+  const game = freshGame();
+  resetInvokedUi();
+  put(game, 0, "257562", { winner: 0, price: 1, stars: 2 });
+  game.mana = [2, 3]; game.maxMana = [3, 3]; game.moneyBonus = [0, 0];
+  api.onRoundResolved(0);
+  assert.deepEqual([...game.mana], [3, 3]);
+  assert.deepEqual([...game.maxMana], [4, 3]);
+  assert.deepEqual([...game.moneyBonus], [1, 0]);
+
+  const g2 = freshGame();
+  resetInvokedUi();
+  api.ui.invoked = [[{ ...onBuyCard("257562"), stars: 2, starDelta: 0 }], []];
+  g2.mana = [2, 3]; g2.maxMana = [3, 3]; g2.moneyBonus = [0, 0];
+  api.fireJoinEffects(0, api.ui.invoked[0][0]);
+  assert.deepEqual([...g2.mana], [3, 3]);
+  assert.deepEqual([...g2.maxMana], [4, 3]);
+  assert.deepEqual([...g2.moneyBonus], [1, 0]);
+});
+
+test("Invocadas: invoke-random invoca a otra carta al azar", () => {
+  const game = freshGame();
+  resetInvokedUi();
+  game.index = 1;
+  game.openings[0] = { id: "cat-5", name: "cat-5" };
+  game.results[0] = { winner: null, price: null, unsold: false };
+  api.ui.invoked = [[{ ...onBuyCard("mal-144582"), stars: 2, starDelta: 0 }], []];
+  api.setRandom(() => 0);
+  try { api.fireJoinEffects(0, api.ui.invoked[0][0]); } finally { api.resetRandom(); }
+  assert.deepEqual(api.ui.invoked[0].map((c) => String(c.id)), ["mal-144582", "cat-5"]);
+  assert.ok(api.ui.historyLog.some((h) => h.type === "invoke" && h.name === "cat-5"));
+});
+
+test("Invocadas: double-points-next arma el multiplicador de la próxima carta", () => {
+  const game = freshGame();
+  resetInvokedUi();
+  put(game, 0, "40", { winner: 0, price: 1, stars: 2 });
+  api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
+  assert.equal(api.ui.activeDouble[0], true);
+
+  const g2 = freshGame();
+  resetInvokedUi();
+  api.ui.invoked = [[{ ...onBuyCard("40"), stars: 2, starDelta: 0 }], []];
+  api.fireJoinEffects(0, api.ui.invoked[0][0]);
+  assert.equal(api.ui.activeDouble[0], true);
+});
+
+test("Invocadas: protect-random-ally protege a un aliado (o a sí misma) como al comprarla", () => {
+  const game = freshGame();
+  resetInvokedUi();
+  put(game, 0, "mal-7", { winner: 0, price: 1, stars: 2 });
+  api.onRoundResolved(0);
+  assert.ok(api.ui.protectedIds[0].includes("mal-7"));
+
+  const g2 = freshGame();
+  resetInvokedUi();
+  api.ui.invoked = [[{ ...onBuyCard("mal-7"), stars: 2, starDelta: 0 }], []];
+  api.setRandom(() => 0);
+  try { api.fireJoinEffects(0, api.ui.invoked[0][0]); } finally { api.resetRandom(); }
+  assert.deepEqual([...api.ui.protectedIds[0]], ["mal-7"]);
+});
+
+test("Invocadas: refund-half-self da el bono de maná igual que al comprarla", () => {
+  const game = freshGame();
+  resetInvokedUi();
+  put(game, 0, "1", { winner: 0, price: 7, stars: 2 });
+  game.mana = [2, 3]; game.maxMana = [3, 3];
+  api.applyAutoAbility(0, game.openings[0], 0, game.results[0]);
+  assert.equal(game.results[0].price, 3);
+  assert.deepEqual([...game.mana], [3, 3]);
+  assert.deepEqual([...game.maxMana], [4, 3]);
+
+  const g2 = freshGame();
+  resetInvokedUi();
+  api.ui.invoked = [[{ ...onBuyCard("1"), stars: 2, starDelta: 0, price: 7 }], []];
+  g2.mana = [2, 3]; g2.maxMana = [3, 3];
+  api.fireJoinEffects(0, api.ui.invoked[0][0]);
+  assert.equal(api.ui.invoked[0][0].price, 3);
+  assert.deepEqual([...g2.mana], [3, 3]);
+  assert.deepEqual([...g2.maxMana], [4, 3]);
+});
+
+test("Invocadas: pasivas on-buy especiales (guts-shield, satan-gold, team-plus-one) se disparan", () => {
+  const g1 = freshGame();
+  resetInvokedUi();
+  api.ui.invoked = [[{ ...onBuyCard("422"), stars: 2, starDelta: 0 }], []];
+  api.fireJoinEffects(0, api.ui.invoked[0][0]);
+  assert.equal(api.ui.invoked[0][0].shield, true, "guts-shield entra con escudo");
+
+  const g2 = freshGame();
+  resetInvokedUi();
+  g2.moneyBonus = [0, 0];
+  api.ui.invoked = [[{ ...onBuyCard("9377"), stars: 2, starDelta: 0 }], []];
+  api.fireJoinEffects(0, api.ui.invoked[0][0]);
+  assert.deepEqual([...g2.moneyBonus], [10, 0], "satan-gold da 10 €");
+
+  const g3 = freshGame();
+  resetInvokedUi();
+  put(g3, 0, "cat-1", { winner: 0, price: 1, stars: 2 });
+  api.ui.invoked = [[{ ...onBuyCard("126824"), stars: 2, starDelta: 0 }], []];
+  api.fireJoinEffects(0, api.ui.invoked[0][0]);
+  assert.equal(api.cardStars(g3.openings[0], 0, g3.results[0]), 3, "team-plus-one sube al equipo");
+  assert.equal(api.cardStars(api.ui.invoked[0][0], 0, api.ui.invoked[0][0]), 3, "y también a la invocada");
+});
+
+test("Invocadas: Oscuridad anula el on-buy una vez y el historial usa la ronda actual", () => {
+  const game = freshGame();
+  resetInvokedUi();
+  api.ui.negateArmed = [false, true];
+  api.ui.invoked = [[{ ...onBuyCard("40"), stars: 2, starDelta: 0 }], []];
+  api.fireJoinEffects(0, api.ui.invoked[0][0]);
+  assert.equal(api.ui.negateArmed[1], false);
+  assert.equal(api.ui.activeDouble[0], false, "la habilidad queda anulada");
+  assert.ok(api.ui.historyLog.some((h) => h.type === "negate" && h.targetPid === 1));
+  assert.ok(!api.ui.historyLog.some((h) => h.type === "ability-auto"));
+
+  const g2 = freshGame();
+  resetInvokedUi();
+  api.ui.invoked = [[{ ...onBuyCard("40"), stars: 2, starDelta: 0 }], []];
+  api.fireJoinEffects(0, api.ui.invoked[0][0]);
+  assert.ok(api.ui.historyLog.some((h) => h.type === "ability-auto" && h.round === (g2.results.length || 1)));
+});
+
+test("Invocadas: mover a invocaciones (Getou/quint/panda/enter) no vuelve a disparar el on-buy", () => {
+  const game = freshGame();
+  resetInvokedUi();
+  api.ui.invoked = [[], [{ ...onBuyCard("mal-7"), stars: 2 }]];
+  api.ui.turnActive = 0; api.ui.turnRound = 0; api.ui.turnPassed = [false, false]; api.ui.silenced = [false, false];
+  game.index = 0; game.mana = [9, 9];
+  put(game, 0, "133699", { winner: 0, price: 1, stars: 3 });
+  api.ui.pendingAbilities[0] = [{ id: "133699", effect: "switch-team-enemy", label: "Manipulación", desc: "", params: { maxStars: 2 }, mana: 2, limit: "unlimited", trigger: "manual" }];
+  api.activateManualAbility(0, 0);
+  assert.ok(api.ui.targeting);
+  api.resolveInvokedTarget(0);
+  assert.equal(api.ui.invoked[0].length, 1);
+  assert.equal(api.ui.invoked[1].length, 0);
+  assert.deepEqual([...api.ui.protectedIds[0]], [], "Getou no re-dispara protect-random-ally");
+
+  const g2 = freshGame();
+  resetInvokedUi();
+  api.ui.invoked = [[{ ...onBuyCard("mal-7"), stars: 2, starDelta: 0 }], []];
+  api.setRandom(() => 0);
+  try { api.fireJoinEffects(0, api.ui.invoked[0][0]); } finally { api.resetRandom(); }
+  assert.ok(api.ui.protectedIds[0].includes("mal-7"), "invocarla directamente sí dispara su on-buy");
+
+  for (const id of ["126372", "mal-164476", "22037"]) {
+    const g3 = freshGame();
+    resetInvokedUi();
+    api.ui.invoked = [[{ ...onBuyCard(id), stars: 2, starDelta: 0 }], []];
+    api.fireJoinEffects(0, api.ui.invoked[0][0]);
+    assert.equal(api.ui.invoked[0][0].movedFrom, undefined, `${id} no se mueve otra vez`);
+    assert.equal(api.ui.invoked[0][0].slotFreed, undefined, `${id} no libera hueco`);
+  }
+});
+
+test("Invocadas: la cadena de invocaciones dispara el on-buy de la nueva invocada", () => {
+  const game = freshGame();
+  resetInvokedUi();
+  game.index = 0;
+  put(game, 0, "cat-1", { winner: 1, price: 1, stars: 2 });
+  api.ui.invoked = [[{ ...onBuyCard("mal-155678"), stars: 2, starDelta: 0 }], []];
+  api.setRandom(() => 0);
+  try { api.fireJoinEffects(0, api.ui.invoked[0][0]); } finally { api.resetRandom(); }
+  assert.deepEqual(api.ui.invoked[0].map((c) => String(c.id)), ["mal-155678", "124381"]);
+  assert.equal(api.ui.invoked[0][1].ztRolled, true, "Zero Two ejecuta zerotwo-coin-kill al ser invocada");
+  assert.equal(game.results[0].destroyed, true);
 });
