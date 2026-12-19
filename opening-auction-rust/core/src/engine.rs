@@ -49,6 +49,7 @@ pub const MANUAL_EFFECTS: &[&str] = &[
     "self-taunt", "poison-strike", "taunt-burn-random", "burn-one", "burn-all-enemies",
     "fire-strike", "poison-one", "invoke-random-females", "clean-one-destroyed",
     "clean-destroyed", "newgate-quake", "switch-team-enemy", "double-stars", "roll-stars-shield",
+    "bless-lowest-ally", "rival-damage", "destroy-planet",
 ];
 
 /// Efectos dirigidos que golpean las estrellas del objetivo: el escudo no
@@ -58,7 +59,7 @@ pub const STAR_DAMAGE_EFFECTS: &[&str] = &[
     "bakugou-dice", "beerus-hakai", "buu-cookie", "demon-hunt", "divide-stars",
     "final-flash", "garou-hunt", "karma-sting", "kamusari",
     "minus-two-enemies", "odokawa-discard", "pochita-bite", "poison-rival-card",
-    "psychic-destroy-weaker", "renji-roar", "steal-3-stars",
+    "psychic-destroy-weaker", "renji-roar", "steal-3-stars", "rival-damage",
 ];
 
 pub const PASSIVE_EFFECTS: &[&str] = &[
@@ -1392,6 +1393,8 @@ pub struct HistoryEntry {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sides: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dice: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub price: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub needed: Option<i64>,
@@ -1645,7 +1648,13 @@ pub fn history_text(entry: &HistoryEntry, players: &[String]) -> String {
         "protect-random" => format!("Ronda {r} · {who} protege a {name} al azar con «{label}»"),
         "sasuke-switch" => format!("Ronda {r} · {who} cambia a {name} al equipo rival con «{label}»"),
         "equalize" => format!("Ronda {r} · {who} copia las estrellas de {name} con «{label}»: ahora vale {}★", opt(entry.to)),
-        "dice" => format!("Ronda {r} · {who} tiró un 1d{} con «{label}» ({name}): ¡{}!", entry.sides.unwrap_or(6), opt(entry.roll)),
+        "dice" => {
+            if entry.dice.unwrap_or(1) > 1 {
+                format!("Ronda {r} · {who} tiró {}d{} con «{label}» ({name}): ¡{}!", entry.dice.unwrap_or(1), entry.sides.unwrap_or(6), opt(entry.roll))
+            } else {
+                format!("Ronda {r} · {who} tiró un 1d{} con «{label}» ({name}): ¡{}!", entry.sides.unwrap_or(6), opt(entry.roll))
+            }
+        }
         "dice-stars" => format!("Ronda {r} · {who} tiró un 1d{} con «{label}» ({name}): ¡+{}★{}!", entry.sides.unwrap_or(6), entry.roll.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string()), if entry.shield { " y escudo" } else { "" }),
         "izuku-coin" => {
             if entry.heads {
@@ -1802,6 +1811,10 @@ pub fn history_text(entry: &HistoryEntry, players: &[String]) -> String {
         "protect" => format!("Ronda {r} · {who} protegió {name}"),
         "protect-buff" => format!("Ronda {r} · {who} protegió {name} y le dio +{}★ con «{label}»", entry.amount.unwrap_or(1)),
         "unsold" => format!("Ronda {r} · Sin vender: {name}"),
+        "planet-destroyed" => format!("Ronda {r} · {who} usa «{label}» ({name}): ¡el planeta queda destruido! Cada ronda se perderá un hueco de equipo al azar"),
+        "planet-slot" => format!("Ronda {r} · el planeta destruido le quita {} hueco(s) de equipo a {who}", entry.amount.unwrap_or(1)),
+        "rival-damage" => format!("Ronda {r} · {who} usa «{label}» sobre {name} de {target_who}: {}", if entry.destroyed { "destruida".to_string() } else { format!("recibe {}★ de daño", entry.amount.unwrap_or(2)) }),
+        "one-star-purge" => format!("Ronda {r} · {who} usa «{label}» sobre {name} de {target_who} (1★){}", if entry.destroyed { ": eliminada" } else { ": el golpe es absorbido" }),
         "change" => format!("Ronda {r} · Resultado cambiado (vuelve a estar en juego)"),
         _ => String::new(),
     }
@@ -1957,7 +1970,7 @@ pub const TAUNT_TARGET_EFFECTS: &[&str] = &[
     "death-note", "pochita-bite", "saitama-punch", "kamusari", "final-flash", "garou-hunt",
     "karma-sting", "hancock-stone", "netero-sacrifice", "dazai-sacrifice", "bakugou-dice",
     "nobara-sting", "cavalry-charge", "discard-delete-rival", "burn-one", "fire-strike",
-    "poison-one", "taunt-burn-random", "poison-rival-card", "rival-minus2-best",
+    "poison-one", "taunt-burn-random", "poison-rival-card", "rival-minus2-best", "rival-damage",
 ];
 
 pub fn effect_targets_invoked(effect: &str) -> bool {
@@ -1965,7 +1978,7 @@ pub fn effect_targets_invoked(effect: &str) -> bool {
         "poison-rival-card" | "bakugou-dice" | "revive-own-destroyed" | "alluka-trade-revive"
         | "nobara-sting" | "psychic-destroy-weaker" | "demon-hunt" | "flame-alchemy"
         | "poison-strike" | "burn-one" | "fire-strike" | "poison-one" | "clean-one-destroyed"
-        | "switch-team-enemy"
+        | "switch-team-enemy" | "rival-damage"
     )
 }
 
@@ -2159,6 +2172,25 @@ fn collect_living_enemy_targets(data: &GameData, game: &Game, pid: usize) -> Vec
         }
     }
     out
+}
+
+fn add_invoked_stars(data: &GameData, game: &mut Game, owner: usize, idx: usize, delta: i64) {
+    if delta == 0 { return; }
+    let inv = match game.invoked.get(owner).and_then(|l| l.get(idx)) {
+        Some(i) => i.clone(),
+        None => return,
+    };
+    let mut pseudo = RoundResult {
+        invoked: true, stars: inv.stars, star_delta: inv.star_delta, bonus_points: inv.bonus_points,
+        shield: inv.shield, taunt: inv.taunt, poisoned: inv.poisoned, burn_turns: inv.burn_turns,
+        ..Default::default()
+    };
+    if is_sanji_card(data, &inv.card, &pseudo) {
+        game.invoked[owner][idx].star_delta += delta;
+    } else {
+        let base = pseudo.stars.unwrap_or_else(|| win_stars_value(data, Some(game), &inv.card, owner, Some(&pseudo)));
+        game.invoked[owner][idx].stars = Some(base + delta);
+    }
 }
 
 fn decrement_invoked_stars(data: &GameData, game: &mut Game, owner: usize, idx: usize, amount: i64) {
@@ -2557,17 +2589,7 @@ fn activate_manual_ability_inner(
                     return Err("No tienes cartas propias para transformar: guarda la habilidad.".to_string());
                 }
             }
-            "divide-stars" => {
-                if !has_own(game, rival) { return Err("El rival no tiene cartas.".to_string()); }
-                let last_round = state.turn_round == game.results.len() as i64 - 1;
-                if !last_round {
-                    if let Some(si) = find_source_item(game, pid, &pending.id, false) {
-                        if pending.limit == "oncePerRound" && has_used_round(&game.results[si], "divide-stars", state.turn_round) {
-                            return Err("Divide estrellas: solo 1 vez por turno.".to_string());
-                        }
-                    }
-                }
-            }
+
             "invoke-pikachu" => {
                 let Some(si) = source_idx else { return Err("Ash ya no está en tu equipo.".to_string()) };
                 if once_used(si) { return Err("Pikachu: solo 1 vez por partida.".to_string()); }
@@ -2602,11 +2624,6 @@ fn activate_manual_ability_inner(
                     }
                 }
                 if !has_own(game, rival) { return Err("El rival no tiene cartas.".to_string()); }
-            }
-            "geass-transfer" => {
-                if !has_own(game, pid) || !has_own(game, rival) {
-                    return Err("Geass: necesitas cartas propias y rivales.".to_string());
-                }
             }
             "extend-slots" => {
                 if let Some(si) = source_idx {
@@ -2775,6 +2792,43 @@ fn activate_manual_ability_inner(
             }
             "roll-stars-shield" => {
                 if source_idx.is_none() { return Err("Yuujirou ya no está en tu equipo.".to_string()); }
+            }
+            "divide-stars" => {
+                if !has_own(game, rival) { return Err("El rival no tiene cartas.".to_string()); }
+                let last_round = state.turn_round == game.results.len() as i64 - 1;
+                if !last_round && pending.limit == "oncePerRound" {
+                    if let Some(si) = find_source_item(game, pid, &pending.id, false) {
+                        if has_used_round(&game.results[si], "divide-stars", state.turn_round) {
+                            return Err(format!("«{}»: solo 1 vez por ronda (sin límite en la ronda final).", pending.label));
+                        }
+                    }
+                }
+            }
+            "geass-transfer" => {
+                if !has_own(game, pid) || !has_own(game, rival) {
+                    return Err(format!("«{}»: necesitas cartas propias y rivales.", pending.label));
+                }
+            }
+            "bless-lowest-ally" => {
+                if find_source_item(game, pid, &pending.id, true).is_none() {
+                    return Err(format!("«{}»: la carta ya no está en tu equipo.", pending.label));
+                }
+                let has_ally = own_any(&|_, r| !r.destroyed) || game.invoked[pid].iter().any(|inv| !inv.destroyed);
+                if !has_ally { return Err(format!("«{}»: no tienes aliados vivos.", pending.label)); }
+            }
+            "rival-damage" | "destroy-planet" => {
+                let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+                    return Err(format!("«{}»: la carta ya no está en tu equipo.", pending.label));
+                };
+                if once_used(si) { return Err(format!("«{}»: solo 1 vez por partida.", pending.label)); }
+                if eff == "rival-damage" {
+                    let has_slot = rival_any(&|i, r| r.winner == Some(rival) && !r.destroyed
+                        && game.openings.get(i).map(|o| !is_untargetable(data, o, r)).unwrap_or(false));
+                    let has_inv = game.invoked[rival].iter().any(|inv| !inv.destroyed && !is_untargetable(data, &inv.card, &RoundResult::default()));
+                    if !has_slot && !has_inv {
+                        return Err(format!("«{}»: el rival no tiene cartas elegibles.", pending.label));
+                    }
+                }
             }
             _ => {}
         }
@@ -2979,6 +3033,51 @@ fn activate_manual_ability_inner(
                 label: Some(pending.label.clone()), name: Some(entry_c.name.clone()), anime: Some(entry_c.anime.clone()),
                 effect: Some(pending.effect.clone()), ..Default::default()
             });
+            Ok(ActivationOutcome::Direct)
+        }
+        "bless-lowest-ally" => {
+            if find_source_item(game, pid, &pending.id, true).is_none() {
+                return Err(format!("«{}»: la carta ya no está en tu equipo.", pending.label));
+            }
+            let stars = p("stars", 2).max(0);
+            let mut best: Option<(bool, usize, i64, CardData)> = None;
+            for (i, r) in game.results.iter().enumerate() {
+                if r.winner != Some(pid) || r.destroyed { continue; }
+                let Some(o) = game.openings.get(i).cloned() else { continue; };
+                let s = stars_now(data, game, i, pid);
+                if best.as_ref().map(|b| s < b.2).unwrap_or(true) {
+                    best = Some((false, i, s, o));
+                }
+            }
+            for idx in 0..game.invoked[pid].len() {
+                let inv = game.invoked[pid][idx].clone();
+                if inv.destroyed { continue; }
+                let s = invoked_stars_now(data, game, &inv, pid);
+                if best.as_ref().map(|b| s < b.2).unwrap_or(true) {
+                    best = Some((true, idx, s, inv.card.clone()));
+                }
+            }
+            let Some((is_inv, idx, _s, card)) = best else {
+                return Err(format!("«{}»: no tienes aliados vivos.", pending.label));
+            };
+            if is_inv {
+                add_invoked_stars(data, game, pid, idx, stars);
+            } else {
+                let mut r = game.results[idx].clone();
+                add_card_stars(data, game, &card, pid, &mut r, stars);
+                game.results[idx] = r;
+            }
+            log_hist2(state, game, HistoryEntry { typ: "ally-buff".to_string(), pid: Some(pid), name: Some(card.name.clone()), anime: Some(card.anime.clone()), round: game.index as i64 + 1, label: Some(pending.label.clone()), amount: Some(stars), effect: Some(pending.effect.clone()), ..Default::default() });
+            Ok(ActivationOutcome::Direct)
+        }
+        "destroy-planet" => {
+            let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+                return Err(format!("«{}»: la carta ya no está en tu equipo.", pending.label));
+            };
+            if pending.limit == "oncePerGame" { mark_used_once(&mut game.results[si], "destroy-planet"); }
+            game.planet_destroyed = true;
+            let e = game.openings[si].clone();
+            log_hist2(state, game, HistoryEntry { typ: "planet-destroyed".to_string(), pid: Some(pid), name: Some(e.name.clone()), anime: Some(e.anime.clone()), round: game.index as i64 + 1, label: Some(pending.label.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
             Ok(ActivationOutcome::Direct)
         }
         "taunt-burn-random" => {
@@ -4618,9 +4717,127 @@ fn apply_auto_ability_receiver(
         }
         "dice-points" => {
             let sides = p("sides", 6).max(2);
-            let roll = 1 + (rng() * sides as f64).floor() as i64;
+            let dice = p("dice", 1).clamp(1, 3);
+            let mut roll = 0i64;
+            for _ in 0..dice {
+                roll += 1 + (rng() * sides as f64).floor() as i64;
+            }
             recv_add_stars(data, game, &entry, pid, receiver, roll);
-            log_hist(state, HistoryEntry { typ: "dice".to_string(), roll: Some(roll), sides: Some(sides), ..base.clone() });
+            log_hist(state, HistoryEntry { typ: "dice".to_string(), roll: Some(roll), sides: Some(sides), dice: Some(dice), ..base.clone() });
+            let self_burn = p("selfBurn", 0).max(0);
+            if self_burn > 0 {
+                match receiver {
+                    AutoReceiver::Slot(ridx) => {
+                        if let Some(r) = game.results.get_mut(ridx) {
+                            r.burn_turns = self_burn as u8;
+                        }
+                    }
+                    AutoReceiver::Invoked(owner, idx) => {
+                        if let Some(inv) = game.invoked.get_mut(owner).and_then(|l| l.get_mut(idx)) {
+                            inv.burn_turns = self_burn as u8;
+                        }
+                    }
+                }
+                log_hist(state, HistoryEntry { typ: "burned".to_string(), target_pid: Some(pid), ..base.clone() });
+            }
+            true
+        }
+        "crush-one-stars-on-enter" => {
+            let rival = 1 - pid;
+            let slot_targets: Vec<usize> = game.results.iter().enumerate()
+                .filter(|(_, r)| r.winner == Some(rival) && !r.destroyed)
+                .map(|(i, _)| i)
+                .collect();
+            for i in slot_targets {
+                let Some(o) = game.openings.get(i).cloned() else { continue; };
+                if is_untargetable(data, &o, &game.results[i]) || stars_now(data, game, i, rival) != 1 { continue; }
+                let destroyed = damage_card_stars(data, game, &state.protected_ids, i, 1, false, None, rng);
+                log_hist(state, HistoryEntry { typ: "one-star-purge".to_string(), target_pid: Some(rival), name: Some(o.name.clone()), anime: Some(o.anime.clone()), destroyed, ..base.clone() });
+            }
+            let inv_len = game.invoked.get(rival).map(|v| v.len()).unwrap_or(0);
+            for idx in 0..inv_len {
+                let Some(inv) = game.invoked.get(rival).and_then(|v| v.get(idx)).cloned() else { continue; };
+                if inv.destroyed || is_untargetable(data, &inv.card, &RoundResult::default()) { continue; }
+                if invoked_stars_now(data, game, &inv, rival) != 1 { continue; }
+                let destroyed = damage_invoked_stars(data, game, &state.protected_ids, rival, idx, 1, rng);
+                log_hist(state, HistoryEntry { typ: "one-star-purge".to_string(), target_pid: Some(rival), name: Some(inv.card.name.clone()), anime: Some(inv.card.anime.clone()), destroyed, ..base.clone() });
+            }
+            true
+        }
+        "protect-self" => {
+            let id = entry.id_string();
+            if !state.protected_ids[pid].contains(&id) {
+                state.protected_ids[pid].push(id);
+            }
+            log_hist(state, HistoryEntry { typ: "protect".to_string(), ..base.clone() });
+            true
+        }
+        "enter-taunt" => {
+            match receiver {
+                AutoReceiver::Slot(ridx) => {
+                    if let Some(r) = game.results.get_mut(ridx) {
+                        r.taunt = true;
+                    }
+                }
+                AutoReceiver::Invoked(owner, idx) => {
+                    if let Some(inv) = game.invoked.get_mut(owner).and_then(|l| l.get_mut(idx)) {
+                        inv.taunt = true;
+                    }
+                }
+            }
+            log_hist(state, HistoryEntry { typ: "taunt".to_string(), ..base.clone() });
+            true
+        }
+        "ally-random-spread" => {
+            let stars = p("stars", 6).max(0);
+            for _ in 0..stars {
+                let slots: Vec<usize> = game.results.iter().enumerate()
+                    .filter(|(i, r)| r.winner == Some(pid) && !r.destroyed && game.openings.get(*i).is_some())
+                    .map(|(i, _)| i)
+                    .collect();
+                let invs: Vec<usize> = game.invoked.get(pid).map(|v| v.iter().enumerate()
+                    .filter(|(_, inv)| !inv.destroyed)
+                    .map(|(i, _)| i)
+                    .collect()).unwrap_or_default();
+                let total = slots.len() + invs.len();
+                if total == 0 { break; }
+                let pick = ((rng() * total as f64).floor() as usize).min(total - 1);
+                if pick < slots.len() {
+                    let i = slots[pick];
+                    let card = game.openings[i].clone();
+                    let mut r = game.results[i].clone();
+                    add_card_stars(data, game, &card, pid, &mut r, 1);
+                    game.results[i] = r;
+                } else {
+                    add_invoked_stars(data, game, pid, invs[pick - slots.len()], 1);
+                }
+            }
+            log_hist(state, HistoryEntry { typ: "ally-buff".to_string(), amount: Some(stars), ..base.clone() });
+            true
+        }
+        "shield-ally-choice" => {
+            let source_slot = match receiver {
+                AutoReceiver::Slot(i) => Some(i),
+                AutoReceiver::Invoked(..) => None,
+            };
+            let has_target = game.results.iter().enumerate().any(|(i, r)| {
+                r.winner == Some(pid) && !r.destroyed && !r.invoked && r.moved_from.is_none() && !r.stolen_makima && Some(i) != source_slot
+            });
+            if has_target {
+                state.auto_targeting = Some(Targeting {
+                    pid,
+                    effect: "shield-ally-choice".to_string(),
+                    label: ability.label.clone().unwrap_or_default(),
+                    desc: ability.desc.clone(),
+                    source_id: Some(entry.id_string()),
+                    phase: None,
+                    params: ability.params.clone(),
+                    mana_cost: 0,
+                    first_index: source_slot,
+                    remaining: 0,
+                    picks: Vec::new(),
+                });
+            }
             true
         }
         "dice-money" => {
@@ -5578,6 +5795,16 @@ fn resolve_target_inner(
             });
             return Ok(if more { ResolveOutcome::KeepTargeting } else { ResolveOutcome::Done });
         }
+        "shield-ally-choice" => {
+            if result.winner != Some(pid) || result.destroyed || result.invoked
+                || result.moved_from.is_some() || result.stolen_makima
+                || targeting.first_index == Some(index)
+            {
+                return Err("Elige una carta aliada viva distinta de la que da el escudo.".to_string());
+            }
+            game.results[index].shield = true;
+            return Ok(ResolveOutcome::Done);
+        }
         "geass-transfer" => {
             if targeting.phase.as_deref() != Some("enemy") {
                 if result.winner != Some(pid) || result.destroyed {
@@ -5940,6 +6167,15 @@ fn resolve_target_inner(
                 targeting.remaining = remaining - 1;
                 let rival_alive = game.results.iter().any(|r| r.winner == Some(owner) && !r.destroyed);
                 return Ok(if rival_alive { ResolveOutcome::KeepTargeting } else { ResolveOutcome::Done });
+            }
+            Ok(ResolveOutcome::Done)
+        }
+        "rival-damage" => {
+            let si = find_source_item(game, pid, &src_id_str, false).or_else(|| find_source_item(game, pid, "mal-4318", false));
+            let dmg = tparam(data, targeting, "damage", 2).max(0);
+            damage_card_stars(data, game, &state.protected_ids, index, dmg, false, None, rng);
+            if let Some(s) = si {
+                mark_used_once(&mut game.results[s], "rival-damage");
             }
             Ok(ResolveOutcome::Done)
         }
@@ -6602,6 +6838,17 @@ pub fn end_of_round_states(data: &GameData, game: &mut Game, state: &mut Ability
             });
         }
     }
+    if game.planet_destroyed {
+        let candidates: Vec<usize> = (0..2usize).filter(|&p| crate::state::max_items_for(game, p) > 0).collect();
+        if !candidates.is_empty() {
+            let pick = candidates[((rng() * candidates.len() as f64).floor() as usize).min(candidates.len() - 1)];
+            game.slot_loss[pick] += 1;
+            log_hist2(state, game, HistoryEntry {
+                typ: "planet-slot".to_string(), pid: Some(pick), target_pid: Some(pick), round,
+                amount: Some(1), ..Default::default()
+            });
+        }
+    }
 }
 
 // Compatibilidad con llamadas antiguas de 3 argumentos (tests externos):
@@ -7191,6 +7438,16 @@ fn resolve_invoked_target_inner(
             }
             Ok(ResolveOutcome::Done)
         }
+        "rival-damage" => {
+            let src_key = targeting.source_id.clone().unwrap_or_else(|| "mal-4318".to_string());
+            let si = find_source_item(game, pid, &src_key, false).or_else(|| find_source_item(game, pid, "mal-4318", false));
+            let dmg = tp("damage", 2).max(0);
+            damage_invoked_stars(data, game, &state.protected_ids, owner, invoked_index, dmg, rng);
+            if let Some(s) = si {
+                mark_used_once(&mut game.results[s], "rival-damage");
+            }
+            Ok(ResolveOutcome::Done)
+        }
         "switch-team-enemy" => {
             let max_stars = tp("maxStars", 2);
             if stars_now > max_stars {
@@ -7286,6 +7543,8 @@ pub fn resolve_target(data: &GameData, game: &mut Game, state: &mut AbilityState
                     e.target_pid = winner_after;
                     Some(e)
                 }
+                "shield-ally-choice" => { let mut e = base("shield-ally"); e.target_pid = Some(owner_pid); Some(e) }
+                "rival-damage" => { let mut e = base("rival-damage"); e.target_pid = winner_before.or(Some(1 - owner_pid)); e.amount = Some(tparam(data, targeting, "damage", 2)); e.destroyed = destroyed_after; Some(e) }
                 "geass-transfer" => {
                     let mut e = base("geass-transfer");
                     e.target_pid = Some(1 - owner_pid);
@@ -7427,6 +7686,12 @@ pub fn resolve_invoked_target(data: &GameData, game: &mut Game, state: &mut Abil
                     Some(e)
                 }
                 "switch-team-enemy" => Some(base("switch-team-enemy")),
+                "rival-damage" => {
+                    let mut e = base("rival-damage");
+                    e.amount = Some(tparam(data, targeting, "damage", 2));
+                    e.destroyed = inv_after.as_ref().map(|v| v.destroyed).unwrap_or(false);
+                    Some(e)
+                }
                 "bakugou-dice" => {
                     let mut e = base("bakugou-dice");
                     e.amount = inv_after.as_ref().map(|_| tparam(data, targeting, "damage", 1));
@@ -10953,7 +11218,8 @@ mod batch9_tests {
         let mut rng = lcg(seed_state);
         assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
         let (stars, _d, _w, _m) = snap(&data, &game);
-        assert_eq!(stars, vec![8, 3]);
+        assert_eq!(stars, vec![12, 3]);
+        assert_eq!(game.results[0].burn_turns, 3);
     }
 
     #[test]
@@ -13006,26 +13272,23 @@ mod full_game_seeds_tests {
     fn full_game_seed99_abilities_matches_js() {
         let data = GameData::load();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| data.abilities.contains_key(&c.id_string())).cloned().collect();
-        assert_eq!(catalog.len(), 195);
+        assert_eq!(catalog.len(), 207);
         let (mut game, state, stuck) = run_full_game(&data, &catalog, 99, 20);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![-1, 1, -1, -1, -1, -1, 0, -1, 0, -1, -1, 1, 0, 0, 0, -1, 0, 0, 1, 1]);
-        assert_eq!(saldo_before(&game, 0, game.results.len()), 0);
-        assert_eq!(saldo_before(&game, 1, game.results.len()), 8);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (24, 14));
+        assert_eq!(winners, vec![0, -1, 0, -1, -1, 1, 0, -1, -1, 0, -1, 0, 0, -1, -1, 0, -1, -1, 0, 0]);
+        assert_eq!(saldo_before(&game, 0, game.results.len()), 8);
+        assert_eq!(saldo_before(&game, 1, game.results.len()), 18);
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (39, 3));
         let (ids, stars, destroyed) = snap_all(&data, &game);
-        assert_eq!(ids, vec!["126374", "36820", "61", "126373", "mal-42038", "mal-4875", "mal-52425", "5", "34470", "mal-36976", "88572", "mal-8064", "184313", "mal-155678", "129130", "mal-16412", "mal-3891", "138100", "89277", "417"]);
-        assert_eq!(stars, vec![2, 2, 4, 2, 2, 1, 1, 4, 5, 2, 5, 3, 3, 1, 4, 1, 2, 3, 4, 5]);
-        let mut exp_destroyed = vec![false; 20];
-        exp_destroyed[0] = true;
-        exp_destroyed[5] = true;
-        assert_eq!(destroyed, exp_destroyed);
-        assert_eq!(game.money_bonus, [-3, -3]);
-        assert_eq!(game.mana, [4, 0]);
-        assert_eq!(game.max_mana, [7, 3]);
+        assert_eq!(ids, vec!["123212", "mal-138197", "136070", "mal-16412", "mal-29", "mal-9323", "136844", "126373", "89277", "6", "64769", "65645", "mal-907", "71", "mal-191215", "89362", "mal-21332", "mal-137541", "73935", "17"]);
+        assert_eq!(stars, vec![5, 2, 4, 1, 2, 3, 2, 2, 4, 3, 3, 3, 4, 5, 1, 3, 2, 1, 5, 10]);
+        assert_eq!(destroyed, vec![false; 20]);
+        assert_eq!(game.money_bonus, [10, 0]);
+        assert_eq!(game.mana, [2, 3]);
+        assert_eq!(game.max_mana, [4, 3]);
         assert_eq!(game.max_items, 10);
-        assert_eq!(invoked_ids(&game), vec![vec!["124381".to_string()], Vec::<String>::new()]);
-        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), Vec::<String>::new()]);
+        assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
+        assert_eq!(state.protected_ids, vec![vec!["123212".to_string()], Vec::<String>::new()]);
         assert_eq!(stuck, 0);
     }
 
@@ -13118,23 +13381,23 @@ mod full_game_seeds_tests {
         let opts = GameOptions { count: Some(30), starting_money: Some(12), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 2024, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![1, -1, -1, 1, -1, 0, 1, 1, -1, 0, 0, -1, -1, -1, -1, 1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]);
+        assert_eq!(winners, vec![1, -1, -1, 1, -1, 0, 1, 1, 0, 1, -1, 0, -1, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 0);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 0);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (25, 26));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (18, 24));
         let (ids, stars, destroyed) = snap_all(&data, &game);
-        assert_eq!(ids, vec!["129131", "137079", "5", "89198", "84677", "40", "17", "120649", "mal-19565", "88892", "22037", "mal-22369", "417", "672", "6356", "89028", "130050", "127691", "124142", "123962", "126824", "124381", "mal-497", "422", "126635", "66171", "134167", "71121", "71", "4003"]);
-        assert_eq!(stars, vec![4, 5, 4, 4, 4, 5, 9, 5, 1, 8, 3, 1, 5, 4, 4, 4, 4, 5, 4, 5, 5, 4, 2, 5, 4, 4, 4, 4, 5, 4]);
+        assert_eq!(ids, vec!["129131", "137079", "5", "89198", "84677", "40", "17", "120649", "mal-19565", "88892", "22037", "mal-22369", "417", "53901", "6356", "89028", "130050", "127691", "124142", "123962", "126824", "124381", "mal-497", "422", "126635", "66171", "134167", "71121", "71", "4003"]);
+        assert_eq!(stars, vec![4, 5, 4, 4, 4, 5, 7, 5, 2, 4, 3, 1, 5, 5, 4, 4, 4, 5, 4, 5, 5, 4, 2, 5, 4, 4, 4, 4, 5, 4]);
         assert_eq!(destroyed, vec![false; 30]);
-        assert_eq!(game.money_bonus, [-2, 0]);
-        assert_eq!(game.mana, [4, 3]);
-        assert_eq!(game.max_mana, [4, 3]);
+        assert_eq!(game.money_bonus, [0, 0]);
+        assert_eq!(game.mana, [1, 3]);
+        assert_eq!(game.max_mana, [3, 3]);
         assert_eq!(game.invoked[0].len(), 1);
         assert_eq!(game.invoked[0][0].card.id_string(), "121101");
         assert_eq!(game.invoked[0][0].stars, None);
         assert_eq!(game.max_items, 15);
         assert_eq!(invoked_ids(&game), vec![vec!["121101".to_string()], Vec::<String>::new()]);
-        assert_eq!(state.protected_ids, vec![vec!["88892".to_string()], Vec::<String>::new()]);
+        assert_eq!(state.protected_ids, vec![vec!["mal-19565".to_string()], Vec::<String>::new()]);
         assert_eq!(stuck, 0);
     }
 
@@ -13169,32 +13432,27 @@ mod full_game_seeds_tests {
     fn full_game_seed888_abilities_blind30_matches_js() {
         let data = GameData::load();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| data.abilities.contains_key(&c.id_string())).cloned().collect();
-        assert_eq!(catalog.len(), 195);
+        assert_eq!(catalog.len(), 207);
         let opts = GameOptions { count: Some(25), starting_money: Some(30), mode: Some("blind".to_string()), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 888, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![1, -1, -1, 1, 0, -1, -1, -1, 0, -1, 1, -1, -1, 0, -1, -1, 1, -1, 1, 1, 1, 1, -1, -1, -1]);
-        assert_eq!(saldo_before(&game, 0, game.results.len()), 0);
+        assert_eq!(winners, vec![1, 1, -1, -1, 1, -1, -1, 0, 0, 1, 0, -1, 1, -1, 1, -1, 1, 0, 0, -1, 1, 0, 1, 0, 0]);
+        assert_eq!(saldo_before(&game, 0, game.results.len()), 1);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 0);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (10, 37));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (34, 39));
         let (ids, stars, destroyed) = snap_all(&data, &game);
-        assert_eq!(ids, vec!["1012", "89028", "mal-138197", "mal-725", "mal-115175", "mal-145329", "64769", "126372", "45627", "mal-7", "88350", "127212", "80", "909", "124142", "2754", "3180", "46496", "123962", "13767", "123285", "137079", "mal-161470", "305", "mal-10138"]);
-        assert_eq!(stars, vec![7, 4, 2, 1, 4, 2, 3, 2, 5, 2, 4, 5, 5, 1, 4, 3, 7, 3, 5, 4, 4, 5, 2, 3, 2]);
+        assert_eq!(ids, vec!["145341", "17", "13", "66171", "88350", "1081", "124142", "417", "154224", "5", "mal-906", "136070", "mal-4875", "mal-145329", "mal-18769", "mal-29", "45627", "71121", "137079", "mal-2951", "65645", "71", "mal-2473", "mal-9323", "61"]);
+        assert_eq!(stars, vec![4, 10, 4, 4, 4, 3, 4, 7, 3, 4, 3, 4, 2, 2, 2, 2, 5, 4, 5, 1, 4, 5, 2, 3, 4]);
         let mut exp_destroyed = vec![false; 25];
-        exp_destroyed[1] = true;
-        exp_destroyed[2] = true;
-        exp_destroyed[5] = true;
-        exp_destroyed[6] = true;
-        exp_destroyed[7] = true;
-        exp_destroyed[14] = true;
+        exp_destroyed[11] = true;
         assert_eq!(destroyed, exp_destroyed);
-        assert_eq!(game.money_bonus, [-20, 1]);
-        assert_eq!(game.mana, [4, 5]);
-        assert_eq!(game.max_mana, [6, 18]);
+        assert_eq!(game.money_bonus, [2, -5]);
+        assert_eq!(game.mana, [0, 20]);
+        assert_eq!(game.max_mana, [3, 25]);
         assert_eq!(game.max_items, 12);
-        assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
+        assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), vec!["mal-3891".to_string()]]);
         assert_eq!(state.protected_ids, vec![Vec::<String>::new(), Vec::<String>::new()]);
-        assert_eq!(stuck, 0);
+        assert_eq!(stuck, 1);
     }
 
     #[test]
@@ -13211,13 +13469,13 @@ mod full_game_seeds_tests {
         assert_eq!(winners, vec![-1, 0, 1, 1, 0, -1, 0, -1, -1, 0, -1, -1, -1, -1, -1, 1, -1, -1, 0, -1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 11);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 7);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (8, 8));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (7, 10));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["46494", "mal-2767", "172759", "mal-2159", "mal-91975", "mal-193421", "723", "mal-3149", "144596", "mal-7453", "35253", "mal-3179", "mal-148495", "67329", "1", "mal-67325", "mal-123868", "14", "mal-143981", "64769"]);
-        assert_eq!(stars, vec![4, 2, 5, 1, 1, 2, 3, 2, 2, 1, 3, 1, 1, 3, 4, 2, 2, 5, 1, 3]);
+        assert_eq!(stars, vec![4, 1, 5, 3, 1, 2, 3, 2, 2, 1, 3, 1, 1, 3, 4, 2, 2, 5, 1, 3]);
         assert_eq!(destroyed, vec![false; 20]);
         assert_eq!(game.money_bonus, [5, -5]);
-        assert_eq!(game.mana, [3, 3]);
+        assert_eq!(game.mana, [3, 1]);
         assert_eq!(game.max_mana, [3, 3]);
         assert_eq!(game.max_items, 10);
         assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
@@ -13229,24 +13487,26 @@ mod full_game_seeds_tests {
     fn full_game_seed31415_abilities_spoken25_matches_js() {
         let data = GameData::load();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| data.abilities.contains_key(&c.id_string())).cloned().collect();
-        assert_eq!(catalog.len(), 195);
+        assert_eq!(catalog.len(), 207);
         let opts = GameOptions { count: Some(30), starting_money: Some(25), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 31415, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![1, 1, 1, -1, 0, 0, 0, -1, 0, -1, 1, -1, -1, 1, 0, 0, 0, 0, 0, 0, 1, -1, -1, 1, 1, -1, -1, 0, -1, 0]);
+        assert_eq!(winners, vec![-1, 0, 0, 1, -1, -1, 1, 0, 0, 0, 0, 0, 0, 1, -1, -1, 1, 1, -1, 1, 0, 1, 0, 1, -1, -1, 0, 1, 1, 1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 1);
-        assert_eq!(saldo_before(&game, 1, game.results.len()), 2);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (43, 35));
+        assert_eq!(saldo_before(&game, 1, game.results.len()), 8);
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (49, 44));
         let (ids, stars, destroyed) = snap_all(&data, &game);
-        assert_eq!(ids, vec!["65643", "6", "mal-18770", "mal-175198", "81929", "mal-141729", "mal-138312", "424", "4003", "133700", "3180", "724", "46494", "120649", "184313", "mal-18769", "88575", "9377", "71933", "89363", "6356", "126372", "mal-22253", "5", "2072", "126375", "46490", "mal-8064", "30", "2754"]);
-        assert_eq!(stars, vec![8, 3, 2, 2, 5, 3, 2, 4, 4, 3, 4, 3, 4, 5, 3, 2, 4, 1, 4, 3, 4, 2, 11, 4, 3, 2, 3, 4, 4, 3]);
-        assert_eq!(destroyed, vec![false; 30]);
-        assert_eq!(game.money_bonus, [10, 0]);
-        assert_eq!(game.mana, [0, 1]);
-        assert_eq!(game.max_mana, [3, 3]);
-        assert_eq!(game.max_items, 15);
-        assert_eq!(invoked_ids(&game), vec![vec!["121101".to_string()], vec!["mal-18769".to_string()]]);
-        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), vec!["65643".to_string()]]);
+        assert_eq!(ids, vec!["mal-159332", "89361", "13767", "mal-29", "5", "121103", "137080", "16342", "86", "724", "88573", "64769", "1261", "123212", "mal-175198", "246", "88572", "9377", "88575", "176754", "40881", "120649", "mal-22253", "mal-907", "126372", "61", "mal-10138", "mal-3891", "88350", "68"]);
+        assert_eq!(stars, vec![1, 4, 4, 1, 4, 4, 5, 4, 4, 3, 4, 3, 1, 7, 2, 5, 5, 1, 4, 5, 5, 5, 5, 4, 2, 4, 3, 2, 4, 4]);
+        let mut exp_destroyed = vec![false; 30];
+        exp_destroyed[0] = true;
+        assert_eq!(destroyed, exp_destroyed);
+        assert_eq!(game.money_bonus, [10, 10]);
+        assert_eq!(game.mana, [4, 4]);
+        assert_eq!(game.max_mana, [5, 6]);
+        assert_eq!(game.max_items, 16);
+        assert_eq!(invoked_ids(&game), vec![vec!["126375".to_string(), "126374".to_string(), "121101".to_string()], vec!["mal-137541".to_string()]]);
+        assert_eq!(state.protected_ids, vec![vec!["86".to_string(), "89361".to_string()], Vec::<String>::new()]);
         assert_eq!(stuck, 0);
     }
 
@@ -13261,18 +13521,18 @@ mod full_game_seeds_tests {
         let opts = GameOptions { count: Some(25), starting_money: Some(20), mode: Some("blind".to_string()), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 7777, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![1, 1, 0, 1, -1, 1, 1, 0, -1, -1, 0, 0, 1, -1, 0, 0, 1, 1, 1, -1, -1, -1, -1, -1, -1]);
+        assert_eq!(winners, vec![1, 1, 0, 1, -1, 1, 1, 0, 1, 1, 1, -1, 0, 0, 1, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 0);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 0);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (26, 23));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (21, 26));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["908", "30", "144596", "mal-87201", "85", "mal-81853", "73935", "17", "mal-463", "mal-213159", "mal-4945", "mal-64847", "mal-164485", "5", "65643", "mal-226939", "mal-725", "75216", "12064", "88350", "5187", "mal-13784", "6356", "mal-4201", "81929"]);
-        assert_eq!(stars, vec![3, 4, 4, 1, 5, 2, 5, 10, 2, 2, 4, 2, 1, 4, 5, 1, 1, 3, 3, 4, 3, 2, 4, 1, 5]);
+        assert_eq!(stars, vec![3, 4, 2, 1, 5, 2, 5, 8, 2, 2, 2, 2, 1, 5, 5, 1, 1, 3, 3, 4, 3, 2, 4, 1, 5]);
         let mut exp_destroyed = vec![false; 25];
         exp_destroyed[4] = true;
         assert_eq!(destroyed, exp_destroyed);
         assert_eq!(game.money_bonus, [-1, 3]);
-        assert_eq!(game.mana, [1, 0]);
+        assert_eq!(game.mana, [2, 0]);
         assert_eq!(game.max_mana, [3, 3]);
         assert_eq!(game.max_items, 12);
         assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
@@ -13340,21 +13600,19 @@ mod full_game_seeds_tests {
         let opts = GameOptions { count: Some(28), starting_money: Some(22), mode: Some("blind".to_string()), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 31337, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![-1, 0, 0, 1, 0, 1, 1, 1, -1, -1, 0, 1, 1, 1, -1, 0, -1, 0, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1]);
+        assert_eq!(winners, vec![0, 0, 0, 1, 1, -1, -1, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 0);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 0);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (29, 43));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (33, 47));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["121102", "257562", "64771", "188783", "85", "68", "134167", "73935", "126071", "89198", "31", "mal-10138", "89334", "17", "126635", "126824", "46494", "64769", "137080", "89361", "13020", "89616", "129131", "62", "22036", "66171", "133676", "84677"]);
-        assert_eq!(stars, vec![1, 4, 5, 4, 6, 4, 4, 5, 5, 4, 5, 7, 3, 11, 4, 6, 4, 3, 5, 4, 4, 5, 4, 5, 4, 4, 3, 4]);
-        let mut exp_destroyed = vec![false; 28];
-        exp_destroyed[0] = true;
-        assert_eq!(destroyed, exp_destroyed);
-        assert_eq!(game.money_bonus, [-2, 0]);
-        assert_eq!(game.mana, [3, 0]);
-        assert_eq!(game.max_mana, [6, 3]);
+        assert_eq!(stars, vec![4, 5, 6, 5, 6, 4, 4, 5, 6, 4, 4, 5, 4, 11, 4, 6, 4, 3, 5, 4, 4, 5, 4, 5, 4, 4, 3, 4]);
+        assert_eq!(destroyed, vec![false; 28]);
+        assert_eq!(game.money_bonus, [1, 0]);
+        assert_eq!(game.mana, [1, 2]);
+        assert_eq!(game.max_mana, [4, 3]);
         assert_eq!(game.max_items, 14);
-        assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
+        assert_eq!(invoked_ids(&game), vec![vec!["mal-187463".to_string()], Vec::<String>::new()]);
         assert_eq!(state.protected_ids, vec![Vec::<String>::new(), Vec::<String>::new()]);
         assert_eq!(stuck, 0);
     }
@@ -13416,27 +13674,26 @@ mod full_game_seeds_tests {
     fn full_game_seed8675309_abilities_spoken35_matches_js() {
         let data = GameData::load();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| data.abilities.contains_key(&c.id_string())).cloned().collect();
-        assert_eq!(catalog.len(), 195);
+        assert_eq!(catalog.len(), 207);
         let opts = GameOptions { count: Some(28), starting_money: Some(35), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 8675309, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![-1, 0, 0, 0, -1, 0, 0, 0, 0, 1, -1, -1, -1, 1, -1, 1, -1, -1, 1, -1, -1, 1, -1, 1, 1, 0, 1, 1]);
-        assert_eq!(saldo_before(&game, 0, game.results.len()), 5);
-        assert_eq!(saldo_before(&game, 1, game.results.len()), 12);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (36, 43));
+        assert_eq!(winners, vec![0, 0, 0, 1, -1, 1, 1, -1, -1, -1, 1, 0, -1, 1, -1, -1, -1, -1, -1, -1, 1, 1, 1, -1, 1, -1, 1, 1]);
+        assert_eq!(saldo_before(&game, 0, game.results.len()), 27);
+        assert_eq!(saldo_before(&game, 1, game.results.len()), 1);
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (10, 54));
         let (ids, stars, destroyed) = snap_all(&data, &game);
-        assert_eq!(ids, vec!["133704", "27", "4003", "87275", "mal-29", "13020", "14", "127691", "137079", "130102", "36820", "mal-10138", "mal-145329", "46494", "mal-2455", "mal-174185", "mal-4875", "mal-12300", "mal-73881", "35252", "23277", "136844", "90169", "134167", "125886", "mal-175198", "62", "11"]);
-        assert_eq!(stars, vec![4, 5, 4, 6, 2, 4, 5, 5, 5, 4, 2, 5, 2, 4, 3, 15, 2, 3, 2, 5, 4, 2, 5, 4, 2, 2, 5, 5]);
+        assert_eq!(ids, vec!["126071", "123962", "124382", "64771", "424", "2751", "309", "66171", "90169", "127691", "136837", "mal-137915", "mal-18770", "257562", "mal-155678", "138102", "28", "40882", "13", "133704", "46494", "22036", "184313", "672", "86", "mal-16412", "mal-118741", "121101"]);
+        assert_eq!(stars, vec![2, 5, 1, 9, 4, 4, 2, 4, 5, 5, 3, 2, 2, 3, 1, 4, 5, 5, 4, 4, 4, 9, 3, 4, 4, 1, 5, 3]);
         let mut exp_destroyed = vec![false; 28];
-        exp_destroyed[11] = true;
-        exp_destroyed[17] = true;
+        exp_destroyed[14] = true;
         assert_eq!(destroyed, exp_destroyed);
-        assert_eq!(game.money_bonus, [-8, -2]);
-        assert_eq!(game.mana, [0, 4]);
+        assert_eq!(game.money_bonus, [4, -2]);
+        assert_eq!(game.mana, [3, 1]);
         assert_eq!(game.max_mana, [3, 4]);
         assert_eq!(game.max_items, 14);
-        assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
-        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), Vec::<String>::new()]);
+        assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), vec!["124381".to_string()]]);
+        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), vec!["86".to_string()]]);
         assert_eq!(stuck, 0);
     }
 
@@ -13475,17 +13732,17 @@ mod full_game_seeds_tests {
         let opts = GameOptions { count: Some(20), starting_money: Some(10), mode: Some("blind".to_string()), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 111111, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![-1, 1, 0, 0, 1, 1, -1, 0, -1, -1, 1, 0, -1, -1, -1, -1, -1, -1, -1, -1]);
+        assert_eq!(winners, vec![-1, 1, 1, 1, 0, 0, 0, -1, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 0);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 0);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (13, 21));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (20, 21));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["88572", "17", "127222", "89220", "6356", "71121", "mal-251", "133676", "mal-497", "66171", "188783", "137081", "127518", "133704", "127212", "89616", "73935", "125886", "133700", "38005"]);
-        assert_eq!(stars, vec![5, 9, 4, 3, 4, 4, 1, 3, 2, 4, 4, 3, 4, 4, 5, 5, 5, 2, 3, 4]);
+        assert_eq!(stars, vec![5, 12, 4, 5, 4, 9, 1, 3, 2, 4, 4, 4, 4, 4, 5, 5, 5, 2, 3, 4]);
         assert_eq!(destroyed, vec![false; 20]);
         assert_eq!(game.money_bonus, [0, 0]);
-        assert_eq!(game.mana, [0, 0]);
-        assert_eq!(game.max_mana, [4, 3]);
+        assert_eq!(game.mana, [1, 1]);
+        assert_eq!(game.max_mana, [3, 3]);
         assert_eq!(game.max_items, 10);
         assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
         assert_eq!(state.protected_ids, vec![Vec::<String>::new(), Vec::<String>::new()]);
@@ -13565,24 +13822,24 @@ mod full_game_seeds_tests {
     fn full_game_seed13579_abilities_blind15_matches_js() {
         let data = GameData::load();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| data.abilities.contains_key(&c.id_string())).cloned().collect();
-        assert_eq!(catalog.len(), 195);
+        assert_eq!(catalog.len(), 207);
         let opts = GameOptions { count: Some(18), starting_money: Some(15), mode: Some("blind".to_string()), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 13579, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![1, 1, 1, 0, 1, 1, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1]);
+        assert_eq!(winners, vec![-1, 1, -1, 1, 1, 0, 0, -1, 1, -1, 0, 0, 1, 1, -1, 0, 0, -1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 0);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 0);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (21, 15));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (20, 16));
         let (ids, stars, destroyed) = snap_all(&data, &game);
-        assert_eq!(ids, vec!["6", "6356", "mal-16412", "mal-36976", "mal-9323", "mal-3891", "89616", "mal-2455", "417", "45627", "1081", "62", "mal-141624", "mal-5833", "4003", "121889", "46496", "71"]);
-        assert_eq!(stars, vec![5, 4, 1, 3, 3, 2, 5, 3, 5, 5, 3, 5, 1, 1, 4, 3, 3, 5]);
+        assert_eq!(ids, vec!["4003", "28", "1259", "66173", "40881", "84677", "85", "257562", "mal-137541", "mal-10499", "121101", "mal-2159", "mal-1892", "mal-18769", "5187", "mal-2951", "2751", "mal-2473"]);
+        assert_eq!(stars, vec![4, 2, 4, 4, 5, 4, 5, 3, 1, 2, 3, 3, 2, 2, 3, 1, 4, 2]);
         assert_eq!(destroyed, vec![false; 18]);
         assert_eq!(game.money_bonus, [0, 0]);
-        assert_eq!(game.mana, [0, 3]);
-        assert_eq!(game.max_mana, [3, 4]);
+        assert_eq!(game.mana, [1, 3]);
+        assert_eq!(game.max_mana, [3, 3]);
         assert_eq!(game.max_items, 9);
         assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
-        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), vec!["6".to_string()]]);
+        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), vec!["66173".to_string()]]);
         assert_eq!(stuck, 0);
     }
 
@@ -13665,19 +13922,20 @@ mod full_game_seeds_tests {
         let opts = GameOptions { count: Some(22), starting_money: Some(16), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 777777, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![0, -1, -1, -1, 0, 0, 1, -1, -1, -1, 0, 0, 0, -1, 1, 1, 1, -1, -1, -1, -1, -1]);
-        assert_eq!(saldo_before(&game, 0, game.results.len()), 0);
-        assert_eq!(saldo_before(&game, 1, game.results.len()), 1);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (32, 19));
+        assert_eq!(winners, vec![0, -1, -1, -1, 0, 0, 1, -1, -1, -1, 1, 1, 1, 1, -1, -1, -1, 1, 0, -1, -1, -1]);
+        assert_eq!(saldo_before(&game, 0, game.results.len()), 1);
+        assert_eq!(saldo_before(&game, 1, game.results.len()), 0);
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (23, 34));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["88572", "40881", "90169", "30", "126635", "87275", "17", "127222", "mal-251", "66171", "89028", "126071", "45627", "417", "22037", "133704", "88573", "34470", "137080", "22036", "27", "121103"]);
-        assert_eq!(stars, vec![5, 5, 5, 4, 4, 3, 8, 5, 1, 4, 4, 5, 5, 5, 3, 4, 4, 5, 5, 4, 5, 4]);
+        assert_eq!(stars, vec![5, 5, 5, 4, 4, 3, 10, 5, 1, 4, 4, 5, 5, 5, 3, 4, 4, 5, 5, 4, 5, 4]);
         let mut exp_destroyed = vec![false; 22];
+        exp_destroyed[7] = true;
         exp_destroyed[8] = true;
         assert_eq!(destroyed, exp_destroyed);
-        assert_eq!(game.money_bonus, [0, -3]);
+        assert_eq!(game.money_bonus, [-5, 0]);
         assert_eq!(game.mana, [3, 3]);
-        assert_eq!(game.max_mana, [3, 3]);
+        assert_eq!(game.max_mana, [3, 6]);
         assert_eq!(game.max_items, 11);
         assert_eq!(invoked_ids(&game), vec![vec!["mal-137541".to_string(), "mal-94239".to_string()], Vec::<String>::new()]);
         assert_eq!(state.protected_ids, vec![Vec::<String>::new(), Vec::<String>::new()]);
@@ -13688,27 +13946,24 @@ mod full_game_seeds_tests {
     fn full_game_seed314159_abilities_blind40_matches_js() {
         let data = GameData::load();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| data.abilities.contains_key(&c.id_string())).cloned().collect();
-        assert_eq!(catalog.len(), 195);
+        assert_eq!(catalog.len(), 207);
         let opts = GameOptions { count: Some(16), starting_money: Some(40), mode: Some("blind".to_string()), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 314159, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![0, 0, 0, -1, -1, -1, -1, 0, -1, -1, 0, 1, 1, -1, 0, -1]);
-        assert_eq!(saldo_before(&game, 0, game.results.len()), 27);
-        assert_eq!(saldo_before(&game, 1, game.results.len()), 25);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (21, 11));
+        assert_eq!(winners, vec![1, 0, 1, 0, 1, 0, -1, 0, 0, 1, -1, -1, -1, 0, 0, -1]);
+        assert_eq!(saldo_before(&game, 0, game.results.len()), 17);
+        assert_eq!(saldo_before(&game, 1, game.results.len()), 27);
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (24, 10));
         let (ids, stars, destroyed) = snap_all(&data, &game);
-        assert_eq!(ids, vec!["88573", "14", "63351", "mal-10138", "mal-226939", "89361", "16342", "68", "89277", "mal-907", "128106", "40", "mal-159332", "184313", "mal-36976", "121103"]);
-        assert_eq!(stars, vec![4, 5, 3, 4, 1, 1, 4, 4, 4, 4, 3, 5, 2, 3, 2, 4]);
-        let mut exp_destroyed = vec![false; 16];
-        exp_destroyed[3] = true;
-        exp_destroyed[5] = true;
-        assert_eq!(destroyed, exp_destroyed);
-        assert_eq!(game.money_bonus, [4, -9]);
-        assert_eq!(game.mana, [1, 2]);
-        assert_eq!(game.max_mana, [3, 3]);
+        assert_eq!(ids, vec!["30", "136844", "133676", "mal-14313", "126375", "87275", "27", "126373", "62", "23602", "mal-2473", "mal-123868", "913", "138102", "88350", "723"]);
+        assert_eq!(stars, vec![1, 2, 3, 1, 2, 6, 5, 2, 5, 4, 2, 2, 4, 4, 4, 3]);
+        assert_eq!(destroyed, vec![false; 16]);
+        assert_eq!(game.money_bonus, [0, 1]);
+        assert_eq!(game.mana, [2, 3]);
+        assert_eq!(game.max_mana, [6, 4]);
         assert_eq!(game.max_items, 8);
-        assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), vec!["126372".to_string(), "126375".to_string()]]);
-        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), vec!["mal-159332".to_string()]]);
+        assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
+        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), Vec::<String>::new()]);
         assert_eq!(stuck, 0);
     }
 
@@ -13785,25 +14040,26 @@ mod full_game_seeds_tests {
     fn full_game_seed998877_abilities_spoken26_matches_js() {
         let data = GameData::load();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| data.abilities.contains_key(&c.id_string())).cloned().collect();
-        assert_eq!(catalog.len(), 195);
+        assert_eq!(catalog.len(), 207);
         let opts = GameOptions { count: Some(22), starting_money: Some(26), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 998877, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![1, 0, 1, -1, 0, -1, -1, 0, 0, 1, 1, -1, -1, 0, 1, 0, 0, 0, 0, -1, 1, -1]);
+        assert_eq!(winners, vec![-1, -1, 0, 1, 1, 1, -1, 0, -1, 0, 1, 1, -1, 1, 0, 1, 0, 1, 0, 0, -1, 0]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 2);
-        assert_eq!(saldo_before(&game, 1, game.results.len()), 8);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (39, 21));
+        assert_eq!(saldo_before(&game, 1, game.results.len()), 1);
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (37, 34));
         let (ids, stars, destroyed) = snap_all(&data, &game);
-        assert_eq!(ids, vec!["mal-14489", "mal-245", "mal-907", "88572", "246", "mal-10498", "mal-145329", "mal-3891", "mal-141624", "672", "mal-8064", "65645", "mal-906", "mal-144582", "121889", "127518", "mal-21332", "88350", "mal-155678", "mal-73881", "45627", "121102"]);
-        assert_eq!(stars, vec![1, 2, 4, 5, 5, 2, 2, 2, 1, 4, 4, 3, 2, 2, 3, 10, 2, 4, 1, 2, 5, 3]);
+        assert_eq!(ids, vec!["mal-123868", "mal-187463", "58", "1", "16342", "66171", "mal-137915", "121103", "89", "89616", "88572", "mal-22253", "73883", "64769", "mal-8064", "mal-3891", "89277", "mal-10498", "724", "mal-2473", "128106", "45627"]);
+        assert_eq!(stars, vec![2, 1, 1, 4, 4, 4, 2, 11, 4, 5, 5, 5, 2, 3, 4, 2, 4, 6, 3, 2, 3, 5]);
         let mut exp_destroyed = vec![false; 22];
-        exp_destroyed[11] = true;
+        exp_destroyed[1] = true;
+        exp_destroyed[12] = true;
         assert_eq!(destroyed, exp_destroyed);
-        assert_eq!(game.money_bonus, [0, -3]);
-        assert_eq!(game.mana, [6, 3]);
-        assert_eq!(game.max_mana, [9, 3]);
+        assert_eq!(game.money_bonus, [-3, -3]);
+        assert_eq!(game.mana, [1, 8]);
+        assert_eq!(game.max_mana, [3, 8]);
         assert_eq!(game.max_items, 11);
-        assert_eq!(invoked_ids(&game), vec![vec!["88572".to_string(), "124381".to_string()], Vec::<String>::new()]);
+        assert_eq!(invoked_ids(&game), vec![vec!["mal-3891".to_string()], vec!["mal-137541".to_string()]]);
         assert_eq!(state.protected_ids, vec![Vec::<String>::new(), Vec::<String>::new()]);
         assert_eq!(stuck, 0);
     }
@@ -13824,7 +14080,7 @@ mod full_game_seeds_tests {
         assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (10, 7));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["129131", "133676", "64769", "4003", "94", "64771", "138102", "90107", "127518", "40882", "46496", "89028", "133704", "mal-175198", "124382", "127212", "89198", "123212"]);
-        assert_eq!(stars, vec![4, 3, 3, 4, 3, 4, 4, 4, 4, 5, 3, 4, 4, 2, 4, 5, 4, 4]);
+        assert_eq!(stars, vec![4, 3, 3, 4, 3, 3, 4, 4, 4, 5, 3, 4, 4, 2, 4, 5, 4, 4]);
         assert_eq!(destroyed, vec![false; 18]);
         assert_eq!(game.money_bonus, [0, 0]);
         assert_eq!(game.mana, [2, 2]);
@@ -13939,24 +14195,24 @@ mod full_game_seeds_tests {
     fn full_game_seed777000_abilities_spoken18_matches_js() {
         let data = GameData::load();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| data.abilities.contains_key(&c.id_string())).cloned().collect();
-        assert_eq!(catalog.len(), 195);
+        assert_eq!(catalog.len(), 207);
         let opts = GameOptions { count: Some(24), starting_money: Some(18), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 777000, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![-1, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]);
-        assert_eq!(saldo_before(&game, 0, game.results.len()), 1);
+        assert_eq!(winners, vec![0, 1, 1, 0, 0, -1, -1, -1, 0, 0, 1, 1, 0, 0, 1, -1, 1, -1, -1, -1, -1, -1, -1, -1]);
+        assert_eq!(saldo_before(&game, 0, game.results.len()), 0);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 1);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (20, 22));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (30, 21));
         let (ids, stars, destroyed) = snap_all(&data, &game);
-        assert_eq!(ids, vec!["mal-906", "126373", "73883", "80", "121102", "127518", "22037", "mal-21332", "89220", "mal-164476", "mal-137915", "176754", "36820", "123212", "mal-155678", "133704", "727", "mal-22253", "mal-161470", "2007", "89277", "mal-42038", "mal-14489", "66171"]);
-        assert_eq!(stars, vec![2, 2, 2, 5, 3, 4, 3, 2, 4, 1, 2, 5, 2, 7, 1, 4, 5, 8, 2, 3, 4, 2, 4, 4]);
+        assert_eq!(ids, vec!["13", "mal-118741", "4003", "120649", "137079", "mal-191215", "13767", "90107", "88575", "136070", "mal-123868", "128106", "2072", "23602", "mal-7", "309", "mal-725", "3180", "11", "22036", "mal-174185", "176754", "136844", "mal-8064"]);
+        assert_eq!(stars, vec![5, 4, 4, 5, 5, 1, 4, 4, 4, 4, 2, 3, 3, 4, 2, 2, 1, 3, 5, 4, 2, 5, 2, 4]);
         assert_eq!(destroyed, vec![false; 24]);
-        assert_eq!(game.money_bonus, [2, 0]);
-        assert_eq!(game.mana, [3, 2]);
-        assert_eq!(game.max_mana, [5, 2]);
-        assert_eq!(game.max_items, 13);
-        assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
-        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), Vec::<String>::new()]);
+        assert_eq!(game.money_bonus, [-2, 2]);
+        assert_eq!(game.mana, [0, 0]);
+        assert_eq!(game.max_mana, [3, 3]);
+        assert_eq!(game.max_items, 12);
+        assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), vec!["121101".to_string()]]);
+        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), vec!["mal-123868".to_string()]]);
         assert_eq!(stuck, 0);
     }
 
@@ -14014,17 +14270,17 @@ mod full_game_seeds_tests {
         let opts = GameOptions { count: Some(18), starting_money: Some(33), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 999000, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![1, -1, 0, 0, -1, -1, -1, 1, 1, -1, 1, 1, -1, -1, 1, -1, 0, 1]);
-        assert_eq!(saldo_before(&game, 0, game.results.len()), 27);
-        assert_eq!(saldo_before(&game, 1, game.results.len()), 14);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (20, 22));
+        assert_eq!(winners, vec![1, -1, -1, -1, 1, 0, 0, 0, -1, 0, 0, -1, 0, -1, 0, 1, 1, -1]);
+        assert_eq!(saldo_before(&game, 0, game.results.len()), 15);
+        assert_eq!(saldo_before(&game, 1, game.results.len()), 23);
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (26, 22));
         let (ids, stars, destroyed) = snap_all(&data, &game);
-        assert_eq!(ids, vec!["22036", "85", "89028", "13", "4003", "22037", "305", "mal-19565", "67065", "84677", "123212", "126071", "127518", "284157", "64769", "672", "46494", "mal-251"]);
-        assert_eq!(stars, vec![4, 5, 4, 4, 4, 3, 3, 1, 4, 4, 4, 5, 4, 3, 3, 4, 12, 1]);
+        assert_eq!(ids, vec!["22036", "85", "89028", "13", "4003", "22037", "305", "mal-19565", "67065", "84677", "123212", "126071", "127518", "284157", "64769", "28", "46494", "mal-251"]);
+        assert_eq!(stars, vec![9, 5, 4, 4, 4, 2, 8, 1, 4, 4, 4, 5, 4, 3, 3, 5, 4, 1]);
         assert_eq!(destroyed, vec![false; 18]);
         assert_eq!(game.money_bonus, [0, 0]);
-        assert_eq!(game.mana, [0, 4]);
-        assert_eq!(game.max_mana, [3, 5]);
+        assert_eq!(game.mana, [5, 0]);
+        assert_eq!(game.max_mana, [5, 3]);
         assert_eq!(game.max_items, 9);
         assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
         assert_eq!(state.protected_ids, vec![Vec::<String>::new(), Vec::<String>::new()]);
@@ -14060,27 +14316,27 @@ mod full_game_seeds_tests {
     fn full_game_seed11223344_abilities_blind21_matches_js() {
         let data = GameData::load();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| data.abilities.contains_key(&c.id_string())).cloned().collect();
-        assert_eq!(catalog.len(), 195);
+        assert_eq!(catalog.len(), 207);
         let opts = GameOptions { count: Some(20), starting_money: Some(21), mode: Some("blind".to_string()), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 11223344, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![-1, -1, -1, -1, -1, 0, 1, 1, 0, 1, 0, 0, 0, -1, 1, 1, -1, 0, -1, -1]);
+        assert_eq!(winners, vec![-1, -1, -1, 0, 1, 1, 1, -1, 0, 0, 1, 1, -1, -1, 0, 0, 0, -1, -1, -1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 0);
-        assert_eq!(saldo_before(&game, 1, game.results.len()), 2);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (18, 17));
+        assert_eq!(saldo_before(&game, 1, game.results.len()), 0);
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (23, 33));
         let (ids, stars, destroyed) = snap_all(&data, &game);
-        assert_eq!(ids, vec!["mal-16412", "mal-141624", "89277", "mal-678", "2007", "88892", "mal-137541", "129130", "46496", "mal-907", "35252", "mal-10499", "mal-161470", "14", "89028", "88573", "40882", "121101", "11", "90107"]);
-        assert_eq!(stars, vec![3, 1, 4, 1, 3, 3, 1, 4, 3, 4, 5, 2, 2, 5, 4, 4, 5, 3, 5, 4]);
+        assert_eq!(ids, vec!["121889", "73935", "mal-7", "129130", "mal-76348", "mal-907", "40", "mal-18769", "417", "mal-191215", "mal-1375", "62", "mal-22253", "mal-3694", "mal-94239", "184313", "2007", "mal-159332", "64771", "mal-245"]);
+        assert_eq!(stars, vec![3, 5, 2, 4, 5, 4, 5, 2, 5, 1, 14, 5, 2, 4, 7, 3, 3, 1, 3, 2]);
         let mut exp_destroyed = vec![false; 20];
         exp_destroyed[0] = true;
-        exp_destroyed[4] = true;
+        exp_destroyed[1] = true;
         assert_eq!(destroyed, exp_destroyed);
-        assert_eq!(game.money_bonus, [-4, -2]);
-        assert_eq!(game.mana, [1, 3]);
+        assert_eq!(game.money_bonus, [-4, -4]);
+        assert_eq!(game.mana, [0, 0]);
         assert_eq!(game.max_mana, [3, 3]);
         assert_eq!(game.max_items, 10);
         assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
-        assert_eq!(state.protected_ids, vec![vec!["mal-16412".to_string()], Vec::<String>::new()]);
+        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), vec!["mal-1375".to_string()]]);
         assert_eq!(stuck, 0);
     }
 
@@ -14157,26 +14413,26 @@ mod full_game_seeds_tests {
     fn full_game_seed24682468_abilities_blind17_matches_js() {
         let data = GameData::load();
         let catalog: Vec<CardData> = data.characters.iter().filter(|c| data.abilities.contains_key(&c.id_string())).cloned().collect();
-        assert_eq!(catalog.len(), 195);
+        assert_eq!(catalog.len(), 207);
         let opts = GameOptions { count: Some(20), starting_money: Some(17), mode: Some("blind".to_string()), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 24682468, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![-1, -1, 0, 1, -1, -1, -1, 1, 1, 0, -1, 1, 0, 1, 0, 0, 0, 0, 0, -1]);
-        assert_eq!(saldo_before(&game, 0, game.results.len()), 13);
+        assert_eq!(winners, vec![-1, -1, 1, 0, -1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, -1, -1, -1]);
+        assert_eq!(saldo_before(&game, 0, game.results.len()), 0);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 0);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (34, 18));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (30, 41));
         let (ids, stars, destroyed) = snap_all(&data, &game);
-        assert_eq!(ids, vec!["mal-7", "88572", "58", "123285", "170266", "9377", "126824", "417", "mal-12300", "46490", "36820", "mal-137541", "mal-3331", "23277", "723", "23602", "422", "11", "1081", "61"]);
-        assert_eq!(stars, vec![2, 5, 5, 5, 3, 1, 5, 5, 3, 6, 2, 1, 3, 4, 3, 4, 5, 5, 3, 4]);
+        assert_eq!(ids, vec!["mal-10138", "136070", "88572", "mal-164476", "128106", "17", "71121", "124381", "133676", "727", "40881", "176754", "137080", "126824", "424", "126071", "126373", "126374", "71", "34470"]);
+        assert_eq!(stars, vec![2, 4, 2, 1, 3, 12, 10, 4, 3, 5, 6, 5, 5, 6, 4, 5, 2, 2, 5, 5]);
         let mut exp_destroyed = vec![false; 20];
-        exp_destroyed[5] = true;
+        exp_destroyed[1] = true;
         assert_eq!(destroyed, exp_destroyed);
-        assert_eq!(game.money_bonus, [13, -5]);
+        assert_eq!(game.money_bonus, [0, -3]);
         assert_eq!(game.mana, [0, 3]);
         assert_eq!(game.max_mana, [3, 3]);
-        assert_eq!(game.max_items, 10);
-        assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), Vec::<String>::new()]);
-        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), Vec::<String>::new()]);
+        assert_eq!(game.max_items, 11);
+        assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), vec!["mal-137541".to_string()]]);
+        assert_eq!(state.protected_ids, vec![Vec::<String>::new(), vec!["88572".to_string()]]);
         assert_eq!(stuck, 0);
     }
 
@@ -14616,7 +14872,10 @@ mod batch27_tests {
         let (mut game, mut state, seed_state) = setup(&data, vec![(card(&data, "84677"), Some(0), Some(2), false), (card(&data, "94"), Some(1), Some(3), false)], 7);
         let mut rng = lcg(seed_state);
         on_round_resolved(&data, &mut game, &mut state, 0, &mut rng);
-        assert_eq!(texts(&state), vec!["Ronda 1 · Ana compró Yato (Noragami) por 1 €"]);
+        assert_eq!(texts(&state), vec![
+            "Ronda 1 · Ana activa «Corte divino» con Yato",
+            "Ronda 1 · Ana compró Yato (Noragami) por 1 €",
+        ]);
     }
 
     #[test]
@@ -18518,5 +18777,219 @@ mod lote68_slot_invoke_tests {
             amount: Some(67), shield: false, ..Default::default()
         }, &players);
         assert_eq!(no_shield, "Ronda 1 · Ana gana +67★ con «Depilate» (Yuujiro Hanma)");
+    }
+
+    mod batch_dbz_tests {
+        use super::*;
+        use crate::state::{create_game, GameOptions};
+
+        fn c(data: &GameData, id: &str) -> CardData {
+            data.characters.iter().find(|x| x.id_string() == id).cloned().expect("carta")
+        }
+
+        fn own(data: &GameData, cards: Vec<CardData>) -> (Game, AbilityState) {
+            let _ = data;
+            let mut rng = || 0.42f64;
+            let openings = cards.clone();
+            let mut game = create_game(&["A", "B"], 0, &openings, &mut rng, &GameOptions { count: Some(openings.len()), ..Default::default() }).unwrap();
+            game.openings = openings;
+            for r in game.results.iter_mut() {
+                *r = RoundResult { winner: Some(0), price: Some(1), stars: Some(3), ..Default::default() };
+            }
+            (game, AbilityState::new())
+        }
+
+        fn pending(id: &str, effect: &str, label: &str, params: &[(&str, i64)], mana: i64, limit: &str) -> PendingAbility {
+            let mut map = std::collections::HashMap::new();
+            for (k, v) in params {
+                map.insert(k.to_string(), *v);
+            }
+            PendingAbility {
+                id: id.to_string(), effect: effect.to_string(), label: label.to_string(), desc: String::new(),
+                mana: Some(mana), params: map, limit: limit.to_string(), trigger: "manual".to_string(),
+            }
+        }
+
+        fn pending_targeting(data: &GameData, game: &mut Game, state: &mut AbilityState, p: PendingAbility, rng: &mut dyn FnMut() -> f64) -> Targeting {
+            state.pending[0].push(p);
+            let idx = state.pending[0].len() - 1;
+            match activate_manual_ability(data, game, state, 0, idx, rng).unwrap() {
+                ActivationOutcome::NeedsTargeting(t) => t,
+                _ => panic!("esperaba targeting"),
+            }
+        }
+
+        #[test]
+        fn batch_data_names_stars_and_abilities() {
+            let data = GameData::load();
+            assert_eq!(c(&data, "mal-2159").name, "Krillin");
+            assert_eq!(c(&data, "mal-4318").name, "A-18");
+            assert_eq!(c(&data, "mal-3694").name, "Freeza");
+            assert_eq!(data.base_stars("64771"), Some(3));
+            assert_eq!(data.base_stars("mal-2159"), Some(3));
+            assert_eq!(data.base_stars("mal-4318"), Some(2));
+            assert_eq!(data.base_stars("mal-3694"), Some(4));
+            let gendou = ability_for(&data, &c(&data, "mal-1257"), None).unwrap();
+            assert_eq!(gendou.effect, "geass-transfer");
+            assert_eq!(gendou.label.as_deref(), Some("Manipulación"));
+            let freeza = ability_for(&data, &c(&data, "mal-3694"), None).unwrap();
+            assert_eq!(freeza.effect, "destroy-planet");
+            assert_eq!(freeza.mana, Some(3));
+            assert_eq!(freeza.limit, "oncePerGame");
+            let naruto = ability_for(&data, &c(&data, "17"), None).unwrap();
+            assert_eq!(naruto.params.get("dice").copied(), Some(2));
+            assert_eq!(naruto.params.get("selfBurn").copied(), Some(3));
+            let krillin = ability_for(&data, &c(&data, "mal-2159"), None).unwrap();
+            assert_eq!(krillin.limit, "unlimited");
+            assert_eq!(ability_for(&data, &c(&data, "mal-4318"), None).unwrap().mana, Some(0));
+        }
+
+        #[test]
+        fn batch_entry_effects() {
+            let data = GameData::load();
+            let mut rng = || 0.5f64;
+
+            let (mut game, mut state) = own(&data, vec![c(&data, "17"), c(&data, "94")]);
+            game.results[0].stars = Some(5);
+            apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng);
+            assert_eq!(stars_now(&data, &game, 0, 0), 13);
+            assert_eq!(game.results[0].burn_turns, 3);
+
+            let (mut game, mut state) = own(&data, vec![c(&data, "22036"), c(&data, "94")]);
+            apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng);
+            assert_eq!(stars_now(&data, &game, 0, 0), 7);
+
+            let (mut game, mut state) = own(&data, vec![c(&data, "84677"), c(&data, "94"), c(&data, "94")]);
+            game.results[1].winner = Some(1);
+            game.results[1].stars = Some(1);
+            game.results[2].winner = Some(1);
+            game.results[2].stars = Some(2);
+            apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng);
+            assert!(game.results[1].destroyed);
+            assert!(!game.results[2].destroyed);
+
+            let (mut game, mut state) = own(&data, vec![c(&data, "64771"), c(&data, "94")]);
+            game.results[0].stars = Some(3);
+            game.results[1].stars = Some(4);
+            let mut zero = || 0.0f64;
+            apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut zero);
+            assert_eq!(stars_now(&data, &game, 0, 0), 9);
+            assert_eq!(stars_now(&data, &game, 1, 0), 4);
+
+            let (mut game, mut state) = own(&data, vec![c(&data, "86"), c(&data, "1261")]);
+            apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng);
+            apply_auto_ability(&data, &mut game, &mut state, 0, 1, &mut rng);
+            assert!(state.protected_ids[0].contains(&"86".to_string()));
+            assert!(game.results[1].taunt);
+
+            let (mut game, mut state) = own(&data, vec![c(&data, "mal-1892"), c(&data, "94")]);
+            apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng);
+            assert_eq!(game.results[0].moved_from, Some(0));
+            assert!(game.results[0].slot_freed);
+        }
+
+        #[test]
+        fn batch_shinji_targeting() {
+            let data = GameData::load();
+            let mut rng = || 0.5f64;
+            let (mut game, mut state) = own(&data, vec![c(&data, "89"), c(&data, "94")]);
+            apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng);
+            let mut targeting = state.auto_targeting.take().expect("shield-ally-choice targeting");
+            assert_eq!(targeting.effect, "shield-ally-choice");
+            resolve_target(&data, &mut game, &mut state, &mut targeting, 1, &mut rng).unwrap();
+            assert!(game.results[1].shield);
+            assert!(!game.results[0].shield);
+
+            let (mut game2, mut state2) = own(&data, vec![c(&data, "89"), c(&data, "94")]);
+            game2.results[1].winner = Some(1);
+            apply_auto_ability(&data, &mut game2, &mut state2, 0, 0, &mut rng);
+            assert!(state2.auto_targeting.is_none());
+        }
+
+        #[test]
+        fn batch_manual_effects_and_planet() {
+            let data = GameData::load();
+            let mut rng = || 0.5f64;
+
+            // Freeza: 3 maná, 1/partida, marca el planeta y gotea huecos al final de ronda.
+            let (mut game, mut state) = own(&data, vec![c(&data, "mal-3694"), c(&data, "94")]);
+            game.mana[0] = 9;
+            state.pending[0].push(pending("mal-3694", "destroy-planet", "Supernova", &[], 3, "oncePerGame"));
+            assert!(matches!(activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng), Ok(ActivationOutcome::Direct)));
+            assert!(game.planet_destroyed);
+            assert_eq!(game.mana[0], 6);
+            assert!(has_used_once(&game.results[0], "destroy-planet"));
+            state.pending[0].push(pending("mal-3694", "destroy-planet", "Supernova", &[], 3, "oncePerGame"));
+            let idx = state.pending[0].len() - 1;
+            assert!(activate_manual_ability(&data, &mut game, &mut state, 0, idx, &mut rng).is_err());
+            game.slot_loss = [100, 0];
+            let mut high = || 0.9f64;
+            end_of_round_states(&data, &mut game, &mut state, &mut high);
+            assert_eq!(game.slot_loss, [100, 1]);
+            game.slot_loss = [100, 100];
+            end_of_round_states(&data, &mut game, &mut state, &mut high);
+            assert_eq!(game.slot_loss, [100, 100]);
+
+            // Gendou: geass-transfer con etiqueta Manipulación.
+            let (mut game, mut state) = own(&data, vec![c(&data, "mal-1257"), c(&data, "94")]);
+            game.mana[0] = 9;
+            game.results[1].winner = Some(1);
+            game.results[1].stars = Some(4);
+            let mut t = pending_targeting(&data, &mut game, &mut state, pending("mal-1257", "geass-transfer", "Manipulación", &[("gain", 1), ("damage", 1)], 1, "unlimited"), &mut rng);
+            assert_eq!(t.phase.as_deref(), Some("ally"));
+            resolve_target(&data, &mut game, &mut state, &mut t, 0, &mut rng).unwrap();
+            resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).unwrap();
+            assert_eq!(game.mana[0], 8);
+            assert_eq!(stars_now(&data, &game, 0, 0), 4);
+            assert_eq!(stars_now(&data, &game, 1, 1), 3);
+
+            // Krillin: 2 maná, sin límite, divide a la baja y destruye a 0★.
+            let (mut game, mut state) = own(&data, vec![c(&data, "mal-2159"), c(&data, "94")]);
+            game.mana[0] = 9;
+            game.results[1].winner = Some(1);
+            game.results[1].stars = Some(5);
+            for (expected_stars, expected_mana) in [(Some(2), 7i64), (Some(1), 5), (None, 3)] {
+                let mut t = pending_targeting(&data, &mut game, &mut state, pending("mal-2159", "divide-stars", "Kienzan", &[("divisor", 2)], 2, "unlimited"), &mut rng);
+                resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).unwrap();
+                assert_eq!(game.mana[0], expected_mana);
+                match expected_stars {
+                    Some(s) => assert_eq!(stars_now(&data, &game, 1, 1), s),
+                    None => assert!(game.results[1].destroyed),
+                }
+            }
+
+            // A-18: 0 maná, 1/partida, 2 de daño normal.
+            let (mut game, mut state) = own(&data, vec![c(&data, "mal-4318"), c(&data, "94")]);
+            game.mana[0] = 9;
+            game.results[1].winner = Some(1);
+            game.results[1].stars = Some(4);
+            let mut t = pending_targeting(&data, &mut game, &mut state, pending("mal-4318", "rival-damage", "Barrera de energía", &[("damage", 2)], 0, "oncePerGame"), &mut rng);
+            resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).unwrap();
+            assert_eq!(stars_now(&data, &game, 1, 1), 2);
+            assert_eq!(game.mana[0], 9);
+            assert!(has_used_once(&game.results[0], "rival-damage"));
+            state.pending[0].push(pending("mal-4318", "rival-damage", "Barrera de energía", &[("damage", 2)], 0, "oncePerGame"));
+            let idx = state.pending[0].len() - 1;
+            assert!(activate_manual_ability(&data, &mut game, &mut state, 0, idx, &mut rng).is_err());
+
+            // Misato: 1 maná, +2★ a la carta aliada viva con menos estrellas.
+            let (mut game, mut state) = own(&data, vec![c(&data, "1259"), c(&data, "94")]);
+            game.mana[0] = 9;
+            game.results[1].stars = Some(2);
+            state.pending[0].push(pending("1259", "bless-lowest-ally", "Estratega", &[("stars", 2)], 1, "unlimited"));
+            assert!(matches!(activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng), Ok(ActivationOutcome::Direct)));
+            assert_eq!(game.mana[0], 8);
+            assert_eq!(stars_now(&data, &game, 1, 0), 4);
+        }
+
+        #[test]
+        fn batch_old_save_defaults_planet_destroyed() {
+            let data = GameData::load();
+            let (game, _state) = own(&data, vec![c(&data, "94")]);
+            let mut value = serde_json::to_value(&game).unwrap();
+            value.as_object_mut().unwrap().remove("planetDestroyed");
+            let old: Game = serde_json::from_value(value).unwrap();
+            assert!(!old.planet_destroyed);
+        }
     }
 }

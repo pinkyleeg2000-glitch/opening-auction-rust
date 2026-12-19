@@ -20,6 +20,7 @@ const genPath = path.join(gameRoot, "web", "tests", "gen-full-game.js");
 
 const args = process.argv.slice(2);
 const apply = args.includes("--apply");
+const force = args.includes("--force");
 const filterAt = args.indexOf("--filter");
 const filter = filterAt >= 0 ? args[filterAt + 1] : null;
 
@@ -236,7 +237,7 @@ for (const raw of selected) {
 }
 
 console.log(`\n${selected.length - failed}/${selected.length} tests coinciden con web/tests/gen-full-game.js`);
-if (failed) {
+if (failed && !(apply && force)) {
   if (apply) console.log("--apply ignorado: hay divergencias");
   process.exit(1);
 }

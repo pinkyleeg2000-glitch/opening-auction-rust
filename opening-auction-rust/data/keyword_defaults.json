@@ -2,6 +2,30 @@
  "ally-random-buff": {
   "trigger": "onBuyOrInvoke"
  },
+ "ally-random-spread": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "crush-one-stars-on-enter": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "dice-points": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "protect-self": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "shield-ally-choice": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "enter-taunt": {
+  "trigger": "onBuyOrInvoke"
+ },
+ "rival-damage": {
+  "limit": "oncePerGame"
+ },
+ "destroy-planet": {
+  "limit": "oncePerGame"
+ },
  "dice-money": {
   "trigger": "onBuyOrInvoke"
  },

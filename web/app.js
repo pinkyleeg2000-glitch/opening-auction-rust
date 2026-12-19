@@ -688,6 +688,15 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     if (shieldBroke) triggerShieldBurst(owner, entry, null);
     return true;
   }
+  // Suma estrellas a una invocada (mismo formato stars/starDelta que el resto de efectos).
+  function addInvokedStars(owner, idx, delta) {
+    const entry = (ui.invoked[owner] || [])[idx];
+    if (!entry || entry.destroyed || !delta) return;
+    const pseudo = invokedCardPseudo(entry);
+    if (isSanjiCard(entry, pseudo)) ui.invoked[owner][idx] = { ...entry, starDelta: Number(entry.starDelta || 0) + delta };
+    else ui.invoked[owner][idx] = { ...entry, stars: (Number.isInteger(pseudo.stars) ? pseudo.stars : winStarsValue(entry, owner, pseudo)) + delta };
+    delete ui.invoked[owner][idx].hp;
+  }
   // Daño de estrellas a una invocada con las mismas reglas que damageCardStars.
   function damageInvokedStars(owner, idx, amount) {
     if (!ui.game || !amount) return false;
@@ -1114,10 +1123,10 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     "ally-stars-bonus", "titan-curiosity", "precision-shot", "max-mana-per-round",
     "no-death-aura", "emperor-eye", "emperor-time", "zona", "perfect-copy", "demon-blood",
   ]);
-  const MANUAL_EFFECTS = new Set(["coin-toss", "law-swap", "swap-one-anime", "transform-own", "delete-cheapest-rival", "delete-random-rival", "peek-next", "reroll-current", "protect-choice", "discard-delete-rival", "extend-slots", "explosion-both", "poison-rival-card", "protect-all-destroy-self", "coin-steal-money", "pay5-delete-any", "revive-own-destroyed", "steal-up-to-3-stars", "send-last-won", "alluka-trade-revive", "switch-team-self", "equalize-ally-points", "manual-dice-money", "copy-ability", "move-up-to-3-stars", "minus-two-enemies", "renji-roar", "pay5-invoke-ally", "split-money", "expand-team-slot", "divide-stars", "invoke-pikachu", "purge-invoked", "steal-mana", "silence-rival", "bankai", "retumbar", "geass-transfer", "invoke-puck", "steal-3-stars", "unprotect", "invoke-sukuna", "crush-below", "psychic-destroy-weaker", "demon-hunt", "flame-alchemy", "beerus-hakai", "buu-cookie", "death-note", "pochita-bite", "transform-five", "saitama-punch", "steal-one-star-men", "koro-teach", "galaxy-impact", "kamusari", "marco-heal", "final-flash", "protect-buff", "garou-hunt", "titan-form", "odokawa-discard", "askeladd-double", "karma-sting", "hancock-stone", "kuroko-discount", "netero-sacrifice", "rem-silence", "dazai-sacrifice", "bakugou-dice", "karasuma-drill", "ulquiorra-peek", "nobara-sting", "yumeko-roll", "chrollo-copy", "social-pressure", "star-platinum", "anti-magic", "magic-donut", "cavalry-charge", "win-current-auction", "self-taunt", "poison-strike", "taunt-burn-random", "burn-one", "burn-all-enemies", "fire-strike", "poison-one", "invoke-random-females", "clean-one-destroyed", "clean-destroyed", "newgate-quake", "switch-team-enemy", "double-stars", "roll-stars-shield"]);
+  const MANUAL_EFFECTS = new Set(["coin-toss", "law-swap", "swap-one-anime", "transform-own", "delete-cheapest-rival", "delete-random-rival", "peek-next", "reroll-current", "protect-choice", "discard-delete-rival", "extend-slots", "explosion-both", "poison-rival-card", "protect-all-destroy-self", "coin-steal-money", "pay5-delete-any", "revive-own-destroyed", "steal-up-to-3-stars", "send-last-won", "alluka-trade-revive", "switch-team-self", "equalize-ally-points", "manual-dice-money", "copy-ability", "move-up-to-3-stars", "minus-two-enemies", "renji-roar", "pay5-invoke-ally", "split-money", "expand-team-slot", "divide-stars", "invoke-pikachu", "purge-invoked", "steal-mana", "silence-rival", "bankai", "retumbar", "geass-transfer", "invoke-puck", "steal-3-stars", "unprotect", "invoke-sukuna", "crush-below", "psychic-destroy-weaker", "demon-hunt", "flame-alchemy", "beerus-hakai", "buu-cookie", "death-note", "pochita-bite", "transform-five", "saitama-punch", "steal-one-star-men", "koro-teach", "galaxy-impact", "kamusari", "marco-heal", "final-flash", "protect-buff", "garou-hunt", "titan-form", "odokawa-discard", "askeladd-double", "karma-sting", "hancock-stone", "kuroko-discount", "netero-sacrifice", "rem-silence", "dazai-sacrifice", "bakugou-dice", "karasuma-drill", "ulquiorra-peek", "nobara-sting", "yumeko-roll", "chrollo-copy", "social-pressure", "star-platinum", "anti-magic", "magic-donut", "cavalry-charge", "win-current-auction", "self-taunt", "poison-strike", "taunt-burn-random", "burn-one", "burn-all-enemies", "fire-strike", "poison-one", "invoke-random-females", "clean-one-destroyed", "clean-destroyed", "newgate-quake", "switch-team-enemy", "double-stars", "roll-stars-shield", "bless-lowest-ally", "rival-damage", "destroy-planet"]);
   // Efectos dirigidos que golpean las estrellas del objetivo: el escudo no
   // bloquea la elección, lo consume damageCardStars (absorbe el golpe y da su +★).
-  const STAR_DAMAGE_EFFECTS = new Set(["bakugou-dice", "beerus-hakai", "buu-cookie", "demon-hunt", "divide-stars", "final-flash", "garou-hunt", "karma-sting", "kamusari", "minus-two-enemies", "odokawa-discard", "pochita-bite", "poison-rival-card", "psychic-destroy-weaker", "renji-roar", "steal-3-stars"]);
+  const STAR_DAMAGE_EFFECTS = new Set(["bakugou-dice", "beerus-hakai", "buu-cookie", "demon-hunt", "divide-stars", "final-flash", "garou-hunt", "karma-sting", "kamusari", "minus-two-enemies", "odokawa-discard", "pochita-bite", "poison-rival-card", "psychic-destroy-weaker", "renji-roar", "steal-3-stars", "rival-damage"]);
   // Efectos enemigos de un solo objetivo que quitan estrellas o eliminan/destruyen cartas:
   // la provocación (taunt) les obliga a elegir a una carta provocadora viva.
   const TAUNT_TARGET_EFFECTS = new Set([
@@ -1127,13 +1136,13 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     "death-note", "pochita-bite", "saitama-punch", "kamusari", "final-flash", "garou-hunt",
     "karma-sting", "hancock-stone", "netero-sacrifice", "dazai-sacrifice", "bakugou-dice",
     "nobara-sting", "cavalry-charge", "discard-delete-rival", "burn-one", "fire-strike",
-    "poison-one", "taunt-burn-random", "poison-rival-card", "rival-minus2-best",
+    "poison-one", "taunt-burn-random", "poison-rival-card", "rival-minus2-best", "rival-damage",
   ]);
   const INVOKED_TARGET_EFFECTS = new Set([
     "poison-rival-card", "bakugou-dice", "revive-own-destroyed", "alluka-trade-revive",
     "nobara-sting", "psychic-destroy-weaker", "demon-hunt", "flame-alchemy",
     "poison-strike", "burn-one", "fire-strike", "poison-one", "clean-one-destroyed",
-    "switch-team-enemy",
+    "switch-team-enemy", "rival-damage",
   ]);
   const TAUNT_SOURCE_FALLBACK = {
     "psychic-destroy-weaker": "90107", "demon-hunt": "137081", "flame-alchemy": "68",
@@ -1989,10 +1998,84 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         ui.bonusNextLabel[pid] = "Ambidextro";
         break;
       case "dice-points": {
-        const roll = 1 + Math.floor(Math.random() * (paramOf(ability, "sides") ?? 6));
+        const sides = Math.max(2, Math.floor(paramOf(ability, "sides") ?? 6));
+        const diceCount = Math.max(1, Math.floor(paramOf(ability, "dice") ?? 1));
+        let roll = 0;
+        for (let d = 0; d < diceCount; d += 1) roll += 1 + Math.floor(Math.random() * sides);
         addCardStars(entry, pid, result, roll);
         showDiceAnim(roll, `🎲 ${name || entry.name || "Dado"}: +${roll} ★`);
-        logHistory({ type: "dice", pid, name, round, roll, sides: paramOf(ability, "sides") ?? 6, label: ability.label });
+        logHistory({ type: "dice", pid, name, round, roll, sides, dice: diceCount, label: ability.label });
+        const selfBurn = Math.max(0, Math.floor(paramOf(ability, "selfBurn") ?? 0));
+        if (selfBurn > 0 && result && !result.destroyed) {
+          if (invoked) {
+            result.burnTurns = selfBurn;
+            logHistory({ ...base, type: "burned", targetPid: pid });
+          } else if (index !== null && index !== undefined) {
+            markBurned({ kind: "slot", owner: pid, index }, pid, pid, ability.label, round);
+          }
+        }
+        break;
+      }
+      case "crush-one-stars-on-enter": {
+        const purgeTargets = [];
+        S.itemsFor(ui.game, rival).forEach(({ opening, result: rivalResult, index: rivalIndex }) => {
+          if (!rivalResult || rivalResult.destroyed || isUntargetable(opening, rivalResult)) return;
+          if (cardStars(opening, rival, rivalResult) === 1) purgeTargets.push({ kind: "slot", opening, result: rivalResult });
+        });
+        (ui.invoked[rival] || []).forEach((entryInv, invIdx) => {
+          if (!entryInv || entryInv.destroyed || isUntargetable(entryInv)) return;
+          if (cardStars(entryInv, rival, invokedCardPseudo(entryInv)) === 1) purgeTargets.push({ kind: "invoked", invokedIndex: invIdx, opening: entryInv });
+        });
+        purgeTargets.forEach((target) => {
+          const destroyed = target.kind === "invoked"
+            ? damageInvokedStars(rival, target.invokedIndex, 1)
+            : damageCardStars(target.opening, rival, target.result, 1);
+          logHistory({ type: "one-star-purge", pid, targetPid: rival, name: target.opening.name || target.opening.title || "", anime: target.opening.anime || "", round, label: ability.label, destroyed: Boolean(destroyed) });
+        });
+        if (purgeTargets.length) showToast(`⚔️ ${ability.label}: ${purgeTargets.length} carta(s) rival(es) de 1★ reciben el golpe.`);
+        break;
+      }
+      case "ally-random-spread": {
+        const spread = Math.max(0, Math.floor(paramOf(ability, "stars") ?? 6));
+        const pool = [];
+        S.itemsFor(ui.game, pid).forEach(({ opening, result: allyResult, index: allyIndex }) => {
+          if (allyResult && !allyResult.destroyed) pool.push({ kind: "slot", index: allyIndex, opening, result: allyResult });
+        });
+        (ui.invoked[pid] || []).forEach((entryInv, invIdx) => {
+          if (entryInv && !entryInv.destroyed) pool.push({ kind: "invoked", invokedIndex: invIdx, opening: entryInv });
+        });
+        if (!pool.length || spread <= 0) break;
+        for (let k = 0; k < spread; k += 1) {
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          if (pick.kind === "invoked") addInvokedStars(pid, pick.invokedIndex, 1);
+          else addCardStars(pick.opening, pid, pick.result, 1);
+        }
+        logHistory({ type: "ally-buff", pid, name, anime: entry.anime || "", round, amount: spread, label: ability.label });
+        showToast(`✨ ${ability.label}: reparte ${spread}★ entre tus aliados.`);
+        break;
+      }
+      case "protect-self": {
+        const selfId = String(entry.id);
+        if (!ui.protectedIds[pid].includes(selfId)) ui.protectedIds[pid].push(selfId);
+        logHistory({ type: "protect", pid, name, anime: entry.anime || "", round, label: ability.label });
+        break;
+      }
+      case "shield-ally-choice": {
+        const sourceIndex = !invoked && index !== null && index !== undefined ? index : null;
+        const candidates = S.itemsFor(ui.game, pid).filter(({ result: allyResult, index: allyIndex }) => allyResult && !allyResult.destroyed && allyResult.winner === pid && !isMovedResult(allyResult) && allyIndex !== sourceIndex);
+        if (candidates.length) {
+          ui.targeting = { pid, effect: "shield-ally-choice", label: ability.label, desc: ability.desc || "", sourceId: ability.id, sourceIndex };
+          showToast(`🛡️ ${ability.label}: elige un aliado para darle un escudo.`);
+          openHistory();
+        }
+        break;
+      }
+      case "enter-taunt": {
+        if (result && !result.destroyed) {
+          result.taunt = true;
+          logHistory({ type: "taunt", pid, targetPid: pid, name, anime: entry.anime || "", round, label: ability.label });
+          showToast(`😡 ${ability.label}: «${name}» provoca a los rivales mientras esté viva.`);
+        }
         break;
       }
       case "dice-money": {
@@ -2125,6 +2208,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
       moneyBonus: game && Array.isArray(game.moneyBonus) ? [...game.moneyBonus] : [0, 0],
       teamBonusSlots: game && Array.isArray(game.teamBonusSlots) ? [...game.teamBonusSlots] : [0, 0],
       slotLoss: game && Array.isArray(game.slotLoss) ? [...game.slotLoss] : [0, 0],
+      planetDestroyed: game ? Boolean(game.planetDestroyed) : false,
       maxItems: game ? game.maxItems : undefined,
       instantWinner: game ? game.instantWinner : undefined,
       finished: game ? Boolean(game.finished) : false,
@@ -2162,6 +2246,7 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     ui.game.moneyBonus = [...snap.moneyBonus];
     ui.game.teamBonusSlots = [...snap.teamBonusSlots];
     ui.game.slotLoss = Array.isArray(snap.slotLoss) ? [Number(snap.slotLoss[0]) || 0, Number(snap.slotLoss[1]) || 0] : [0, 0];
+    ui.game.planetDestroyed = Boolean(snap.planetDestroyed);
     if (snap.maxItems !== undefined) ui.game.maxItems = snap.maxItems;
     ui.game.instantWinner = snap.instantWinner;
     ui.game.finished = Boolean(snap.finished);
@@ -2335,6 +2420,17 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
         const afterEntry = ui.invoked[owner][idx] || current;
         const remaining = Number(afterEntry.burnTurns || 0);
         logHistory({ type: "burn-tick", pid: owner, targetPid: owner, name: current.name || current.title || "", anime: current.anime || "", round, amount: loss, count: remaining, destroyed: Boolean(destroyed) });
+      }
+    }
+    // 5) Planeta destruido (Freeza): cada ronda, un jugador al azar con huecos disponibles pierde 1 hueco permanente.
+    if (game.planetDestroyed) {
+      const candidates = [0, 1].filter((ownerPid) => S.maxItemsFor(game, ownerPid) > 0);
+      if (candidates.length) {
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        if (!Array.isArray(game.slotLoss)) game.slotLoss = [0, 0];
+        game.slotLoss[pick] = Math.max(0, Number(game.slotLoss[pick] || 0) + 1);
+        logHistory({ type: "planet-slot", pid: pick, targetPid: pick, round, amount: 1 });
+        showToast(`☄️ El planeta destruido se cobra un hueco de equipo de ${playerName(pick)}.`);
       }
     }
   }
@@ -2762,6 +2858,8 @@ const characterCatalog = Array.isArray(window.CHARACTERS) ? window.CHARACTERS : 
     if (!saved) return;
     const state = saved.ui;
     ui.game = saved.game;
+    ui.game.planetDestroyed = Boolean(ui.game.planetDestroyed);
+    if (!Array.isArray(ui.game.slotLoss)) ui.game.slotLoss = [0, 0];
     ui.theme = state.theme === "characters" ? "characters" : "openings";
     ui.gender = ["male", "female", "other"].includes(state.gender) ? state.gender : "all";
     ui.era = ["pre2010", "2010s", "2020s"].includes(state.era) ? state.era : "all";
@@ -3930,15 +4028,32 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       if (!S.canPlayerWin(ui.game, pid, ui.game.index)) { showToast("Infinito: no tienes hueco o saldo para ganar la puja."); return; }
     }
     if (ability.effect === "divide-stars" && !S.itemsFor(ui.game, 1 - pid).length) {
-      showToast("El rival no tiene cartas que dividir: guarda «Santoryu».");
+      showToast(`El rival no tiene cartas que dividir: guarda «${ability.label}».`);
       return;
     }
     if (ability.effect === "divide-stars" && ui.turnRound !== ui.game.results.length - 1) {
       const zoroItemNow = findSourceItem(pid, ability.id);
       if (zoroItemNow && ability.limit === "oncePerRound" && hasUsedRound(zoroItemNow.result, "divide-stars", ui.turnRound)) {
-        showToast("Santoryu: solo 1 vez por ronda (sin límite en la ronda final).");
+        showToast(`${ability.label}: solo 1 vez por ronda (sin límite en la ronda final).`);
         return;
       }
+    }
+    if (ability.effect === "rival-damage" || ability.effect === "destroy-planet") {
+      const holderItemNow = findSourceItem(pid, ability.id, true);
+      if (!holderItemNow) { showToast(`${ability.label}: ya no está en tu equipo.`); return; }
+      if (ability.limit === "oncePerGame" && hasUsedOnce(holderItemNow.result, ability.effect)) {
+        showToast(`${ability.label}: solo 1 vez por partida.`);
+        return;
+      }
+    }
+    if (ability.effect === "rival-damage") {
+      const rivalSlotOk = S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => !result.destroyed && !isUntargetable(opening, result));
+      const rivalInvOk = (ui.invoked[1 - pid] || []).some((entryInv) => entryInv && !entryInv.destroyed && !isUntargetable(entryInv));
+      if (!rivalSlotOk && !rivalInvOk) { showToast(`${ability.label}: el rival no tiene cartas elegibles.`); return; }
+    }
+    if (ability.effect === "bless-lowest-ally") {
+      const hasAlly = S.itemsFor(ui.game, pid).some(({ result }) => !result.destroyed) || (ui.invoked[pid] || []).some((entryInv) => entryInv && !entryInv.destroyed);
+      if (!hasAlly) { showToast(`${ability.label}: no tienes cartas vivas a las que dar estrellas.`); return; }
     }
     if (ability.effect === "invoke-pikachu") {
       const ashItem = findSourceItem(pid, ability.id);
@@ -3986,7 +4101,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       return;
     }
     if (ability.effect === "geass-transfer" && (!S.itemsFor(ui.game, pid).length || !S.itemsFor(ui.game, 1 - pid).length)) {
-      showToast("Geass necesita una carta tuya y una del rival.");
+      showToast(`${ability.label}: necesitas una carta tuya y una del rival.`);
       return;
     }
     if (ability.effect === "unprotect" && !S.itemsFor(ui.game, 1 - pid).some(({ opening, result }) => ui.protectedIds[1 - pid].includes(String(opening.id)) || result.protected || result.shield)) {
@@ -4577,6 +4692,37 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       ui.targeting = { pid, effect: "divide-stars", label, desc, sourceId: ability.id };
       showToast("Elige una carta del rival para dividir sus estrellas (hacia abajo).");
       openHistory();
+    } else if (ability.effect === "bless-lowest-ally") {
+      const blessStars = Math.max(0, Math.floor(P("stars", 2)));
+      let best = null;
+      S.itemsFor(ui.game, pid).forEach(({ opening, result: allyResult, index: allyIndex }) => {
+        if (!allyResult || allyResult.destroyed) return;
+        const starsNow = cardStars(opening, pid, allyResult);
+        if (!best || starsNow < best.starsNow) best = { kind: "slot", opening, result: allyResult, index: allyIndex, starsNow };
+      });
+      (ui.invoked[pid] || []).forEach((entryInv, invIdx) => {
+        if (!entryInv || entryInv.destroyed) return;
+        const starsNow = cardStars(entryInv, pid, invokedCardPseudo(entryInv));
+        if (!best || starsNow < best.starsNow) best = { kind: "invoked", invokedIndex: invIdx, opening: entryInv, starsNow };
+      });
+      if (best && blessStars > 0) {
+        if (best.kind === "invoked") addInvokedStars(pid, best.invokedIndex, blessStars);
+        else addCardStars(best.opening, pid, best.result, blessStars);
+        logHistory({ type: "ally-buff", pid, name: best.opening.name || best.opening.title || "", anime: best.opening.anime || "", round, amount: blessStars, label });
+        showToast(`✨ ${label}: «${best.opening.name || best.opening.title || ""}» gana +${blessStars}★.`);
+      }
+    } else if (ability.effect === "rival-damage") {
+      ui.targeting = { pid, effect: "rival-damage", label, desc, sourceId: ability.id };
+      showToast(`💥 ${label}: elige una carta enemiga para infligirle ${P("damage", 2)}★ de daño.`);
+      openHistory();
+    } else if (ability.effect === "destroy-planet") {
+      const freezaItem = findSourceItem(pid, ability.id, true);
+      if (freezaItem) {
+        if (ability.limit === "oncePerGame") markUsedOnce(freezaItem.result, ability.effect);
+        ui.game.planetDestroyed = true;
+        logHistory({ type: "planet-destroyed", pid, name: freezaItem.opening.name || freezaItem.opening.title || "", anime: freezaItem.opening.anime || "", round, label });
+        showToast(`☄️ ${label}: ¡el planeta queda destruido! Cada ronda se perderá un hueco de equipo al azar.`);
+      }
     } else if (ability.effect === "invoke-pikachu") {
       const ashItem = findSourceItem(pid, ability.id);
       const pikachu = characterCatalog.find((c) => String(c.id) === "mal-3891");
@@ -5098,6 +5244,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
     if (!ui.targeting) return null;
     if (ui.targeting.effect === "cavalry-charge") return ui.targeting.phase === "enemy" ? 1 - ui.targeting.pid : ui.targeting.pid;
     if (ui.targeting.effect === "geass-transfer") return ui.targeting.phase === "enemy" ? 1 - ui.targeting.pid : ui.targeting.pid;
+    if (ui.targeting.effect === "shield-ally-choice") return ui.targeting.pid;
     return ui.targeting.effect === "protect-choice" || ui.targeting.effect === "swap-one-anime" || ui.targeting.effect === "revive-own-destroyed" || ui.targeting.effect === "alluka-trade-revive" || ui.targeting.effect === "clean-one-destroyed" || ui.targeting.effect === "equalize-ally-points" || ui.targeting.effect === "marco-heal" || ui.targeting.effect === "koro-teach" || ui.targeting.effect === "protect-buff" || ui.targeting.effect === "odokawa-discard" || ui.targeting.effect === "askeladd-double" || ui.targeting.effect === "kuroko-discount" ? ui.targeting.pid : 1 - ui.targeting.pid;
   }
 
@@ -5177,6 +5324,18 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         showToast(`💚 ${label}: «${name}» vuelve a tus invocaciones.`);
       }
       ui.targeting = null;
+      renderHistory();
+      if (!refreshAfterAbility()) { updateChrome(); saveGame(); }
+      return;
+    }
+    if (ui.targeting.effect === "rival-damage") {
+      const dmgNow = Math.max(0, Math.floor(targetingParam("damage", 2)));
+      const destroyed = damageInvokedStars(owner, invokedIndex, dmgNow);
+      const dmgSource = findSourceItem(pid, ui.targeting.sourceId || "mal-4318");
+      if (dmgSource) markUsedOnce(dmgSource.result, "rival-damage");
+      logHistory({ type: "rival-damage", pid, targetPid: owner, name, anime: entry.anime || "", round: ui.game.index + 1, label, amount: dmgNow, destroyed: Boolean(destroyed) });
+      ui.targeting = null;
+      showToast(destroyed ? `💥 ${label}: «${name}» queda destruida.` : `💥 ${label}: «${name}» recibe ${dmgNow}★ de daño.`);
       renderHistory();
       if (!refreshAfterAbility()) { updateChrome(); saveGame(); }
       return;
@@ -5584,6 +5743,30 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       logHistory({ type: "geass-transfer", pid, targetPid: 1 - pid, name: entry.name || entry.title || "", anime: entry.anime || "", round: index + 1, label, amount: dmgNow, gain: gainNow, allyName: allyEntry ? allyEntry.name || "" : "" });
       ui.targeting = null;
       showToast(`👁️ ${label}: 🟢 «${allyEntry ? allyEntry.name || "" : ""}» +${gainNow}★ y 🔴 «${entry.name || entry.title || ""}» −${dmgNow}★.`);
+      renderHistory();
+      if (!refreshAfterAbility()) { updateChrome(); saveGame(); }
+      return;
+    }
+    if (effect === "shield-ally-choice") {
+      if (!result || result.winner !== pid || result.destroyed || isMovedResult(result)) { showToast("Elige un aliado vivo que ocupe hueco."); return; }
+      if (ui.targeting.sourceIndex !== null && ui.targeting.sourceIndex !== undefined && index === ui.targeting.sourceIndex) { showToast("Shinji no se escuda a sí mismo."); return; }
+      result.shield = true;
+      logHistory({ type: "shield-ally", pid, targetPid: pid, name: entry.name || entry.title || "", anime: entry.anime || "", round: index + 1, label });
+      ui.targeting = null;
+      showToast(`🛡️ ${label}: «${entry.name || entry.title || ""}» gana un escudo.`);
+      renderHistory();
+      if (!refreshAfterAbility()) { updateChrome(); saveGame(); }
+      return;
+    }
+    if (effect === "rival-damage") {
+      if (!result || result.winner !== owner || result.destroyed) return;
+      const dmgNow = Math.max(0, Math.floor(targetingParam("damage", 2)));
+      const destroyed = damageCardStars(entry, owner, result, dmgNow);
+      const dmgSource = findSourceItem(pid, ui.targeting.sourceId || "mal-4318");
+      if (dmgSource) markUsedOnce(dmgSource.result, "rival-damage");
+      logHistory({ type: "rival-damage", pid, targetPid: owner, name, anime: entry.anime || "", round: index + 1, label, amount: dmgNow, destroyed: Boolean(destroyed) });
+      ui.targeting = null;
+      showToast(destroyed ? `💥 ${label}: «${name}» queda destruida.` : `💥 ${label}: «${name}» recibe ${dmgNow}★ de daño.`);
       renderHistory();
       if (!refreshAfterAbility()) { updateChrome(); saveGame(); }
       return;
@@ -6245,7 +6428,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
       case "equalize":
         return `Ronda ${entry.round} · ${who} copia las estrellas de ${entry.name} con «${entry.label}»: ahora vale ${entry.to}★`;
       case "dice":
-        return `Ronda ${entry.round} · ${who} tiró un 1d${entry.sides ?? 6} con «${entry.label}» (${entry.name}): ¡${entry.roll}!`;
+        return `Ronda ${entry.round} · ${who} tiró ${entry.dice > 1 ? `${entry.dice}d${entry.sides ?? 6}` : `un 1d${entry.sides ?? 6}`} con «${entry.label}» (${entry.name}): ¡${entry.roll}!`;
       case "dice-stars":
         return `Ronda ${entry.round} · ${who} tiró un 1d${entry.sides ?? 6} con «${entry.label}» (${entry.name}): ¡+${entry.roll ?? "?"}★${entry.shield ? " y escudo" : ""}!`;
       case "izuku-coin":
@@ -6374,6 +6557,14 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         return `Ronda ${entry.round} · ${who} usa «${entry.label}»: ${entry.allyName} gana ${entry.gain ?? 1}★ y ${entry.name} de ${targetWho} pierde ${entry.amount ?? 1}★`;
       case "slot-loss":
         return `Ronda ${entry.round} · ${who} pierde ${entry.amount ?? 1} hueco(s) de equipo: ${targetWho} se lleva a ${entry.name} con «${entry.label}»`;
+      case "planet-destroyed":
+        return `Ronda ${entry.round} · ${who} usa «${entry.label}» (${entry.name}): ¡el planeta queda destruido! Cada ronda se perderá un hueco de equipo al azar`;
+      case "planet-slot":
+        return `Ronda ${entry.round} · el planeta destruido le quita ${entry.amount ?? 1} hueco(s) de equipo a ${who}`;
+      case "rival-damage":
+        return `Ronda ${entry.round} · ${who} usa «${entry.label}» sobre ${entry.name} de ${targetWho}: ${entry.destroyed ? "destruida" : `recibe ${entry.amount ?? 2}★ de daño`}`;
+      case "one-star-purge":
+        return `Ronda ${entry.round} · ${who} usa «${entry.label}» sobre ${entry.name} de ${targetWho} (1★)${entry.destroyed ? ": eliminada" : ": el golpe es absorbido"}`;
       case "stars-shield":
         return `Ronda ${entry.round} · ${who} gana +${entry.amount ?? 0}★${entry.shield ? " y un escudo" : ""} con «${entry.label}» (${entry.name})`;
       case "satan-gold":
@@ -6574,6 +6765,8 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
           && (isProtected || result.protected
             || (ui.targeting.effect === "psychic-destroy-weaker" && (kusuoStarsRender === null || cardStars(opening, pid, result) >= kusuoStarsRender)));
         const cavalryBlocked = ui.targeting && ui.targeting.effect === "cavalry-charge" && ui.targeting.phase === "enemy" && (isProtected || result.protected);
+        const shieldAllyBlocked = ui.targeting && ui.targeting.effect === "shield-ally-choice"
+          && (isMovedResult(result) || (ui.targeting.sourceIndex !== null && ui.targeting.sourceIndex !== undefined && index === ui.targeting.sourceIndex));
       const rukiaBlocked = ui.targeting && ui.targeting.effect === "protect-buff" && String(opening.id) === String(ui.targeting.sourceId || "319");
         const reviveTarget = ui.targeting && (ui.targeting.effect === "revive-own-destroyed" || ui.targeting.effect === "alluka-trade-revive") && result.destroyed && result.destroyedOwner === pid;
         const cleanTarget = ui.targeting && ui.targeting.effect === "clean-one-destroyed" && result.destroyed && result.destroyedOwner === pid;
@@ -6592,7 +6785,7 @@ function activateManualAbilityInner(pid, abilityIndex, asCopy) {
         const chrolloTarget = ui.targeting && ui.targeting.effect === "chrollo-copy" && !result.destroyed && result.winner === 1 - ui.targeting.pid && abilityFor(opening) && MANUAL_EFFECTS.has(abilityFor(opening).effect) && abilityFor(opening).effect !== "chrollo-copy" && !result.abilityDisabled && !result.hancockBlocked && !isUntargetable(opening, result);
         const lawTarget = ui.targeting && ui.targeting.effect === "law-swap" && !result.destroyed && !result.slotFreed && !result.stolenMakima && result.movedFrom === undefined;
         const switchEnemyBlocked = ui.targeting && ui.targeting.effect === "switch-team-enemy" && cardStars(opening, pid, result) > targetingParam("maxStars", 2);
-        const targetable = lawTarget || chrolloTarget || copyTarget || moveTarget || (ui.targeting && owner === pid && !pitouBlocked && !swapBlocked && !koroBlocked && !askeladdBlocked && !kurokoBlocked && !neteroBlocked && !remBlocked && !dazaiBlocked && !odokawaBlocked && !bakugouBlocked && !hancockBlocked && !rukiaBlocked && !starTargetBlocked && !cavalryBlocked && !switchEnemyBlocked && !tauntBlocked && (ui.targeting.effect !== "nobara-sting" || index < 0) && (reviveTarget || cleanTarget || !result.destroyed) && (index >= 0 || INVOKED_TARGET_EFFECTS.has(ui.targeting.effect)) && !isUntargetable(opening));
+        const targetable = lawTarget || chrolloTarget || copyTarget || moveTarget || (ui.targeting && owner === pid && !pitouBlocked && !swapBlocked && !koroBlocked && !askeladdBlocked && !kurokoBlocked && !neteroBlocked && !remBlocked && !dazaiBlocked && !odokawaBlocked && !bakugouBlocked && !hancockBlocked && !rukiaBlocked && !starTargetBlocked && !cavalryBlocked && !shieldAllyBlocked && !switchEnemyBlocked && !tauntBlocked && (ui.targeting.effect !== "nobara-sting" || index < 0) && (reviveTarget || cleanTarget || !result.destroyed) && (index >= 0 || INVOKED_TARGET_EFFECTS.has(ui.targeting.effect)) && !isUntargetable(opening));
         if (targetable) card.classList.add("is-targetable");
 
         const image = document.createElement("img");

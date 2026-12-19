@@ -45,8 +45,13 @@
  },
  "17": {
   "effect": "dice-points",
+  "params": {
+   "sides": 6,
+   "dice": 2,
+   "selfBurn": 3
+  },
   "label": "Rasengan",
-  "desc": "Al comprarla o invocarla: tira 1d6 y gana ese número de estrellas extra."
+  "desc": "Al comprarla o invocarla: tira 2d6 y gana ese número de estrellas extra; queda quemado 3 rondas."
  },
  "27": {
   "effect": "reroll-current",
@@ -122,6 +127,16 @@
   "mana": 1,
   "label": "Sharingan",
   "desc": "Cuando quieras: copia una habilidad activable (⚡) de un personaje vivo de la partida para usarla cuando quieras."
+ },
+ "86": {
+  "effect": "protect-self",
+  "label": "Núcleo",
+  "desc": "Al comprarla o invocarla: se protege a sí misma."
+ },
+ "89": {
+  "effect": "shield-ally-choice",
+  "label": "Sincronización",
+  "desc": "Al comprarla o invocarla: elige un aliado vivo que ocupe hueco y le pone un escudo."
  },
  "94": {
   "effect": "asuka-rich",
@@ -217,6 +232,20 @@
   "label": "Cero",
   "desc": "Al comprarla o invocarla: ves la siguiente puja y puedes cambiarla gratis una vez en esa puja."
  },
+ "1259": {
+  "effect": "bless-lowest-ally",
+  "mana": 1,
+  "params": {
+   "stars": 2
+  },
+  "label": "Estratega",
+  "desc": "Cuando quieras: la carta aliada viva con menos ★ gana +2★."
+ },
+ "1261": {
+  "effect": "enter-taunt",
+  "label": "Llamada del ángel",
+  "desc": "Al comprarla o invocarla: provoca a los rivales mientras esté viva."
+ },
  "2007": {
   "effect": "shikamaru-aura",
   "label": "Detención estratégica",
@@ -303,6 +332,14 @@
   },
   "label": "Reina pirata",
   "desc": "Al comprarla o invocarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda a 1★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida."
+ },
+ "22036": {
+  "effect": "dice-points",
+  "params": {
+   "sides": 6
+  },
+  "label": "Mordisco",
+  "desc": "Al comprarla o invocarla: tira 1d6 y gana ese número de estrellas extra."
  },
  "22037": {
   "effect": "enter-as-invoked",
@@ -411,6 +448,14 @@
   "label": "Remate",
   "desc": "Al comprarla o invocarla: +2 de maná máximo y recupera 2 de maná actual."
  },
+ "64771": {
+  "effect": "ally-random-spread",
+  "params": {
+   "stars": 6
+  },
+  "label": "Pase del colocador",
+  "desc": "Al comprarla o invocarla: reparte 6★ aleatoriamente entre tus aliados vivos (6 veces +1★; puede repetir)."
+ },
  "65643": {
   "effect": "koro-teach",
   "mana": 2,
@@ -488,6 +533,11 @@
   },
   "label": "Tornado",
   "desc": "Cuando quieras: destruye todas las cartas enemigas de 2★ o menos (no intocables; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★)."
+ },
+ "84677": {
+  "effect": "crush-one-stars-on-enter",
+  "label": "Corte divino",
+  "desc": "Al comprarla o invocarla: elimina todas las cartas rivales vivas que tengan exactamente 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★)."
  },
  "87275": {
   "effect": "steal-3-stars",
@@ -939,6 +989,39 @@
   },
   "label": "Instinto de batalla",
   "desc": "Al comprarla o invocarla: tira 1d6 y gana ese número de estrellas; si sale 6, consigue un escudo."
+ },
+ "mal-1892": {
+  "effect": "enter-as-invoked",
+  "label": "Baño caliente",
+  "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco), cuenta ★ y puntos y puede recibir escudos."
+ },
+ "mal-1257": {
+  "effect": "geass-transfer",
+  "mana": 1,
+  "label": "Manipulación",
+  "desc": "Cuando quieras: primero elige un aliado (gana +1★) y después un enemigo (pierde 1★)."
+ },
+ "mal-2159": {
+  "effect": "divide-stars",
+  "mana": 2,
+  "limit": "unlimited",
+  "label": "Kienzan",
+  "desc": "Cuando quieras: una carta rival elegida divide sus ★ entre 2 (hacia abajo); si queda a 0, se destruye."
+ },
+ "mal-4318": {
+  "effect": "rival-damage",
+  "mana": 0,
+  "params": {
+   "damage": 2
+  },
+  "label": "Barrera de energía",
+  "desc": "Cuando quieras: inflige 2★ de daño a una carta enemiga elegida (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida."
+ },
+ "mal-3694": {
+  "effect": "destroy-planet",
+  "mana": 3,
+  "label": "Supernova",
+  "desc": "Cuando quieras: destruye el planeta. Al final de esta ronda y de cada ronda siguiente, un jugador al azar con huecos de equipo disponibles pierde 1 hueco permanente hasta que ambos se queden sin huecos. 1 vez por partida."
  },
  "mal-22253": {
   "effect": "precision-shot",

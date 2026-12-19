@@ -134,6 +134,8 @@ pub struct Game {
     pub team_bonus_slots: [i64; 2],
     #[serde(default)]
     pub slot_loss: [i64; 2],
+    #[serde(default)]
+    pub planet_destroyed: bool,
     pub mode: String,
     pub clip_mode: String,
     pub start_order: String,
@@ -244,6 +246,7 @@ pub fn create_game(
         max_mana: [starting_mana, starting_mana],
         team_bonus_slots: [0, 0],
         slot_loss: [0, 0],
+        planet_destroyed: false,
         mode,
         clip_mode,
         start_order,

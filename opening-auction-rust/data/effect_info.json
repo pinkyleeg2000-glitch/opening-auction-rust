@@ -244,8 +244,8 @@
   "explain": "Elige una carta de tu equipo y se intercambia por otra aleatoria de su mismo anime que tenga habilidad y no esté ya en la partida."
  },
  "dice-points": {
-  "explain": "Tira un dado y suma el resultado como estrellas extra a esta carta.",
-  "desc": "Al comprarla o invocarla: tira 1d{sides} y esta carta gana ese número de estrellas extra.",
+  "explain": "Tira uno o más dados y suma el resultado como estrellas extra a esta carta; si lo indica, la carta queda quemada.",
+  "desc": "Al comprarla o invocarla: tira {dice}d{sides} y esta carta gana ese número de estrellas extra.<selfBurn> Queda quemada {selfBurn} rondas (−1★ al final de cada una).</selfBurn>",
   "params": [
    [
     "sides",
@@ -253,6 +253,20 @@
     6,
     2,
     20
+   ],
+   [
+    "dice",
+    "Dados tirados",
+    1,
+    1,
+    3
+   ],
+   [
+    "selfBurn",
+    "Rondas quemada (0 = no)",
+    0,
+    0,
+    5
    ]
   ]
  },
@@ -1096,7 +1110,7 @@
  },
  "divide-stars": {
   "explain": "La carta rival elegida divide sus estrellas entre el divisor hacia abajo; si llega a 0, se destruye.",
-  "desc": "Cuando quieras: una carta rival elegida divide sus ★ entre {divisor} (hacia abajo); si queda a 0, se destruye. 1 vez por ronda (sin límite en la final).",
+  "desc": "Cuando quieras: una carta rival elegida divide sus ★ entre {divisor} (hacia abajo); si queda a 0, se destruye.",
   "params": [
    [
     "divisor",
@@ -1106,6 +1120,68 @@
     5
    ]
   ]
+ },
+ "crush-one-stars-on-enter": {
+  "explain": "Al comprarla o invocarla, elimina todas las cartas rivales vivas que tengan exactamente 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).",
+  "desc": "Al comprarla o invocarla: elimina todas las cartas rivales vivas que tengan exactamente 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).",
+  "params": []
+ },
+ "ally-random-spread": {
+  "explain": "Al comprarla o invocarla, reparte estrellas aleatoriamente entre sus aliados vivos mediante sumas de +1★ (puede repetir en la misma carta).",
+  "desc": "Al comprarla o invocarla: reparte {stars}★ aleatoriamente entre tus aliados vivos ({stars} veces +1★; puede repetir).",
+  "params": [
+   [
+    "stars",
+    "Estrellas repartidas",
+    6,
+    1,
+    20
+   ]
+  ]
+ },
+ "protect-self": {
+  "explain": "Al comprarla o invocarla, se protege a sí misma.",
+  "params": []
+ },
+ "shield-ally-choice": {
+  "explain": "Al comprarla o invocarla, elige un aliado vivo que ocupe hueco y le pone un escudo que absorbe el primer golpe.",
+  "params": []
+ },
+ "bless-lowest-ally": {
+  "explain": "Da estrellas a la carta aliada viva con menos estrellas actuales (empate: la primera en orden de hueco y luego invocadas).",
+  "desc": "Cuando quieras: la carta aliada viva con menos ★ gana +{stars}★.",
+  "params": [
+   [
+    "stars",
+    "Estrellas extra",
+    2,
+    0,
+    10
+   ]
+  ]
+ },
+ "enter-taunt": {
+  "explain": "Al comprarla o invocarla, provoca: mientras esté viva, las habilidades enemigas de un solo objetivo que quiten estrellas o eliminen cartas deben elegirla.",
+  "desc": "Al comprarla o invocarla: provoca a los rivales mientras esté viva.",
+  "params": []
+ },
+ "rival-damage": {
+  "explain": "Daño dirigido a una carta enemiga (hueco o invocada): pierde estrellas y se destruye si llega a 0 (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde).",
+  "desc": "Cuando quieras: inflige {damage}★ de daño a una carta enemiga elegida (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
+  "params": [
+   [
+    "damage",
+    "Daño en estrellas",
+    2,
+    0,
+    10
+   ]
+  ]
+ },
+ "destroy-planet": {
+  "explain": "Destruye el planeta: al final de esta ronda y de cada ronda siguiente, un jugador al azar con huecos de equipo disponibles pierde 1 hueco permanente hasta que ambos se queden sin huecos.",
+  "desc": "Cuando quieras: destruye el planeta. Al final de esta ronda y de cada ronda siguiente, un jugador al azar con huecos de equipo disponibles pierde 1 hueco permanente hasta que ambos se queden sin huecos. 1 vez por partida.",
+  "params": []
  },
  "max-mana-up": {
   "explain": "Al comprarla o invocarla, tu maná máximo sube; además ganas el maná actual indicado (y € si el parámetro lo dice) para el resto de la partida.",

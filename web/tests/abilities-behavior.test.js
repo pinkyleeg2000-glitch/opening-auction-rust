@@ -2725,3 +2725,250 @@ test("Ulquiorra: al comprarla o invocarla marca la siguiente puja; el manual la 
   api.fireJoinEffects(0, api.ui.invoked[0][0]);
   assert.equal(api.ui.ulquiorraPeek[0], null);
 });
+
+function armLotManual(game, index, id, effect, params, mana, limit, label) {
+  resetComplexState();
+  resetInvokedUi();
+  api.ui.historyLog = [];
+  api.ui.pendingAbilities = [[], []];
+  api.ui.turnActive = 0;
+  api.ui.turnRound = 0;
+  api.ui.turnPassed = [false, false];
+  api.ui.silenced = [false, false];
+  game.index = 0;
+  game.mana = [9, 9];
+  put(game, index, id, { winner: 0, price: 1, stars: 5 });
+  api.ui.pendingAbilities[0] = [{ id, effect, label: label || id, desc: "", params: params || {}, mana, limit: limit || "unlimited", trigger: "manual" }];
+}
+
+test("Lote Evangelion/DBZ: nombres, estrellas base y habilidades", () => {
+  const byId = (id) => api.characterCatalog.find((c) => String(c.id) === String(id));
+  assert.ok(byId("mal-2159") && byId("mal-4318") && byId("mal-3694"));
+  assert.equal(byId("mal-2159").name, "Krillin");
+  assert.equal(byId("mal-4318").name, "A-18");
+  assert.equal(byId("mal-3694").name, "Freeza");
+  const base = (id) => api.baseStarsForIndex(api.characterCatalog.indexOf(byId(id)));
+  assert.equal(base("64771"), 3, "Tobio 3★");
+  assert.equal(base("mal-2159"), 3, "Krillin 3★");
+  assert.equal(base("mal-4318"), 2, "A-18 2★");
+  assert.equal(base("mal-3694"), 4, "Freeza 4★");
+  const ab = (id) => api.abilityFor(byId(id));
+  assert.equal(ab("mal-1257").label, "Manipulaci\u00f3n");
+  assert.equal(ab("mal-1257").effect, "geass-transfer");
+  assert.equal(ab("mal-3694").mana, 3);
+  assert.equal(ab("mal-3694").limit, "oncePerGame");
+  assert.equal(ab("mal-3694").effect, "destroy-planet");
+  assert.equal(ab("mal-4318").mana, 0);
+  assert.equal(ab("mal-4318").limit, "oncePerGame");
+  assert.equal(ab("17").params.dice, 2);
+  assert.equal(ab("17").params.selfBurn, 3);
+  assert.equal(ab("mal-2159").limit, "unlimited");
+  assert.equal(ab("mal-1892").effect, "enter-as-invoked");
+});
+
+test("Lote Evangelion/DBZ: efectos de entrada (Naruto, Koyomi, Yato, Tobio, Rei, Kaworu, Pen Pen)", () => {
+  resetComplexState();
+  resetInvokedUi();
+  let game = freshGame();
+  api.ui.game = game;
+  put(game, 0, "17", { winner: 0, price: 1, stars: 5 });
+  api.setRandom(() => 0.5);
+  try { api.applyAutoAbility(0, onBuyCard("17"), 0, game.results[0]); } finally { api.resetRandom(); }
+  assert.equal(game.results[0].stars, 13, "2d6 (4+4) suma 8★");
+  assert.equal(game.results[0].burnTurns, 3, "empieza quemado 3 rondas");
+  assert.ok(api.ui.historyLog.some((e) => e.type === "dice" && e.dice === 2 && e.roll === 8));
+
+  game = freshGame();
+  resetComplexState();
+  resetInvokedUi();
+  api.ui.game = game;
+  put(game, 0, "22036", { winner: 0, price: 1, stars: 3 });
+  api.setRandom(() => 0.5);
+  try { api.applyAutoAbility(0, onBuyCard("22036"), 0, game.results[0]); } finally { api.resetRandom(); }
+  assert.equal(game.results[0].stars, 7, "Koyomi: 1d6 (4)");
+
+  game = freshGame();
+  resetComplexState();
+  resetInvokedUi();
+  api.ui.game = game;
+  api.ui.invoked = [[{ ...onBuyCard("17"), stars: 6, starDelta: 0 }], []];
+  api.setRandom(() => 0);
+  try { api.fireJoinEffects(0, api.ui.invoked[0][0]); } finally { api.resetRandom(); }
+  assert.equal(api.ui.invoked[0][0].stars, 8, "Naruto invocado: 1+1★");
+  assert.equal(api.ui.invoked[0][0].burnTurns, 3);
+
+  game = freshGame();
+  resetComplexState();
+  resetInvokedUi();
+  api.ui.game = game;
+  put(game, 0, "64771", { winner: 0, price: 1, stars: 3 });
+  put(game, 1, "cat-1", { winner: 0, price: 1, stars: 4 });
+  api.setRandom(() => 0);
+  try { api.applyAutoAbility(0, onBuyCard("64771"), 0, game.results[0]); } finally { api.resetRandom(); }
+  assert.equal(game.results[0].stars, 9, "Tobio: 6 veces +1★ al primer aliado");
+  assert.equal(game.results[1].stars, 4);
+
+  game = freshGame();
+  resetComplexState();
+  resetInvokedUi();
+  api.ui.game = game;
+  put(game, 0, "84677", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "cat-1", { winner: 1, price: 1, stars: 1 });
+  put(game, 2, "cat-2", { winner: 1, price: 1, stars: 2 });
+  api.ui.invoked = [[], [{ id: "cat-3", name: "Inv1", stars: 1, starDelta: 0 }, { id: "cat-4", name: "Inv2", stars: 3, starDelta: 0 }]];
+  api.applyAutoAbility(0, onBuyCard("84677"), 0, game.results[0]);
+  assert.equal(Boolean(game.results[1].destroyed), true, "Yato elimina la rival de 1★");
+  assert.ok(!game.results[2].destroyed, "la de 2★ sobrevive");
+  assert.equal(Boolean(api.ui.invoked[1][0].destroyed), true, "Yato elimina la invocada de 1★");
+  assert.ok(!api.ui.invoked[1][1].destroyed, "la invocada de 3★ sobrevive");
+
+  game = freshGame();
+  resetComplexState();
+  resetInvokedUi();
+  api.ui.game = game;
+  put(game, 0, "86", { winner: 0, price: 1, stars: 2 });
+  api.applyAutoAbility(0, onBuyCard("86"), 0, game.results[0]);
+  assert.ok(api.ui.protectedIds[0].includes("86"), "Rei se protege a sí misma");
+  put(game, 1, "1261", { winner: 0, price: 1, stars: 2 });
+  api.applyAutoAbility(0, onBuyCard("1261"), 1, game.results[1]);
+  assert.equal(game.results[1].taunt, true, "Kaworu provoca al entrar");
+
+  game = freshGame();
+  resetComplexState();
+  resetInvokedUi();
+  api.ui.game = game;
+  put(game, 0, "mal-1892", { winner: 0, price: 1, stars: 2 });
+  api.applyAutoAbility(0, onBuyCard("mal-1892"), 0, game.results[0]);
+  assert.equal(game.results[0].movedFrom, 0, "Pen Pen pasa a invocaciones");
+  assert.equal(game.results[0].slotFreed, true);
+  assert.equal(game.results[0].winner, 0);
+});
+
+test("Lote Evangelion/DBZ: Shinji elige aliado al entrar y le pone escudo", () => {
+  resetComplexState();
+  resetInvokedUi();
+  const game = freshGame();
+  api.ui.game = game;
+  put(game, 0, "89", { winner: 0, price: 1, stars: 2 });
+  put(game, 1, "cat-1", { winner: 0, price: 1, stars: 3 });
+  api.applyAutoAbility(0, onBuyCard("89"), 0, game.results[0]);
+  assert.equal(api.ui.targeting && api.ui.targeting.effect, "shield-ally-choice");
+  api.resolveTarget(1);
+  assert.equal(game.results[1].shield, true);
+  assert.equal(game.results[0].shield, undefined);
+  assert.equal(api.ui.targeting, null);
+
+  const g2 = freshGame();
+  resetComplexState();
+  resetInvokedUi();
+  api.ui.game = g2;
+  put(g2, 0, "cat-1", { winner: 1, price: 1, stars: 3 });
+  api.ui.invoked = [[{ ...onBuyCard("89"), stars: 2, starDelta: 0 }], []];
+  api.fireJoinEffects(0, api.ui.invoked[0][0]);
+  assert.equal(api.ui.targeting, null, "sin aliados elegibles no abre selección");
+});
+
+test("Lote Evangelion/DBZ: manuales de Misato, Gendou, Krillin y A-18", () => {
+  let game = freshGame();
+  api.ui.game = game;
+  armLotManual(game, 0, "1259", "bless-lowest-ally", { stars: 2 }, 1, "unlimited", "Estratega");
+  put(game, 1, "cat-1", { winner: 0, price: 1, stars: 2 });
+  api.ui.invoked = [[{ id: "cat-2", name: "Inv", stars: 1, starDelta: 0 }], []];
+  api.activateManualAbility(0, 0);
+  assert.equal(game.mana[0], 8);
+  assert.equal(api.ui.invoked[0][0].stars, 3, "Misato da +2★ a la de menos ★ (invocada 1★)");
+  assert.equal(game.results[1].stars, 2);
+
+  game = freshGame();
+  api.ui.game = game;
+  armLotManual(game, 0, "mal-1257", "geass-transfer", { gain: 1, damage: 1 }, 1, "unlimited", "Manipulaci\u00f3n");
+  put(game, 1, "cat-1", { winner: 1, price: 1, stars: 4 });
+  api.activateManualAbility(0, 0);
+  assert.equal(api.ui.targeting.effect, "geass-transfer");
+  assert.equal(api.ui.targeting.phase, "ally");
+  api.resolveTarget(0);
+  assert.equal(api.ui.targeting.phase, "enemy");
+  api.resolveTarget(1);
+  assert.equal(game.mana[0], 8);
+  assert.equal(game.results[0].stars, 6, "Gendou: aliado +1★");
+  assert.equal(game.results[1].stars, 3, "Gendou: rival -1★");
+
+  game = freshGame();
+  api.ui.game = game;
+  armLotManual(game, 0, "mal-2159", "divide-stars", { divisor: 2 }, 2, "unlimited", "Kienzan");
+  put(game, 1, "cat-1", { winner: 1, price: 1, stars: 5 });
+  const krillinPending = { id: "mal-2159", effect: "divide-stars", label: "Kienzan", desc: "", params: { divisor: 2 }, mana: 2, limit: "unlimited", trigger: "manual" };
+  api.activateManualAbility(0, 0);
+  api.resolveTarget(1);
+  assert.equal(game.results[1].stars, 2, "5★ /2 hacia abajo = 2★");
+  assert.equal(game.mana[0], 7);
+  api.ui.pendingAbilities[0] = [krillinPending];
+  api.activateManualAbility(0, 0);
+  api.resolveTarget(1);
+  assert.equal(game.results[1].stars, 1, "2★ /2 = 1★");
+  assert.equal(game.mana[0], 5, "Krillin sin límite de uso");
+  api.ui.pendingAbilities[0] = [krillinPending];
+  api.activateManualAbility(0, 0);
+  api.resolveTarget(1);
+  assert.equal(Boolean(game.results[1].destroyed), true, "1★ /2 = 0★ se destruye");
+  assert.equal(game.mana[0], 3);
+
+  game = freshGame();
+  api.ui.game = game;
+  armLotManual(game, 0, "mal-4318", "rival-damage", { damage: 2 }, 0, "oncePerGame", "Barrera de energ\u00eda");
+  put(game, 1, "cat-1", { winner: 1, price: 1, stars: 4 });
+  api.activateManualAbility(0, 0);
+  assert.equal(api.ui.targeting.effect, "rival-damage");
+  api.resolveTarget(1);
+  assert.equal(game.results[1].stars, 2, "A-18 inflige 2★ de daño");
+  assert.equal(game.mana[0], 9, "cuesta 0 de maná");
+  assert.equal(game.results[0]["once_rival-damage"], true);
+  api.ui.pendingAbilities[0] = [{ id: "mal-4318", effect: "rival-damage", label: "Barrera de energ\u00eda", desc: "", params: { damage: 2 }, mana: 0, limit: "oncePerGame", trigger: "manual" }];
+  api.activateManualAbility(0, 0);
+  assert.equal(api.ui.targeting, null, "A-18 solo 1 vez por partida");
+
+  game = freshGame();
+  api.ui.game = game;
+  armLotManual(game, 0, "mal-4318", "rival-damage", { damage: 2 }, 0, "oncePerGame", "Barrera de energ\u00eda");
+  api.ui.invoked = [[], [{ id: "cat-2", name: "Inv rival", stars: 3, starDelta: 0 }]];
+  api.activateManualAbility(0, 0);
+  api.resolveInvokedTarget(0);
+  assert.equal(api.ui.invoked[1][0].stars, 1, "A-18 también daña invocadas");
+});
+
+test("Lote Evangelion/DBZ: Freeza destruye el planeta y gotea huecos aleatorios", () => {
+  const game = freshGame();
+  api.ui.game = game;
+  armLotManual(game, 0, "mal-3694", "destroy-planet", {}, 3, "oncePerGame", "Supernova");
+  api.activateManualAbility(0, 0);
+  assert.equal(game.planetDestroyed, true);
+  assert.equal(game.mana[0], 6);
+  assert.equal(game.results[0]["once_destroy-planet"], true);
+  api.ui.pendingAbilities[0] = [{ id: "mal-3694", effect: "destroy-planet", label: "Supernova", desc: "", params: {}, mana: 3, limit: "oncePerGame", trigger: "manual" }];
+  api.activateManualAbility(0, 0);
+  assert.equal(game.mana[0], 6, "Freeza solo 1 vez por partida");
+
+  game.maxItems = 3;
+  game.slotLoss = [100, 0];
+  api.setRandom(() => 0.9);
+  try { api.endOfRoundStates(game, 0); } finally { api.resetRandom(); }
+  assert.equal(game.slotLoss[0], 100);
+  assert.equal(game.slotLoss[1], 1, "solo el jugador con huecos disponibles pierde 1 hueco");
+  assert.ok(api.ui.historyLog.some((e) => e.type === "planet-slot" && e.pid === 1 && e.amount === 1));
+
+  game.slotLoss = [100, 100];
+  api.ui.historyLog = [];
+  api.endOfRoundStates(game, 0);
+  assert.equal(api.ui.historyLog.some((e) => e.type === "planet-slot"), false, "sin huecos disponibles no pasa nada");
+
+  game.slotLoss = [0, 0];
+  game.planetDestroyed = false;
+  const snap = api.snapshotAbilities();
+  game.planetDestroyed = true;
+  game.slotLoss = [2, 1];
+  api.ui.abilitySnapshots = [snap];
+  api.restoreAbilitySnapshot(0);
+  assert.equal(game.planetDestroyed, false, "el snapshot restaura planetDestroyed");
+  assert.equal(game.slotLoss[0], 0);
+  assert.equal(game.slotLoss[1], 0);
+});

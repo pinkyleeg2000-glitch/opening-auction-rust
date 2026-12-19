@@ -6621,7 +6621,7 @@ window.CHARACTERS = [
   {
     "kind": "character",
     "id": "mal-2159",
-    "name": "Kuririn",
+    "name": "Krillin",
     "anime": "Dragon Ball Z",
     "image": "https://cdn.myanimelist.net/images/characters/2/48517.jpg?s=d63a1a329308308a7c45518f7fe4e4db",
     "images": [
@@ -6985,7 +6985,7 @@ window.CHARACTERS = [
   {
     "kind": "character",
     "id": "mal-4318",
-    "name": "Jinzouningen 18-gou",
+    "name": "A-18",
     "anime": "Dragon Ball Z",
     "image": "https://cdn.myanimelist.net/images/characters/2/357828.jpg?s=0d0fea7d1dad3b0c58b22578aea4fc96",
     "images": [
