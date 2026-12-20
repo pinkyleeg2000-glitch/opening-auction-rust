@@ -418,8 +418,8 @@
   ]
  },
  "dynamic-stars-sanji": {
-  "explain": "Vale {baseStars}★ base; +{perAllyWoman}★ por mujer aliada y −{perRivalWoman}★ por mujer rival (mínimo {minStars}).",
-  "desc": "Pasiva: vale {baseStars}★ base; +{perAllyWoman}★ por mujer aliada y −{perRivalWoman}★ por mujer rival (mínimo {minStars}).",
+  "explain": "Suma estrellas por cada mujer aliada y resta por cada mujer rival (mínimo {minStars}).",
+  "desc": "Pasiva: +{perAllyWoman}★ por mujer aliada y −{perRivalWoman}★ por mujer rival (mínimo {minStars}).",
   "params": [
    [
     "baseStars",

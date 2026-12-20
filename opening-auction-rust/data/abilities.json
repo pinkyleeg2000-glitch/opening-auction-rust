@@ -156,7 +156,7 @@
  "305": {
   "effect": "dynamic-stars-sanji",
   "label": "Pierna negra",
-  "desc": "Pasiva: vale 5★ base; +1★ por mujer aliada y −1★ por mujer rival (mínimo 1)."
+  "desc": "Pasiva: +1★ por mujer aliada y −1★ por mujer rival (mínimo 1)."
  },
  "309": {
   "effect": "chopper-aura",
