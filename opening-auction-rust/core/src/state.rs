@@ -69,6 +69,8 @@ pub struct RoundResult {
     pub star_mult: i64,
     #[serde(rename = "kurokoDiscount", default)]
     pub kuroko_discount: i64,
+    #[serde(rename = "manaTax", default)]
+    pub mana_tax: i64,
     #[serde(default, skip_serializing_if = "std::collections::HashMap::is_empty")]
     pub flags: std::collections::HashMap<String, i64>,
     #[serde(rename = "protected", default, skip_serializing_if = "std::ops::Not::not")]

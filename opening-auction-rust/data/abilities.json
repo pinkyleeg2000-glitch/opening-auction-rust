@@ -258,6 +258,12 @@
   "label": "Puño de fuego",
   "desc": "Cuando quieras: Ace provoca a los rivales y quema a un enemigo al azar (−1★ al final de cada ronda durante 3 rondas). 1 vez por partida."
  },
+ "2423": {
+  "effect": "invoke-naruto",
+  "params": {},
+  "label": "Modo sabio",
+  "desc": "Al comprarla o invocarla: invoca a un personaje aleatorio de Naruto o Naruto: Shippuden que no esté ya en la partida (sin ocupar hueco)."
+ },
  "2751": {
   "effect": "newgate-quake",
   "mana": 2,
@@ -278,6 +284,16 @@
   "effect": "dice-points",
   "label": "Shinra Tensei",
   "desc": "Al comprarla o invocarla: tira 1d6 y gana ese número de estrellas extra."
+ },
+ "3195": {
+  "effect": "feitan-rain",
+  "mana": 2,
+  "params": {
+   "damage": 10,
+   "maxStars": 3
+  },
+  "label": "Pena de muerte",
+  "desc": "Cuando quieras: si Feitan tiene 3★ o menos, reparte 10 de daño aleatorio entre las cartas rivales vivas (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★)."
  },
  "4003": {
   "effect": "star-platinum",
@@ -347,9 +363,14 @@
   "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco), cuenta ★ y puntos y puede recibir escudos."
  },
  "23277": {
-  "effect": "conditional-triple-komugi",
-  "label": "Rey hormiga",
-  "desc": "Pasiva: vale ×3 estrellas mientras Komugi esté en tu equipo."
+  "effect": "meruem-execute",
+  "mana": 1,
+  "params": {
+   "targetStars": 1,
+   "sides": 6
+  },
+  "label": "Rey de las hormigas",
+  "desc": "Cuando quieras: elimina una carta enemiga de exactamente 1★; si queda eliminada, tira 1d6 y gana esas estrellas."
  },
  "23602": {
   "effect": "magic-donut",
@@ -527,7 +548,7 @@
  },
  "81929": {
   "effect": "crush-below",
-  "mana": 5,
+  "mana": 2,
   "params": {
    "starsLimit": 2
   },
@@ -597,6 +618,11 @@
   "label": "Hielo y fuego",
   "desc": "Al comprarla o invocarla: lanza una moneda; cara = +2★, cruz = +1 de maná máximo."
  },
+ "89221": {
+  "effect": "enemy-move-lock",
+  "label": "Gravedad",
+  "desc": "Pasiva: mientras siga viva, las habilidades enemigas no pueden mover cartas de tu equipo."
+ },
  "89277": {
   "effect": "garou-hunt",
   "mana": 2,
@@ -646,9 +672,13 @@
  },
  "89616": {
   "effect": "move-up-to-3-stars",
-  "mana": 2,
+  "mana": 3,
   "label": "Poder psíquico",
-  "desc": "Cuando quieras: mueve una carta de 3★ o menos al otro equipo; va a su franja amarilla sin ocupar hueco y su dueño anterior pierde 1 hueco permanente."
+  "desc": "Cuando quieras: mueve una carta enemiga viva con menos estrellas que Shigeo a tu equipo; ocupa un hueco normal y su dueño anterior pierde 1 hueco permanente. 1 vez por partida.",
+  "limit": "oncePerGame",
+  "params": {
+   "maxStars": 3
+  }
  },
  "90107": {
   "effect": "psychic-destroy-weaker",
@@ -657,9 +687,9 @@
   "desc": "Cuando quieras: destruye una carta enemiga viva con menos ★ que Saiki (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocable)."
  },
  "90169": {
-  "effect": "untargetable",
+  "effect": "untargetable-enter-invoked",
   "label": "Intocable",
-  "desc": "Pasiva: ninguna habilidad puede elegirte, ni los borrados al azar."
+  "desc": "Pasiva: ninguna habilidad puede elegirla, ni los borrados al azar. Al comprarla o invocarla pasa a tus invocaciones sin ocupar hueco."
  },
  "120649": {
   "effect": "summon-miyuki",
@@ -682,6 +712,15 @@
   "effect": "chika-point",
   "label": "Coro del amor",
   "desc": "Pasiva: cada vez que tu equipo gana una carta, Chika gana +1★."
+ },
+ "121104": {
+  "effect": "pay5-mana-up",
+  "mana": 0,
+  "params": {
+   "euros": 5
+  },
+  "label": "Atención impecable",
+  "desc": "Cuando quieras: paga 5 € y gana +1 de maná máximo y +1 de maná actual (repetible)."
  },
  "121889": {
   "effect": "yumeko-roll",
@@ -822,17 +861,17 @@
   "label": "Trueno",
   "desc": "Pasiva: +5★ si el rival tiene una carta más cara que la que pagaste por Zenitsu. 1 vez por partida."
  },
- "130050": {
-  "effect": "giyuu-water",
-  "mana": 2,
-  "label": "Respiración de agua",
-  "desc": "Cuando quieras: inflige 3★ de daño a una carta enemiga y cura el quemado de todas las cartas de la partida."
- },
  "129133": {
   "effect": "burn-all-enemies",
   "mana": 4,
   "label": "Fuego abrasador",
   "desc": "Cuando quieras: todas las cartas enemigas vivas quedan quemadas (−1★ al final de cada ronda durante 3 rondas)."
+ },
+ "130050": {
+  "effect": "giyuu-water",
+  "mana": 2,
+  "label": "Respiración de agua",
+  "desc": "Cuando quieras: inflige 3★ de daño a una carta enemiga y cura el quemado de todas las cartas de la partida."
  },
  "130102": {
   "effect": "invoke-pochita",
@@ -902,9 +941,9 @@
  },
  "137080": {
   "effect": "steal-one-star-men",
-  "mana": 1,
+  "mana": 3,
   "label": "Control",
-  "desc": "Cuando quieras: roba las cartas del rival de 2★ base o menos; van a tus huecos amarillos sin ocupar hueco ni pagarlas tú y el rival pierde 1 hueco por cada carta. 1 vez por partida."
+  "desc": "Cuando quieras: roba las cartas del rival de 2★ base o menos. Las que estaban en huecos ocupan hueco en tu equipo (si no tienes hueco libre, no las robas); las de invocaciones o banquillo van contigo sin ocupar hueco. 1 vez por partida."
  },
  "137081": {
   "effect": "demon-hunt",
@@ -978,6 +1017,16 @@
   "label": "Hachazo",
   "desc": "Al comprarla o invocarla: entra con escudo. Cuando quieras: tira 1d6 y una carta enemiga elegida pierde ese número de ★."
  },
+ "222594": {
+  "effect": "cost-tax-enemy",
+  "mana": 2,
+  "params": {
+   "shield": 1,
+   "tax": 1
+  },
+  "label": "Fuerza psíquica",
+  "desc": "Al comprarla o invocarla: entra con escudo. Cuando quieras: elige una carta enemiga con habilidad manual y su coste sube +1 de maná el resto de la partida."
+ },
  "257562": {
   "effect": "max-mana-up",
   "label": "Presentación en directo",
@@ -1035,7 +1084,7 @@
    "bonusPer": 3
   },
   "label": "Tiro de precisión",
-  "desc": "Pasiva: +3★ por cada personaje vivo de Kuroko's Basketball en la partida (ambos equipos, incluida ella)."
+  "desc": "Pasiva: +3★ por cada aliado vivo que ocupe hueco en tu equipo con exactamente 3★ actuales (sin contarse a sí misma)."
  },
  "mal-3331": {
   "effect": "negate-rival-ability",
@@ -1119,7 +1168,7 @@
  "mal-14313": {
   "effect": "summon-next-meruem",
   "label": "Te aguardo",
-  "desc": "Al comprarla o invocarla: la siguiente carta del mazo será Meruem."
+  "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco) y la siguiente carta del mazo será Meruem."
  },
  "mal-7": {
   "effect": "protect-random-ally",
@@ -1387,5 +1436,59 @@
   },
   "label": "Golpe relámpago",
   "desc": "Al comprarla o invocarla: tira 1d10 y gana ese número de estrellas."
+ },
+ "mal-117921": {
+  "effect": "allmight-coin",
+  "mana": 1,
+  "limit": "oncePerGame",
+  "params": {
+   "bonus": 5
+  },
+  "label": "Símbolo de la paz",
+  "desc": "Cuando quieras: tira 1d2. Si sale cara gana +5★; si sale cruz se queda en 1★. 1 vez por partida."
+ },
+ "mal-2093": {
+  "effect": "gohan-roll",
+  "mana": 3,
+  "params": {
+   "sides": 6,
+   "amount": 1,
+   "current": 1
+  },
+  "label": "Furia saiyan",
+  "desc": "Al comprarla o invocarla: +1 de maná máximo y +1 de maná actual. Cuando quieras: tira 1d6 y gana esas estrellas."
+ },
+ "mal-95985": {
+  "effect": "escanor-sun",
+  "params": {
+   "sides": 12,
+   "shieldAt": 7
+  },
+  "label": "Sol del orgullo",
+  "desc": "Al comprarla o invocarla: tira 1d12 y sus estrellas pasan a ser el resultado; si sale 7 o más, gana un escudo."
+ },
+ "mal-142314": {
+  "effect": "zeke-quake",
+  "mana": 4,
+  "params": {
+   "mult": 2,
+   "damage": 1
+  },
+  "label": "Grito de guerra",
+  "desc": "Cuando quieras: duplica sus estrellas actuales e inflige 1 de daño a todos los enemigos vivos."
+ },
+ "mal-2064": {
+  "effect": "mihawk-slash",
+  "mana": 2,
+  "label": "Corte negro",
+  "desc": "Cuando quieras: elige una carta enemiga y le inflige daño igual a las estrellas actuales de Mihawk."
+ },
+ "mal-4945": {
+  "effect": "broly-erase",
+  "params": {
+   "maxMana": 4
+  },
+  "label": "Ira legendaria",
+  "desc": "Al comprarla o invocarla: elimina a todas las cartas enemigas cuya habilidad cueste más de 4 de maná (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocables)."
  }
 }

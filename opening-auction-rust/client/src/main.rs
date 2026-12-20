@@ -74,13 +74,8 @@ fn show_fx(set_fx: WriteSignal<Option<FxAnim>>, text: String) {
 // Tirada ya resuelta que se puede animar leyendo el historial del motor:
 // (tipo, caras, cara final). No vuelve a tirar nada.
 fn roll_fx(entry: &HistoryEntry) -> Option<(&'static str, i64, String)> {
-    if entry.typ == "izuku-coin" || entry.typ == "todoroki-coin" {
+    if entry.typ == "izuku-coin" || entry.typ == "todoroki-coin" || entry.typ == "allmight-coin" {
         return Some(("coin", 2, if entry.heads { "cara" } else { "cruz" }.to_string()));
-    }
-    if entry.typ == "zerotwo-coin" {
-        let sides = entry.sides.unwrap_or(2).max(2);
-        let roll = entry.amount.unwrap_or(1);
-        return Some(("coin", sides, if roll == sides { "cara" } else { "cruz" }.to_string()));
     }
     if let Some(coin) = &entry.coin {
         return Some(("coin", 2, coin.clone()));

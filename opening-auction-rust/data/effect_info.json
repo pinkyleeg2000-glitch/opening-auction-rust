@@ -492,8 +492,8 @@
   ]
  },
  "precision-shot": {
-  "explain": "Vale estrellas extra por cada personaje vivo de su mismo anime en la partida (ambos equipos, incluida ella).",
-  "desc": "Pasiva: +{bonusPer}★ por cada personaje vivo de su mismo anime en la partida (ambos equipos, incluida ella).",
+  "explain": "Vale +3★ por cada aliado vivo que ocupe hueco en tu equipo con exactamente 3★ actuales (sin contarse a sí misma).",
+  "desc": "Pasiva: +{bonusPer}★ por cada aliado vivo que ocupe hueco en tu equipo con exactamente 3★ actuales (sin contarse a sí misma).",
   "params": [
    [
     "bonusPer",
@@ -573,8 +573,8 @@
   ]
  },
  "steal-one-star-men": {
-  "explain": "Roba todas las cartas del rival de 2★ base o menos: van a tus huecos amarillos sin ocupar hueco normal y el rival pierde 1 hueco permanente por cada carta.",
-  "desc": "Cuando quieras: roba las cartas del rival de {maxStars}★ base o menos; van a tus huecos amarillos, sin ocupar hueco ni pagarlas tú, y el rival pierde 1 hueco permanente por cada carta. 1 vez por partida.",
+  "explain": "Roba las cartas del rival de 2★ base o menos: las que ocupan hueco pasan a ocupar hueco en tu equipo (solo si tienes hueco libre); las de banquillo o invocaciones van contigo sin ocupar hueco.",
+  "desc": "Cuando quieras: roba las cartas del rival de {maxStars}★ base o menos. Las que estaban en huecos ocupan hueco en tu equipo (si no tienes hueco libre, no las robas); las de invocaciones o banquillo van contigo sin ocupar hueco. 1 vez por partida.",
   "params": [
    [
     "maxStars",
@@ -1028,7 +1028,8 @@
   "explain": "Revive una carta destruida de tu equipo, pero muere una carta viva al azar de cualquiera de los dos equipos (salvo Alluka, la revivida, protegidas e inmortales)."
  },
  "summon-next-meruem": {
-  "explain": "Al comprarla o invocarla, la siguiente carta del mazo será Meruem."
+  "explain": "Al comprarla o invocarla pasa a tus invocaciones sin ocupar hueco y la siguiente carta del mazo será Meruem.",
+  "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco) y la siguiente carta del mazo será Meruem."
  },
  "protect-random-ally": {
   "explain": "Al comprarla o invocarla, protege a un aliado al azar."
@@ -1043,8 +1044,8 @@
   "explain": "Copia una habilidad activable (⚡) de un personaje vivo de la partida para usarla cuando quieras."
  },
  "move-up-to-3-stars": {
-  "explain": "Mueve una carta de pocas ★ de un equipo al otro; va a la franja amarilla sin ocupar hueco y su dueño anterior pierde 1 hueco permanente.",
-  "desc": "Cuando quieras: mueve una carta de {maxStars}★ o menos al otro equipo; va a su franja amarilla sin ocupar hueco y su dueño anterior pierde 1 hueco permanente.",
+  "explain": "Mueve una carta enemiga viva con menos estrellas que Shigeo a tu equipo; ocupa un hueco normal y su dueño anterior pierde 1 hueco permanente.",
+  "desc": "Cuando quieras: mueve una carta enemiga viva con menos estrellas que Shigeo a tu equipo; ocupa un hueco normal y su dueño anterior pierde 1 hueco permanente. 1 vez por partida.",
   "params": [
    [
     "maxStars",
@@ -1186,7 +1187,7 @@
   ]
  },
  "destroy-planet": {
-  "explain": "Destruye el planeta: al final de esta ronda y de cada ronda siguiente, un jugador al azar con huecos de equipo disponibles pierde 1 hueco permanente hasta que ambos se queden sin huecos.",
+  "explain": "Destruye el planeta: al final de esta ronda y de cada ronda siguiente, un jugador al azar con hueco libre pierde 1 hueco permanente; si uno no puede, le toca al otro.",
   "desc": "Cuando quieras: destruye el planeta. Al final de esta ronda y de cada ronda siguiente, un jugador al azar con huecos de equipo disponibles pierde 1 hueco permanente hasta que ambos se queden sin huecos. 1 vez por partida.",
   "params": []
  },
@@ -2046,5 +2047,167 @@
     1
    ]
   ]
+ },
+ "pay5-mana-up": {
+  "explain": "Paga 5 € para ganar +1 de maná máximo y +1 de maná actual; se puede repetir mientras tengas saldo.",
+  "desc": "Cuando quieras: paga {euros} € y gana +1 de maná máximo y +1 de maná actual.",
+  "params": [
+   [
+    "euros",
+    "€ que pagas",
+    5,
+    0,
+    20
+   ]
+  ]
+ },
+ "invoke-naruto": {
+  "explain": "Invoca un personaje aleatorio de Naruto o Naruto: Shippuden que no esté ya en la partida, sin ocupar hueco.",
+  "desc": "Al comprarla o invocarla: invoca a un personaje aleatorio de Naruto o Naruto: Shippuden que no esté ya en la partida (sin ocupar hueco).",
+  "params": []
+ },
+ "cost-tax-enemy": {
+  "explain": "Entra con escudo y permite subir +1 el coste de maná de una carta enemiga con habilidad manual el resto de la partida.",
+  "desc": "<shield>Al comprarla o invocarla: entra con escudo. </shield>Cuando quieras: elige una carta enemiga con habilidad manual y su coste sube +{tax} de maná el resto de la partida.",
+  "params": [
+   [
+    "shield",
+    "Sale con escudo (1=sí)",
+    1,
+    0,
+    1
+   ],
+   [
+    "tax",
+    "Maná extra al rival",
+    1,
+    1,
+    5
+   ]
+  ]
+ },
+ "enemy-move-lock": {
+  "explain": "Mientras siga viva, las habilidades enemigas no pueden mover cartas de tu equipo."
+ },
+ "feitan-rain": {
+  "explain": "Si Feitan tiene 3★ o menos, reparte 10 de daño aleatorio (de 1 en 1) entre las cartas rivales vivas.",
+  "desc": "Cuando quieras: si Feitan tiene {maxStars}★ o menos, reparte {damage} de daño aleatorio entre las cartas rivales vivas.",
+  "params": [
+   [
+    "damage",
+    "Daño total",
+    10,
+    1,
+    30
+   ],
+   [
+    "maxStars",
+    "Estrellas máximas de Feitan",
+    3,
+    1,
+    5
+   ]
+  ]
+ },
+ "allmight-coin": {
+  "explain": "Tira 1d2: cara suma +5★; cruz deja la carta en 1★ (1 vez por partida).",
+  "desc": "Cuando quieras: tira 1d2; si sale cara gana +{bonus}★ y si sale cruz se queda en 1★. 1 vez por partida.",
+  "params": [
+   [
+    "bonus",
+    "Estrellas extra si sale cara",
+    5,
+    0,
+    10
+   ]
+  ]
+ },
+ "gohan-roll": {
+  "explain": "Al entrar gana +1 de maná máximo y +1 actual; cuando quieras tira 1d6 y gana esas estrellas.",
+  "desc": "Al comprarla o invocarla: +1 de maná máximo y +1 de maná actual. Cuando quieras: tira 1d{sides} y gana esas estrellas.",
+  "params": [
+   [
+    "sides",
+    "Caras del dado",
+    6,
+    2,
+    20
+   ]
+  ]
+ },
+ "escanor-sun": {
+  "explain": "Al entrar tira 1d12 y sus estrellas pasan a ser el resultado; con 7 o más gana un escudo.",
+  "desc": "Al comprarla o invocarla: tira 1d{sides} y sus estrellas pasan a ser el resultado; si sale {shieldAt} o más, gana un escudo.",
+  "params": [
+   [
+    "sides",
+    "Caras del dado",
+    12,
+    2,
+    20
+   ],
+   [
+    "shieldAt",
+    "Mínimo para escudo",
+    7,
+    1,
+    20
+   ]
+  ]
+ },
+ "zeke-quake": {
+  "explain": "Duplica sus estrellas actuales e inflige 1 de daño a todos los enemigos vivos.",
+  "desc": "Cuando quieras: duplica sus estrellas actuales e inflige {damage} de daño a todos los enemigos vivos.",
+  "params": [
+   [
+    "damage",
+    "Daño a cada enemigo",
+    1,
+    0,
+    10
+   ]
+  ]
+ },
+ "mihawk-slash": {
+  "explain": "Inflige a una carta enemiga daño igual a las estrellas actuales de Mihawk.",
+  "desc": "Cuando quieras: elige una carta enemiga y le inflige daño igual a las estrellas actuales de Mihawk.",
+  "params": []
+ },
+ "broly-erase": {
+  "explain": "Al entrar elimina a todas las cartas enemigas cuya habilidad cueste más de 4 de maná.",
+  "desc": "Al comprarla o invocarla: elimina a todas las cartas enemigas cuya habilidad cueste más de {maxMana} de maná (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocables).",
+  "params": [
+   [
+    "maxMana",
+    "Coste de maná mínimo (exclusivo)",
+    4,
+    1,
+    10
+   ]
+  ]
+ },
+ "meruem-execute": {
+  "explain": "Elimina una carta enemiga de exactamente 1★; si queda eliminada, tira 1d6 y gana esas estrellas.",
+  "desc": "Cuando quieras: elimina una carta enemiga de exactamente {targetStars}★; si queda eliminada, tira 1d{sides} y gana esas estrellas.",
+  "params": [
+   [
+    "targetStars",
+    "Estrellas exactas del objetivo",
+    1,
+    1,
+    5
+   ],
+   [
+    "sides",
+    "Caras del dado",
+    6,
+    2,
+    20
+   ]
+  ]
+ },
+ "untargetable-enter-invoked": {
+  "explain": "Ninguna habilidad puede elegirla, ni los borrados al azar. Al entrar pasa a tus invocaciones sin ocupar hueco.",
+  "desc": "Pasiva: ninguna habilidad puede elegirla, ni los borrados al azar. Al comprarla o invocarla pasa a tus invocaciones sin ocupar hueco."
  }
 }
