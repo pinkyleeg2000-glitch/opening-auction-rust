@@ -34,9 +34,10 @@
  },
  "13": {
   "effect": "switch-team-self",
-  "mana": 1,
+  "mana": 0,
   "label": "Cambio de equipo",
-  "desc": "Cuando quieras: Sasuke cambia al equipo rival sin ocupar hueco allí y libera su hueco."
+  "desc": "Cuando quieras: cambia al equipo rival sin ocupar hueco allí y libera su hueco. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "14": {
   "effect": "rival-even-bids",

@@ -1035,7 +1035,8 @@
   "explain": "Al comprarla o invocarla, protege a un aliado al azar."
  },
  "switch-team-self": {
-  "explain": "Este personaje cambia al equipo rival sin ocupar hueco allí y libera su hueco."
+  "explain": "Cambia al equipo rival sin ocupar hueco allí y libera su hueco (1 vez por partida).",
+  "desc": "Cuando quieras: cambia al equipo rival sin ocupar hueco allí y libera su hueco. 1 vez por partida."
  },
  "equalize-ally-points": {
   "explain": "Elige un aliado; esta carta copia sus estrellas."

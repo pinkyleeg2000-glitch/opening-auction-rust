@@ -2712,7 +2712,10 @@ fn activate_manual_ability_inner(
                 if !has_sacrifice { return Err("Nanika: no hay otra carta viva para sacrificar.".to_string()); }
             }
             "switch-team-self" => {
-                if source_idx.is_none() { return Err("Sasuke ya no está en tu equipo.".to_string()); }
+                let Some(si) = source_idx else { return Err("Sasuke ya no está en tu equipo.".to_string()); };
+                if pending.limit == "oncePerGame" && has_used_once(&game.results[si], "switch-team-self") {
+                    return Err("Cambio de equipo: solo 1 vez por partida.".to_string());
+                }
             }
             "equalize-ally-points" => {
                 if !own_any(&|i, _| game.openings[i].id_string() != pending.id) {
@@ -3582,6 +3585,7 @@ fn activate_manual_ability_inner(
         }
         "switch-team-self" => {
             let Some(si) = source_idx else { return Err("Sasuke ya no está en tu equipo.".to_string()) };
+            mark_used_once(&mut game.results[si], "switch-team-self");
             let sw_entry = game.openings[si].clone();
             let r = &mut game.results[si];
             r.moved_from = Some(pid);
@@ -14754,16 +14758,16 @@ mod full_game_seeds_tests {
         let opts = GameOptions { count: Some(22), starting_money: Some(26), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 998877, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![-1, -1, 1, 0, 1, 0, 0, -1, -1, 0, -1, -1, -1, 0, -1, -1, 1, 0, 0, -1, 0, 1]);
+        assert_eq!(winners, vec![-1, -1, 0, 1, 1, 0, 0, -1, -1, 0, -1, -1, -1, 0, -1, -1, 1, 0, 0, -1, 0, 1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 1);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 17);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (42, 12));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (40, 14));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["126824", "723", "mal-18769", "424", "13", "17", "mal-159332", "126375", "61", "mal-1375", "36820", "128106", "46490", "88573", "154224", "257562", "1261", "126372", "13767", "71", "2423", "mal-9323"]);
         assert_eq!(stars, vec![5, 3, 2, 4, 4, 8, 1, 2, 4, 12, 2, 3, 3, 4, 3, 3, 3, 2, 4, 5, 3, 3]);
         assert_eq!(destroyed, vec![false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]);
         assert_eq!(game.money_bonus, [0, 0]);
-        assert_eq!(game.mana, [2, 3]);
+        assert_eq!(game.mana, [0, 3]);
         assert_eq!(game.max_mana, [3, 3]);
         assert_eq!(game.max_items, 11);
         assert_eq!(invoked_ids(&game), vec![vec!["126372".to_string(), "126373".to_string()], Vec::<String>::new()]);
@@ -19999,6 +20003,25 @@ mod lote23_tests {
         let pid = game.results[index].winner.or(game.results[index].destroyed_owner).unwrap_or(0);
         let mut r = game.results[index].clone();
         card_stars(data, game, &game.openings[index], pid, &mut r)
+    }
+
+    #[test]
+    fn sasuke_cuesta_cero_y_una_vez_por_partida() {
+        let data = GameData::load();
+        let ab = ability_for(&data, &c(&data, "13"), None).unwrap();
+        assert_eq!(ab.mana, Some(0));
+        assert_eq!(ab.limit, "oncePerGame");
+        let (mut game, mut state) = setup(&data, vec![
+            (c(&data, "13"), Some(0), Some(2)),
+            (c(&data, "94"), Some(1), Some(3)),
+        ], 4);
+        game.mana = [3, 3];
+        pend(&mut state, 0, "13", "switch-team-self", 0, "oncePerGame", &[]);
+        assert!(matches!(activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut || 0.5f64), Ok(ActivationOutcome::Direct)));
+        assert_eq!(game.mana[0], 3, "cuesta 0 de maná");
+        assert!(has_used_once(&game.results[0], "switch-team-self"));
+        pend(&mut state, 0, "13", "switch-team-self", 0, "oncePerGame", &[]);
+        assert!(activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut || 0.5f64).is_err());
     }
 
     #[test]
