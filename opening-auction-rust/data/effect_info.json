@@ -2031,7 +2031,7 @@
  },
  "roll-stars-shield": {
   "explain": "Gana las estrellas fijas indicadas (sin tirada); si el parámetro de escudo está activo, también gana un escudo.",
-  "desc": "Cuando quieras: gana {stars}★<shield> y consigue un escudo</shield>.",
+  "desc": "Y úntate el splash de chocolate\nEntra al yate y relájate\nY desnúdate",
   "params": [
    [
     "stars",

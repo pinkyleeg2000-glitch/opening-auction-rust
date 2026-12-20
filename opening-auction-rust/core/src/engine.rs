@@ -20307,5 +20307,9 @@ mod lote23_tests {
             let ab = ability_for(&data, &c(&data, id), None).unwrap();
             assert!(!ab.desc.contains('{') && !ab.desc.contains('<'), "{id}: {}", ab.desc);
         }
+        let sanji = ability_for(&data, &c(&data, "305"), None).unwrap().desc;
+        assert!(sanji.contains("5★ base"), "desc Sanji: {sanji}");
+        let yuu = ability_for(&data, &c(&data, "mal-10499"), None).unwrap().desc;
+        assert!(yuu.starts_with("Y úntate el splash de chocolate\nEntra al yate y relájate\nY desnúdate"), "desc Yuujirou: {yuu}");
     }
 }
