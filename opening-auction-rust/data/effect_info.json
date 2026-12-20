@@ -424,7 +424,7 @@
    [
     "baseStars",
     "Estrellas base",
-    5,
+    4,
     1,
     9
    ],
@@ -1069,8 +1069,8 @@
   ]
  },
  "minus-two-enemies": {
-  "explain": "Elige cartas del rival; cada una pierde estrellas (puede destruirse si llega a 0).",
-  "desc": "Cuando quieras: elige {count} cartas del rival; cada una pierde {damage}★.",
+  "explain": "Elige cartas del rival; cada una pierde estrellas (puede destruirse si llega a 0) y esta carta gana estrellas una vez por activación.",
+  "desc": "Cuando quieras: elige {count} cartas del rival; cada una pierde {damage}★ y esta carta gana +{gain}★.",
   "params": [
    [
     "count",
@@ -1082,6 +1082,13 @@
    [
     "damage",
     "Estrellas que pierde cada una",
+    1,
+    0,
+    5
+   ],
+   [
+    "gain",
+    "Estrellas que gana esta carta",
     1,
     0,
     5
@@ -1274,6 +1281,24 @@
   "explain": "Invoca 3 personajes femeninos aleatorios de la pool de habilidades que no estén ya en la partida, sin repetir y sin ocupar hueco.",
   "desc": "Cuando quieras: invoca 3 personajes femeninos aleatorios de la pool de habilidades que no estén ya en la partida (sin repetir y sin ocupar hueco).",
   "params": []
+ },
+ "invoke-random-male": {
+  "explain": "Invoca un personaje masculino aleatorio de la pool de habilidades que no esté ya en la partida, sin ocupar hueco.",
+  "desc": "Al comprarla o invocarla: invoca gratis a un personaje masculino aleatorio que no esté ya en la partida (sin ocupar hueco).",
+  "params": []
+ },
+ "giyuu-water": {
+  "explain": "Daño dirigido a una carta enemiga (hueco o invocada): pierde estrellas y se destruye si llega a 0 (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). Además cura el quemado de todas las cartas de ambos equipos, en hueco e invocadas.",
+  "desc": "Cuando quieras: inflige {damage}★ de daño a una carta enemiga elegida y cura el quemado de todas las cartas de la partida.",
+  "params": [
+   [
+    "damage",
+    "Daño en estrellas",
+    3,
+    0,
+    10
+   ]
+  ]
  },
  "clean-one-destroyed": {
   "explain": "Limpia una carta aliada eliminada: sale del tablero, libera su hueco y ya no cuenta ni puede revivirse.",

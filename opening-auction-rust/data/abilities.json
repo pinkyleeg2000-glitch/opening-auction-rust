@@ -155,7 +155,7 @@
  "305": {
   "effect": "dynamic-stars-sanji",
   "label": "Pierna negra",
-  "desc": "Pasiva: vale 5★ base; +1★ por mujer aliada y −1★ por mujer rival (mínimo 1)."
+  "desc": "Pasiva: parte de sus estrellas base; +1★ por mujer aliada y −1★ por mujer rival (mínimo 1)."
  },
  "309": {
   "effect": "chopper-aura",
@@ -272,7 +272,7 @@
   "effect": "minus-two-enemies",
   "mana": 2,
   "label": "Parásito",
-  "desc": "Cuando quieras: elige 2 cartas del rival; cada una pierde 1★."
+  "desc": "Cuando quieras: elige 2 cartas del rival; cada una pierde 1★ y Doflamingo gana +1★."
  },
  "3180": {
   "effect": "dice-points",
@@ -822,6 +822,12 @@
   "label": "Trueno",
   "desc": "Pasiva: +5★ si el rival tiene una carta más cara que la que pagaste por Zenitsu. 1 vez por partida."
  },
+ "130050": {
+  "effect": "giyuu-water",
+  "mana": 2,
+  "label": "Respiración de agua",
+  "desc": "Cuando quieras: inflige 3★ de daño a una carta enemiga y cura el quemado de todas las cartas de la partida."
+ },
  "129133": {
   "effect": "burn-all-enemies",
   "mana": 4,
@@ -1348,6 +1354,11 @@
   },
   "label": "Senbonzakura",
   "desc": "Al comprarla o invocarla: entra con escudo. Cuando pierde el escudo estando viva, inflige 4★ de daño a una carta enemiga al azar."
+ },
+ "mal-145327": {
+  "effect": "invoke-random-male",
+  "label": "Reclutamiento",
+  "desc": "Al comprarla o invocarla: invoca gratis a un personaje masculino aleatorio que no esté ya en la partida."
  },
  "mal-145329": {
   "effect": "mana-invoke-same-anime",

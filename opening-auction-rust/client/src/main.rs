@@ -409,10 +409,6 @@ fn display_image(data: &GameData, game: &Game, opening: &CardData, result: Optio
     base
 }
 
-fn card_base_stars(data: &GameData, card: &CardData) -> i64 {
-    data.characters.iter().position(|c| c.id_string() == card.id_string()).map(|pos| oa_core::state::base_stars_for_index(data, pos)).unwrap_or(0)
-}
-
 // Quién posee las cartas que toca el objetivo abierto (targetOwnerPid del JS).
 fn target_owner_pid(t: &Targeting) -> usize {
     match t.effect.as_str() {
@@ -542,6 +538,106 @@ where
                                 {(!badges.is_empty()).then(|| view! { <span class="history-card__badges">{badges.into_iter().map(|(cls, text)| view! { <span class=cls>{text}</span> }).collect_view()}</span> })}
                             </div>
                         </article>
+                    }
+                }).collect_view()}
+            </div>
+        </div>
+    }
+}
+
+struct BenchCardView {
+    image: String,
+    title: String,
+    stars: i64,
+    destroyed: bool,
+    tags: String,
+    allowed: bool,
+    won_index: Option<usize>,
+    invoked_index: Option<usize>,
+}
+
+// Tarjetas fuera de los huecos del equipo: invocadas y movidas/robadas/cambiadas.
+fn bench_rows(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targeting: Option<&Targeting>) -> Vec<BenchCardView> {
+    let mut rows = Vec::new();
+    for (i, r) in g.results.iter().enumerate() {
+        if !(r.winner == Some(pid) || (r.destroyed && r.destroyed_owner == Some(pid))) || !is_moved_result(r) {
+            continue;
+        }
+        let Some(o) = g.openings.get(i) else { continue; };
+        let mut rr = r.clone();
+        let stars = card_stars(data, g, o, pid, &mut rr);
+        let mut tags = String::new();
+        if r.shield { tags.push('🛡'); }
+        if card_is_protected(st, pid, o, r) { tags.push('🔒'); }
+        if oa_core::engine::is_immortal(data, o, r) { tags.push('♾'); }
+        if r.taunt { tags.push('😡'); }
+        if r.poisoned { tags.push('☠'); }
+        if r.burn_turns > 0 { tags.push('🔥'); }
+        let allowed = targeting.map(|t| card_targetable_by_taunt(data, g, st, t, pid, Some(i), None)).unwrap_or(false);
+        let ab = card_ability(data, o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
+        let origin = if r.stolen_makima { "robada" } else if r.invoked { "invocada" } else { "movida de equipo" };
+        let title = if ab.is_empty() { format!("{} · {stars}★ · {}", o.name, origin) } else { format!("{} · {stars}★ · {} · {}", o.name, origin, ab) };
+        rows.push(BenchCardView { image: display_image(data, g, o, Some(r)), title, stars, destroyed: r.destroyed, tags, allowed, won_index: Some(i), invoked_index: None });
+    }
+    let invs = g.invoked.get(pid).map(|v| v.as_slice()).unwrap_or(&[]);
+    for (j, inv) in invs.iter().enumerate() {
+        let o = &inv.card;
+        let mut pseudo = oa_core::state::RoundResult {
+            invoked: true,
+            stars: inv.stars,
+            star_delta: inv.star_delta,
+            bonus_points: inv.bonus_points,
+            shield: inv.shield,
+            destroyed: inv.destroyed,
+            destroyed_owner: if inv.destroyed { Some(pid) } else { None },
+            taunt: inv.taunt,
+            poisoned: inv.poisoned,
+            burn_turns: inv.burn_turns,
+            ..Default::default()
+        };
+        let stars = card_stars(data, g, o, pid, &mut pseudo);
+        let mut tags = String::new();
+        if inv.shield { tags.push('🛡'); }
+        if card_is_protected(st, pid, o, &pseudo) { tags.push('🔒'); }
+        if oa_core::engine::is_immortal(data, o, &pseudo) { tags.push('♾'); }
+        if inv.taunt { tags.push('😡'); }
+        if inv.poisoned { tags.push('☠'); }
+        if inv.burn_turns > 0 { tags.push('🔥'); }
+        let allowed = targeting.map(|t| card_targetable_by_taunt(data, g, st, t, pid, None, Some(j))).unwrap_or(false);
+        let ab = card_ability(data, o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
+        let title = if ab.is_empty() { format!("{} · {stars}★ · invocada", o.name) } else { format!("{} · {stars}★ · invocada · {}", o.name, ab) };
+        rows.push(BenchCardView { image: o.image.clone(), title, stars, destroyed: inv.destroyed, tags, allowed, won_index: None, invoked_index: Some(j) });
+    }
+    rows
+}
+
+fn bench_strip<FW, FI>(rows: Vec<BenchCardView>, on_won: FW, on_invoked: FI) -> impl IntoView
+where
+    FW: Fn(usize) + Clone + 'static,
+    FI: Fn(usize) + Clone + 'static,
+{
+    view! {
+        <div class="bench-block">
+            <span class="micro-label">"Banquillo"</span>
+            <div class="owned-strip owned-strip--bench">
+                {rows.into_iter().map(|row| {
+                    let BenchCardView { image, title, stars, destroyed, tags, allowed, won_index, invoked_index } = row;
+                    let fw = on_won.clone();
+                    let fi = on_invoked.clone();
+                    let on_click = move |_| {
+                        if !allowed { return; }
+                        if let Some(i) = won_index { fw(i); } else if let Some(j) = invoked_index { fi(j); }
+                    };
+                    let mut class = String::from("is-bench");
+                    if destroyed { class.push_str(" is-destroyed"); }
+                    if allowed { class.push_str(" is-targetable"); }
+                    view! {
+                        <button title=title class=class on:click=on_click>
+                            {(!image.is_empty()).then(|| view! { <img src=image.clone() alt="" /> })}
+                            <span class="strip-stars">{format!("{stars}★")}</span>
+                            {(!tags.is_empty()).then(|| view! { <span class="strip-shield">{tags.clone()}</span> })}
+                            <span>{if destroyed { "✖" } else { "" }}</span>
+                        </button>
                     }
                 }).collect_view()}
             </div>
@@ -1257,6 +1353,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                     }.into_view();
                 };
                 let st = astate.get();
+                let target_now = targeting.get();
                 let idx = g.index;
                 let turn = oa_core::state::turn_for(&g, idx);
                 let finished = is_finished(&g, &st);
@@ -1324,22 +1421,15 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                     if r.taunt { tags.push('😡'); }
                                     if r.poisoned { tags.push('☠'); }
                                     if r.burn_turns > 0 { tags.push('🔥'); }
-                                    (i, o.clone(), r.destroyed, tags, is_moved_result(r), display_image(&data, &g, o, Some(r)))
+                                    let allowed = target_now.as_ref().map(|t| card_targetable_by_taunt(&data, &g, &st, t, pid, Some(i), None)).unwrap_or(false);
+                                    (i, o.clone(), r.destroyed, tags, is_moved_result(r), allowed, display_image(&data, &g, o, Some(r)))
                                 }))
                                 .collect();
                             // Las movidas/invocadas no ocupan hueco ni van en la franja del equipo.
-                            let (moved_rows, won_rows): (Vec<_>, Vec<_>) = rows.into_iter().partition(|row| row.4);
-                            let inv_rows: Vec<_> = g.invoked[pid].iter().enumerate().map(|(i, inv)| {
-                                let mut tags = String::new();
-                                if inv.shield { tags.push('🛡'); }
-                                if card_is_protected(&st, pid, &inv.card, &Default::default()) { tags.push('🔒'); }
-                                if inv.taunt { tags.push('😡'); }
-                                if inv.poisoned { tags.push('☠'); }
-                                if inv.burn_turns > 0 { tags.push('🔥'); }
-                                (i, inv.card.clone(), inv.destroyed, inv.star_delta, inv.shield, tags)
-                            }).collect();
+                            let (_, won_rows): (Vec<_>, Vec<_>) = rows.into_iter().partition(|row| row.4);
+                            let bench = bench_rows(&data, &g, &st, pid, target_now.as_ref());
                             let won_count = won_rows.len() as i64;
-                            let has_inv = !inv_rows.is_empty();
+                            let has_bench = !bench.is_empty();
                             let has_nanami = g.results.iter().zip(g.openings.iter()).any(|(r, o)| r.winner == Some(pid) && o.id_string() == "133704");
                             let pname = g.players[pid].name.clone();
                             // Orden de la puja a ciegas: empieza quien abre la ronda
@@ -1408,11 +1498,12 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                         view! { <span class="micro-label">"Puja confirmada ✓"</span> }.into_view()
                                     }}</div>
                                     <div class="owned-strip team-slots">
-                                        {won_rows.into_iter().map(|(i, o, destroyed, tags, _, shown)| {
+                                        {won_rows.into_iter().map(|(i, o, destroyed, tags, _, allowed, shown)| {
                                             let ab = card_ability(&data, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
                                             let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
+                                            let class = format!("{}{}", if destroyed { "is-destroyed" } else { "" }, if allowed { " is-targetable" } else { "" });
                                             view! {
-                                                <button title=title class=if destroyed { "is-destroyed" } else { "" } on:click=move |_| click_won(i)>
+                                                <button title=title class=class on:click=move |_| { if allowed { click_won(i); } }>
                                                     {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
                                                     {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags}</span> })}
                                                     <span>{if destroyed { "✖" } else { "" }}</span>
@@ -1421,30 +1512,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                         }).collect_view()}
                                         {(0..(oa_core::state::max_items_for(&g, pid) - won_count).max(0)).map(|_| view! { <span class="team-slot team-slot--empty" title="Hueco libre">"+"</span> }).collect_view()}
                                     </div>
-                                    {has_inv.then(|| view! { <div class="owned-strip owned-strip--invoked">
-                                        {inv_rows.into_iter().map(|(i, o, destroyed, sd, shield, tags)| {
-                                            let stars = card_base_stars(&data, &o) + sd;
-                                            let immortal = oa_core::engine::is_immortal(&data, &o, &oa_core::state::RoundResult::default());
-                                            let ab = card_ability(&data, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
-                                            let title = if ab.is_empty() { format!("{} · {stars}★", o.name) } else { format!("{} · {stars}★ · {ab}", o.name) };
-                                            view! {
-                                                <button title=title class=if destroyed { "is-invoked is-destroyed" } else { "is-invoked" } on:click=move |_| click_invoked(pid, i)>
-                                                    {(!o.image.is_empty()).then(|| view! { <img class=if shield { "is-shielded" } else { "" } src=o.image.clone() alt="" /> })}
-                                                    <span class="strip-tag">"INV"</span>
-                                                    <span class="strip-stars">{format!("{stars}★")}</span>
-                                                    {(shield || immortal || !tags.is_empty()).then(|| view! { <span class="strip-shield">{format!("{}{}", if shield { "🛡️" } else { "" }, if immortal { "♾" } else { "" })}{tags}</span> })}
-                                                    <span>{if destroyed { "✖" } else { "" }}</span>
-                                                </button>
-                                            }
-                                        }).collect_view()}
-                                    </div> })}
-                                    {(!moved_rows.is_empty()).then(|| view! { <div class="owned-moved-strip">
-                                        {moved_rows.into_iter().map(|(_, o, destroyed, _, _, _)| {
-                                            let ab = card_ability(&data, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
-                                            let title = if ab.is_empty() { format!("{} · regalada/movida", o.name) } else { format!("{} · regalada/movida · {}", o.name, ab) };
-                                            view! { <img class=if destroyed { "is-moved is-destroyed" } else { "is-moved" } src=o.image.clone() alt="" title=title /> }
-                                        }).collect_view()}
-                                    </div> })}
+                                    {has_bench.then(|| bench_strip(bench, click_won.clone(), move |j| click_invoked(pid, j)))}
                                     {let resolved = oa_core::state::is_resolved(&g.results[idx]);
                                      if resolved && !st.turn_passed.iter().all(|x| *x) {
                                         view! { <button class=if st.turn_active == pid { "btn btn--primary btn--sm pass-btn" } else { "btn btn--quiet btn--sm pass-btn" } disabled=st.turn_active != pid || st.turn_passed[pid] on:click=move |_| pass_local(pid)>"Pasar turno (Izuku)"</button> }.into_view()
@@ -2287,22 +2355,15 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 if r.taunt { tags.push('😡'); }
                                                 if r.poisoned { tags.push('☠'); }
                                                 if r.burn_turns > 0 { tags.push('🔥'); }
-                                                (i, o.clone(), r.destroyed, tags, is_moved_result(r), display_image(&data_clone, &g, o, Some(r)))
+                                                let allowed = my_targeting.as_ref().map(|t| card_targetable_by_taunt(&data_clone, &g, &st, t, pid, Some(i), None)).unwrap_or(false);
+                                                (i, o.clone(), r.destroyed, tags, is_moved_result(r), allowed, display_image(&data_clone, &g, o, Some(r)))
                                             }))
                                             .collect();
                                         // Las movidas/invocadas no ocupan hueco ni van en la franja del equipo.
-                                        let (moved_rows, won_rows): (Vec<_>, Vec<_>) = rows.into_iter().partition(|row| row.4);
-                                        let inv_rows: Vec<_> = g.invoked[pid].iter().enumerate().map(|(i, inv)| {
-                                            let mut tags = String::new();
-                                            if inv.shield { tags.push('🛡'); }
-                                            if card_is_protected(&st, pid, &inv.card, &Default::default()) { tags.push('🔒'); }
-                                            if inv.taunt { tags.push('😡'); }
-                                            if inv.poisoned { tags.push('☠'); }
-                                            if inv.burn_turns > 0 { tags.push('🔥'); }
-                                            (i, inv.card.clone(), inv.destroyed, inv.star_delta, inv.shield, tags)
-                                        }).collect();
-                            let won_count = won_rows.len() as i64;
-                            let has_inv = !inv_rows.is_empty();
+                                        let (_, won_rows): (Vec<_>, Vec<_>) = rows.into_iter().partition(|row| row.4);
+                                        let bench = bench_rows(&data_clone, &g, &st, pid, my_targeting.as_ref());
+                                        let won_count = won_rows.len() as i64;
+                                        let has_bench = !bench.is_empty();
                                         let has_nanami = g.results.iter().zip(g.openings.iter()).any(|(r, o)| r.winner == Some(pid) && o.id_string() == "133704");
                                         let pname = if pid == 0 { "Jugador 1" } else { "Jugador 2" };
                                         let has_targeting = my_targeting.is_some();
@@ -2328,10 +2389,11 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 </div> }.into_view()
                                             }}</div>
                                             <div class="owned-strip team-slots">
-                                                    {won_rows.into_iter().map(|(i, o, destroyed, tags, _, shown)| { let sa = send_action_sv.get_value();
+                                                    {won_rows.into_iter().map(|(i, o, destroyed, tags, _, allowed, shown)| { let sa = send_action_sv.get_value();
                                                         let ab = card_ability(&data_clone, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
                                                         let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
-                                                        view! { <button title=title class=if destroyed { "is-destroyed" } else { "" } on:click=move |_| { if has_tgt { sa("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } }>
+                                                        let class = format!("{}{}", if destroyed { "is-destroyed" } else { "" }, if allowed { " is-targetable" } else { "" });
+                                                        view! { <button title=title class=class on:click=move |_| { if allowed { sa("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } }>
                                                             {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
                                                             {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags}</span> })}
                                                             <span>{if destroyed { "✖" } else { "" }}</span>
@@ -2339,28 +2401,13 @@ set_snap_targetings.set(snap.targetings.clone());
                                                     }).collect_view()}
                                                     {(0..(oa_core::state::max_items_for(&g, pid) - won_count).max(0)).map(|_| view! { <span class="team-slot team-slot--empty" title="Hueco libre">"+"</span> }).collect_view()}
                                                 </div>
-                                                {has_inv.then(|| view! { <div class="owned-strip owned-strip--invoked">
-                                                    {inv_rows.into_iter().map(|(i, o, destroyed, sd, shield, tags)| { let sa = send_action_sv.get_value();
-                                                        let stars = card_base_stars(&data_clone, &o) + sd;
-                                                        let immortal = oa_core::engine::is_immortal(&data_clone, &o, &oa_core::state::RoundResult::default());
-                                                        let ab = card_ability(&data_clone, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
-                                                        let title = if ab.is_empty() { format!("{} · {stars}★", o.name) } else { format!("{} · {stars}★ · {ab}", o.name) };
-                                                        view! { <button title=title class=if destroyed { "is-invoked is-destroyed" } else { "is-invoked" } on:click=move |_| { if has_tgt { sa("resolve", room_code.get_untracked(), Some(serde_json::json!({"invoked_index": i}))); } }>
-                                                            {(!o.image.is_empty()).then(|| view! { <img class=if shield { "is-shielded" } else { "" } src=o.image.clone() alt="" /> })}
-                                                            <span class="strip-tag">"INV"</span>
-                                                            <span class="strip-stars">{format!("{stars}★")}</span>
-                                                            {(shield || immortal || !tags.is_empty()).then(|| view! { <span class="strip-shield">{format!("{}{}", if shield { "🛡️" } else { "" }, if immortal { "♾" } else { "" })}{tags}</span> })}
-                                                            <span>{if destroyed { "✖" } else { "" }}</span>
-                                                        </button> }
-                                                    }).collect_view()}
-                                                </div> })}
-                                                {(!moved_rows.is_empty()).then(|| view! { <div class="owned-moved-strip">
-                                                    {moved_rows.into_iter().map(|(_, o, destroyed, _, _, _)| {
-                                                        let ab = card_ability(&data_clone, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
-                                                        let title = if ab.is_empty() { format!("{} · regalada/movida", o.name) } else { format!("{} · regalada/movida · {}", o.name, ab) };
-                                                        view! { <img class=if destroyed { "is-moved is-destroyed" } else { "is-moved" } src=o.image.clone() alt="" title=title /> }
-                                                    }).collect_view()}
-                                                </div> })}
+{has_bench.then(|| {
+                                                    let sw = send_action_sv.get_value();
+                                                    let si = send_action_sv.get_value();
+                                                    let on_w = move |i: usize| { if has_tgt { sw("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } };
+                                                    let on_i = move |j: usize| { if has_tgt { si("resolve", room_code.get_untracked(), Some(serde_json::json!({"invoked_index": j}))); } };
+                                                    bench_strip(bench, on_w, on_i)
+                                                })}
                                                 {let resolved = oa_core::state::is_resolved(&g.results[idx]);
                                                  if pid == my_slot && resolved && !st.turn_passed.iter().all(|x| *x) {
                                                     let sa = send_action_sv.get_value();

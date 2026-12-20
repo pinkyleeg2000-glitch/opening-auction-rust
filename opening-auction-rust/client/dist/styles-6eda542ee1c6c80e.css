@@ -3259,6 +3259,9 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
 .team-slot { width: 34px; height: 34px; flex: 0 0 auto; border-radius: 6px; }
 .team-slot--empty { display: grid; place-items: center; border: 1px dashed rgba(255,255,255,.22); color: rgba(255,255,255,.35); font-weight: 700; }
 .owned-strip--invoked { margin-top: 2px; }
+.bench-block { display: grid; gap: 0.15rem; margin-top: 2px; }
+.owned-strip--bench { margin-top: 0; }
+.owned-strip button.is-targetable { outline: 1px solid #7ee2a8; outline-offset: 1px; border-radius: 6px; }
 /* State badges in the collection (shield / protected / immortal / destroyed). */
 .history-card__badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .history-card__badge.is-protected-badge { background: #3b2a63; color: #d8c7ff; }
