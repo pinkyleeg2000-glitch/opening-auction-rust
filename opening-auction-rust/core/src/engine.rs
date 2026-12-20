@@ -1870,6 +1870,8 @@ pub struct AbilityState {
     pub turn_active: usize,
     pub is_unlimited: [bool; 2],
     pub protected_ids: Vec<Vec<String>>,
+    #[serde(default)]
+    pub negated_manual_ids: Vec<Vec<String>>,
     pub active_infinite: [bool; 2],
     pub active_double: [bool; 2],
     pub negate_armed: [bool; 2],
@@ -1899,7 +1901,7 @@ pub struct AbilityState {
 
 impl AbilityState {
     pub fn new() -> Self {
-        Self { protected_ids: vec![Vec::new(), Vec::new()], ..Default::default() }
+        Self { protected_ids: vec![Vec::new(), Vec::new()], negated_manual_ids: vec![Vec::new(), Vec::new()], ..Default::default() }
     }
 }
 
@@ -4397,6 +4399,9 @@ pub fn award_manual_ability(data: &GameData, state: &mut AbilityState, pid: usiz
     let Some(ability) = ability_for(data, entry, None) else { return false };
     if state.negate_armed[rival] {
         state.negate_armed[rival] = false;
+        if state.negated_manual_ids.len() < 2 { state.negated_manual_ids.resize(2, Vec::new()); }
+        let eid = entry.id_string();
+        if !state.negated_manual_ids[pid].contains(&eid) { state.negated_manual_ids[pid].push(eid); }
         log_hist(state, HistoryEntry { typ: "negate".to_string(), pid: Some(pid), target_pid: Some(rival), round, label: ability.label.clone(), name: Some(entry.name.clone()), anime: Some(entry.anime.clone()), effect: Some(ability.effect.clone()), ..Default::default() });
         return false;
     }
@@ -16070,6 +16075,9 @@ pub fn refresh_manual_pendings(data: &GameData, game: &Game, state: &mut Ability
             if ab.trigger != "manual" {
                 continue;
             }
+            if state.negated_manual_ids.get(pid).map(|ids| ids.contains(&id)).unwrap_or(false) {
+                continue;
+            }
             if state.pending[pid].iter().any(|p| p.id == id && p.effect == ab.effect) {
                 continue;
             }
@@ -19348,6 +19356,23 @@ mod lote68_slot_invoke_tests {
             assert!(game.invoked[1].iter().all(|inv| inv.burn_turns == 0));
             assert!(matches!(resolve_invoked_target(&data, &mut game, &mut state, &t, 0, &mut rng), Ok(ResolveOutcome::Done)));
             assert!(game.invoked[1][0].destroyed);
+        }
+
+        #[test]
+        fn batch_teach_negation_does_not_rearm_manual_ability() {
+            let data = GameData::load();
+            let (mut game, mut state) = own(&data, vec![c(&data, "65643"), c(&data, "94")]);
+            game.results[0].winner = Some(1);
+            game.results[0].price = Some(1);
+            game.results[0].stars = Some(5);
+            state.negate_armed[0] = true;
+            let mut rng = || 0.5f64;
+            on_round_resolved(&data, &mut game, &mut state, 0, &mut rng);
+            assert!(!state.negate_armed[0]);
+            assert!(!state.pending[1].iter().any(|p| p.id == "65643"), "Koro comprado por el rival queda anulado");
+            assert!(state.negated_manual_ids[1].contains(&"65643".to_string()));
+            refresh_manual_pendings(&data, &game, &mut state);
+            assert!(!state.pending[1].iter().any(|p| p.id == "65643"), "la habilidad anulada no reaparece al refrescar");
         }
 
         #[test]
