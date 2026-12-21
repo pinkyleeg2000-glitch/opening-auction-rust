@@ -8546,5 +8546,17 @@
    "https://cdn.myanimelist.net/images/characters/6/94545.jpg",
    "https://cdn.myanimelist.net/images/characters/6/94545.jpg"
   ]
+ },
+ {
+  "kind": "character",
+  "id": 129572,
+  "name": "Rika (forma bestia)",
+  "anime": "JUJUTSU KAISEN",
+  "image": "https://cdn.myanimelist.net/images/characters/10/461503.jpg?s=92e8a72f1e523c653f746fe6fdc97ecb",
+  "gender": "Female",
+  "favorites": 0,
+  "images": [
+   "https://cdn.myanimelist.net/images/characters/10/461503.jpg?s=92e8a72f1e523c653f746fe6fdc97ecb"
+  ]
  }
 ]

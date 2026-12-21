@@ -2210,5 +2210,173 @@
  "untargetable-enter-invoked": {
   "explain": "Ninguna habilidad puede elegirla, ni los borrados al azar. Al entrar pasa a tus invocaciones sin ocupar hueco.",
   "desc": "Pasiva: ninguna habilidad puede elegirla, ni los borrados al azar. Al comprarla o invocarla pasa a tus invocaciones sin ocupar hueco."
+ },
+ "invoke-rika": {
+  "explain": "Al entrar invoca a Rika (forma bestia) sin ocupar hueco si no está ya en la partida.",
+  "desc": "Al comprarla o invocarla: invoca a Rika (forma bestia) si no está ya en la partida (sin ocupar hueco).",
+  "params": []
+ },
+ "reiner-defect": {
+  "explain": "Al ganarla pasa al equipo rival ocupando un hueco normal.",
+  "desc": "Al ganarla: pasa al equipo rival ocupando un hueco normal.",
+  "params": []
+ },
+ "gaara-sand": {
+  "explain": "Inflige daño a una carta enemiga y Gaara gana un escudo.",
+  "desc": "Cuando quieras: inflige {damage}★ de daño a una carta enemiga y Gaara gana un escudo.",
+  "params": [
+   [
+    "damage",
+    "Daño en estrellas",
+    2,
+    0,
+    10
+   ],
+   [
+    "shield",
+    "Gana escudo (1=sí)",
+    1,
+    0,
+    1
+   ]
+  ]
+ },
+ "eris-bark": {
+  "explain": "Gana estrellas extra; 1 vez por ronda.",
+  "desc": "Cuando quieras: gana +{bonus}★. 1 vez por ronda.",
+  "params": [
+   [
+    "bonus",
+    "Estrellas ganadas",
+    2,
+    0,
+    10
+   ]
+  ]
+ },
+ "rudeus-summon": {
+  "explain": "Gana estrellas e invoca una mujer aleatoria de Mushoku Tensei; solo si queda alguna invocable.",
+  "desc": "Cuando quieras: gana +{bonus}★ e invoca una mujer aleatoria de Mushoku Tensei que no esté en la partida (sin ocupar hueco). Solo si queda alguna mujer invocable.",
+  "params": [
+   [
+    "bonus",
+    "Estrellas ganadas",
+    2,
+    0,
+    10
+   ]
+  ]
+ },
+ "loid-steal": {
+  "explain": "Deja a una carta enemiga con estrellas en el mínimo indicado y roba las estrellas perdidas.",
+  "desc": "Cuando quieras: elige una carta enemiga de más de {targetStars}★, la deja en {targetStars}★ y gana las estrellas perdidas.",
+  "params": [
+   [
+    "targetStars",
+    "Estrellas mínimas del objetivo",
+    1,
+    1,
+    5
+   ]
+  ]
+ },
+ "ryuk-dice": {
+  "explain": "Tira 1d50; si sale el número indicado elimina a un enemigo al azar ignorando cualquier protección.",
+  "desc": "Cuando quieras: tira 1d{sides}. Si sale {targetRoll}, elimina a un enemigo al azar sin respetar nada (ni intocable, escudo, protección, inmortalidad ni Marco). 1 vez por ronda.",
+  "params": [
+   [
+    "sides",
+    "Caras del dado",
+    50,
+    2,
+    100
+   ],
+   [
+    "targetRoll",
+    "Número que elimina",
+    13,
+    1,
+    100
+   ]
+  ]
+ },
+ "aizen-hypnosis": {
+  "explain": "Entra con escudo y permite inutilizar la habilidad manual de una carta enemiga el resto de la partida.",
+  "desc": "<shield>Al comprarla o invocarla: entra con escudo. </shield>Cuando quieras: elige una carta enemiga con habilidad manual y la inutiliza el resto de la partida. 1 vez por partida.",
+  "params": [
+   [
+    "shield",
+    "Sale con escudo (1=sí)",
+    1,
+    0,
+    1
+   ]
+  ]
+ },
+ "minato-rasengan": {
+  "explain": "Pasiva intocable; inflige daño a una carta enemiga y gana estrellas si la elimina.",
+  "desc": "Pasiva: intocable. Cuando quieras: inflige {damage}★ de daño a una carta enemiga; si la elimina, gana +{bonus}★.",
+  "params": [
+   [
+    "damage",
+    "Daño en estrellas",
+    2,
+    0,
+    10
+   ],
+   [
+    "bonus",
+    "Estrellas si la elimina",
+    1,
+    0,
+    10
+   ]
+  ]
+ },
+ "perona-hollow": {
+  "explain": "Deja a 2 cartas enemigas en hueco en el mínimo de estrellas indicado.",
+  "desc": "Cuando quieras: elige {count} cartas enemigas en hueco y déjalas a {targetStars}★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).",
+  "params": [
+   [
+    "targetStars",
+    "Estrellas mínimas",
+    1,
+    1,
+    5
+   ],
+   [
+    "count",
+    "Número de objetivos",
+    2,
+    1,
+    4
+   ]
+  ]
+ },
+ "ging-bless": {
+  "explain": "Pasiva intocable; da estrellas a otra carta aliada viva (1 vez por partida).",
+  "desc": "Pasiva: intocable. Cuando quieras: otra carta aliada viva de tu equipo gana +{bonus}★. 1 vez por partida.",
+  "params": [
+   [
+    "bonus",
+    "Estrellas ganadas",
+    1,
+    0,
+    10
+   ]
+  ]
+ },
+ "aina-gift": {
+  "explain": "Al entrar da estrellas a su aliado vivo con menos estrellas (sin contarse a ella).",
+  "desc": "Al comprarla o invocarla: tu aliado vivo con menos★ (sin contarse a ella) gana +{bonus}★.",
+  "params": [
+   [
+    "bonus",
+    "Estrellas ganadas",
+    2,
+    0,
+    10
+   ]
+  ]
  }
 }

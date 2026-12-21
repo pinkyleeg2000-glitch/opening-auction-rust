@@ -232,7 +232,7 @@ mod tests {
     #[test]
     fn data_loads() {
         let data = GameData::load();
-        assert_eq!(data.characters.len(), 633);
+        assert_eq!(data.characters.len(), 634);
         assert!(!data.abilities.is_empty());
         assert_eq!(data.base_stars("73935"), Some(5));
         assert_eq!(data.base_stars("mal-2455"), Some(3));

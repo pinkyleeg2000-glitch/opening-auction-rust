@@ -117,6 +117,17 @@
   "label": "Identidad oculta",
   "desc": "Cuando quieras: protege una de tus cartas."
  },
+ "75": {
+  "effect": "ryuk-dice",
+  "mana": 0,
+  "limit": "oncePerRound",
+  "params": {
+   "sides": 50,
+   "targetRoll": 13
+  },
+  "label": "Libreta de la muerte",
+  "desc": "Cuando quieras: tira 1d50. Si sale 13, elimina a un enemigo al azar sin respetar nada (ni intocable, escudo, protección, inmortalidad ni Marco). 1 vez por ronda."
+ },
  "80": {
   "effect": "death-note",
   "mana": 3,
@@ -233,6 +244,16 @@
   "label": "Cero",
   "desc": "Al comprarla o invocarla: ves la siguiente puja y puedes cambiarla gratis una vez en esa puja."
  },
+ "1086": {
+  "effect": "aizen-hypnosis",
+  "mana": 2,
+  "limit": "oncePerGame",
+  "params": {
+   "shield": 1
+  },
+  "label": "Hipnosis completa",
+  "desc": "Al comprarla o invocarla: entra con escudo. Cuando quieras: elige una carta enemiga con habilidad manual y la inutiliza el resto de la partida. 1 vez por partida."
+ },
  "1259": {
   "effect": "bless-lowest-ally",
   "mana": 1,
@@ -246,6 +267,16 @@
   "effect": "enter-taunt",
   "label": "Llamada del ángel",
   "desc": "Al comprarla o invocarla: provoca a los rivales mientras esté viva."
+ },
+ "1662": {
+  "effect": "gaara-sand",
+  "mana": 2,
+  "params": {
+   "damage": 2,
+   "shield": 1
+  },
+  "label": "Arena protectora",
+  "desc": "Cuando quieras: inflige 2★ de daño a una carta enemiga y Gaara gana un escudo."
  },
  "2007": {
   "effect": "shikamaru-aura",
@@ -264,6 +295,16 @@
   "params": {},
   "label": "Modo sabio",
   "desc": "Al comprarla o invocarla: invoca a un personaje aleatorio de Naruto o Naruto: Shippuden que no esté ya en la partida (sin ocupar hueco)."
+ },
+ "2535": {
+  "effect": "minato-rasengan",
+  "mana": 1,
+  "params": {
+   "damage": 2,
+   "bonus": 1
+  },
+  "label": "Rasengan",
+  "desc": "Pasiva: intocable. Cuando quieras: inflige 2★ de daño a una carta enemiga; si la elimina, gana +1★."
  },
  "2751": {
   "effect": "newgate-quake",
@@ -420,6 +461,11 @@
   "label": "Corte limpio",
   "desc": "Cuando quieras: borra una carta aleatoria del rival (la protegida se salva con aviso y la que tiene escudo lo pierde)."
  },
+ "46484": {
+  "effect": "reiner-defect",
+  "label": "Cambio de bando",
+  "desc": "Al ganarla: pasa al equipo rival ocupando un hueco normal."
+ },
  "46490": {
   "effect": "double-stars",
   "mana": 2,
@@ -566,6 +612,25 @@
   "mana": 2,
   "label": "Hambre",
   "desc": "Cuando quieras: una carta rival elegida pierde 3★ y Kaneki gana las que pierda. 1 vez por ronda."
+ },
+ "88348": {
+  "effect": "rudeus-summon",
+  "mana": 2,
+  "params": {
+   "bonus": 2
+  },
+  "label": "Invocación de Mushoku",
+  "desc": "Cuando quieras: gana +2★ e invoca una mujer aleatoria de Mushoku Tensei que no esté en la partida (sin ocupar hueco). Solo si queda alguna mujer invocable."
+ },
+ "88349": {
+  "effect": "eris-bark",
+  "mana": 1,
+  "limit": "oncePerRound",
+  "params": {
+   "bonus": 2
+  },
+  "label": "Ladra, perra rabiosa",
+  "desc": "Cuando quieras: gana +2★. 1 vez por ronda."
  },
  "88350": {
   "effect": "max-mana-per-round",
@@ -868,6 +933,11 @@
   "label": "Fuego abrasador",
   "desc": "Cuando quieras: todas las cartas enemigas vivas quedan quemadas (−1★ al final de cada ronda durante 3 rondas)."
  },
+ "129571": {
+  "effect": "invoke-rika",
+  "label": "Amor de maldición",
+  "desc": "Al comprarla o invocarla: invoca a Rika (forma bestia) si no está ya en la partida (sin ocupar hueco)."
+ },
  "130050": {
   "effect": "giyuu-water",
   "mana": 2,
@@ -957,6 +1027,15 @@
   "label": "Leer la mente",
   "desc": "Pasiva global: ninguna carta baja de 1★; la que quedaría a 0★ se queda a 1★ (ambos equipos, invocadas y ella misma)."
  },
+ "138101": {
+  "effect": "loid-steal",
+  "mana": 4,
+  "params": {
+   "targetStars": 1
+  },
+  "label": "Operación Strix",
+  "desc": "Cuando quieras: elige una carta enemiga de más de 1★, la deja en 1★ y gana las estrellas perdidas."
+ },
  "138102": {
   "effect": "pay5-delete-any",
   "mana": 2,
@@ -991,6 +1070,16 @@
   "label": "Novia de alquiler",
   "desc": "Al comprarla o invocarla: lanza una moneda; cara = roba 5 € al rival (hasta lo que le quede), cruz = gana +2★."
  },
+ "162722": {
+  "effect": "rival-damage",
+  "mana": 0,
+  "limit": "oncePerGame",
+  "params": {
+   "damage": 3
+  },
+  "label": "Asesino de hechiceros",
+  "desc": "Cuando quieras: inflige 3★ de daño a una carta enemiga elegida (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida."
+ },
  "170266": {
   "effect": "pochita-bite",
   "mana": 0,
@@ -1017,6 +1106,15 @@
   },
   "label": "Hachazo",
   "desc": "Al comprarla o invocarla: entra con escudo. Cuando quieras: tira 1d6 y una carta enemiga elegida pierde ese número de ★."
+ },
+ "222593": {
+  "effect": "double-stars",
+  "mana": 1,
+  "params": {
+   "mult": 2
+  },
+  "label": "Turboabuela",
+  "desc": "Cuando quieras: duplica sus estrellas actuales ×2. 1 vez por partida."
  },
  "222594": {
   "effect": "cost-tax-enemy",
@@ -1491,5 +1589,33 @@
   },
   "label": "Ira legendaria",
   "desc": "Al comprarla o invocarla: elimina a todas las cartas enemigas cuya habilidad cueste más de 4 de maná (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocables)."
+ },
+ "mal-7467": {
+  "effect": "perona-hollow",
+  "mana": 5,
+  "params": {
+   "targetStars": 1,
+   "count": 2
+  },
+  "label": "Negative Hollows",
+  "desc": "Cuando quieras: elige 2 cartas enemigas en hueco y déjalas a 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★)."
+ },
+ "mal-26": {
+  "effect": "ging-bless",
+  "mana": 1,
+  "limit": "oncePerGame",
+  "params": {
+   "bonus": 1
+  },
+  "label": "Don de cazador",
+  "desc": "Pasiva: intocable. Cuando quieras: otra carta aliada viva de tu equipo gana +1★. 1 vez por partida."
+ },
+ "mal-148495": {
+  "effect": "aina-gift",
+  "params": {
+   "bonus": 2
+  },
+  "label": "Sonrisa luminosa",
+  "desc": "Al comprarla o invocarla: tu aliado vivo con menos★ (sin contarse a ella) gana +2★."
  }
 }

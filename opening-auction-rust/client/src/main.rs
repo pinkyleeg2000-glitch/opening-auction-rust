@@ -410,7 +410,7 @@ fn target_owner_pid(t: &Targeting) -> usize {
         "cavalry-charge" | "geass-transfer" => if t.phase.as_deref() == Some("enemy") { 1 - t.pid } else { t.pid },
         "protect-choice" | "swap-one-anime" | "revive-own-destroyed" | "alluka-trade-revive" | "equalize-ally-points"
         | "marco-heal" | "koro-teach" | "protect-buff" | "odokawa-discard" | "askeladd-double" | "kuroko-discount"
-        | "shield-ally-choice" => t.pid,
+        | "shield-ally-choice" | "ging-bless" => t.pid,
         _ => 1 - t.pid,
     }
 }
