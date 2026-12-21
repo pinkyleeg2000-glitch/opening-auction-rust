@@ -2087,7 +2087,7 @@ pub fn effect_targets_invoked(effect: &str) -> bool {
         "poison-rival-card" | "bakugou-dice" | "revive-own-destroyed" | "alluka-trade-revive"
         | "nobara-sting" | "psychic-destroy-weaker" | "demon-hunt" | "flame-alchemy"
         | "poison-strike" | "burn-one" | "fire-strike" | "poison-one" | "clean-one-destroyed"
-        | "switch-team-enemy" | "rival-damage" | "giyuu-water" | "meruem-execute" | "mihawk-slash" | "cost-tax-enemy" | "gaara-sand" | "loid-steal" | "minato-rasengan" | "aizen-hypnosis" | "ging-bless"
+        | "switch-team-enemy" | "rival-damage" | "giyuu-water" | "meruem-execute" | "mihawk-slash" | "cost-tax-enemy" | "gaara-sand" | "loid-steal" | "minato-rasengan" | "aizen-hypnosis" | "ging-bless" | "minus-two-enemies" | "perona-hollow"
     )
 }
 
@@ -2688,7 +2688,8 @@ fn activate_manual_ability_inner(
                 if !has { return Err("No tienes cartas destruidas para revivir.".to_string()); }
             }
             "poison-rival-card" | "renji-roar" | "minus-two-enemies" => {
-                if !has_own(game, rival) { return Err("El rival no tiene cartas.".to_string()); }
+                let has_enemy = has_own(game, rival) || (eff == "minus-two-enemies" && game.invoked[rival].iter().any(|inv| !inv.destroyed));
+                if !has_enemy { return Err("El rival no tiene cartas.".to_string()); }
             }
             "karma-sting" => {
                 let Some(si) = find_source_item(game, pid, &pending.id, true) else {
@@ -3319,8 +3320,9 @@ fn activate_manual_ability_inner(
                     return Err("Perona ya no está en tu equipo.".to_string());
                 }
                 let min_stars = pp("targetStars", 1);
-                let has = game.results.iter().enumerate().any(|(i, r)| slot_enemy(i, r) && stars_now(data, game, i, rival) > min_stars);
-                if !has { return Err("Negative Hollows: el rival no tiene cartas en hueco con más de 1★.".to_string()); }
+                let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_enemy(i, r) && stars_now(data, game, i, rival) > min_stars);
+                let has_inv = game.invoked[rival].iter().any(|inv| inv_enemy(inv) && invoked_stars_now(data, game, inv, rival) > min_stars);
+                if !has_slot && !has_inv { return Err("Negative Hollows: el rival no tiene cartas con más de 1★.".to_string()); }
             }
             _ => {}
         }
@@ -7084,7 +7086,8 @@ fn resolve_target_inner(
             let remaining = if targeting.remaining > 0 { targeting.remaining } else { tparam(data, targeting, "count", 2) };
             if remaining > 1 {
                 targeting.remaining = remaining - 1;
-                let rival_alive = game.results.iter().any(|r| r.winner == Some(owner) && !r.destroyed);
+                let rival_alive = game.results.iter().any(|r| r.winner == Some(owner) && !r.destroyed)
+                    || game.invoked[owner].iter().any(|inv| !inv.destroyed);
                 return Ok(if rival_alive { ResolveOutcome::KeepTargeting } else { ResolveOutcome::Done });
             }
             Ok(ResolveOutcome::Done)
@@ -7572,12 +7575,18 @@ fn resolve_target_inner(
             if targeting.picks.len() as i64 >= count {
                 return Ok(ResolveOutcome::Done);
             }
-            let more = game.results.iter().enumerate().any(|(i, r)| {
+            let more_slot = game.results.iter().enumerate().any(|(i, r)| {
                 r.winner == Some(owner) && !r.destroyed && !targeting.picks.contains(&i)
                     && game.openings.get(i).map(|o| !is_untargetable(data, o, r)).unwrap_or(false)
                     && stars_now(data, game, i, owner) > min_stars
             });
-            Ok(if more { ResolveOutcome::KeepTargeting } else { ResolveOutcome::Done })
+            let more_inv = game.invoked[owner].iter().enumerate().any(|(j, inv)| {
+                let key = usize::MAX - j;
+                !inv.destroyed && !targeting.picks.contains(&key)
+                    && !is_untargetable(data, &inv.card, &RoundResult::default())
+                    && invoked_stars_now(data, game, inv, owner) > min_stars
+            });
+            Ok(if more_slot || more_inv { ResolveOutcome::KeepTargeting } else { ResolveOutcome::Done })
         }
         "meruem-execute" => {
             let want = tparam(data, targeting, "targetStars", 1);
@@ -8344,7 +8353,7 @@ fn resolve_invoked_target_inner(
     data: &GameData,
     game: &mut Game,
     state: &mut AbilityState,
-    targeting: &Targeting,
+    targeting: &mut Targeting,
     invoked_index: usize,
     rng: &mut dyn FnMut() -> f64,
 ) -> Result<ResolveOutcome, String> {
@@ -8760,6 +8769,73 @@ fn resolve_invoked_target_inner(
             });
             Ok(ResolveOutcome::Done)
         }
+        "minus-two-enemies" => {
+            let damage = targeting.params.get("damage").copied().unwrap_or_else(|| param_default(data, effect, "damage", 1));
+            let count = targeting.params.get("count").copied().unwrap_or_else(|| param_default(data, effect, "count", 2));
+            let gain = targeting.params.get("gain").copied().unwrap_or_else(|| param_default(data, effect, "gain", 1));
+            if !targeting.params.contains_key("__doflaGain") {
+                targeting.params.insert("__doflaGain".to_string(), 1);
+                if gain != 0 {
+                    let src_id = targeting.source_id.clone().unwrap_or_default();
+                    if let Some(src) = find_owned_receiver(game, pid, &src_id, true) {
+                        let se = entry_of_receiver(game, src);
+                        recv_add_stars(data, game, &se, pid, src, gain);
+                        log_hist2(state, game, HistoryEntry { typ: "dofla-gain".to_string(), pid: Some(pid), round: game.index as i64 + 1, label: Some(targeting.label.clone()), name: Some(se.name.clone()), anime: Some(se.anime.clone()), effect: Some(effect.to_string()), amount: Some(gain), ..Default::default() });
+                    }
+                }
+            }
+            let died = damage_invoked_stars(data, game, &state.protected_ids, owner, invoked_index, damage, rng);
+            log_hist2(state, game, HistoryEntry {
+                typ: "minus-enemy".to_string(), pid: Some(pid), target_pid: Some(owner), round: game.index as i64 + 1,
+                label: Some(targeting.label.clone()), name: Some(entry.card.name.clone()), anime: Some(entry.card.anime.clone()),
+                effect: Some(effect.to_string()), amount: Some(damage), destroyed: died, ..Default::default()
+            });
+            let remaining = if targeting.remaining > 0 { targeting.remaining } else { count };
+            if remaining > 1 {
+                targeting.remaining = remaining - 1;
+                let rival_alive = game.results.iter().any(|r| r.winner == Some(owner) && !r.destroyed)
+                    || game.invoked[owner].iter().any(|inv| !inv.destroyed);
+                return Ok(if rival_alive { ResolveOutcome::KeepTargeting } else { ResolveOutcome::Done });
+            }
+            Ok(ResolveOutcome::Done)
+        }
+        "perona-hollow" => {
+            let key = usize::MAX - invoked_index;
+            if targeting.picks.contains(&key) {
+                return Err("Elige otra carta enemiga distinta.".to_string());
+            }
+            let min_stars = targeting.params.get("targetStars").copied().unwrap_or_else(|| param_default(data, effect, "targetStars", 1));
+            let count = targeting.params.get("count").copied().unwrap_or_else(|| param_default(data, effect, "count", 2)).max(1);
+            if stars_now <= min_stars {
+                return Err("Negative Hollows: esa carta ya está a 1★.".to_string());
+            }
+            let target_name = entry.card.name.clone();
+            let target_anime = entry.card.anime.clone();
+            damage_invoked_stars(data, game, &state.protected_ids, owner, invoked_index, stars_now - min_stars, rng);
+            targeting.picks.push(key);
+            log_hist2(state, game, HistoryEntry {
+                typ: "perona-hollow".to_string(), pid: Some(pid), target_pid: Some(owner), round: game.index as i64 + 1,
+                label: Some(targeting.label.clone()), name: Some(target_name), anime: Some(target_anime),
+                effect: Some(effect.to_string()), amount: Some(stars_now - min_stars), ..Default::default()
+            });
+            if targeting.picks.len() as i64 >= count {
+                return Ok(ResolveOutcome::Done);
+            }
+            let more_slot = game.results.iter().enumerate().any(|(i, r)| {
+                if r.winner != Some(owner) || r.destroyed || targeting.picks.contains(&i) { return false; }
+                let Some(o) = game.openings.get(i) else { return false; };
+                if is_untargetable(data, o, r) { return false; }
+                let mut rc = r.clone();
+                card_stars(data, game, o, owner, &mut rc) > min_stars
+            });
+            let more_inv = game.invoked[owner].iter().enumerate().any(|(j, inv)| {
+                let k = usize::MAX - j;
+                !inv.destroyed && !targeting.picks.contains(&k)
+                    && !is_untargetable(data, &inv.card, &RoundResult::default())
+                    && invoked_stars_now(data, game, inv, owner) > min_stars
+            });
+            Ok(if more_slot || more_inv { ResolveOutcome::KeepTargeting } else { ResolveOutcome::Done })
+        }
         "cost-tax-enemy" => {
             let manual = ability_for(data, &entry.card, None).map(|a| MANUAL_EFFECTS.contains(&a.effect.as_str())).unwrap_or(false);
             if !manual {
@@ -8974,7 +9050,7 @@ pub fn resolve_target(data: &GameData, game: &mut Game, state: &mut AbilityState
     out
 }
 
-pub fn resolve_invoked_target(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: &Targeting, invoked_index: usize, rng: &mut dyn FnMut() -> f64) -> Result<ResolveOutcome, String> {
+pub fn resolve_invoked_target_mut(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: &mut Targeting, invoked_index: usize, rng: &mut dyn FnMut() -> f64) -> Result<ResolveOutcome, String> {
     let label = targeting.label.clone();
     let owner_pid = targeting.pid;
     let effect = targeting.effect.clone();
@@ -9043,6 +9119,11 @@ pub fn resolve_invoked_target(data: &GameData, game: &mut Game, state: &mut Abil
         try_launch_perfect_copies(data, game, state, rng);
     }
     out
+}
+
+pub fn resolve_invoked_target(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: &Targeting, invoked_index: usize, rng: &mut dyn FnMut() -> f64) -> Result<ResolveOutcome, String> {
+    let mut owned = targeting.clone();
+    resolve_invoked_target_mut(data, game, state, &mut owned, invoked_index, rng)
 }
 
 #[cfg(test)]
@@ -21188,4 +21269,32 @@ mod lote24_tests {
         let idx = state.pending[0].len() - 1;
         assert!(activate_manual_ability(&data, &mut game, &mut state, 0, idx, &mut rng).is_err());
     }
+    #[test]
+    fn lote24_multitarget_invoked_perona_and_minus_two() {
+        let data = GameData::load();
+        let mut rng = || 0.5f64;
+        let inv_card = |stars: i64| InvokedCard { card: c(&data, "40"), stars: Some(stars), star_delta: 0, bonus_points: 0, shield: false, destroyed: false, zt_rolled: false, taunt: false, poisoned: false, burn_turns: 0, flags: Default::default() };
+
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "mal-7467"), Some(0), Some(2)), (c(&data, "94"), Some(1), Some(4))], 4);
+        game.invoked[1].push(inv_card(3));
+        pend(&mut state, 0, "mal-7467", "perona-hollow", 5, "unlimited", &[("targetStars", 1), ("count", 2)]);
+        let mut t = resolve_needs(&data, &mut game, &mut state, 0, 0, &mut rng);
+        assert!(matches!(resolve_invoked_target_mut(&data, &mut game, &mut state, &mut t, 0, &mut rng), Ok(ResolveOutcome::KeepTargeting)));
+        assert_eq!(game.invoked[1][0].stars, Some(1));
+        assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
+        assert_eq!(stars_of(&data, &game, 1), 1);
+        assert_eq!(t.picks.len(), 2);
+
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "2754"), Some(0), Some(2)), (c(&data, "94"), Some(1), Some(4))], 4);
+        game.invoked[1].push(inv_card(3));
+        pend(&mut state, 0, "2754", "minus-two-enemies", 2, "unlimited", &[("damage", 1), ("count", 2), ("gain", 1)]);
+        let mut t = resolve_needs(&data, &mut game, &mut state, 0, 0, &mut rng);
+        assert!(matches!(resolve_invoked_target_mut(&data, &mut game, &mut state, &mut t, 0, &mut rng), Ok(ResolveOutcome::KeepTargeting)));
+        assert_eq!(game.invoked[1][0].stars, Some(2));
+        assert_eq!(stars_of(&data, &game, 0), 3, "Doflamingo gana +1 una sola vez");
+        assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
+        assert_eq!(stars_of(&data, &game, 1), 3);
+        assert_eq!(stars_of(&data, &game, 0), 3, "no vuelve a ganar  en el segundo objetivo");
+    }
+
 }

@@ -1197,9 +1197,9 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
 
     let click_invoked = move |pid: usize, inv_idx: usize| {
         let data = data.get_value();
-        let (Some(mut g), mut st, Some(t)) = (game.get(), astate.get(), targeting.get()) else { return };
+        let (Some(mut g), mut st, Some(mut t)) = (game.get(), astate.get(), targeting.get()) else { return };
         let mut rng = rand_with(seed);
-        match resolve_invoked_target(&data, &mut g, &mut st, &t, inv_idx, &mut rng) {
+        match oa_core::engine::resolve_invoked_target_mut(&data, &mut g, &mut st, &mut t, inv_idx, &mut rng) {
             Ok(out) => {
                 let mut next = match out {
                     ResolveOutcome::Done => None,
@@ -2022,7 +2022,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 let mut t = t;
                                                 let mut rng_h = rand_with(host_seed);
                                                 let outcome = if let Some(ii) = payload.get("invoked_index").and_then(|v| v.as_u64()) {
-                                                    resolve_invoked_target(&hd, &mut g, &mut st, &t, ii as usize, &mut rng_h)
+                                                    oa_core::engine::resolve_invoked_target_mut(&hd, &mut g, &mut st, &mut t, ii as usize, &mut rng_h)
                                                 } else if let Some(wi) = payload.get("index").and_then(|v| v.as_u64()) {
                                                     resolve_target(&hd, &mut g, &mut st, &mut t, wi as usize, &mut rng_h)
                                                 } else {

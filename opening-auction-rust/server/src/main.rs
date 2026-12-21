@@ -389,7 +389,7 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                             let mut t = t;
                             let mut rng = || next_rand(&mut rng_state);
                             let outcome = if let Some(ii) = invoked_index {
-                                resolve_invoked_target(&data, game, &mut room.astate, &t, ii as usize, &mut rng)
+                                oa_core::engine::resolve_invoked_target_mut(&data, game, &mut room.astate, &mut t, ii as usize, &mut rng)
                             } else if let Some(wi) = won_index {
                                 resolve_target(&data, game, &mut room.astate, &mut t, wi as usize, &mut rng)
                             } else {
