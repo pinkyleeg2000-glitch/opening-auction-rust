@@ -2757,8 +2757,8 @@ fn activate_manual_ability_inner(
                 if !own_cand && !rival_cand { return Err("Explosión total: no hay cartas que eliminar.".to_string()); }
             }
             "swap-one-anime" => {
-                if !own_any(&|i, _| game.openings[i].id_string() != "11") {
-                    return Err("Tienes que elegir una de tus cartas para cambiarla.".to_string());
+                if !own_any(&|i, r| !r.destroyed && game.openings.get(i).is_some()) {
+                    return Err("Tienes que tener una carta viva para cambiarla.".to_string());
                 }
             }
             "pay5-delete-any" | "pay5-invoke-ally" => {
@@ -6175,7 +6175,19 @@ fn apply_auto_ability_receiver(
             log_hist(state, e);
             true
         }
-        "enemy-move-lock" => true,
+        "enemy-move-lock" => {
+            if let AutoReceiver::Slot(ridx) = receiver {
+                if game.results.get(ridx).map(|r| r.winner == Some(pid) && !r.destroyed).unwrap_or(false) {
+                    game.results[ridx].moved_from = Some(pid);
+                    game.results[ridx].slot_freed = true;
+                    let mut e = base.clone();
+                    e.typ = "invoked-join".to_string();
+                    e.target_pid = Some(pid);
+                    log_hist(state, e);
+                }
+            }
+            true
+        },
         "protect-random-ally" => {
             let mut own: Vec<(usize, CardData)> = game.results.iter().enumerate()
                 .filter(|(_, r)| r.winner == Some(pid))
@@ -7036,13 +7048,35 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "swap-one-anime" => {
-            if entry.id_string() == "11" {
-                return Err("Edward no puede intercambiarse por otro de su anime.".to_string());
-            }
             let target_anime = entry.anime.clone();
-            let replacement = exchange_pool_char(data, game, rng, &|cand: &CardData| cand.anime == target_anime && ability_for(data, cand, None).is_some(), Some(index))
-                .ok_or_else(|| "No hay reemplazos de ese anime disponibles.".to_string())?;
+            let mut seen: HashSet<String> = HashSet::new();
+            let mut candidates: Vec<(CardData, Option<usize>)> = Vec::new();
+            for cand in &data.characters {
+                if cand.anime != target_anime || ability_for(data, cand, None).is_none() { continue; }
+                let id = cand.id_string();
+                if !seen.insert(id.clone()) { continue; }
+                if already_summoned_or_owned(game, &id) { continue; }
+                let future_opening = game.openings.iter().enumerate().find_map(|(j, o)| {
+                    if j == index || o.id_string() != id { return None; }
+                    let unresolved = game.results.get(j).map(|r| r.winner.is_none() && !r.unsold && !r.destroyed).unwrap_or(false);
+                    if unresolved { Some(j) } else { None }
+                });
+                let active_elsewhere = future_opening.is_none() && game.openings.iter().enumerate().any(|(j, o)| {
+                    j != index && o.id_string() == id && game.results.get(j).map(|r| r.winner.is_some() || r.destroyed).unwrap_or(false)
+                });
+                if active_elsewhere { continue; }
+                candidates.push((cand.clone(), future_opening));
+            }
+            if candidates.is_empty() {
+                return Err("No hay reemplazos de ese anime disponibles.".to_string());
+            }
+            let pick = candidates[((rng() * candidates.len() as f64).floor() as usize).min(candidates.len() - 1)].clone();
+            let (replacement, future_idx) = pick;
+            let old_card = game.openings[index].clone();
             game.openings[index] = replacement;
+            if let Some(j) = future_idx {
+                game.openings[j] = old_card;
+            }
             Ok(ResolveOutcome::Done)
         }
         "clean-one-destroyed" => {
@@ -8264,16 +8298,22 @@ pub fn end_of_round_with_rng(data: &GameData, game: &mut Game, state: &mut Abili
         }).map(|(i, _)| i);
         if let Some(idx) = yami_idx {
             let yami_entry = game.openings[idx].clone();
-            let yami_id = yami_entry.id_string();
             let mut counts: Vec<(String, i64)> = Vec::new();
             for (i, r) in game.results.iter().enumerate() {
                 if r.winner != Some(pid) || r.destroyed { continue; }
                 if let Some(o) = game.openings.get(i) {
-                    if o.id_string() == yami_id || o.anime.is_empty() { continue; }
+                    if o.anime.is_empty() { continue; }
                     match counts.iter_mut().find(|(a, _)| *a == o.anime) {
                         Some((_, c)) => *c += 1,
                         None => counts.push((o.anime.clone(), 1)),
                     }
+                }
+            }
+            for inv in &game.invoked[pid] {
+                if inv.destroyed || inv.card.anime.is_empty() { continue; }
+                match counts.iter_mut().find(|(a, _)| *a == inv.card.anime) {
+                    Some((_, c)) => *c += 1,
+                    None => counts.push((inv.card.anime.clone(), 1)),
                 }
             }
             if let Some((pair_anime, _)) = counts.iter().find(|(_, c)| *c >= 2).cloned() {
@@ -11286,7 +11326,7 @@ mod batch3_tests {
         let mut t = tgt(0, "swap-one-anime", &holder_by_effect(&data, "swap-one-anime").id_string());
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 0, &mut rng), Ok(ResolveOutcome::Done)));
         let ids: Vec<String> = game.openings.iter().map(|c| c.id_string()).collect();
-        assert_eq!(ids, vec!["62", "62", "94"]);
+        assert_eq!(ids, vec!["2751", "62", "94"]);
         let (stars, _d, winners, _m) = snap(&data, &game);
         assert_eq!(stars, vec![2, 3, 3]);
         assert_eq!(winners, vec![0, -1, 1]);
@@ -21577,6 +21617,56 @@ mod lote24_tests {
         assert_eq!(stars_of(&data, &game, 1), 5, "recupera las 4 estrellas perdidas");
         let out = activate_manual_ability(&data, &mut game, &mut state, 1, idxp, &mut || 0.5f64);
         assert!(matches!(out, Ok(ActivationOutcome::Direct)), "al morir Hancock recupera la habilidad");
+    }
+
+    #[test]
+    fn swap_edward_self_and_megumin_catalog() {
+        let data = GameData::load();
+        let mut rng = || 0.0f64;
+        // Edward puede intercambiarse a si mismo por Roy Mustang (mismo anime, habilidad, fuera de la partida).
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "11"), Some(0), Some(2)), (c(&data, "94"), Some(1), Some(3))], 4);
+        let t = Targeting { pid: 0, effect: "swap-one-anime".to_string(), label: String::new(), desc: String::new(), source_id: Some("11".to_string()), phase: None, params: HashMap::new(), mana_cost: 0, first_index: None, remaining: 0, picks: Vec::new() };
+        let mut t = t;
+        assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 0, &mut rng), Ok(ResolveOutcome::Done)));
+        assert_eq!(game.openings[0].id_string(), "68", "Edward se convierte en Roy Mustang");
+        assert_eq!(stars_of(&data, &game, 0), 2);
+        // Megumin puede salir a Kazuma/Aqua/Darkness/Wiz aunque no estuvieran en las aperturas.
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "89361"), Some(0), Some(2)), (c(&data, "94"), Some(1), Some(3))], 4);
+        let mut t = Targeting { pid: 0, effect: "swap-one-anime".to_string(), label: String::new(), desc: String::new(), source_id: Some("11".to_string()), phase: None, params: HashMap::new(), mana_cost: 0, first_index: None, remaining: 0, picks: Vec::new() };
+        assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 0, &mut rng), Ok(ResolveOutcome::Done)));
+        let new_id = game.openings[0].id_string();
+        assert!(matches!(new_id.as_str(), "89364" | "89362" | "89363" | "mal-123868"), "Megumin se intercambia por un Konosuba con habilidad: {new_id}");
+        assert_eq!(game.openings[0].anime, "KONOSUBA -God's blessing on this wonderful world!");
+    }
+
+    #[test]
+    fn yami_bonus_includes_himself_and_invoked() {
+        let data = GameData::load();
+        let mut rng = || 0.5f64;
+        // Yami + un aliado de su mismo anime: la pareja incluye a Yami.
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "mal-1375"), Some(0), Some(2)), (c(&data, "mal-1378"), Some(0), Some(1))], 4);
+        end_of_round_with_rng(&data, &mut game, &mut state, &mut rng);
+        assert_eq!(stars_of(&data, &game, 0), 12, "Yami + Kaiba comparten Yu-Gi-Oh!");
+        assert_eq!(game.results[0].flags.get("exodiaDone").copied(), Some(1));
+        // Pareja entre invocadas del equipo.
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "mal-1375"), Some(0), Some(2)), (c(&data, "94"), Some(1), Some(3))], 4);
+        for id in ["40", "727"] {
+            game.invoked[0].push(InvokedCard { card: c(&data, id), stars: Some(1), star_delta: 0, bonus_points: 0, shield: false, destroyed: false, zt_rolled: false, taunt: false, poisoned: false, burn_turns: 0, flags: Default::default() });
+        }
+        end_of_round_with_rng(&data, &mut game, &mut state, &mut rng);
+        assert_eq!(stars_of(&data, &game, 0), 12, "dos invocadas del mismo anime activan Exodia");
+    }
+
+    #[test]
+    fn ochako_enters_invoked_without_slot() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "89221"), Some(0), Some(2)), (c(&data, "94"), Some(1), Some(3))], 4);
+        let mut rng = || 0.5f64;
+        assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
+        assert_eq!(game.results[0].moved_from, Some(0));
+        assert!(game.results[0].slot_freed);
+        assert_eq!(slot_items_before(&game, 0, 2), 0, "Ochako ya no ocupa hueco");
+        assert!(ochako_alive(&data, &game, 0));
     }
 
 }

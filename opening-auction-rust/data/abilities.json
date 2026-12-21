@@ -30,7 +30,7 @@
   "effect": "swap-one-anime",
   "mana": 2,
   "label": "Intercambio equivalente",
-  "desc": "Cuando quieras: elige una carta de tu equipo y se intercambia por otra aleatoria de su mismo anime que tenga habilidad y no esté ya en la partida."
+  "desc": "Cuando quieras: elige una carta de tu equipo (puede ser el propio Edward) y se intercambia por otra aleatoria de su mismo anime que tenga habilidad y no esté ya en la partida (puede ser alguien que aún no haya salido)."
  },
  "13": {
   "effect": "switch-team-self",
@@ -696,7 +696,7 @@
  "89221": {
   "effect": "enemy-move-lock",
   "label": "Gravedad",
-  "desc": "Pasiva: mientras siga viva, las habilidades enemigas no pueden mover cartas de tu equipo."
+  "desc": "Pasiva: mientras siga viva, las habilidades enemigas no pueden mover cartas de tu equipo. Al comprarla o invocarla pasa a tus invocaciones sin ocupar hueco."
  },
  "89277": {
   "effect": "garou-hunt",
@@ -1250,7 +1250,7 @@
  "mal-1375": {
   "effect": "exodia-pair",
   "label": "Exodia",
-  "desc": "Al final de ronda: si dos aliados comparten anime, ganas 10★. 1 vez por partida."
+  "desc": "Al final de ronda: si dos cartas de tu equipo (incluido Yami, en hueco o invocadas) comparten anime, gana 10★. 1 vez por partida."
  },
  "mal-18769": {
   "effect": "kuroko-discount",

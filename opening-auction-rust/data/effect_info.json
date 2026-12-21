@@ -117,8 +117,8 @@
   "params": []
  },
  "exodia-pair": {
-  "explain": "Al final de ronda, si dos aliados comparten anime, ganas {stars}★ (1 vez por partida).",
-  "desc": "Al final de ronda: si dos aliados comparten anime, ganas {stars}★. 1 vez por partida.",
+  "explain": "Al final de ronda, si dos cartas vivas de tu equipo (incluido Yami, en hueco o invocadas) comparten anime, Yami gana estrellas (1 vez por partida).",
+  "desc": "Al final de ronda: si dos cartas de tu equipo (incluido Yami, en hueco o invocadas) comparten anime, gana {stars}★. 1 vez por partida.",
   "params": [
    [
     "stars",
@@ -241,7 +241,8 @@
   ]
  },
  "swap-one-anime": {
-  "explain": "Elige una carta de tu equipo y se intercambia por otra aleatoria de su mismo anime que tenga habilidad y no esté ya en la partida."
+  "explain": "Elige una carta de tu equipo (incluido Edward) y se intercambia por otra aleatoria de su mismo anime con habilidad que no esté ya en la partida, aunque aún no haya salido.",
+  "desc": "Cuando quieras: elige una carta de tu equipo (puede ser Edward) y se intercambia por otra aleatoria de su mismo anime que tenga habilidad y no esté ya en la partida (aunque aún no haya salido)."
  },
  "dice-points": {
   "explain": "Tira uno o más dados y suma el resultado como estrellas extra a esta carta; si lo indica, la carta queda quemada.",
@@ -2088,7 +2089,7 @@
   ]
  },
  "enemy-move-lock": {
-  "explain": "Mientras siga viva, las habilidades enemigas no pueden mover cartas de tu equipo."
+  "explain": "Mientras siga viva (en hueco o invocada), las habilidades enemigas no pueden mover cartas de tu equipo. Al entrar pasa a tus invocaciones sin ocupar hueco."
  },
  "feitan-rain": {
   "explain": "Si Feitan tiene 3★ o menos, reparte 10 de daño aleatorio (de 1 en 1) entre las cartas rivales vivas.",
