@@ -389,7 +389,7 @@
    "targetStars": 1
   },
   "label": "Reina pirata",
-  "desc": "Al comprarla o invocarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda a 1★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida."
+  "desc": "Al comprarla o invocarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda petrificado a 1★ (no puede usar su habilidad ni ganar★) hasta que Hancock sea eliminada; entonces recupera las★ perdidas (no Marco; escudo o protección absorben; inmortalidad deja un mínimo de 1★). 1 vez por partida."
  },
  "22036": {
   "effect": "dice-points",
@@ -612,6 +612,15 @@
   "mana": 2,
   "label": "Hambre",
   "desc": "Cuando quieras: una carta rival elegida pierde 3★ y Kaneki gana las que pierda. 1 vez por ronda."
+ },
+ "88346": {
+  "effect": "sylphiette-gift",
+  "params": {
+   "bonus": 1,
+   "sameBonus": 2
+  },
+  "label": "Bendición de Sylphiette",
+  "desc": "Al comprarla o invocarla: un aliado vivo aleatorio gana +1★; si es de Mushoku Tensei, gana +2★ (se prefieren aliados de su anime)."
  },
  "88348": {
   "effect": "rudeus-summon",

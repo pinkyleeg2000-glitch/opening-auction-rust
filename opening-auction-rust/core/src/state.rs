@@ -71,6 +71,10 @@ pub struct RoundResult {
     pub kuroko_discount: i64,
     #[serde(rename = "manaTax", default)]
     pub mana_tax: i64,
+    #[serde(rename = "petrifiedBy", default, skip_serializing_if = "Option::is_none")]
+    pub petrified_by: Option<String>,
+    #[serde(rename = "petrifiedLost", default, skip_serializing_if = "is_zero_i64")]
+    pub petrified_lost: i64,
     #[serde(default, skip_serializing_if = "std::collections::HashMap::is_empty")]
     pub flags: std::collections::HashMap<String, i64>,
     #[serde(rename = "protected", default, skip_serializing_if = "std::ops::Not::not")]
@@ -151,6 +155,8 @@ pub struct Game {
     pub instant_winner: Option<usize>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pending_history: Vec<crate::engine::HistoryEntry>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub petrified_invoked: Vec<(String, String, i64)>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -259,6 +265,7 @@ pub fn create_game(
         invoked: vec![Vec::new(), Vec::new()],
         instant_winner: None,
         pending_history: Vec::new(),
+        petrified_invoked: Vec::new(),
     })
 }
 

@@ -92,8 +92,8 @@
   ]
  },
  "hancock-stone": {
-  "explain": "Al comprarla o invocarla, los hombres del rival pierden {points}★. Cuando quieras (1 vez por partida): un hombre rival queda a {targetStars}★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★).",
-  "desc": "Al comprarla o invocarla: los hombres del rival pierden {points}★. Cuando quieras: un hombre rival queda a {targetStars}★ y petrificado (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
+  "explain": "Al comprarla o invocarla, los hombres rivales pierden estrellas. Cuando quieras (1 vez por partida): un hombre rival queda petrificado a 1★, sin poder usar su habilidad ni ganar★, hasta que Hancock sea eliminada; al eliminarla recupera las estrellas perdidas.",
+  "desc": "Al comprarla o invocarla: los hombres del rival pierden {points}★. Cuando quieras: un hombre rival queda petrificado a 1★ (no puede usar su habilidad ni ganar★) hasta que Hancock sea eliminada; entonces recupera las★ perdidas (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
   "params": [
    [
     "points",
@@ -2376,6 +2376,26 @@
     2,
     0,
     10
+   ]
+  ]
+ },
+ "sylphiette-gift": {
+  "explain": "Al entrar da estrellas a un aliado vivo aleatorio: +2★ si es del mismo anime (con preferencia por ellos), +1★ si no.",
+  "desc": "Al comprarla o invocarla: un aliado vivo aleatorio gana +{bonus}★; si es de Mushoku Tensei, gana +{sameBonus}★ (se prefieren aliados de su anime).",
+  "params": [
+   [
+    "bonus",
+    "Estrellas a aliado de otro anime",
+    1,
+    0,
+    5
+   ],
+   [
+    "sameBonus",
+    "Estrellas a aliado del mismo anime",
+    2,
+    0,
+    5
    ]
   ]
  }
