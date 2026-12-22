@@ -1523,11 +1523,19 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             }}
             {move || {
                 // Sin partida (preparación) no hay historial que mostrar.
-                let done = game.get().map(|g| is_finished(&g, &astate.get())).unwrap_or(true);
+                let st_now = astate.get();
+                let done = game.get().map(|g| is_finished(&g, &st_now)).unwrap_or(true);
+                let trace = st_now.trace;
                 (!done).then(|| view! {
                     <ol class="history-log">
                         {log.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}
                     </ol>
+                    {(!trace.is_empty()).then(|| view! {
+                        <details class="history-trace" style="margin-top:8px">
+                            <summary>{format!("Log de interacciones ({})", trace.len())}</summary>
+                            <pre class="history-trace__pre" style="max-height:260px;overflow:auto;white-space:pre-wrap;font-size:11px">{trace.join("\n")}</pre>
+                        </details>
+                    })}
                 })
             }}
             {move || if show_collection.get() {
@@ -2418,12 +2426,20 @@ set_snap_targetings.set(snap.targetings.clone());
                             }.into_view()
                         }}
                         {move || {
-                            let done = snap_game.get().map(|g| is_finished(&g, &snap_state.get().unwrap_or_default())).unwrap_or(false);
+                            let st_now = snap_state.get().unwrap_or_default();
+                            let done = snap_game.get().map(|g| is_finished(&g, &st_now)).unwrap_or(false);
+                            let trace = st_now.trace;
                             (!done).then(|| view! {
                                 <h3 class="history-log__title">"Historial"</h3>
                                 <ol class="history-log">
                                     {history.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}
                                 </ol>
+                                {(!trace.is_empty()).then(|| view! {
+                                    <details class="history-trace" style="margin-top:8px">
+                                        <summary>{format!("Log de interacciones ({})", trace.len())}</summary>
+                                        <pre class="history-trace__pre" style="max-height:260px;overflow:auto;white-space:pre-wrap;font-size:11px">{trace.join("\n")}</pre>
+                                    </details>
+                                })}
                             })
                         }}
                         {move || if show_collection.get() {

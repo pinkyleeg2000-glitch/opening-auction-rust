@@ -8,7 +8,77 @@ use crate::state::{stars_for_index, Game, InvokedCard, RoundResult};
 use crate::{AbilityDef, CardData, GameData};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+
+pub const TRACE_LIMIT: usize = 1000;
+
+pub fn trace_log(state: &mut AbilityState, line: impl Into<String>) {
+    let line = line.into();
+    if line.is_empty() { return; }
+    state.trace.push(format!("[{:03}] {}", state.trace.len() + 1, line));
+    if state.trace.len() > TRACE_LIMIT {
+        let excess = state.trace.len() - TRACE_LIMIT;
+        state.trace.drain(0..excess);
+    }
+}
+
+fn trace_snapshot(data: &GameData, game: &Game, state: &AbilityState) -> BTreeMap<String, String> {
+    let mut m = BTreeMap::new();
+    for pid in 0..2 {
+        m.insert(format!("J{} dinero", pid + 1), format!("{} (bonus {})", crate::state::saldo_before(game, pid, game.results.len()), game.money_bonus[pid]));
+        m.insert(format!("J{} mana", pid + 1), format!("{}/{}", game.mana[pid], game.max_mana[pid]));
+        m.insert(format!("J{} huecos", pid + 1), format!("usados {} / max {} (slot_loss {})", crate::state::slot_items_before(game, pid, game.results.len()), crate::state::max_items_for(game, pid), game.slot_loss[pid]));
+        m.insert(format!("J{} pendientes", pid + 1), state.pending[pid].iter().map(|p| format!("{}:{} ({} mana)", p.label, p.id, p.mana.unwrap_or(0))).collect::<Vec<_>>().join(", "));
+        let invs: Vec<String> = game.invoked[pid].iter().enumerate().map(|(j, inv)| {
+            let st = invoked_stars_now(data, game, inv, pid);
+            format!("#{} {} {}* esc:{} pet:{} flags:{:?}", j + 1, inv.card.name, st, inv.shield as i32, petrified_active_invoked(game, inv) as i32, inv.flags)
+        }).collect();
+        m.insert(format!("J{} invocadas", pid + 1), invs.join(" | "));
+    }
+    m.insert("turno".to_string(), format!("activo J{} ronda {} silenciado J1:{} J2:{}", state.turn_active + 1, state.turn_round, state.silenced[0] as i32, state.silenced[1] as i32));
+    m.insert("targeting".to_string(), match &state.auto_targeting {
+        Some(t) => format!("J{} {} rest={} picks={:?} params={:?}", t.pid + 1, t.effect, t.remaining, t.picks, t.params),
+        None => String::new(),
+    });
+    for i in 0..game.results.len() {
+        let r = &game.results[i];
+        if r.winner.is_none() && !r.destroyed && !r.unsold { continue; }
+        let Some(o) = game.openings.get(i) else { continue; };
+        let owner = r.winner.or(r.destroyed_owner).unwrap_or(0);
+        let mut rc = r.clone();
+        let st = card_stars(data, game, o, owner, &mut rc);
+        m.insert(format!("hueco#{}", i + 1), format!(
+            "{} ({}) dueño:J{} {}* escudo:{} destruida:{} movida:{} protegida:{} petrificada:{} flags:{:?}",
+            o.name, o.anime, r.winner.map(|w| w as i64 + 1).unwrap_or(0), st, r.shield as i32, r.destroyed as i32,
+            (r.moved_from.is_some() || r.stolen_makima || r.slot_freed) as i32, r.protected as i32,
+            (petrified_active_slot(game, r) || r.petrified_by.is_some()) as i32, r.flags
+        ));
+    }
+    m
+}
+
+fn trace_diff_lines(before: &BTreeMap<String, String>, after: &BTreeMap<String, String>) -> Vec<String> {
+    let mut out = Vec::new();
+    for (k, v) in after {
+        match before.get(k) {
+            Some(o) if o == v => {}
+            Some(o) => out.push(format!("{k}: {o} -> {v}")),
+            None => out.push(format!("{k}: (nuevo) {v}")),
+        }
+    }
+    for (k, o) in before {
+        if !after.contains_key(k) { out.push(format!("{k}: {o} -> (desaparece)")); }
+    }
+    out
+}
+
+fn trace_emit(state: &mut AbilityState, action: &str, result: &str, before: &BTreeMap<String, String>, after: &BTreeMap<String, String>) {
+    trace_log(state, format!("{action} => {result}"));
+    for d in trace_diff_lines(before, after) {
+        trace_log(state, format!("    {d}"));
+    }
+}
 
 pub mod id {
     pub const SAKURA: &str = "mal-145";
@@ -2024,6 +2094,8 @@ pub struct AbilityState {
     pub events: Vec<String>,
     #[serde(default)]
     pub history: Vec<HistoryEntry>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub trace: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auto_targeting: Option<Targeting>,
     #[serde(default)]
@@ -3093,7 +3165,7 @@ fn activate_manual_ability_inner(
                 }
             }
             "bless-lowest-ally" => {
-                if find_source_item(game, pid, &pending.id, true).is_none() {
+                if find_owned_receiver(game, pid, &pending.id, true).is_none() {
                     return Err(format!("«{}»: la carta ya no está en tu equipo.", pending.label));
                 }
                 let has_ally = own_any(&|_, r| !r.destroyed) || game.invoked[pid].iter().any(|inv| !inv.destroyed);
@@ -3492,7 +3564,7 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "bless-lowest-ally" => {
-            if find_source_item(game, pid, &pending.id, true).is_none() {
+            if find_owned_receiver(game, pid, &pending.id, true).is_none() {
                 return Err(format!("«{}»: la carta ya no está en tu equipo.", pending.label));
             }
             let stars = p("stars", 2).max(0);
@@ -4978,7 +5050,7 @@ fn try_launch_perfect_copies(data: &GameData, game: &mut Game, state: &mut Abili
     }
 }
 
-pub fn activate_manual_ability(
+fn activate_manual_ability_raw(
     data: &GameData,
     game: &mut Game,
     state: &mut AbilityState,
@@ -9062,7 +9134,7 @@ fn resolve_invoked_target_inner(
     }
 }
 
-pub fn resolve_target(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: &mut Targeting, index: usize, rng: &mut dyn FnMut() -> f64) -> Result<ResolveOutcome, String> {
+fn resolve_target_raw(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: &mut Targeting, index: usize, rng: &mut dyn FnMut() -> f64) -> Result<ResolveOutcome, String> {
     let label = targeting.label.clone();
     let owner_pid = targeting.pid;
     let effect = targeting.effect.clone();
@@ -9245,7 +9317,7 @@ pub fn resolve_target(data: &GameData, game: &mut Game, state: &mut AbilityState
     out
 }
 
-pub fn resolve_invoked_target_mut(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: &mut Targeting, invoked_index: usize, rng: &mut dyn FnMut() -> f64) -> Result<ResolveOutcome, String> {
+fn resolve_invoked_target_mut_raw(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: &mut Targeting, invoked_index: usize, rng: &mut dyn FnMut() -> f64) -> Result<ResolveOutcome, String> {
     let label = targeting.label.clone();
     let owner_pid = targeting.pid;
     let effect = targeting.effect.clone();
@@ -9319,6 +9391,73 @@ pub fn resolve_invoked_target_mut(data: &GameData, game: &mut Game, state: &mut 
 pub fn resolve_invoked_target(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: &Targeting, invoked_index: usize, rng: &mut dyn FnMut() -> f64) -> Result<ResolveOutcome, String> {
     let mut owned = targeting.clone();
     resolve_invoked_target_mut(data, game, state, &mut owned, invoked_index, rng)
+}
+
+
+pub fn activate_manual_ability(
+    data: &GameData,
+    game: &mut Game,
+    state: &mut AbilityState,
+    pid: usize,
+    pending_index: usize,
+    rng: &mut dyn FnMut() -> f64,
+) -> Result<ActivationOutcome, String> {
+    let pend = state.pending.get(pid).and_then(|l| l.get(pending_index)).map(|p| format!("{} [{}/{}] coste:{}", p.label, p.id, p.effect, p.mana.unwrap_or(0)));
+    let before = trace_snapshot(data, game, state);
+    let action = format!("R{} J{} PULSA habilidad {}", game.index + 1, pid + 1, pend.unwrap_or_else(|| format!("#{} (sin pendiente)", pending_index)));
+    let res = activate_manual_ability_raw(data, game, state, pid, pending_index, rng);
+    let after = trace_snapshot(data, game, state);
+    let result = match &res {
+        Ok(ActivationOutcome::Direct) => "OK (directa)".to_string(),
+        Ok(ActivationOutcome::NeedsTargeting(t)) => format!("PIDE OBJETIVO {} rest={} picks={:?}", t.effect, t.remaining, t.picks),
+        Err(e) => format!("ERROR: {e}"),
+    };
+    trace_emit(state, &action, &result, &before, &after);
+    res
+}
+
+pub fn resolve_target(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: &mut Targeting, index: usize, rng: &mut dyn FnMut() -> f64) -> Result<ResolveOutcome, String> {
+    let label = format!("R{} J{} CLICK hueco#{} ({} -> {} / {})", game.index + 1, targeting.pid + 1, index + 1,
+        targeting.effect, targeting.label,
+        game.openings.get(index).map(|o| o.name.clone()).unwrap_or_default());
+    let before = trace_snapshot(data, game, state);
+    let res = resolve_target_raw(data, game, state, targeting, index, rng);
+    let after = trace_snapshot(data, game, state);
+    let result = match &res {
+        Ok(ResolveOutcome::Done) => "OK".to_string(),
+        Ok(ResolveOutcome::KeepTargeting) => format!("PIDE OTRO OBJETIVO rest={} picks={:?}", targeting.remaining, targeting.picks),
+        Err(e) => format!("ERROR: {e}"),
+    };
+    trace_emit(state, &label, &result, &before, &after);
+    res
+}
+
+pub fn resolve_invoked_target_mut(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: &mut Targeting, invoked_index: usize, rng: &mut dyn FnMut() -> f64) -> Result<ResolveOutcome, String> {
+    let label = format!("R{} J{} CLICK invocada#{} ({} -> {})", game.index + 1, targeting.pid + 1, invoked_index + 1,
+        targeting.effect, targeting.label);
+    let before = trace_snapshot(data, game, state);
+    let res = resolve_invoked_target_mut_raw(data, game, state, targeting, invoked_index, rng);
+    let after = trace_snapshot(data, game, state);
+    let result = match &res {
+        Ok(ResolveOutcome::Done) => "OK".to_string(),
+        Ok(ResolveOutcome::KeepTargeting) => format!("PIDE OTRO OBJETIVO rest={} picks={:?}", targeting.remaining, targeting.picks),
+        Err(e) => format!("ERROR: {e}"),
+    };
+    trace_emit(state, &label, &result, &before, &after);
+    res
+}
+
+fn resolve_blind_round_raw_logged(data: &GameData, game: &mut Game, state: &mut AbilityState, rng: &mut dyn FnMut() -> f64) {
+    resolve_blind_round_raw(data, game, state, rng);
+}
+
+pub fn resolve_blind_round(data: &GameData, game: &mut Game, state: &mut AbilityState, rng: &mut dyn FnMut() -> f64) {
+    let bids = game.bids.get(game.index).cloned().unwrap_or([0, 0]);
+    let action = format!("R{} RESOLVER PUJA (J1 puja={} / J2 puja={})", game.index + 1, bids[0], bids[1]);
+    let before = trace_snapshot(data, game, state);
+    resolve_blind_round_raw(data, game, state, rng);
+    let after = trace_snapshot(data, game, state);
+    trace_emit(state, &action, "OK", &before, &after);
 }
 
 #[cfg(test)]
@@ -17531,7 +17670,7 @@ pub fn refresh_manual_pendings(data: &GameData, game: &Game, state: &mut Ability
 // Resuelve la puja ciega de la ronda actual: empate -> sin vender; si no, gana
 // la puja mayor (con Infinito de Gojou el ganador no paga) y se aplican los
 // efectos de fin de ronda. Compartido por cliente local, anfitrión y servidor.
-pub fn resolve_blind_round(data: &GameData, game: &mut Game, state: &mut AbilityState, rng: &mut dyn FnMut() -> f64) {
+fn resolve_blind_round_raw(data: &GameData, game: &mut Game, state: &mut AbilityState, rng: &mut dyn FnMut() -> f64) {
     let idx = game.index;
     let b0 = game.bids[idx][0];
     let b1 = game.bids[idx][1];
@@ -21667,6 +21806,31 @@ mod lote24_tests {
         assert!(game.results[0].slot_freed);
         assert_eq!(slot_items_before(&game, 0, 2), 0, "Ochako ya no ocupa hueco");
         assert!(ochako_alive(&data, &game, 0));
+    }
+
+    #[test]
+    fn misato_invocada_usa_estratega_y_las_acciones_quedan_en_el_trace() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![
+            (c(&data, "94"), Some(0), Some(2)),
+            (c(&data, "246"), Some(1), Some(3)),
+        ], 4);
+        game.mana = [9, 9];
+        push_invoked(&data, &mut game, &mut state, 0, c(&data, "1259"));
+        assert_eq!(game.invoked[0].len(), 1);
+        let idx = state.pending[0].iter().position(|p| p.id == "1259" && p.effect == "bless-lowest-ally").expect("Estratega pendiente");
+        let trace_before = state.trace.len();
+        assert!(matches!(activate_manual_ability(&data, &mut game, &mut state, 0, idx, &mut || 0.5f64), Ok(ActivationOutcome::Direct)));
+        assert_eq!(stars_now(&data, &game, 0, 0), 4, "el aliado de menos estrellas gana +2");
+        assert_eq!(game.mana[0], 8);
+        assert!(state.trace.len() > trace_before, "la accion queda registrada en el trace");
+        assert!(state.trace.iter().any(|l| l.contains("PULSA habilidad") && l.contains("1259")));
+        assert!(state.trace.iter().any(|l| l.contains("mana") && l.contains("9/3")), "diff de mana: {:?}", state.trace);
+        // Un fallo tambien queda registrado con su motivo.
+        let before = state.trace.len();
+        assert!(activate_manual_ability(&data, &mut game, &mut state, 0, 99, &mut || 0.5f64).is_err());
+        assert!(state.trace.len() > before);
+        assert!(state.trace.iter().any(|l| l.contains("ERROR:")));
     }
 
 }

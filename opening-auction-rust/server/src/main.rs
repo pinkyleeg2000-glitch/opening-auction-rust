@@ -249,6 +249,7 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                         let amount = if !unlimited && oa_core::engine::rival_even_restricted(&data, game, slot) { oa_core::engine::even_bid_for(&data, game, slot, amount0, saldo) } else { amount0 };
                         // Sin saldo (o sin hueco) la puja vale 0: no se puja 1 con 0 €.
                         let clamped = if oa_core::state::can_player_win(game, slot, idx) { oa_core::state::clamp_bid(game, slot, idx, amount as f64, 1, unlimited) } else { 0 };
+                        oa_core::engine::trace_log(&mut room.astate, format!("R{} J{} ENVIA PUJA {} -> {}", idx + 1, slot + 1, amount0, clamped));
                         game.bids[idx][slot] = clamped;
                         room.bids_ready[slot] = Some(clamped);
                         if (room.bids_ready[0].is_some() && room.bids_ready[1].is_some()) || !oa_core::state::can_player_win(game, 1 - slot, idx) {
@@ -284,7 +285,8 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                 if let Some(room) = rooms.get_mut(&code) {
                     if let Some(game) = room.game.as_mut() {
                         let mut rng = || next_rand(&mut rng_state);
-                        discard_nanami(&data, game, &mut room.astate, slot, &mut rng);
+                        let paid = discard_nanami(&data, game, &mut room.astate, slot, &mut rng);
+                        oa_core::engine::trace_log(&mut room.astate, format!("J{} DESCARTA NANAMI -> {:?}", slot + 1, paid));
                     }
                     broadcast_msg = Some(snapshot_msg(&code, room));
                 }
@@ -306,7 +308,9 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                         let idx = game.index;
                         let mut rng = || next_rand(&mut rng_state);
                         // Solo pasa turno la ronda resuelta, la partida sigue y el jugador con el turno activo.
-                        if oa_core::engine::pass_turn_phase(&data, game, &mut room.astate, slot, &mut rng) {
+                        let passed = oa_core::engine::pass_turn_phase(&data, game, &mut room.astate, slot, &mut rng);
+                        oa_core::engine::trace_log(&mut room.astate, format!("R{} J{} PASA TURNO -> {}", idx + 1, slot + 1, if passed { "OK" } else { "NO PERMITIDO" }));
+                        if passed {
                             if game.index != idx || game.finished {
                                 room.bids_ready = [None, None];
                                 room.targetings = [None, None];
@@ -332,6 +336,7 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                         } else {
                             rollback_current(game, &mut room.astate)
                         };
+                        oa_core::engine::trace_log(&mut room.astate, format!("R{} J{} DESHACER -> {}", idx + 1, _slot + 1, if ok { "OK" } else { "NO PERMITIDO" }));
                         if ok {
                             room.bids_ready = [None, None];
                             room.targetings = [None, None];
