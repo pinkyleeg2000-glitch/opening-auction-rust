@@ -501,6 +501,7 @@ where
         if is_moved_result(&e.result) { class.push_str(" is-moved"); }
         if allowed { class.push_str(" is-targetable"); }
         let mut badges: Vec<(&'static str, String)> = Vec::new();
+        if oa_core::engine::is_petrified(g, &e.opening, &e.result) { badges.push(("history-card__badge is-petrified-badge", "\u{1F5FF} Petrificada".to_string())); }
         if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string())); }
         if card_is_protected(st, pid, &e.opening, &e.result) { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
         if oa_core::engine::is_immortal(data, &e.opening, &e.result) { badges.push(("history-card__badge is-immortal-badge", "♾ Inmortal".to_string())); }
@@ -568,6 +569,7 @@ fn bench_rows(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targetin
         if r.taunt { tags.push('😡'); }
         if r.poisoned { tags.push('☠'); }
         if r.burn_turns > 0 { tags.push('🔥'); }
+        if oa_core::engine::is_petrified(g, o, r) { tags.push('\u{1F5FF}'); }
         let allowed = targeting.map(|t| card_targetable_by_taunt(data, g, st, t, pid, Some(i), None)).unwrap_or(false);
         let ab = card_ability(data, o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
         let origin = if r.stolen_makima { "robada" } else if r.invoked { "invocada" } else { "movida de equipo" };
@@ -598,6 +600,7 @@ fn bench_rows(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targetin
         if inv.taunt { tags.push('😡'); }
         if inv.poisoned { tags.push('☠'); }
         if inv.burn_turns > 0 { tags.push('🔥'); }
+        if oa_core::engine::is_petrified(g, o, &pseudo) { tags.push('\u{1F5FF}'); }
         let allowed = targeting.map(|t| card_targetable_by_taunt(data, g, st, t, pid, None, Some(j))).unwrap_or(false);
         let ab = card_ability(data, o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
         let title = if ab.is_empty() { format!("{} · {stars}★ · invocada", o.name) } else { format!("{} · {stars}★ · invocada · {}", o.name, ab) };
@@ -702,6 +705,7 @@ where
         if is_moved_result(&e.result) { class.push_str(" is-moved"); }
         if allowed { class.push_str(" is-targetable"); }
         let mut badges: Vec<(&'static str, String)> = Vec::new();
+        if oa_core::engine::is_petrified(g, &e.opening, &e.result) { badges.push(("history-card__badge is-petrified-badge", "\u{1F5FF} Petrificada".to_string())); }
         if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string())); }
         if card_is_protected(st, pid, &e.opening, &e.result) { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
         if oa_core::engine::is_immortal(data, &e.opening, &e.result) { badges.push(("history-card__badge is-immortal-badge", "♾ Inmortal".to_string())); }
@@ -732,6 +736,7 @@ where
         if is_moved_result(&e.result) { class.push_str(" is-moved"); }
         if allowed { class.push_str(" is-targetable"); }
         let mut badges: Vec<(&'static str, String)> = Vec::new();
+        if oa_core::engine::is_petrified(g, &e.opening, &e.result) { badges.push(("history-card__badge is-petrified-badge", "\u{1F5FF} Petrificada".to_string())); }
         if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string())); }
         if card_is_protected(st, pid, &e.opening, &e.result) { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
         if e.result.taunt { badges.push(("history-card__badge is-taunt-badge", "😡 Provoca".to_string())); }
@@ -1135,6 +1140,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             set_log.update(|l| l.push("No se pudo registrar esa puja. Revisa el saldo.".to_string()));
             return;
         }
+        oa_core::engine::trace_log(&mut st, format!("R{} CIERRA PUJA ganador:{:?} -> OK", idx + 1, winner));
         let mut rng = rand_with(seed);
         oa_core::engine::on_round_resolved(&data, &mut g, &mut st, idx, &mut rng);
         oa_core::engine::end_of_round_with_rng(&data, &mut g, &mut st, &mut rng);
@@ -1983,6 +1989,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                                     if (bids[0].is_some() && bids[1].is_some()) || !other_can {
                                                         let mut rng_h = rand_with(host_seed);
                                                         oa_core::engine::resolve_blind_round(&hd, &mut g, &mut st, &mut rng_h);
+                                                        let mut rng_ap = rand_with(host_seed);
+                                                        oa_core::engine::auto_pass_phase(&hd, &mut g, &mut st, &mut rng_ap);
                                                         let mut tg = host_targetings.get_untracked();
                                                         if let Some(t) = st.auto_targeting.take() {
                                                             let owner = t.pid;
@@ -2016,6 +2024,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                                         broadcast_h(&g, &st, &tg2);
                                                     }
                                                     Ok(ActivationOutcome::Direct) => {
+                                                        let mut rng_ap = rand_with(host_seed);
+                                                        oa_core::engine::auto_pass_phase(&hd, &mut g, &mut st, &mut rng_ap);
                                                         set_host_game.set(Some(g.clone()));
                                                         set_host_astate.set(Some(st.clone()));
                                                         let tg = host_targetings.get_untracked();
@@ -2044,6 +2054,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                                             let owner = t2.pid;
                                                             tg[owner] = Some(t2);
                                                         }
+                                                        let mut rng_ap = rand_with(host_seed);
+                                                        oa_core::engine::auto_pass_phase(&hd, &mut g, &mut st, &mut rng_ap);
                                                         set_host_targetings.set(tg);
                                                         set_host_game.set(Some(g.clone()));
                                                         set_host_astate.set(Some(st.clone()));
@@ -2072,6 +2084,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                             if let (Some(mut g), Some(mut st), Some(hd)) = (host_game.get_untracked(), host_astate.get_untracked(), host_data_sig.get_untracked()) {
                                                 let mut rng_h = rand_with(host_seed);
                                                 discard_nanami(&hd, &mut g, &mut st, from, &mut rng_h);
+                                                let mut rng_ap = rand_with(host_seed);
+                                                oa_core::engine::auto_pass_phase(&hd, &mut g, &mut st, &mut rng_ap);
                                                 set_host_game.set(Some(g.clone()));
                                                 set_host_astate.set(Some(st.clone()));
                                                 let tg = host_targetings.get_untracked();
@@ -2083,6 +2097,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 let idx = g.index;
                                                 let mut rng_h = rand_with(host_seed);
                                                 if oa_core::engine::pass_turn_phase(&hd, &mut g, &mut st, from, &mut rng_h) {
+                                                    let mut rng_ap = rand_with(host_seed);
+                                                    oa_core::engine::auto_pass_phase(&hd, &mut g, &mut st, &mut rng_ap);
                                                     if g.index != idx || g.finished {
                                                         set_host_bids.set([None, None]);
                                                         set_host_targetings.set([None, None]);

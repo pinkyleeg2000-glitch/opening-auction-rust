@@ -255,6 +255,8 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                         if (room.bids_ready[0].is_some() && room.bids_ready[1].is_some()) || !oa_core::state::can_player_win(game, 1 - slot, idx) {
                             let mut rng = || next_rand(&mut rng_state);
                             resolve_blind_round(&data, game, &mut room.astate, &mut rng);
+                            let mut rng_ap = || next_rand(&mut rng_state);
+                            oa_core::engine::auto_pass_phase(&data, game, &mut room.astate, &mut rng_ap);
                             if let Some(t) = room.astate.auto_targeting.take() {
                                 let owner = t.pid;
                                 room.targetings[owner] = Some(t);
@@ -287,6 +289,8 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                         let mut rng = || next_rand(&mut rng_state);
                         let paid = discard_nanami(&data, game, &mut room.astate, slot, &mut rng);
                         oa_core::engine::trace_log(&mut room.astate, format!("J{} DESCARTA NANAMI -> {:?}", slot + 1, paid));
+                        let mut rng_ap = || next_rand(&mut rng_state);
+                        oa_core::engine::auto_pass_phase(&data, game, &mut room.astate, &mut rng_ap);
                     }
                     broadcast_msg = Some(snapshot_msg(&code, room));
                 }
@@ -311,6 +315,8 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                         let passed = oa_core::engine::pass_turn_phase(&data, game, &mut room.astate, slot, &mut rng);
                         oa_core::engine::trace_log(&mut room.astate, format!("R{} J{} PASA TURNO -> {}", idx + 1, slot + 1, if passed { "OK" } else { "NO PERMITIDO" }));
                         if passed {
+                            let mut rng_ap = || next_rand(&mut rng_state);
+                            oa_core::engine::auto_pass_phase(&data, game, &mut room.astate, &mut rng_ap);
                             if game.index != idx || game.finished {
                                 room.bids_ready = [None, None];
                                 room.targetings = [None, None];
@@ -364,7 +370,10 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                             Ok(ActivationOutcome::NeedsTargeting(t)) => {
                                 room.targetings[slot] = Some(t);
                             }
-                            Ok(ActivationOutcome::Direct) => {}
+                            Ok(ActivationOutcome::Direct) => {
+                                let mut rng_ap = || next_rand(&mut rng_state);
+                                oa_core::engine::auto_pass_phase(&data, game, &mut room.astate, &mut rng_ap);
+                            }
                             Err(e) => direct_err = Some(e),
                         }
                         broadcast_msg = Some(snapshot_msg(&code, room));
@@ -406,6 +415,8 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                                         let owner = t2.pid;
                                         room.targetings[owner] = Some(t2);
                                     }
+                                    let mut rng_ap = || next_rand(&mut rng_state);
+                                    oa_core::engine::auto_pass_phase(&data, game, &mut room.astate, &mut rng_ap);
                                 }
                                 Ok(ResolveOutcome::KeepTargeting) => {
                                     room.targetings[slot] = Some(t);
