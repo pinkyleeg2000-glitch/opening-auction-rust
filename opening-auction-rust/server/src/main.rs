@@ -10,8 +10,10 @@ use axum::{
         ws::{Message, WebSocket, WebSocketUpgrade},
         State,
     },
+    http::header,
+    response::IntoResponse,
     routing::get,
-    Router,
+    Json, Router,
 };
 use futures_util::{SinkExt, StreamExt};
 use oa_core::engine::*;
@@ -33,6 +35,22 @@ struct Room {
     targetings: [Option<Targeting>; 2],
     bids_ready: [Option<i64>; 2],
     data: Option<Arc<GameData>>,
+    host_name: String,
+    guest_name: String,
+    started: bool,
+    created_at: u64,
+}
+
+fn clean_player_name(payload: Option<&serde_json::Value>, fallback: &str) -> String {
+    let raw = payload
+        .and_then(|p| p.get("name"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    let name: String = raw.chars().take(20).collect();
+    if name.is_empty() { fallback.to_string() } else { name }
 }
 
 #[derive(Clone)]
@@ -90,6 +108,8 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
         let Ok(action) = serde_json::from_str::<ClientAction>(&text) else { continue };
         match action.kind.as_str() {
             "create" => {
+                let host_name = clean_player_name(action.payload.as_ref(), "Jugador 1");
+                let created_at = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
                 if my_room.is_some() {
                     let _ = out_tx.send(json!({"type": "error", "message": "Ya estás en una sala."}).to_string()).await;
                     continue;
@@ -114,6 +134,10 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                             targetings: [None, None],
                             bids_ready: [None, None],
                             data: None,
+                            host_name: host_name.clone(),
+                            guest_name: String::new(),
+                            started: false,
+                            created_at,
                         },
                     );
                     (code, tx)
@@ -129,9 +153,10 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                         }
                     }
                 });
-                let _ = out_tx.send(json!({"type": "room", "code": code, "player": 0}).to_string()).await;
+                let _ = out_tx.send(json!({"type": "room", "code": code, "player": 0, "host": host_name, "guest": ""}).to_string()).await;
             }
             "join" => {
+                let guest_name = clean_player_name(action.payload.as_ref(), "Jugador 2");
                 if my_room.is_some() {
                     let _ = out_tx.send(json!({"type": "error", "message": "Ya estás en una sala."}).to_string()).await;
                     continue;
@@ -146,13 +171,13 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                     if let Some(room) = rooms.get_mut(&code) {
                         if !room.slots[0] {
                             join_err = Some("sala no disponible");
+                        } else if room.started || room.game.is_some() {
+                            join_err = Some("la partida ya ha empezado");
                         } else if room.slots[1] {
                             join_err = Some("sala llena");
                         } else {
                             room.slots[1] = true;
-                            if room.game.is_some() {
-                                snapshot_text = Some(snapshot_msg(&code, room));
-                            }
+                            room.guest_name = guest_name.clone();
                             tx_join = Some(room.tx.clone());
                         }
                     } else {
@@ -175,7 +200,12 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                         }
                     }
                 });
-                let _ = out_tx.send(json!({"type": "room", "code": code, "player": 1}).to_string()).await;
+                let host_label = {
+                    let rooms = state.rooms.lock().await;
+                    rooms.get(&code).map(|r| r.host_name.clone()).unwrap_or_else(|| "Jugador 1".to_string())
+                };
+                let _ = out_tx.send(json!({"type": "room", "code": code, "player": 1, "host": host_label, "guest": guest_name}).to_string()).await;
+                let _ = tx.send(json!({"type": "peer_joined", "slot": 1, "name": guest_name}).to_string());
                 if let Some(text) = snapshot_text {
                     let _ = out_tx.send(text).await;
                 }
@@ -189,6 +219,14 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                 let seed = action.payload.as_ref().and_then(|p| p.get("seed")).and_then(|s| s.as_u64()).unwrap_or_else(nanos_seed);
                 let mut local_seed = seed;
                 let mut rng = || next_rand(&mut local_seed);
+                let (host_name, guest_name) = {
+                    let rooms = state.rooms.lock().await;
+                    rooms.get(&code)
+                        .map(|r| (r.host_name.clone(), r.guest_name.clone()))
+                        .unwrap_or_else(|| ("Jugador 1".to_string(), "Jugador 2".to_string()))
+                };
+                let host_name = if host_name.trim().is_empty() { "Jugador 1".to_string() } else { host_name };
+                let guest_name = if guest_name.trim().is_empty() { "Jugador 2".to_string() } else { guest_name };
                 let room_data = (*state.data).clone();
                 let pool_cards: Vec<_> = room_data.characters.iter().filter(|c| room_data.abilities.contains_key(&c.id_string())).cloned().collect();
                 let room_data = Arc::new(room_data);
@@ -206,13 +244,14 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                     pool_label: Some("Solo habilidades".to_string()),
                     ..Default::default()
                 };
-                let created = create_game(&["Jugador 1", "Jugador 2"], 0, &pool_cards, &mut rng, &options);
+                let created = create_game(&[host_name.as_str(), guest_name.as_str()], 0, &pool_cards, &mut rng, &options);
                 let mut start_err: Option<String> = None;
                 let mut rooms = state.rooms.lock().await;
                 if let Some(room) = rooms.get_mut(&code) {
                     match created {
                         Ok(g) => {
                             room.data = Some(room_data.clone());
+                            room.started = true;
                             room.game = Some(g);
                             room.astate = AbilityState::new();
                             room.targetings = [None, None];
@@ -453,8 +492,9 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
         if let Some(room) = rooms.get_mut(&code) {
             if slot < 2 && room.slots[slot] {
                 room.slots[slot] = false;
+                if slot == 1 { room.guest_name.clear(); }
                 notify = room.slots[0] || room.slots[1];
-                empty = !notify;
+                empty = !notify || !room.slots[0];
             }
         }
         if empty {
@@ -471,6 +511,32 @@ async fn ws_handler(ws: WebSocketUpgrade, State(state): State<AppState>) -> impl
     ws.on_upgrade(move |socket| handle_socket(socket, state))
 }
 
+async fn open_rooms(State(state): State<AppState>) -> impl IntoResponse {
+    let rooms = state.rooms.lock().await;
+    let mut list: Vec<(&String, &Room)> = rooms
+        .iter()
+        .filter(|(_, r)| r.slots[0] && !r.slots[1] && !r.started && r.game.is_none())
+        .collect();
+    list.sort_by(|a, b| b.1.created_at.cmp(&a.1.created_at));
+    let items: Vec<serde_json::Value> = list
+        .into_iter()
+        .map(|(code, r)| json!({
+            "code": code,
+            "host": if r.host_name.is_empty() { "Jugador 1" } else { r.host_name.as_str() },
+            "players": 1,
+            "capacity": 2,
+            "createdAt": r.created_at,
+        }))
+        .collect();
+    (
+        [
+            (header::ACCESS_CONTROL_ALLOW_ORIGIN, "*"),
+            (header::CACHE_CONTROL, "no-store"),
+        ],
+        Json(json!({"rooms": items})),
+    )
+}
+
 #[tokio::main]
 async fn main() {
     let data = Arc::new(GameData::load());
@@ -479,6 +545,7 @@ async fn main() {
     let dist = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../client/dist");
     let app = Router::new()
         .route("/ws", get(ws_handler))
+        .route("/api/rooms", get(open_rooms))
         .fallback_service(ServeDir::new(dist).append_index_html_on_directories(true))
         .with_state(state);
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await.expect("bind 3000");

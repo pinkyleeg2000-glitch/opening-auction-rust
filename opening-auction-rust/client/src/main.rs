@@ -103,6 +103,78 @@ fn ws_url() -> String {
     }
 }
 
+fn api_rooms_url() -> String {
+    let ws = ws_url();
+    let base = if let Some(rest) = ws.strip_prefix("wss://") {
+        format!("https://{rest}")
+    } else if let Some(rest) = ws.strip_prefix("ws://") {
+        format!("http://{rest}")
+    } else {
+        ws
+    };
+    format!("{}/api/rooms", base.trim_end_matches("/ws"))
+}
+
+#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
+struct OpenRoom {
+    code: String,
+    host: String,
+    players: usize,
+    capacity: usize,
+}
+
+#[derive(serde::Deserialize)]
+struct OpenRoomsResponse {
+    rooms: Vec<OpenRoom>,
+}
+
+async fn fetch_open_rooms() -> Result<Vec<OpenRoom>, String> {
+    let win = web_sys::window().ok_or_else(|| "No se pudieron cargar las salas".to_string())?;
+    let stamp = win.performance().map(|p| p.now() as u64).unwrap_or(0);
+    let url = format!("{}?t={}", api_rooms_url(), stamp);
+    let resp_value = wasm_bindgen_futures::JsFuture::from(win.fetch_with_str(&url))
+        .await
+        .map_err(|_| "No se pudieron cargar las salas".to_string())?;
+    let resp: web_sys::Response = resp_value.dyn_into().map_err(|_| "Listado de salas no válido".to_string())?;
+    if !resp.ok() {
+        return Err(format!("No se pudieron cargar las salas ({})", resp.status()));
+    }
+    let text_promise = resp.text().map_err(|_| "Listado de salas no válido".to_string())?;
+    let text_value = wasm_bindgen_futures::JsFuture::from(text_promise)
+        .await
+        .map_err(|_| "Listado de salas no válido".to_string())?;
+    let text = text_value.as_string().ok_or_else(|| "Listado de salas no válido".to_string())?;
+    let parsed: OpenRoomsResponse = serde_json::from_str(&text).map_err(|_| "Listado de salas no válido".to_string())?;
+    Ok(parsed.rooms)
+}
+
+fn normalize_player_name(raw: &str) -> String {
+    let collapsed = raw.split_whitespace().collect::<Vec<_>>().join(" ");
+    collapsed.chars().take(20).collect()
+}
+
+fn load_user_name() -> String {
+    web_sys::window()
+        .and_then(|w| w.local_storage().ok().flatten())
+        .and_then(|s| s.get_item("openingAuctionUserNameV1").ok().flatten())
+        .map(|v| normalize_player_name(&v))
+        .unwrap_or_default()
+}
+
+fn save_user_name(name: &str) {
+    if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
+        let _ = storage.set_item("openingAuctionUserNameV1", name);
+    }
+}
+
+fn copy_to_clipboard(text: String) {
+    wasm_bindgen_futures::spawn_local(async move {
+        if let Some(win) = web_sys::window() {
+            let _ = wasm_bindgen_futures::JsFuture::from(win.navigator().clipboard().write_text(&text)).await;
+        }
+    });
+}
+
 fn badge_title(data: &oa_core::GameData, effect: &str) -> String {
     data.abilities.values().find(|a| a.effect == effect).and_then(|a| a.desc.clone().or_else(|| a.label.clone())).unwrap_or_default()
 }
@@ -1750,6 +1822,17 @@ fn App() -> impl IntoView {
     let (online_final_points, set_online_final_points) = create_signal(false);
     let (auto_pass, _set_auto_pass) = create_signal(load_auto_pass());
     let (online_auto_pass_sent, set_online_auto_pass_sent) = create_signal(Option::<String>::None);
+    let (user_name, set_user_name) = create_signal(load_user_name());
+    let (lobby_error, set_lobby_error) = create_signal(Option::<String>::None);
+    let (joining_code, set_joining_code) = create_signal(Option::<String>::None);
+    let (open_rooms_open, set_open_rooms_open) = create_signal(false);
+    let (open_rooms, set_open_rooms) = create_signal(Vec::<OpenRoom>::new());
+    let (rooms_loading, set_rooms_loading) = create_signal(false);
+    let (rooms_error, set_rooms_error) = create_signal(Option::<String>::None);
+    let (rooms_tick, set_rooms_tick) = create_signal(0u64);
+    let (online_host_name, set_online_host_name) = create_signal(Option::<String>::None);
+    let (online_guest_name, set_online_guest_name) = create_signal(Option::<String>::None);
+    let (code_copied, set_code_copied) = create_signal(false);
     let (prev_history_len, set_prev_history_len) = create_signal(0usize);
     let (prev_pend_labels, set_prev_pend_labels) = create_signal(vec![Vec::<String>::new(), Vec::<String>::new()]);
     let (prev_destroyed, set_prev_destroyed) = create_signal(std::collections::HashSet::<usize>::new());
@@ -1774,6 +1857,12 @@ fn App() -> impl IntoView {
         let set_fx = set_fx;
         let set_prev_index = set_prev_index;
         let set_online_final_points = set_online_final_points;
+        let set_screen_ws = set_screen;
+        let set_lobby_error_ws = set_lobby_error;
+        let set_joining_code_ws = set_joining_code;
+        let set_online_host_name_ws = set_online_host_name;
+        let set_online_guest_name_ws = set_online_guest_name;
+        let set_code_copied_ws = set_code_copied;
         let set_host_game = set_host_game;
         let set_host_astate = set_host_astate;
         let set_host_data_sig = set_host_data_sig;
@@ -1799,8 +1888,26 @@ fn App() -> impl IntoView {
                                 }
                                 if let Some(p) = value.get("player").and_then(|p| p.as_i64()) {
                                     set_player.set(Some(p));
+                                    if p == 0 || p == 1 {
+                                        set_screen_ws.set("room".to_string());
+                                    }
                                 }
+                                if let Some(h) = value.get("host").and_then(|v| v.as_str()) {
+                                    if !h.is_empty() { set_online_host_name_ws.set(Some(h.to_string())); }
+                                }
+                                if let Some(gname) = value.get("guest").and_then(|v| v.as_str()) {
+                                    set_online_guest_name_ws.set(if gname.is_empty() { None } else { Some(gname.to_string()) });
+                                }
+                                set_lobby_error_ws.set(None);
+                                set_joining_code_ws.set(None);
+                                set_code_copied_ws.set(false);
                                 set_log.update(|lines| lines.push(format!("Sala creada/unida: {}", raw)));
+                            }
+                            Some("peer_joined") => {
+                                if let Some(name) = value.get("name").and_then(|v| v.as_str()) {
+                                    set_online_guest_name_ws.set(Some(name.to_string()));
+                                    set_log.update(|lines| lines.push(format!("Jugador 2 unido: {}", name)));
+                                }
                             }
                             Some("snapshot") => {
                                 #[derive(serde::Deserialize)]
@@ -1954,7 +2061,9 @@ set_snap_targetings.set(snap.targetings.clone());
                                             host_seed.set_value(Cell::new(seed_u ^ 0xA5A512345678u64));
                                             let mut rng_h = rand_with(host_seed);
                                             let host_pool = competitive_pool(&room_data);
-                                            match create_game(&["Jugador 1", "Jugador 2"], 0, &host_pool, &mut rng_h, &competitive_options("blind", host_pool.len())) {
+                                            let host_p = online_host_name.get_untracked().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "Jugador 1".to_string());
+                                            let guest_p = online_guest_name.get_untracked().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "Jugador 2".to_string());
+                                            match create_game(&[host_p.as_str(), guest_p.as_str()], 0, &host_pool, &mut rng_h, &competitive_options("blind", host_pool.len())) {
                                                 Ok(g) => {
                                                     let st0 = AbilityState::new();
                                                     let tg0: [Option<Targeting>; 2] = [None, None];
@@ -2130,16 +2239,21 @@ set_snap_targetings.set(snap.targetings.clone());
                                 }
                             }
                             Some("error") => {
-                                let message = value.get("message").and_then(|m| m.as_str()).unwrap_or("error");
+                                let message = value.get("message").and_then(|m| m.as_str()).unwrap_or("error").to_string();
                                 set_online_bid_sent.set(false);
-                                set_log.update(|lines| lines.push(format!("Error: {message}")));
-                                show_fx(set_fx, format!("⚠ {message}"));
+                                set_lobby_error_ws.set(Some(message.clone()));
+                                set_joining_code_ws.set(None);
+                                set_log.update(|lines| lines.push(format!("Error: {}", message)));
+                                show_fx(set_fx, format!("Error: {}", message));
                             }
                             Some("peer_left") => {
                                 set_online_bid_sent.set(false);
+                                if value.get("slot").and_then(|v| v.as_i64()) == Some(1) {
+                                    set_online_guest_name_ws.set(None);
+                                }
                                 set_status.set("El rival se ha desconectado".to_string());
                                 set_log.update(|lines| lines.push("El rival se ha desconectado.".to_string()));
-                                show_fx(set_fx, "⚠ El rival se ha desconectado".to_string());
+                                show_fx(set_fx, "El rival se ha desconectado".to_string());
                             }
                             _ => set_log.update(|lines| lines.push(raw)),
                         }
@@ -2176,6 +2290,52 @@ set_snap_targetings.set(snap.targetings.clone());
     });
     let send_action_sv = StoredValue::new(send_action.clone());
 
+    let send_join = send_action.clone();
+    let join_room_action: std::rc::Rc<dyn Fn(String)> = std::rc::Rc::new(move |code: String| {
+        let name = normalize_player_name(&user_name.get_untracked());
+        if name.is_empty() {
+            set_lobby_error.set(Some("Escribe tu nombre para unirte.".to_string()));
+            return;
+        }
+        save_user_name(&name);
+        set_user_name.set(name.clone());
+        set_lobby_error.set(None);
+        let code = code.trim().to_uppercase();
+        set_joining_code.set(Some(code.clone()));
+        send_join("join", Some(code), Some(serde_json::json!({"name": name})));
+    });
+    let join_room_sv = StoredValue::new(join_room_action);
+
+    create_effect(move |_| {
+        if !open_rooms_open.get() {
+            set_rooms_loading.set(false);
+            return;
+        }
+        let _ = rooms_tick.get();
+        set_rooms_loading.set(true);
+        set_rooms_error.set(None);
+        wasm_bindgen_futures::spawn_local(async move {
+            let result = fetch_open_rooms().await;
+            if !open_rooms_open.get_untracked() { return; }
+            match result {
+                Ok(list) => { set_open_rooms.set(list); set_rooms_error.set(None); }
+                Err(e) => set_rooms_error.set(Some(e)),
+            }
+            set_rooms_loading.set(false);
+            let still_open = open_rooms_open;
+            let set_tick = set_rooms_tick;
+            let cb = Closure::wrap(Box::new(move || {
+                if still_open.get_untracked() {
+                    set_tick.update(|t| *t = t.wrapping_add(1));
+                }
+            }) as Box<dyn FnMut()>);
+            if let Some(win) = web_sys::window() {
+                let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(cb.as_ref().unchecked_ref(), 4000);
+            }
+            cb.forget();
+        });
+    });
+
     // Al llegar un objetivo nuevo para mí (click en ⚡), abre la colección sola.
     // La clave evita reabrirla en cada snapshot mientras siga el mismo objetivo.
     create_effect(move |_| {
@@ -2193,6 +2353,8 @@ set_snap_targetings.set(snap.targetings.clone());
     });
 
 
+    let name_invalid = move || normalize_player_name(&user_name.get()).is_empty();
+
     view! {
         <main id="app">
             {move || if screen.get() == "home" {
@@ -2204,7 +2366,7 @@ set_snap_targetings.set(snap.targetings.clone());
                     <h1 class="display display--hero"><span>"SUBASTA"</span><span class="display--accent">"DE ANIME"</span></h1>
                     <p class="lead">"Formato competitivo: 5 huecos por jugador (los extra suman), 30 € y 5 de maná con los personajes que tienen habilidad. Online con amigos o en esta pantalla."</p>
                     <div class="start-actions">
-                        <button class="btn btn--primary btn--xl" on:click=move |_| set_screen.set("room".to_string())>"Online (salas)"</button>
+                        <button class="btn btn--primary btn--xl" on:click=move |_| set_screen.set("lobby".to_string())>"Preparar partida →"</button>
                         <button class="btn btn--ghost btn--xl" on:click=move |_| set_screen.set("local".to_string())>"Jugar local"</button>
                         <button class="btn btn--ghost btn--xl" on:click=move |_| set_show_gallery.set(true)>"Ver personajes"</button>
                         <span class="start-meta"><b>{data.get_value().characters.len()}</b>" personajes en el catálogo"</span>
@@ -2219,52 +2381,191 @@ set_snap_targetings.set(snap.targetings.clone());
             }}
             {move || if screen.get() == "local" {
                 view! { <div><p><button class="btn btn--ghost btn--sm" on:click=move |_| set_screen.set("home".to_string())>"Volver al inicio"</button></p><LocalGame data=data.clone() /></div> }.into_view()
+
+            } else if screen.get() == "lobby" {
+                view! {
+                    <section class="screen screen--lobby is-active">
+                        <div class="lobby-shell">
+                            <header class="lobby-topbar">
+                                <button class="btn btn--ghost btn--sm lobby-back" type="button" on:click=move |_| {
+                                    set_lobby_error.set(None);
+                                    set_joining_code.set(None);
+                                    set_screen.set("home".to_string());
+                                }>"← Inicio"</button>
+                                <div class="brand-line lobby-brand">
+                                    <span class="brand-mark">"OA"</span>
+                                    <span class="brand-name">"Opening Auction"</span>
+                                </div>
+                                <span class=move || format!("lobby-status{}", if status.get() == "Conectado" { " is-online" } else { "" })><i></i>{move || status.get()}</span>
+                            </header>
+                            <div class="lobby-heading">
+                                <p class="eyebrow"><span></span>" Salas online"</p>
+                                <h1 class="display lobby-title">"PREPARAR PARTIDA"</h1>
+                                <p class="lobby-lead">"Guarda tu nombre, abre una sala o entra en una partida que ya esté esperando rival."</p>
+                            </div>
+                            <div class="lobby-grid">
+                                <section class="lobby-card lobby-card--main">
+                                    <div class="lobby-card__head">
+                                        <span class="lobby-ornament" aria-hidden="true">"♠"</span>
+                                        <div>
+                                            <span class="lobby-kicker">"Tu asiento"</span>
+                                            <h2>"Jugadores"</h2>
+                                        </div>
+                                    </div>
+                                    <label class="lobby-field" for="lobby-name">
+                                        <span>"Tu nombre"</span>
+                                        <input id="lobby-name" class="lobby-input" type="text" maxlength="20" placeholder="Ej. Ana" autocomplete="nickname"
+                                            prop:value=move || user_name.get()
+                                            on:input=move |ev| {
+                                                let raw: String = event_target_value(&ev).chars().take(20).collect();
+                                                set_user_name.set(raw);
+                                                set_lobby_error.set(None);
+                                            }
+                                            on:blur=move |_| {
+                                                let name = normalize_player_name(&user_name.get_untracked());
+                                                set_user_name.set(name.clone());
+                                                if !name.is_empty() { save_user_name(&name); }
+                                            }
+                                        />
+                                    </label>
+                                    <p class="lobby-hint">"Se guarda en este navegador para la próxima vez."</p>
+                                    {move || lobby_error.get().map(|e| view! { <p class="lobby-alert" role="alert">{e}</p> })}
+                                    <div class="lobby-create-row">
+                                        <button class="lobby-btn lobby-btn--gold lobby-btn--big" type="button"
+                                            disabled=move || name_invalid() || joining_code.get().is_some()
+                                            on:click={
+                                                let send_action = send_action_sv.get_value();
+                                                move |_| {
+                                                    let name = normalize_player_name(&user_name.get_untracked());
+                                                    if name.is_empty() {
+                                                        set_lobby_error.set(Some("Escribe tu nombre para crear la sala.".to_string()));
+                                                        return;
+                                                    }
+                                                    save_user_name(&name);
+                                                    set_user_name.set(name.clone());
+                                                    set_lobby_error.set(None);
+                                                    set_joining_code.set(Some("__create__".to_string()));
+                                                    send_action("create", None, Some(serde_json::json!({"name": name})));
+                                                }
+                                            }
+                                        >
+                                            {move || if joining_code.get().as_deref() == Some("__create__") { "Creando…" } else { "Crear sala →" }}
+                                        </button>
+                                        <span class="lobby-or">"o únete con un código"</span>
+                                    </div>
+                                    <div class="lobby-join-row">
+                                        <label class="lobby-field lobby-field--code" for="lobby-code">
+                                            <span>"Código de sala"</span>
+                                            <input id="lobby-code" class="lobby-input lobby-input--code" type="text" maxlength="6" placeholder="ABCDEF" autocomplete="off" spellcheck="false"
+                                                prop:value=move || join_code.get()
+                                                on:input=move |ev| {
+                                                    let v: String = event_target_value(&ev).to_uppercase().chars().filter(|c| c.is_ascii_alphanumeric()).take(6).collect();
+                                                    set_join_code.set(v);
+                                                    set_lobby_error.set(None);
+                                                }
+                                            />
+                                        </label>
+                                        <button class="lobby-btn lobby-btn--blue" type="button"
+                                            disabled=move || name_invalid() || join_code.get().trim().is_empty() || joining_code.get().is_some()
+                                            on:click={
+                                                let join_room = join_room_sv.get_value();
+                                                move |_| {
+                                                    let code = join_code.get_untracked().trim().to_uppercase();
+                                                    if code.is_empty() {
+                                                        set_lobby_error.set(Some("Escribe el código de una sala.".to_string()));
+                                                        return;
+                                                    }
+                                                    join_room(code);
+                                                }
+                                            }
+                                        >"Unirse"</button>
+                                    </div>
+                                    {move || name_invalid().then(|| view! { <p class="lobby-hint lobby-hint--warn">"Escribe tu nombre para unirte a una sala."</p> })}
+                                    <div class="lobby-search">
+                                        <button class="lobby-search__toggle" type="button" aria-expanded=move || open_rooms_open.get().to_string()
+                                            on:click=move |_| set_open_rooms_open.update(|v| *v = !*v)>
+                                            <span class="lobby-search__icon" aria-hidden="true">"⌕"</span>
+                                            {move || if open_rooms_open.get() { "Ocultar salas abiertas" } else { "Buscar salas" }}
+                                            <span class="lobby-search__chevron" aria-hidden="true">{move || if open_rooms_open.get() { "▴" } else { "▾" }}</span>
+                                        </button>
+                                        {move || open_rooms_open.get().then(|| view! {
+                                            <section class="lobby-rooms" aria-label="Salas abiertas">
+                                                <div class="lobby-rooms__head">
+                                                    <div>
+                                                        <span class="lobby-kicker">"Lobby"</span>
+                                                        <h3>"Salas abiertas"</h3>
+                                                    </div>
+                                                    <button class="lobby-link-btn" type="button" disabled=move || rooms_loading.get()
+                                                        on:click=move |_| set_rooms_tick.update(|t| *t = t.wrapping_add(1))>
+                                                        {move || if rooms_loading.get() { "Actualizando…" } else { "Actualizar" }}
+                                                    </button>
+                                                </div>
+                                                {move || if let Some(err) = rooms_error.get() {
+                                                    view! {
+                                                        <div class="lobby-rooms__status is-error" role="alert">
+                                                            <span>{err}</span>
+                                                            <button class="lobby-link-btn" type="button" on:click=move |_| set_rooms_tick.update(|t| *t = t.wrapping_add(1))>"Reintentar"</button>
+                                                        </div>
+                                                    }.into_view()
+                                                } else if rooms_loading.get() && open_rooms.get().is_empty() {
+                                                    view! { <p class="lobby-rooms__status">"Cargando salas…"</p> }.into_view()
+                                                } else if open_rooms.get().is_empty() {
+                                                    view! { <p class="lobby-rooms__status">"No hay salas abiertas ahora mismo. Crea una y comparte el código."</p> }.into_view()
+                                                } else {
+                                                    view! {
+                                                        <div class="lobby-room-list">
+                                                            {open_rooms.get().into_iter().map(|r| {
+                                                                let code = r.code.clone();
+                                                                let code_for_join = code.clone();
+                                                                let join_room = join_room_sv.get_value();
+                                                                let busy = joining_code.get_untracked().as_deref() == Some(code.as_str());
+                                                                view! {
+                                                                    <div class="lobby-room">
+                                                                        <span class="lobby-room__avatar" aria-hidden="true">"♟"</span>
+                                                                        <div class="lobby-room__info">
+                                                                            <strong>{r.host.clone()}</strong>
+                                                                            <span>"Sala " <code>{r.code.clone()}</code></span>
+                                                                        </div>
+                                                                        <span class="lobby-room__meta">{format!("{}/{}", r.players, r.capacity)}</span>
+                                                                        <button class="lobby-btn lobby-btn--gold lobby-btn--sm" type="button"
+                                                                            disabled=move || name_invalid() || joining_code.get().is_some()
+                                                                            on:click=move |_| join_room(code_for_join.clone())>
+                                                                            {if busy { "Uniendo…" } else { "Unirse" }}
+                                                                        </button>
+                                                                    </div>
+                                                                }
+                                                            }).collect_view()}
+                                                        </div>
+                                                    }.into_view()
+                                                }}
+                                            </section>
+                                        })}
+                                    </div>
+                                </section>
+                                <aside class="lobby-card lobby-card--info">
+                                    <div class="lobby-emblem" aria-hidden="true">
+                                        <span class="lobby-emblem__ring"></span>
+                                        <span class="lobby-emblem__mark">"OA"</span>
+                                        <span class="lobby-emblem__suit lobby-emblem__suit--a">"♠"</span>
+                                        <span class="lobby-emblem__suit lobby-emblem__suit--b">"♦"</span>
+                                    </div>
+                                    <p class="lobby-kicker">"Opening Auction"</p>
+                                    <h2 class="lobby-side-title">"La puja empieza cuando tú digas."</h2>
+                                    <p class="lobby-side-text">"Crea una sala, comparte el código y que tu rival se una desde su navegador."</p>
+                                    <ol class="lobby-steps">
+                                        <li><span class="lobby-step__num">"1"</span><div><strong>"Elige tu nombre"</strong><span>"Se recuerda en este dispositivo."</span></div></li>
+                                        <li><span class="lobby-step__num">"2"</span><div><strong>"Crea o únete a una sala"</strong><span>"También puedes buscar partidas abiertas."</span></div></li>
+                                        <li><span class="lobby-step__num">"3"</span><div><strong>"Empieza la subasta"</strong><span>"El anfitrión abre la partida para los dos."</span></div></li>
+                                    </ol>
+                                    <div class="lobby-tags"><span>"2 jugadores"</span><span>"Puja a ciegas"</span><span>"5 huecos"</span></div>
+                                </aside>
+                            </div>
+                        </div>
+                    </section>
+                }.into_view()
             } else if screen.get() == "room" {
                 view! {
-                    <div>
-                        <p><button class="btn btn--ghost btn--sm" on:click=move |_| set_screen.set("home".to_string())>"Volver al inicio"</button></p>
-                        <p>
-                            "Estado: "
-                            {move || status.get()}
-                        </p>
-                        {move || match room_code.get() {
-                            Some(code) => view! {
-                                <p>
-                                    "Sala: "
-                                    <strong>{code.clone()}</strong>
-                                    {move || match player.get() {
-                                        Some(0) => " (Jugador 1)",
-                                        Some(1) => " (Jugador 2)",
-                                        _ => "",
-                                    }}
-                                </p>
-                            }.into_view(),
-                            None => view! { <p>"Sin sala todavía."</p> }.into_view(),
-                        }}
-                        <p>
-                            <button class="btn btn--primary" on:click={ let send_action = send_action_sv.get_value(); move |_| send_action("create", None, None) }>"Crear sala"</button>
-                        </p>
-                        <p>
-                            <input
-                                type="text"
-                                placeholder="Código de sala"
-                                prop:value=move || join_code.get()
-                                on:input=move |ev| set_join_code.set(event_target_value(&ev))
-                            />
-                            <button on:click={
-                                let send_action = send_action_sv.get_value();
-                                move |_| {
-                                    let code = join_code.get_untracked();
-                                    if !code.trim().is_empty() {
-                                        send_action("join", Some(code.trim().to_string()), None);
-                                    }
-                                }
-                            }>"Unirse"</button>
-                        </p>
-                        <ol class="history-log">
-                            {move || log.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}
-                        </ol>
-{move || fx.get().map(|a| {
+                    <div class="online-shell">{move || fx.get().map(|a| {
     if a.kind == "toast" {
         view! { <div class="toast is-visible">{a.text}</div> }.into_view()
     } else {
@@ -2273,16 +2574,86 @@ set_snap_targetings.set(snap.targetings.clone());
 })}
                         {move || {
                             let Some(g) = snap_game.get() else {
-                                return view! { <div>
-                                    <p>"Online: crea una sala; el Jugador 1 pulsa «Empezar partida online»."</p>
-                                    {move || if player.get() == Some(0) {
-                                        let ss = send_action_sv.get_value();
-                                        view! { <p><button class="btn btn--primary btn--xl" on:click=move |_| {
-                                            let seed = fresh_seed();
-                                            ss("start", room_code.get_untracked(), Some(serde_json::json!({"seed": seed})));
-                                        }>"Empezar partida online"</button></p> }.into_view()
-                                    } else { view! { <span></span> }.into_view() }}
-                                </div> }.into_view();
+                                let code = room_code.get().unwrap_or_default();
+                                let my_slot = player.get().map(|p| p as usize).unwrap_or(0);
+                                let host_name = online_host_name.get().filter(|v| !v.trim().is_empty()).unwrap_or_else(|| {
+                                    if my_slot == 0 {
+                                        let n = normalize_player_name(&user_name.get_untracked());
+                                        if n.is_empty() { "Anfitrión".to_string() } else { n }
+                                    } else { "Anfitrión".to_string() }
+                                });
+                                let guest_name = online_guest_name.get().filter(|v| !v.trim().is_empty());
+                                let has_guest = guest_name.is_some();
+                                return view! {
+                                    <div class="waiting-shell">
+                                        <header class="lobby-topbar">
+                                            <button class="btn btn--ghost btn--sm lobby-back" type="button" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"← Salir"</button>
+                                            <div class="brand-line lobby-brand">
+                                                <span class="brand-mark">"OA"</span>
+                                                <span class="brand-name">"Opening Auction"</span>
+                                            </div>
+                                            <span class=move || format!("lobby-status{}", if status.get() == "Conectado" { " is-online" } else { "" })><i></i>{move || status.get()}</span>
+                                        </header>
+                                        <section class="waiting-card">
+                                            <p class="eyebrow"><span></span>{if my_slot == 0 { " Eres el anfitrión" } else { " Te has unido" }}</p>
+                                            <h1 class="display waiting-title">"SALA LISTA"</h1>
+                                            <p class="waiting-sub">"Comparte este código con tu rival para que se una a la partida."</p>
+                                            <div class="waiting-code">
+                                                <span class="waiting-code__label">"Código de sala"</span>
+                                                <strong>{code.clone()}</strong>
+                                                <button class="lobby-btn lobby-btn--gold lobby-btn--sm" type="button"
+                                                    on:click=move |_| {
+                                                        if let Some(c) = room_code.get_untracked() {
+                                                            copy_to_clipboard(c);
+                                                            set_code_copied.set(true);
+                                                        }
+                                                    }>
+                                                    {move || if code_copied.get() { "Copiado" } else { "Copiar código" }}
+                                                </button>
+                                            </div>
+                                            <div class="waiting-seats">
+                                                <div class="waiting-seat is-ready">
+                                                    <span class="waiting-seat__num">"1"</span>
+                                                    <div>
+                                                        <span class="waiting-seat__role">"Anfitrión"</span>
+                                                        <strong>{host_name}</strong>
+                                                    </div>
+                                                    <span class="waiting-seat__state">"Listo"</span>
+                                                </div>
+                                                <div class=if has_guest { "waiting-seat is-ready" } else { "waiting-seat is-waiting" }>
+                                                    <span class="waiting-seat__num">"2"</span>
+                                                    <div>
+                                                        <span class="waiting-seat__role">"Rival"</span>
+                                                        <strong>{if let Some(ref gname) = guest_name { gname.clone() } else { "Esperando jugador…".to_string() }}</strong>
+                                                    </div>
+                                                    <span class="waiting-seat__state">{if has_guest { "Listo".to_string() } else { "…".to_string() }}</span>
+                                                </div>
+                                            </div>
+                                            {if my_slot == 0 {
+                                                let can_start = has_guest;
+                                                view! {
+                                                    <div class="waiting-action">
+                                                        <button class="lobby-btn lobby-btn--gold lobby-btn--big" type="button" disabled=!can_start
+                                                            on:click={
+                                                                let ss = send_action_sv.get_value();
+                                                                move |_| {
+                                                                    let seed = fresh_seed();
+                                                                    ss("start", room_code.get_untracked(), Some(serde_json::json!({"seed": seed})));
+                                                                }
+                                                            }>
+                                                            {if can_start { "Empezar partida →" } else { "Esperando al jugador 2…" }}
+                                                        </button>
+                                                    </div>
+                                                }.into_view()
+                                            } else {
+                                                view! {
+                                                    <p class="waiting-note"><i class="lobby-pulse"></i>"Esperando a que el anfitrión empiece la partida…"</p>
+                                                }.into_view()
+                                            }}
+                                            {move || lobby_error.get().map(|e| view! { <p class="lobby-alert" role="alert">{e}</p> })}
+                                        </section>
+                                    </div>
+                                }.into_view();
                             };
                             let st = snap_state.get().unwrap_or_default();
                             let my_slot = player.get().map(|p| p as usize).unwrap_or(0);
@@ -2445,7 +2816,7 @@ set_snap_targetings.set(snap.targetings.clone());
                             let st_now = snap_state.get().unwrap_or_default();
                             let done = snap_game.get().map(|g| is_finished(&g, &st_now)).unwrap_or(false);
                             let trace = st_now.trace;
-                            (!done).then(|| view! {
+                            (!done && snap_game.get().is_some()).then(|| view! {
                                 <h3 class="history-log__title">"Historial"</h3>
                                 <ol class="history-log">
                                     {history.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}

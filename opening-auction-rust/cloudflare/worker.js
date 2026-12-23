@@ -3,6 +3,11 @@
 // guardadas del servidor. La lógica del juego la ejecuta el cliente anfitrión
 // (Jugador 1) con el motor oa-core compilado a WASM: este Worker solo enruta
 // las acciones de juego al anfitrión y difunde sus snapshots a ambos.
+function cleanName(value, fallback) {
+  const name = String(value || "").trim().replace(/\s+/g, " ").slice(0, 20);
+  return name || fallback;
+}
+
 export class RoomDO {
   constructor(ctx, env) {
     this.ctx = ctx;
@@ -22,6 +27,10 @@ export class RoomDO {
         this.rooms.set(code, {
           sockets: [null, null],
           lastSnapshot: v.lastSnapshot || null,
+          hostName: v.hostName || "Jugador 1",
+          guestName: v.guestName || "",
+          started: !!v.started,
+          createdAt: v.createdAt || 0,
         });
       }
     }
@@ -44,13 +53,47 @@ export class RoomDO {
   async persist() {
     const rooms = {};
     for (const [code, v] of this.rooms.entries()) {
-      rooms[code] = { lastSnapshot: v.lastSnapshot };
+      rooms[code] = {
+        lastSnapshot: v.lastSnapshot,
+        hostName: v.hostName || "",
+        guestName: v.guestName || "",
+        started: !!v.started,
+        createdAt: v.createdAt || 0,
+      };
     }
     await this.ctx.storage.put("state", { rooms, pools: this.pools });
   }
 
   async fetch(request) {
     await this.load();
+    this.refreshSockets();
+    const upgrade = (request.headers.get("Upgrade") || "").toLowerCase();
+    if (upgrade !== "websocket") {
+      const url = new URL(request.url);
+      if (url.pathname === "/api/rooms") {
+        const rooms = [];
+        for (const [code, room] of this.rooms.entries()) {
+          if (room.sockets[0] && !room.sockets[1] && !room.started && !room.lastSnapshot) {
+            rooms.push({
+              code,
+              host: room.hostName || "Jugador 1",
+              players: 1,
+              capacity: 2,
+              createdAt: room.createdAt || 0,
+            });
+          }
+        }
+        rooms.sort((a, b) => b.createdAt - a.createdAt);
+        return new Response(JSON.stringify({ rooms }), {
+          headers: {
+            "content-type": "application/json; charset=utf-8",
+            "cache-control": "no-store",
+            "access-control-allow-origin": "*",
+          },
+        });
+      }
+      return new Response("RoomDO", { status: 404 });
+    }
     const pair = new WebSocketPair();
     const client = pair[0];
     const server = pair[1];
@@ -118,9 +161,17 @@ export class RoomDO {
         return;
       }
       const code = this.makeCode();
-      this.rooms.set(code, { sockets: [ws, null], lastSnapshot: null });
+      const hostName = cleanName(data.payload && data.payload.name, "Jugador 1");
+      this.rooms.set(code, {
+        sockets: [ws, null],
+        lastSnapshot: null,
+        hostName,
+        guestName: "",
+        started: false,
+        createdAt: Date.now(),
+      });
       ws.serializeAttachment({ room: code, slot: 0 });
-      ws.send(JSON.stringify({ type: "room", code, player: 0 }));
+      ws.send(JSON.stringify({ type: "room", code, player: 0, host: hostName, guest: "" }));
       await this.persist();
       return;
     }
@@ -136,13 +187,20 @@ export class RoomDO {
         ws.send(JSON.stringify({ type: "error", message: "sala no encontrada" }));
         return;
       }
+      if (room.started || room.lastSnapshot) {
+        ws.send(JSON.stringify({ type: "error", message: "la partida ya ha empezado" }));
+        return;
+      }
       if (room.sockets[1]) {
         ws.send(JSON.stringify({ type: "error", message: "sala llena" }));
         return;
       }
+      const guestName = cleanName(data.payload && data.payload.name, "Jugador 2");
       room.sockets[1] = ws;
+      room.guestName = guestName;
       ws.serializeAttachment({ room: code, slot: 1 });
-      ws.send(JSON.stringify({ type: "room", code, player: 1 }));
+      ws.send(JSON.stringify({ type: "room", code, player: 1, host: room.hostName || "Jugador 1", guest: guestName }));
+      try { room.sockets[0]?.send(JSON.stringify({ type: "peer_joined", slot: 1, name: guestName })); } catch {}
       if (room.lastSnapshot) ws.send(JSON.stringify(room.lastSnapshot));
       await this.persist();
       return;
@@ -151,6 +209,10 @@ export class RoomDO {
     if (!attRoom || attSlot === null) return;
     const room = this.rooms.get(attRoom);
     if (!room || room.sockets[attSlot] !== ws) return;
+    if (kind === "start") {
+      room.started = true;
+      await this.persist();
+    }
 
     if (kind === "save_pool") {
       const p = data.payload || {};
@@ -182,11 +244,12 @@ export class RoomDO {
     const slot = att.slot;
     if (!room || (slot !== 0 && slot !== 1) || room.sockets[slot] !== ws) return;
     room.sockets[slot] = null;
+    if (slot === 1) room.guestName = "";
     const other = room.sockets[1 - slot];
     if (other) {
       try { other.send(JSON.stringify({ type: "peer_left", slot })); } catch {}
     }
-    if (!room.sockets[0] && !room.sockets[1]) {
+    if (!room.sockets[0]) {
       this.rooms.delete(att.room);
     }
     await this.persist();
@@ -200,13 +263,16 @@ export class RoomDO {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const id = env.ROOMS.idFromName("global");
+    if (url.pathname === "/api/rooms") {
+      return env.ROOMS.get(id).fetch(request);
+    }
     if (url.pathname !== "/ws") {
       return new Response("Opening Auction WS", { status: 200 });
     }
     if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") {
       return new Response("expected websocket", { status: 426 });
     }
-    const id = env.ROOMS.idFromName("global");
     return env.ROOMS.get(id).fetch(request);
   },
 };
