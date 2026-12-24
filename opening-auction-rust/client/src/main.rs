@@ -608,8 +608,8 @@ fn slot_hover_pos(ev: &web_sys::MouseEvent) -> (i32, i32) {
     let win = web_sys::window();
     let vw = win.as_ref().and_then(|w| w.inner_width().ok()).and_then(|v| v.as_f64()).unwrap_or(1280.0);
     let vh = win.as_ref().and_then(|w| w.inner_height().ok()).and_then(|v| v.as_f64()).unwrap_or(720.0);
-    const W: f64 = 172.0;
-    const H: f64 = 250.0;
+    const W: f64 = 240.0;
+    const H: f64 = 450.0;
     const GAP: f64 = 8.0;
     let rect = ev.target()
         .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
@@ -642,6 +642,42 @@ fn slot_hover_pos(ev: &web_sys::MouseEvent) -> (i32, i32) {
         }
     };
     (left.round() as i32, top.round() as i32)
+}
+
+#[derive(Clone, PartialEq)]
+struct HoverSlot {
+    img: String,
+    name: String,
+    id: String,
+    x: i32,
+    y: i32,
+}
+
+#[component]
+fn SlotHoverCard(data: StoredValue<GameData>, hover: ReadSignal<Option<HoverSlot>>) -> impl IntoView {
+    view! {
+        {move || hover.get().map(|h| {
+            let d = data.get_value();
+            let card = d.characters.iter().find(|c| c.id_string() == h.id).cloned();
+            let stars = d.characters.iter().position(|c| c.id_string() == h.id)
+                .map(|pos| oa_core::state::base_stars_for_index(&d, pos)).unwrap_or(0);
+            let ab = card.as_ref().and_then(|c| card_ability(&d, c));
+            let oc: CardClick = std::rc::Rc::new(|_| {});
+            view! {
+                <div class="slot-hover-card" aria-hidden="true" style=format!("left: {}px; top: {}px;", h.x, h.y)>
+                    {(!h.img.is_empty()).then(|| view! { <img src=h.img.clone() alt="" /> })}
+                    <strong>{h.name.clone()}</strong>
+                    <span class="slot-hover-stars">{stars_label(stars)}</span>
+                    {ab.map(|(head, desc)| view! {
+                        <div class="slot-hover-ability">
+                            <span class="slot-hover-ability__head">{head}</span>
+                            <span class="slot-hover-ability__text">{mana_desc(&d, &desc, &oc)}</span>
+                        </div>
+                    })}
+                </div>
+            }
+        })}
+    }
 }
 
 // Ficha rápida al pulsar un nombre de carta en una descripción.
@@ -1267,7 +1303,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let (show_collection, set_show_collection) = create_signal(false);
     let (show_log, set_show_log) = create_signal(false);
     let (preview_card, set_preview_card) = create_signal(Option::<CardData>::None);
-    let (hover_slot, set_hover_slot) = create_signal(Option::<(String, String, i32, i32)>::None);
+    let (hover_slot, set_hover_slot) = create_signal(Option::<HoverSlot>::None);
     let (auto_target_local_key, set_auto_target_local_key) = create_signal(Option::<String>::None);
     create_effect(move |_| {
         let key = targeting.get().as_ref().map(target_key);
@@ -1887,10 +1923,11 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                             let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
                                             let class = format!("{}{}", if destroyed { "is-destroyed" } else { "" }, if allowed { " is-targetable" } else { "" });
                                             let hover_name = o.name.clone();
+                                            let hover_id = o.id_string();
                                             let hover_img = shown.clone();
                                             view! {
                                                 <button title=title class=class
-                                                    on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover_slot.set(Some((hover_img.clone(), hover_name.clone(), hx, hy))) }
+                                                    on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover_slot.set(Some(HoverSlot { img: hover_img.clone(), name: hover_name.clone(), id: hover_id.clone(), x: hx, y: hy })) }
                                                     on:mouseout=move |ev| { if !hover_still_inside(&ev) { set_hover_slot.set(None); } }
                                                     on:click=move |_| { if allowed { click_won(i); } }>
                                                     {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
@@ -1943,12 +1980,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 </div>
             })}
             <CardPreview data=data preview=preview_card set_preview=set_preview_card />
-            {move || hover_slot.get().map(|(img, name, hx, hy)| view! {
-                <div class="slot-hover-card" aria-hidden="true" style=format!("left: {}px; top: {}px;", hx, hy)>
-                    {(!img.is_empty()).then(|| view! { <img src=img alt="" /> })}
-                    <strong>{name}</strong>
-                </div>
-            })}
+            <SlotHoverCard data=data hover=hover_slot />
         </div>
     }
 }
@@ -2138,7 +2170,7 @@ fn App() -> impl IntoView {
     let (show_collection, set_show_collection) = create_signal(false);
     let (show_log, set_show_log) = create_signal(false);
     let (preview_card, set_preview_card) = create_signal(Option::<CardData>::None);
-    let (hover_slot, set_hover_slot) = create_signal(Option::<(String, String, i32, i32)>::None);
+    let (hover_slot, set_hover_slot) = create_signal(Option::<HoverSlot>::None);
     // Clave del objetivo que ya abrió el menú solo (no reabrir por snapshot).
     let (auto_target_key, set_auto_target_key) = create_signal(Option::<String>::None);
     let (show_gallery, set_show_gallery) = create_signal(false);
@@ -3113,10 +3145,11 @@ set_snap_targetings.set(snap.targetings.clone());
                                                         let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
                                                         let class = format!("{}{}", if destroyed { "is-destroyed" } else { "" }, if allowed { " is-targetable" } else { "" });
                                                         let hover_name = o.name.clone();
+                                                        let hover_id = o.id_string();
                                                         let hover_img = shown.clone();
                                                         view! {
                                                             <button title=title class=class
-                                                                on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover_slot.set(Some((hover_img.clone(), hover_name.clone(), hx, hy))) }
+                                                                on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover_slot.set(Some(HoverSlot { img: hover_img.clone(), name: hover_name.clone(), id: hover_id.clone(), x: hx, y: hy })) }
                                                                 on:mouseout=move |ev| { if !hover_still_inside(&ev) { set_hover_slot.set(None); } }
                                                                 on:click=move |_| { if allowed { sa("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } }>
                                                                 {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
@@ -3181,12 +3214,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                 </div>
                             </div>
                         })}
-                        {move || hover_slot.get().map(|(img, name, hx, hy)| view! {
-                            <div class="slot-hover-card" aria-hidden="true" style=format!("left: {}px; top: {}px;", hx, hy)>
-                                {(!img.is_empty()).then(|| view! { <img src=img alt="" /> })}
-                                <strong>{name}</strong>
-                            </div>
-                        })}
+                        <SlotHoverCard data=data hover=hover_slot />
                     </div>
                 }.into_view()
             } else {
