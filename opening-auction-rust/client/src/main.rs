@@ -604,6 +604,46 @@ fn hover_still_inside(ev: &web_sys::MouseEvent) -> bool {
         .unwrap_or(false)
 }
 
+fn slot_hover_pos(ev: &web_sys::MouseEvent) -> (i32, i32) {
+    let win = web_sys::window();
+    let vw = win.as_ref().and_then(|w| w.inner_width().ok()).and_then(|v| v.as_f64()).unwrap_or(1280.0);
+    let vh = win.as_ref().and_then(|w| w.inner_height().ok()).and_then(|v| v.as_f64()).unwrap_or(720.0);
+    const W: f64 = 172.0;
+    const H: f64 = 250.0;
+    const GAP: f64 = 8.0;
+    let rect = ev.target()
+        .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+        .and_then(|mut el| {
+            while el.tag_name() != "BUTTON" {
+                el = el.parent_element()?;
+            }
+            Some(el.get_bounding_client_rect())
+        });
+    let (left, top) = match rect {
+        Some(r) => {
+            let right_side = r.right() + GAP;
+            let left_side = r.left() - GAP - W;
+            let left = if right_side + W <= vw - GAP {
+                right_side
+            } else if left_side >= GAP {
+                left_side
+            } else {
+                right_side
+            };
+            let top = r.top() + (r.height() - H) / 2.0;
+            (left.clamp(GAP, (vw - W - GAP).max(GAP)), top.clamp(GAP, (vh - H - GAP).max(GAP)))
+        }
+        None => {
+            let cx = ev.client_x() as f64;
+            let cy = ev.client_y() as f64;
+            let right_side = cx + 16.0;
+            let left = if right_side + W <= vw - GAP { right_side } else { cx - 16.0 - W };
+            (left.clamp(GAP, (vw - W - GAP).max(GAP)), (cy - H / 2.0).clamp(GAP, (vh - H - GAP).max(GAP)))
+        }
+    };
+    (left.round() as i32, top.round() as i32)
+}
+
 // Ficha rápida al pulsar un nombre de carta en una descripción.
 #[component]
 fn CardPreview(data: StoredValue<GameData>, preview: ReadSignal<Option<CardData>>, set_preview: WriteSignal<Option<CardData>>) -> impl IntoView {
@@ -1227,7 +1267,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let (show_collection, set_show_collection) = create_signal(false);
     let (show_log, set_show_log) = create_signal(false);
     let (preview_card, set_preview_card) = create_signal(Option::<CardData>::None);
-    let (hover_slot, set_hover_slot) = create_signal(Option::<(String, String)>::None);
+    let (hover_slot, set_hover_slot) = create_signal(Option::<(String, String, i32, i32)>::None);
     let (auto_target_local_key, set_auto_target_local_key) = create_signal(Option::<String>::None);
     create_effect(move |_| {
         let key = targeting.get().as_ref().map(target_key);
@@ -1850,7 +1890,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                             let hover_img = shown.clone();
                                             view! {
                                                 <button title=title class=class
-                                                    on:mouseover=move |_| set_hover_slot.set(Some((hover_img.clone(), hover_name.clone())))
+                                                    on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover_slot.set(Some((hover_img.clone(), hover_name.clone(), hx, hy))) }
                                                     on:mouseout=move |ev| { if !hover_still_inside(&ev) { set_hover_slot.set(None); } }
                                                     on:click=move |_| { if allowed { click_won(i); } }>
                                                     {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
@@ -1903,8 +1943,8 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 </div>
             })}
             <CardPreview data=data preview=preview_card set_preview=set_preview_card />
-            {move || hover_slot.get().map(|(img, name)| view! {
-                <div class="slot-hover-card" aria-hidden="true">
+            {move || hover_slot.get().map(|(img, name, hx, hy)| view! {
+                <div class="slot-hover-card" aria-hidden="true" style=format!("left: {}px; top: {}px;", hx, hy)>
                     {(!img.is_empty()).then(|| view! { <img src=img alt="" /> })}
                     <strong>{name}</strong>
                 </div>
@@ -2098,7 +2138,7 @@ fn App() -> impl IntoView {
     let (show_collection, set_show_collection) = create_signal(false);
     let (show_log, set_show_log) = create_signal(false);
     let (preview_card, set_preview_card) = create_signal(Option::<CardData>::None);
-    let (hover_slot, set_hover_slot) = create_signal(Option::<(String, String)>::None);
+    let (hover_slot, set_hover_slot) = create_signal(Option::<(String, String, i32, i32)>::None);
     // Clave del objetivo que ya abrió el menú solo (no reabrir por snapshot).
     let (auto_target_key, set_auto_target_key) = create_signal(Option::<String>::None);
     let (show_gallery, set_show_gallery) = create_signal(false);
@@ -3076,7 +3116,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                         let hover_img = shown.clone();
                                                         view! {
                                                             <button title=title class=class
-                                                                on:mouseover=move |_| set_hover_slot.set(Some((hover_img.clone(), hover_name.clone())))
+                                                                on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover_slot.set(Some((hover_img.clone(), hover_name.clone(), hx, hy))) }
                                                                 on:mouseout=move |ev| { if !hover_still_inside(&ev) { set_hover_slot.set(None); } }
                                                                 on:click=move |_| { if allowed { sa("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } }>
                                                                 {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
@@ -3141,8 +3181,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                 </div>
                             </div>
                         })}
-                        {move || hover_slot.get().map(|(img, name)| view! {
-                            <div class="slot-hover-card" aria-hidden="true">
+                        {move || hover_slot.get().map(|(img, name, hx, hy)| view! {
+                            <div class="slot-hover-card" aria-hidden="true" style=format!("left: {}px; top: {}px;", hx, hy)>
                                 {(!img.is_empty()).then(|| view! { <img src=img alt="" /> })}
                                 <strong>{name}</strong>
                             </div>

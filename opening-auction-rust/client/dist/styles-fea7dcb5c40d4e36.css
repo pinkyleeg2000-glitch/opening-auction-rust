@@ -4210,8 +4210,6 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
 .history-card__badge { cursor: help; }
 .slot-hover-card {
   position: fixed;
-  right: 24px;
-  top: 24px;
   z-index: 140;
   display: grid;
   justify-items: center;
