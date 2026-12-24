@@ -7593,6 +7593,8 @@ fn resolve_target_inner(
             move_card_result(&mut game.results[si], pid);
             damage_card_stars(data, game, &state.protected_ids, index, 999, true, None, rng);
             damage_card_stars(data, game, &state.protected_ids, si, 999, true, None, rng);
+            game.results[index].invoked = true;
+            game.results[si].invoked = true;
             game.money_bonus[pid] -= euros;
             Ok(ResolveOutcome::Done)
         }
@@ -11881,6 +11883,11 @@ mod batch4_tests {
         assert!(!game.results[2].slot_freed);
         assert_eq!(game.results[0].moved_from, None);
         assert_eq!(game.results[1].moved_from, None);
+        assert!(game.results[0].invoked && game.results[1].invoked, "van al banquillo/invocaciones");
+        assert!(!crate::state::occupies_slot(&game.results[0], 0));
+        assert!(!crate::state::occupies_slot(&game.results[1], 0));
+        assert_eq!(crate::state::slot_items_before(&game, 0, 3), 0, "Odokawa y su aliada liberan sus huecos");
+        assert!(crate::state::can_player_win(&game, 0, 2), "puede seguir comprando huecos");
     }
 }
 

@@ -4150,3 +4150,25 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
     animation: none !important;
   }
 }
+
+
+.results-trace {
+  width: 100%;
+  margin: 22px auto 0;
+}
+.results-trace .history-trace {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(8, 10, 22, 0.55);
+  padding: 10px 14px;
+}
+.results-trace summary {
+  cursor: pointer;
+  color: var(--cyan, #4be3d6);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.results-trace .history-trace__pre {
+  margin: 10px 0 0;
+  color: #cfd6ff;
+}
