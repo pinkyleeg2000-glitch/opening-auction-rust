@@ -888,6 +888,8 @@ where
 
 struct BenchCardView {
     image: String,
+    name: String,
+    id: String,
     title: String,
     stars: i64,
     destroyed: bool,
@@ -913,7 +915,7 @@ fn bench_rows(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targetin
         let ab = card_ability(data, o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
         let origin = if r.destroyed && r.slot_freed { "invocada \u{b7} eliminada" } else if r.stolen_makima { "robada" } else if r.invoked { "invocada" } else { "movida de equipo" };
         let title = if ab.is_empty() { format!("{} · {stars}★ · {}", o.name, origin) } else { format!("{} · {stars}★ · {} · {}", o.name, origin, ab) };
-        rows.push(BenchCardView { image: display_image(data, g, o, Some(r)), title, stars, destroyed: r.destroyed, is_invoked: r.invoked || r.slot_freed, tags, allowed, won_index: Some(i), invoked_index: None });
+        rows.push(BenchCardView { image: display_image(data, g, o, Some(r)), name: o.name.clone(), id: o.id_string(), title, stars, destroyed: r.destroyed, is_invoked: r.invoked || r.slot_freed, tags, allowed, won_index: Some(i), invoked_index: None });
     }
     let invs = g.invoked.get(pid).map(|v| v.as_slice()).unwrap_or(&[]);
     for (j, inv) in invs.iter().enumerate() {
@@ -936,12 +938,12 @@ fn bench_rows(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targetin
         let allowed = targeting.map(|t| card_targetable_by_taunt(data, g, st, t, pid, None, Some(j))).unwrap_or(false);
         let ab = card_ability(data, o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
         let title = if ab.is_empty() { format!("{} · {stars}★ · invocada", o.name) } else { format!("{} · {stars}★ · invocada · {}", o.name, ab) };
-        rows.push(BenchCardView { image: o.image.clone(), title, stars, destroyed: inv.destroyed, is_invoked: true, tags, allowed, won_index: None, invoked_index: Some(j) });
+        rows.push(BenchCardView { image: o.image.clone(), name: o.name.clone(), id: o.id_string(), title, stars, destroyed: inv.destroyed, is_invoked: true, tags, allowed, won_index: None, invoked_index: Some(j) });
     }
     rows
 }
 
-fn bench_strip<FW, FI>(rows: Vec<BenchCardView>, on_won: FW, on_invoked: FI) -> impl IntoView
+fn bench_strip<FW, FI>(rows: Vec<BenchCardView>, on_won: FW, on_invoked: FI, set_hover: WriteSignal<Option<HoverSlot>>) -> impl IntoView
 where
     FW: Fn(usize) + Clone + 'static,
     FI: Fn(usize) + Clone + 'static,
@@ -951,9 +953,12 @@ where
             <span class="micro-label">"Banquillo"</span>
             <div class="owned-strip owned-strip--bench">
                 {rows.into_iter().map(|row| {
-                    let BenchCardView { image, title, stars, destroyed, is_invoked, tags, allowed, won_index, invoked_index } = row;
+                    let BenchCardView { image, name, id, title, stars, destroyed, is_invoked, tags, allowed, won_index, invoked_index } = row;
                     let fw = on_won.clone();
                     let fi = on_invoked.clone();
+                    let hover_img = image.clone();
+                    let hover_name = name;
+                    let hover_id = id;
                     let on_click = move |_| {
                         if !allowed { return; }
                         if let Some(i) = won_index { fw(i); } else if let Some(j) = invoked_index { fi(j); }
@@ -963,7 +968,10 @@ where
                     if is_invoked { class.push_str(" is-invoked"); }
                     if allowed { class.push_str(" is-targetable"); }
                     view! {
-                        <button title=title class=class on:click=on_click>
+                        <button title=title class=class
+                            on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover.set(Some(HoverSlot { img: hover_img.clone(), name: hover_name.clone(), id: hover_id.clone(), x: hx, y: hy })) }
+                            on:mouseout=move |ev| { if !hover_still_inside(&ev) { set_hover.set(None); } }
+                            on:click=on_click>
                             {(!image.is_empty()).then(|| view! { <img src=image.clone() alt="" /> })}
                             <span class="strip-stars">{format!("{stars}★")}</span>
                             {(!tags.is_empty()).then(|| view! { <span class="strip-shield">{tags.into_iter().map(|(icon, tip)| view! { <span class="status-icon" title=tip>{icon}</span> }).collect_view()}</span> })}
@@ -1938,7 +1946,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                         }).collect_view()}
                                         {(0..(oa_core::state::max_items_for(&g, pid) - won_count).max(0)).map(|_| view! { <span class="team-slot team-slot--empty" title="Hueco libre">"+"</span> }).collect_view()}
                                     </div>
-                                    {has_bench.then(|| bench_strip(bench, click_won.clone(), move |j| click_invoked(pid, j)))}
+                                    {has_bench.then(|| bench_strip(bench, click_won.clone(), move |j| click_invoked(pid, j), set_hover_slot))}
                                     {let resolved = oa_core::state::is_resolved(&g.results[idx]);
                                      if resolved && !st.turn_passed.iter().all(|x| *x) {
                                         view! { <button class=if st.turn_active == pid { "btn btn--primary btn--sm pass-btn" } else { "btn btn--quiet btn--sm pass-btn" } disabled=st.turn_active != pid || st.turn_passed[pid] on:click=move |_| pass_local(pid)>"Pasar turno (Izuku)"</button> }.into_view()
@@ -3165,7 +3173,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                     let si = send_action_sv.get_value();
                                                     let on_w = move |i: usize| { if has_tgt { sw("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } };
                                                     let on_i = move |j: usize| { if has_tgt { si("resolve", room_code.get_untracked(), Some(serde_json::json!({"invoked_index": j}))); } };
-                                                    bench_strip(bench, on_w, on_i)
+                                                    bench_strip(bench, on_w, on_i, set_hover_slot)
                                                 })}
                                                 {let resolved = oa_core::state::is_resolved(&g.results[idx]);
                                                  if pid == my_slot && resolved && !st.turn_passed.iter().all(|x| *x) {
