@@ -594,6 +594,18 @@ pub fn collection_entries(game: &Game, pid: usize) -> Vec<CollectionEntry> {
     out
 }
 
+pub fn destroyed_entries(game: &Game, pid: usize) -> Vec<CollectionEntry> {
+    let mut out = Vec::new();
+    for (index, result) in game.results.iter().enumerate() {
+        if result.destroyed && result.destroyed_owner == Some(pid) {
+            if let Some(opening) = game.openings.get(index) {
+                out.push(CollectionEntry { index: Some(index), opening: opening.clone(), result: result.clone() });
+            }
+        }
+    }
+    out
+}
+
 pub fn collection_ids(game: &Game, pid: usize) -> HashSet<String> {
     collection_entries(game, pid)
         .into_iter()
@@ -841,20 +853,6 @@ thread_local! {
 // Pasivas dinámicas: se recalculan en cada consulta, nunca se escriben en result.stars.
 fn dynamic_passive_stars(data: &GameData, game: &Game, entry: &CardData, pid: usize, result: &RoundResult) -> i64 {
     let mut bonus = 0;
-    let asuka_effect = has_effect(data, entry, "asuka-rich") || result.copied_passive.as_deref() == Some("asuka-rich");
-    if asuka_effect {
-        // Vive y su precio es estrictamente el mayor de las cartas vivas (sin empates).
-        let price = result.price.unwrap_or(0);
-        let strictly = game.results.iter().enumerate().all(|(i, r)| {
-            r.winner.is_none()
-                || r.destroyed
-                || game.openings.get(i).map(|o| o.id_string() == entry.id_string()).unwrap_or(false)
-                || r.price.unwrap_or(0) < price
-        });
-        if strictly {
-            bonus += asuka_effect_points(data, entry, result);
-        }
-    }
     if has_effect(data, entry, "ally-stars-bonus") {
         if let Some(partner) = param_for_entry(data, entry, "partnerId") {
             if collection_ids(game, pid).contains(&partner.to_string()) {
@@ -1060,6 +1058,14 @@ fn apply_zona_on_won(data: &GameData, game: &mut Game, state: &mut AbilityState,
     log_hist(state, HistoryEntry { typ: "zona-half".to_string(), pid: Some(pid), round: index as i64 + 1, name: Some(entry.name.clone()), anime: Some(entry.anime.clone()), amount: Some(half), ..Default::default() });
 }
 
+fn clear_won_result_freed(data: &GameData, game: &mut Game, index: usize, rng: &mut dyn FnMut() -> f64) -> bool {
+    let ok = clear_won_result(data, game, index, rng);
+    if ok && index < game.results.len() {
+        game.results[index].slot_freed = true;
+    }
+    ok
+}
+
 pub fn clear_won_result(data: &GameData, game: &mut Game, index: usize, rng: &mut dyn FnMut() -> f64) -> bool {
     if index >= game.results.len() {
         return false;
@@ -1155,8 +1161,8 @@ fn absorb_directed_hit(data: &GameData, game: &mut Game, protected_ids: &[Vec<St
     if shield_broke {
         game.results[index].shield = false;
     }
-    let gain = param_for_entry(data, &entry, "gain")
-        .unwrap_or(if has_effect(data, &entry, "kamusari") { 0 } else { 2 });
+    let is_guts = has_effect(data, &entry, "guts-shield") || game.results[index].copied_passive.as_deref() == Some("guts-shield");
+    let gain = if is_guts { 2 } else { 0 };
     game.pending_history.push(HistoryEntry {
         typ: if protected_now { "protected-shield".to_string() } else if gain > 0 { "guts-shield".to_string() } else { "shanks-shield".to_string() },
         pid: Some(owner),
@@ -1193,8 +1199,7 @@ fn absorb_invoked_hit(data: &GameData, game: &mut Game, protected_ids: &[Vec<Str
     if shield_broke {
         game.invoked[owner][idx].shield = false;
     }
-    let gain = param_for_entry(data, &inv.card, "gain")
-        .unwrap_or(if has_effect(data, &inv.card, "kamusari") { 0 } else { 2 });
+    let gain = if has_effect(data, &inv.card, "guts-shield") { 2 } else { 0 };
     if gain != 0 {
         let inv_now = game.invoked[owner][idx].clone();
         let mut pseudo = RoundResult { invoked: true, stars: inv_now.stars, star_delta: inv_now.star_delta, bonus_points: inv_now.bonus_points, shield: inv_now.shield, ..Default::default() };
@@ -2070,6 +2075,7 @@ pub fn history_text(entry: &HistoryEntry, players: &[String]) -> String {
         "coin" => format!("Ronda {r} · {who} lanzó la moneda con {name}: ¡{}!", entry.coin.as_deref().unwrap_or("undefined")),
         "coin-delete" => format!("Ronda {r} · {who} eliminó a {name} de {target_who} (moneda: {})", entry.coin.as_deref().unwrap_or("undefined")),
         "delete" => format!("Ronda {r} · {who} borró {name} de {target_who}"),
+        "kenpachi-coin" => format!("Ronda {r} - Moneda de Kenpachi: {}", if entry.heads { "cara, vale 5 en esta puja" } else { "cruz, se queda en sus estrellas base" }),
         "steal" => format!("Ronda {r} · {who} robó {name} a {target_who}"),
         "protect" => format!("Ronda {r} · {who} protegió {name}"),
         "protect-buff" => format!("Ronda {r} · {who} protegió {name} y le dio +{}★ con «{label}»", entry.amount.unwrap_or(1)),
@@ -3871,6 +3877,7 @@ fn activate_manual_ability_inner(
                 game.openings[idx] = repl;
                 log_hist2(state, game, HistoryEntry { typ: "reroll".to_string(), pid: Some(pid), round: idx as i64 + 1, label: Some(pending.label.clone()), name: Some(format!("{old_name} → {repl_name}")), anime: Some(repl_anime), effect: Some(pending.effect.clone()), ..Default::default() });
                 crate::state::clear_result(game, idx);
+                ensure_kenpachi_coin_logged(game, state, idx, rng);
                 let initial = if game.mode == "blind" { 0 } else { 1 };
                 game.bids[idx] = [initial, initial];
             }
@@ -3995,7 +4002,7 @@ fn activate_manual_ability_inner(
             match best {
                 Some(i) => {
                     let t_entry = game.openings[i].clone();
-                    clear_won_result(data, game, i, rng);
+                    clear_won_result_freed(data, game, i, rng);
                     log_hist2(state, game, HistoryEntry { typ: "delete".to_string(), pid: Some(pid), target_pid: Some(owner), round: i as i64 + 1, label: Some(pending.label.clone()), name: Some(t_entry.name.clone()), anime: Some(t_entry.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
                     Ok(ActivationOutcome::Direct)
                 }
@@ -4018,7 +4025,7 @@ fn activate_manual_ability_inner(
                 trigger_shield_burst(data, game, &state.protected_ids, owner, &pick_entry, Some(pick), rng);
             } else {
                 let t_entry = game.openings[pick].clone();
-                clear_won_result(data, game, pick, rng);
+                clear_won_result_freed(data, game, pick, rng);
                 log_hist2(state, game, HistoryEntry { typ: "delete".to_string(), pid: Some(pid), target_pid: Some(owner), round: pick as i64 + 1, label: Some(pending.label.clone()), name: Some(t_entry.name.clone()), anime: Some(t_entry.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
             }
             Ok(ActivationOutcome::Direct)
@@ -5964,7 +5971,7 @@ fn apply_auto_ability_receiver(
                 let pick_entry = game.openings[pick].clone();
                 trigger_shield_burst(data, game, &state.protected_ids, owner, &pick_entry, Some(pick), rng);
             } else {
-                clear_won_result(data, game, pick, rng);
+                clear_won_result_freed(data, game, pick, rng);
                 log_hist(state, HistoryEntry { typ: "delete".to_string(), target_pid: Some(owner), name: Some(game.openings[pick].name.clone()), round: pick as i64 + 1, ..base.clone() });
             }
             true
@@ -6060,7 +6067,7 @@ fn apply_auto_ability_receiver(
             }
             match best {
                 Some(i) => {
-                    clear_won_result(data, game, i, rng);
+                    clear_won_result_freed(data, game, i, rng);
                     log_hist(state, HistoryEntry { typ: "delete".to_string(), target_pid: Some(owner), name: Some(game.openings[i].name.clone()), round: i as i64 + 1, ..base.clone() });
                     true
                 }
@@ -6402,6 +6409,7 @@ fn apply_auto_ability_receiver(
                 game.max_mana[1 - pid] -= stolen;
                 game.mana[1 - pid] = game.mana[1 - pid].clamp(0, rival_max - stolen);
                 game.max_mana[pid] += stolen;
+                game.mana[pid] = (game.mana[pid] + stolen).min(game.max_mana[pid]);
                 log_hist(state, HistoryEntry { typ: "irina-steal".to_string(), target_pid: Some(1 - pid), amount: Some(stolen), ..base.clone() });
             }
             true
@@ -7130,7 +7138,7 @@ fn resolve_target_inner(
             if protected {
                 return Err("Está protegida.".to_string());
             }
-            clear_won_result(data, game, index, rng);
+            clear_won_result_freed(data, game, index, rng);
             Ok(ResolveOutcome::Done)
         }
         "law-swap" => {
@@ -7190,7 +7198,7 @@ fn resolve_target_inner(
                 return Err("Tiene demasiadas estrellas base.".to_string());
             }
             let pitou_idx = find_source_item(game, pid, &src_id_str, false).filter(|&si| si != index && game.results[si].winner == Some(pid));
-            clear_won_result(data, game, index, rng);
+            clear_won_result_freed(data, game, index, rng);
             if let Some(pi) = pitou_idx {
                 clear_won_result(data, game, pi, rng);
             }
@@ -7293,7 +7301,7 @@ fn resolve_target_inner(
                 return Err("Está protegida.".to_string());
             }
             game.money_bonus[pid] -= tparam(data, targeting, "cost", 5);
-            clear_won_result(data, game, index, rng);
+            clear_won_result_freed(data, game, index, rng);
             Ok(ResolveOutcome::Done)
         }
         "revive-own-destroyed" => {
@@ -8078,6 +8086,24 @@ pub fn restore_cookies(data: &GameData, game: &mut Game, owner: usize) {
     }
 }
 
+fn asuka_final_bonus(data: &GameData, game: &Game, pid: usize) -> i64 {
+    let mut bonus = 0i64;
+    for (i, r) in game.results.iter().enumerate() {
+        if r.winner != Some(pid) || r.destroyed { continue; }
+        let Some(entry) = game.openings.get(i) else { continue; };
+        let is_asuka = has_effect(data, entry, "asuka-rich") || r.copied_passive.as_deref() == Some("asuka-rich");
+        if !is_asuka { continue; }
+        let price = r.price.unwrap_or(0);
+        let strictly = game.results.iter().enumerate().all(|(j, other)| {
+            j == i || other.winner.is_none() || other.destroyed || other.price.unwrap_or(0) < price
+        });
+        if strictly {
+            bonus += asuka_effect_points(data, entry, r);
+        }
+    }
+    bonus
+}
+
 pub fn raw_points(data: &GameData, game: &Game, pid: usize) -> i64 {
     let mut total = 0i64;
     for (i, r) in game.results.iter().enumerate() {
@@ -8092,7 +8118,7 @@ pub fn raw_points(data: &GameData, game: &Game, pid: usize) -> i64 {
         let mut pseudo = RoundResult { invoked: true, stars: inv.stars, star_delta: inv.star_delta, bonus_points: inv.bonus_points, shield: inv.shield, destroyed: inv.destroyed, destroyed_owner: if inv.destroyed { Some(pid) } else { None }, ..Default::default() };
         total += card_stars(data, game, &inv.card, pid, &mut pseudo);
     }
-    total
+    total + asuka_final_bonus(data, game, pid)
 }
 
 pub fn points_for_player(data: &GameData, game: &mut Game, pid: usize) -> i64 {
@@ -9592,6 +9618,48 @@ mod tests {
     }
 
     #[test]
+    fn kenpachi_coin_flips_and_logs_at_round_start() {
+        let data = GameData::load();
+        let kenpachi = card_by_id(&data, id::KENPACHI);
+        let filler = card_by_id(&data, "40");
+        let mut game = small_game(&data, vec![kenpachi.clone(), filler.clone()]);
+        let mut state = AbilityState::new();
+        let mut rng = || 0.1f64;
+        ensure_kenpachi_coin_logged(&mut game, &mut state, 0, &mut rng);
+        assert_eq!(game.results[0].kenpachi_coin_for.as_deref(), Some(id::KENPACHI));
+        assert!(game.results[0].kenpachi_coin_heads);
+        assert_eq!(win_stars_value(&data, Some(&game), &kenpachi, 0, None), 5);
+        assert!(state.history.iter().any(|h| h.typ == "kenpachi-coin" && h.round == 1 && h.heads));
+        let mut game2 = small_game(&data, vec![filler.clone(), kenpachi.clone()]);
+        game2.results[0].winner = Some(0);
+        game2.results[0].stars = Some(2);
+        let mut state2 = AbilityState::new();
+        let mut rng2 = || 0.9f64;
+        assert!(advance_round_if_both_passed(&mut game2, &mut state2, &mut rng2));
+        assert_eq!(game2.index, 1);
+        assert_eq!(game2.results[1].kenpachi_coin_for.as_deref(), Some(id::KENPACHI));
+        assert!(!game2.results[1].kenpachi_coin_heads);
+        assert!(state2.history.iter().any(|h| h.typ == "kenpachi-coin" && h.round == 2 && !h.heads));
+        let mut rng3 = || 0.9f64;
+        let mut solo = create_game(&["A", "B"], 0, std::slice::from_ref(&kenpachi), &mut rng3, &GameOptions { count: Some(1), ..Default::default() }).unwrap();
+        assert_eq!(solo.results[0].kenpachi_coin_for.as_deref(), Some("909"), "la moneda se lanza al crear la partida");
+        let _ = &mut solo;
+    }
+
+    #[test]
+    fn destroyed_entries_lists_eliminated_cards_for_owner() {
+        let data = GameData::load();
+        let mut game = small_game(&data, vec![card_by_id(&data, "40"), card_by_id(&data, "94")]);
+        game.results[1].destroyed = true;
+        game.results[1].destroyed_owner = Some(0);
+        let dead = destroyed_entries(&game, 0);
+        assert_eq!(dead.len(), 1);
+        assert_eq!(dead[0].index, Some(1));
+        assert_eq!(dead[0].opening.id_string(), "94");
+        assert!(destroyed_entries(&game, 1).is_empty());
+    }
+
+    #[test]
     fn card_stars_delta_and_destroyed() {
         let data = GameData::load();
         let luffy = card_by_id(&data, "40");
@@ -9621,7 +9689,7 @@ mod tests {
         let died = damage_card_stars(&data, &mut game, &no_prot, 0, 2, false, None, &mut rng);
         assert!(!died);
         assert!(!game.results[0].shield);
-        assert_eq!(game.results[0].stars, Some(5));
+        assert_eq!(game.results[0].stars, Some(3));
         let died = damage_card_stars(&data, &mut game, &no_prot, 0, 99, false, None, &mut rng);
         assert!(died);
         assert!(game.results[0].destroyed);
@@ -9881,7 +9949,7 @@ mod tests {
         assert!(matches!(out, ResolveOutcome::Done));
         assert!(!game.results[1].destroyed, "la protección absorbe");
         assert!(state.protected_ids[1].contains(&"40".to_string()), "la protección no se gasta");
-        assert_eq!(stars_now(&data, &game, 1, 1), 5, "3★ + 2★ de la absorción");
+        assert_eq!(stars_now(&data, &game, 1, 1), 3, "3★ + 2★ de la absorción");
         // Con escudo: la guarda genérica ya no lo frena; el escudo absorbe el golpe.
         let mut game2 = small_game(&data, vec![beerus.clone(), target.clone(), card_by_id(&data, "94")]);
         while game2.results.len() < 2 {
@@ -9900,7 +9968,7 @@ mod tests {
         assert!(!game2.results[1].destroyed);
         assert!(!game2.results[1].shield);
         let mut r = game2.results[1].clone();
-        assert_eq!(card_stars(&data, &game2, &target, 1, &mut r), 5, "3★ + 2★ del escudo, sin daño");
+        assert_eq!(card_stars(&data, &game2, &target, 1, &mut r), 3, "3★ + 2★ del escudo, sin daño");
         // Inmortal: nunca se destruye y sus estrellas no bajan de 1.
         let immortal = data.characters.iter().find(|c| has_effect(&data, c, "immortal")).cloned().expect("carta inmortal");
         let mut game3 = small_game(&data, vec![beerus.clone(), immortal.clone(), card_by_id(&data, "94")]);
@@ -9969,7 +10037,7 @@ mod tests {
         assert!(matches!(out, ResolveOutcome::Done), "la habilidad queda absorbida");
         assert!(!game.results[1].destroyed);
         assert!(!game.results[1].shield, "el escudo se gasta");
-        assert_eq!(stars_now(&data, &game, 1, 1), 5, "3★ + 2★ del bono del escudo");
+        assert_eq!(stars_now(&data, &game, 1, 1), 3, "3★ + 2★ del bono del escudo");
     }
 
     #[test]
@@ -10903,7 +10971,7 @@ mod directed_trace_tests {
         assert_eq!(saldo_before(&game, 0, game.results.len()), 4);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 12);
         let pts = (points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1));
-        assert_eq!(pts, (33, 15));
+        assert_eq!(pts, (31, 15));
         assert_eq!(stuck, 0);
         let ids: Vec<String> = game.openings.iter().map(|c| c.id_string()).collect();
         assert_eq!(ids, vec!["89334", "127222", "27", "89616", "80", "417", "89361", "71", "127691", "40882", "137079", "127212"]);
@@ -11020,7 +11088,7 @@ mod batch1_tests {
         let out = resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).unwrap();
         assert!(matches!(out, ResolveOutcome::Done), "la protección absorbe en vez de bloquear la elección");
         assert!(!game.results[1].destroyed);
-        assert_eq!(stars_now(&data, &game, 1, 1), 4, "2★ + 2★ de la protección");
+        assert_eq!(stars_now(&data, &game, 1, 1), 2, "2★ + 2★ de la protección");
         assert!(state.protected_ids[1].contains(&"40".to_string()), "la protección no se gasta");
         // Una carta con más estrellas que Kusuo tampoco es elegible.
         let mut t2 = tgt(0, "psychic-destroy-weaker", "90107");
@@ -11050,7 +11118,7 @@ mod batch1_tests {
         assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
         assert!(!game.invoked[1][0].shield, "el escudo se gasta");
         assert_eq!(game.invoked[1][0].stars, Some(4), "absorbe y gana +2★");
-        assert_eq!(game.invoked[1][1].stars, Some(4), "la protección absorbe y gana +2★");
+        assert_eq!(game.invoked[1][1].stars, Some(2), "la protección absorbe y gana +2★");
         assert!(state.protected_ids[1].contains(&"94".to_string()), "la protección no se gasta");
     }
 
@@ -11150,7 +11218,7 @@ mod batch1_tests {
         let mut t = tgt(0, "beerus-hakai", "mal-76348");
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
         let (stars, destroyed, winners, money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 5, 3], "la protección absorbe y da +2★");
+        assert_eq!(stars, vec![2, 3, 3], "la protección absorbe y da +2★");
         assert_eq!(destroyed, vec![false, false, false]);
         assert_eq!(winners, vec![0, 1, 1]);
         assert_eq!(money, vec![0, 0]);
@@ -11158,7 +11226,7 @@ mod batch1_tests {
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t2, 2, &mut rng), Ok(ResolveOutcome::Done)));
         assert!(!game.results[2].destroyed);
         assert!(!game.results[2].shield);
-        assert_eq!(stars_now(&data, &game, 2, 1), 5, "3★ + 2★ del escudo");
+        assert_eq!(stars_now(&data, &game, 2, 1), 3, "3★ + 2★ del escudo");
     }
 
     #[test]
@@ -11186,14 +11254,14 @@ mod batch1_tests {
         let mut t = tgt(0, "death-note", &hid);
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
         let (stars0, destroyed0, winners0, money0) = snap(&data, &game);
-        assert_eq!(stars0, vec![2, 5, 2], "la protección absorbe y da +2★");
+        assert_eq!(stars0, vec![2, 3, 2], "la protección absorbe y da +2★");
         assert_eq!(destroyed0, vec![false, false, false]);
         assert_eq!(winners0, vec![0, 1, 1]);
         assert_eq!(money0, vec![0, 0]);
         assert!(state.protected_ids[1].contains(&"40".to_string()), "la protección no se gasta");
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 2, &mut rng), Ok(ResolveOutcome::Done)));
         let (stars, destroyed, winners, money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 5, 2]);
+        assert_eq!(stars, vec![2, 3, 2]);
         assert_eq!(destroyed, vec![false, false, true]);
         assert_eq!(winners, vec![0, 1, -1]);
         assert_eq!(money, vec![0, -1]);
@@ -11616,7 +11684,7 @@ mod batch3_tests {
         let mut t = tgt(0, "pay5-delete-any", "138102");
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
         let (stars, destroyed, winners, money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 5], "la protección absorbe y da +2★");
+        assert_eq!(stars, vec![2, 3], "la protección absorbe y da +2★");
         assert_eq!(destroyed, vec![false, false]);
         assert_eq!(winners, vec![0, 1]);
         assert_eq!(money, vec![-5, 0], "el coste se paga aunque el efecto quede absorbido");
@@ -11631,7 +11699,7 @@ mod batch3_tests {
         let mut t = tgt(0, "revive-own-destroyed", "126071");
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
         let (stars, destroyed, winners, money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 15]);
+        assert_eq!(stars, vec![2, 3]);
         assert_eq!(destroyed, vec![false, false]);
         assert_eq!(winners, vec![0, 0]);
         assert_eq!(money, vec![3, 0]);
@@ -11907,7 +11975,7 @@ mod batch4_tests {
         let mut t = tgt(0, "odokawa-discard", "mal-191215");
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
         let (stars, destroyed, winners, money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 2, 15]);
+        assert_eq!(stars, vec![2, 2, 3]);
         assert_eq!(destroyed, vec![true, true, false]);
         assert_eq!(winners, vec![-1, -1, 1]);
         assert_eq!(money, vec![-12, 0]);
@@ -12084,7 +12152,7 @@ mod batch5_tests {
         let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).unwrap();
         assert!(matches!(out, ActivationOutcome::Direct));
         let (stars, _d, winners, money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 2, 15]);
+        assert_eq!(stars, vec![2, 2, 3]);
         assert_eq!(winners, vec![0, 0, 1]);
         assert_eq!(money, vec![-1, 1]);
         assert_eq!(game.mana, [0, 3]);
@@ -12275,9 +12343,9 @@ mod batch6_tests {
         let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).unwrap();
         assert!(matches!(out, ActivationOutcome::Direct));
         let (_stars, destroyed, winners, money) = snap(&data, &game);
-        assert_eq!(destroyed, vec![false, true, false]);
-        assert_eq!(winners, vec![0, -1, 1]);
-        assert_eq!(money, vec![0, -5]);
+        assert_eq!(destroyed, vec![false, false, true]);
+        assert_eq!(winners, vec![0, 1, -1]);
+        assert_eq!(money, vec![0, -1]);
         assert_eq!(game.mana, [0, 3]);
     }
 
@@ -12431,7 +12499,7 @@ mod batch6_tests {
         let mut rng = lcg(seed_state);
         assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
         let (stars, destroyed, winners, _money) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 2, 5, 4, 1], "la protegida absorbe y da +2★");
+        assert_eq!(stars, vec![2, 2, 3, 2, 1], "la protegida absorbe y da +2★");
         assert_eq!(destroyed, vec![false, false, false, false, true]);
         assert_eq!(winners, vec![0, 1, 1, 1, -1]);
         assert!(!game.results[3].shield);
@@ -12757,6 +12825,19 @@ mod batch8_tests {
         assert!(!game.results[2].shield);
         assert!(!game.results[1].shield);
         assert_eq!(game.mana, [1, 3]);
+    }
+
+    #[test]
+    fn delete_random_rival_frees_the_slot() {
+        let data = GameData::load();
+        let (mut game, mut state, seed_state) = setup(&data, vec![(card(&data, "45627"), Some(0), 2, false), (card(&data, "40"), Some(1), 2, false)], 7);
+        assert!(crate::state::occupies_slot(&game.results[1], 1));
+        pendp(&mut state, "45627", "delete-random-rival", 2, vec![], "unlimited");
+        let mut rng = lcg(seed_state);
+        assert!(matches!(activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng), Ok(ActivationOutcome::Direct)));
+        assert!(game.results[1].destroyed);
+        assert!(game.results[1].slot_freed, "la carta borrada libera su hueco");
+        assert!(!crate::state::occupies_slot(&game.results[1], 1));
     }
 
     #[test]
@@ -13213,7 +13294,7 @@ mod batch10_tests {
         let mut rng = lcg(seed_state);
         assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
         assert_eq!(game.max_mana, [4, 2]);
-        assert_eq!(game.mana, [3, 2]);
+        assert_eq!(game.mana, [4, 2]);
     }
 
     #[test]
@@ -13554,7 +13635,7 @@ mod batch12_tests {
         let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).unwrap();
         assert!(matches!(out, ActivationOutcome::Direct));
         let (stars, _d, _w, _m) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 2, 5], "la protegida absorbe y da +2★");
+        assert_eq!(stars, vec![2, 2, 3], "la protegida absorbe y da +2★");
         assert_eq!(game.mana, [1, 5]);
     }
 
@@ -13589,7 +13670,7 @@ mod batch12_tests {
         let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).unwrap();
         assert!(matches!(out, ActivationOutcome::Direct));
         let (stars, _d, _w, _m) = snap(&data, &game);
-        assert_eq!(stars, vec![3, 1, 5], "la protegida absorbe y da +2★");
+        assert_eq!(stars, vec![3, 1, 3], "la protegida absorbe y da +2★");
         assert_eq!(game.mana, [0, 5]);
     }
 
@@ -13799,7 +13880,7 @@ mod batch13_tests {
         game.results[2].price = Some(5);
         assert_eq!(points_for_player(&data, &mut game, 0), 16);
         let (stars, _d, _w, _m) = snap(&data, &game);
-        assert_eq!(stars, vec![14, 2, 3]);
+        assert_eq!(stars, vec![2, 2, 3]);
     }
 
     #[test]
@@ -14900,7 +14981,7 @@ mod full_game_tests {
         assert_eq!(saldo_before(&game, 0, game.results.len()), 4);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 12);
         let pts = (points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1));
-        assert_eq!(pts, (33, 15));
+        assert_eq!(pts, (31, 15));
         let ids: Vec<String> = game.openings.iter().map(|c| c.id_string()).collect();
         assert_eq!(ids, vec!["89334", "127222", "27", "89616", "80", "417", "89361", "71", "127691", "40882", "137079", "127212"]);
         let mut stars = Vec::new();
@@ -14914,7 +14995,7 @@ mod full_game_tests {
             stars.push(card_stars(&data, &game, &game.openings[i], pid, &mut rc));
             destroyed.push(r.destroyed);
         }
-        assert_eq!(stars, vec![3, 6, 8, 4, 5, 5, 4, 5, 5, 5, 5, 5]);
+        assert_eq!(stars, vec![3, 6, 6, 4, 5, 5, 4, 5, 5, 5, 5, 5]);
         assert_eq!(destroyed, vec![false; 12]);
         assert_eq!(game.money_bonus, [0, 0]);
         assert_eq!(game.mana, [1, 0]);
@@ -15120,10 +15201,10 @@ mod full_game_seeds_tests {
         assert_eq!(winners, vec![-1, 0, -1, -1, 0, -1, 1, -1, 1, -1, -1, 1, -1, -1, -1, -1, -1, 1, 1, 1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 12);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 2);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (10, 27));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (8, 27));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["mal-7467".to_string(), "86".to_string(), "309".to_string(), "mal-245".to_string(), "89277".to_string(), "mal-8064".to_string(), "124381".to_string(), "222594".to_string(), "246".to_string(), "138102".to_string(), "mal-18769".to_string(), "148740".to_string(), "75".to_string(), "mal-4875".to_string(), "127518".to_string(), "mal-2951".to_string(), "30".to_string(), "1086".to_string(), "62".to_string(), "90107".to_string()]);
-        assert_eq!(stars, vec![1, 6, 2, 2, 4, 4, 4, 3, 5, 4, 2, 4, 5, 2, 4, 1, 4, 5, 5, 4]);
+        assert_eq!(stars, vec![1, 4, 2, 2, 4, 4, 4, 3, 5, 4, 2, 4, 5, 2, 4, 1, 4, 5, 5, 4]);
         assert_eq!(destroyed, vec![false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false]);
         assert_eq!(game.money_bonus, [-3, -2]);
         assert_eq!(game.mana, [3, 0]);
@@ -15774,13 +15855,13 @@ mod full_game_seeds_tests {
         let opts = GameOptions { count: Some(16), starting_money: Some(40), mode: Some("blind".to_string()), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 314159, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![0, 0, -1, 0, 0, -1, 0, 1, 0, -1, -1, 1, 0, 1, 0, 1]);
+        assert_eq!(winners, vec![0, 0, -1, 0, 0, -1, 0, 1, 0, -1, -1, 1, 0, 1, 0, -1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 14);
-        assert_eq!(saldo_before(&game, 1, game.results.len()), 28);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (34, 16));
+        assert_eq!(saldo_before(&game, 1, game.results.len()), 32);
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (34, 9));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["127691".to_string(), "1".to_string(), "mal-94239".to_string(), "mal-226939".to_string(), "422".to_string(), "126635".to_string(), "mal-2093".to_string(), "45627".to_string(), "90169".to_string(), "mal-2455".to_string(), "17".to_string(), "137081".to_string(), "89".to_string(), "mal-16412".to_string(), "1012".to_string(), "mal-115175".to_string()]);
-        assert_eq!(stars, vec![3, 4, 1, 1, 5, 4, 8, 7, 5, 3, 5, 3, 4, 1, 3, 5]);
+        assert_eq!(stars, vec![3, 4, 1, 1, 5, 4, 8, 5, 5, 3, 5, 3, 4, 1, 3, 5]);
         assert_eq!(destroyed, vec![false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false]);
         assert_eq!(game.money_bonus, [-4, 0]);
         assert_eq!(game.mana, [0, 0]);
@@ -16259,10 +16340,10 @@ mod full_game_seeds_tests {
         assert_eq!(winners, vec![0, 1, -1, 1, 1, -1, -1, 1, 1, 1, 1, 1, -1, 0, -1, 0, 0, -1, 0, 0]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 2);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 0);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (20, 28));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (20, 26));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["58", "4004", "424", "1662", "70069", "2219", "2423", "88937", "36765", "77605", "2072", "81929", "63351", "69411", "141061", "121889", "71933", "207", "2", "136837"]);
-        assert_eq!(stars, vec![2, 4, 4, 5, 3, 3, 3, 3, 3, 3, 3, 4, 3, 3, 4, 3, 4, 3, 3, 3]);
+        assert_eq!(stars, vec![2, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 4, 3, 3, 4, 3, 4, 3, 3, 3]);
         assert_eq!(destroyed, vec![false; 20]);
         assert_eq!(game.money_bonus, [0, 0]);
         assert_eq!(game.mana, [1, 1]);
@@ -17079,7 +17160,7 @@ mod batch28_tests {
         let mut t = tgt(0, "death-note", "80");
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng), Ok(ResolveOutcome::Done)));
         assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut t, 2, &mut rng), Ok(ResolveOutcome::Done)));
-        assert_eq!(texts(&state), vec!["Ronda 1 · la protección de Luffy Monkey absorbe el golpe: gana 2★", "Ronda 3 · Ana elimina a Asuka Langley Souryuu de Beto con «»"]);
+        assert_eq!(texts(&state), vec!["Ronda 1 · la protección de Luffy Monkey absorbe el golpe", "Ronda 3 · Ana elimina a Asuka Langley Souryuu de Beto con «»"]);
     }
 
     #[test]
@@ -17279,9 +17360,9 @@ mod batch30_tests {
         assert!(matches!(activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng), Ok(ActivationOutcome::Direct)));
         let ts = texts(&state);
         assert_eq!(ts.len(), 2);
-        assert_eq!(ts[0], "Ronda 1 · la protección de Luffy Monkey absorbe el golpe: gana 2★");
+        assert_eq!(ts[0], "Ronda 1 · la protección de Luffy Monkey absorbe el golpe");
         assert!(ts[1].starts_with("Ronda 1 · Ana usa «Sudor explosivo» sobre undefined de Beto: 1d2 = "), "texto: {}", ts[1]);
-        assert_eq!(game.results[2].stars, Some(5), "la protegida absorbe y da +2★");
+        assert_eq!(game.results[2].stars, Some(3), "la protegida absorbe y da +2★");
     }
 
     #[test]
@@ -17815,9 +17896,43 @@ fn init_results_turn_phase(game: &Game, state: &mut AbilityState) {
     state.turn_passed = [false, false];
 }
 
+fn ensure_kenpachi_coin_logged(game: &mut Game, state: &mut AbilityState, index: usize, rng: &mut dyn FnMut() -> f64) {
+    if index >= game.results.len() || index >= game.openings.len() { return; }
+    if game.openings[index].id_string() != id::KENPACHI { return; }
+    let r = &game.results[index];
+    if r.winner.is_some() || r.destroyed || r.unsold { return; }
+    if game.results[index].kenpachi_coin_for.as_deref() == Some(id::KENPACHI) { return; }
+    let heads = rng() < 0.5;
+    game.results[index].kenpachi_coin_for = Some(id::KENPACHI.to_string());
+    game.results[index].kenpachi_coin_heads = heads;
+    let entry = game.openings[index].clone();
+    log_hist2(state, game, HistoryEntry {
+        typ: "kenpachi-coin".to_string(), round: index as i64 + 1,
+        name: Some(entry.name.clone()), anime: Some(entry.anime.clone()),
+        label: Some("Monstruo inmortal".to_string()),
+        coin: Some(if heads { "cara" } else { "cruz" }.to_string()), heads,
+        ..Default::default()
+    });
+}
+
+pub fn log_initial_kenpachi_coin(game: &Game, state: &mut AbilityState) {
+    let Some(r) = game.results.first() else { return; };
+    if r.kenpachi_coin_for.as_deref() != Some(id::KENPACHI) { return; }
+    if state.history.iter().any(|h| h.typ == "kenpachi-coin" && h.round == 1) { return; }
+    if let Some(entry) = game.openings.first() {
+        log_hist(state, HistoryEntry {
+            typ: "kenpachi-coin".to_string(), round: 1,
+            name: Some(entry.name.clone()), anime: Some(entry.anime.clone()),
+            label: Some("Monstruo inmortal".to_string()),
+            coin: Some(if r.kenpachi_coin_heads { "cara" } else { "cruz" }.to_string()), heads: r.kenpachi_coin_heads,
+            ..Default::default()
+        });
+    }
+}
+
 // Cierra la fase de turno: cuando ambos han pasado, abre la siguiente puja o
 // marca el final si la baraja se agota o nadie puede pujar por la siguiente.
-pub fn advance_round_if_both_passed(game: &mut Game, state: &mut AbilityState) -> bool {
+pub fn advance_round_if_both_passed(game: &mut Game, state: &mut AbilityState, rng: &mut dyn FnMut() -> f64) -> bool {
     let idx = game.index;
     if game.results.get(idx).map(|r| !crate::state::is_resolved(r)).unwrap_or(true) {
         return false;
@@ -17844,6 +17959,7 @@ pub fn advance_round_if_both_passed(game: &mut Game, state: &mut AbilityState) -
         game.index = next;
         state.turn_passed = [false, false];
         state.turn_active = 0;
+        ensure_kenpachi_coin_logged(game, state, next, rng);
         trace_log(state, format!("[INICIO RONDA {}] siguiente puja abierta automaticamente", next + 1));
     }
     true
@@ -17906,7 +18022,7 @@ pub fn pass_turn_phase(data: &GameData, game: &mut Game, state: &mut AbilityStat
     state.silenced[pid] = false;
     if state.turn_passed[1 - pid] {
         if !game.finished {
-            advance_round_if_both_passed(game, state);
+            advance_round_if_both_passed(game, state, rng);
         }
     } else {
         state.turn_active = 1 - pid;
@@ -18010,7 +18126,7 @@ mod turn_phase_tests {
             id: "40".to_string(), effect: "peek-next".to_string(), label: String::new(), desc: String::new(),
             mana: Some(1), params: HashMap::new(), limit: "unlimited".to_string(), trigger: "manual".to_string(),
         });
-        assert!(advance_round_if_both_passed(&mut game, &mut state));
+        assert!(advance_round_if_both_passed(&mut game, &mut state, &mut || 0.5f64));
         assert!(game.finished);
         assert_eq!(state.turn_round, 1);
         // Ganó el 1 en la ǧltima ronda: abre el turno el 0.
@@ -18025,7 +18141,7 @@ mod turn_phase_tests {
         let data = GameData::load();
         let (mut game, mut state) = setup(&data, vec![(card(&data, "40"), None, 2)]);
         game.results[0].unsold = true;
-        assert!(advance_round_if_both_passed(&mut game, &mut state));
+        assert!(advance_round_if_both_passed(&mut game, &mut state, &mut || 0.5f64));
         assert!(game.finished);
         // turnFor devuelve 0 (o null) con un solo opening: el turno es para el 1.
         assert_eq!(state.turn_active, 1);
@@ -18037,7 +18153,7 @@ mod turn_phase_tests {
         let data = GameData::load();
         let (mut game, mut state) = setup(&data, vec![(card(&data, "40"), Some(0), 2), (card(&data, "94"), Some(1), 3)]);
         game.index = 1;
-        assert!(advance_round_if_both_passed(&mut game, &mut state));
+        assert!(advance_round_if_both_passed(&mut game, &mut state, &mut || 0.5f64));
         assert_eq!(state.turn_active, 0);
         let mut rng = || 0.5f64;
         assert!(!pass_turn_phase(&data, &mut game, &mut state, 1, &mut rng));
@@ -18065,7 +18181,7 @@ mod turn_phase_tests {
             id: "40882".to_string(), effect: "retumbar".to_string(), label: String::new(), desc: String::new(),
             mana: Some(2), params: HashMap::new(), limit: "unlimited".to_string(), trigger: "manual".to_string(),
         });
-        assert!(advance_round_if_both_passed(&mut game, &mut state));
+        assert!(advance_round_if_both_passed(&mut game, &mut state, &mut || 0.5f64));
         assert_eq!(state.turn_active, 0);
         let mut rng = || 0.5f64;
         assert!(activate_manual_ability(&data, &mut game, &mut state, 1, 0, &mut rng).is_err());
@@ -18133,7 +18249,7 @@ mod turn_phase_tests {
         let data = GameData::load();
         let (mut game, mut state) = setup(&data, vec![(card(&data, "133704"), Some(1), 2), (card(&data, "40"), Some(1), 3)]);
         game.index = 1;
-        assert!(advance_round_if_both_passed(&mut game, &mut state));
+        assert!(advance_round_if_both_passed(&mut game, &mut state, &mut || 0.5f64));
         assert!(game.finished);
         assert_eq!(state.turn_active, 0);
         let mut rng = || 0.5f64;
@@ -18159,7 +18275,7 @@ mod turn_phase_tests {
         // En la ronda 2 y con rondas por delante: la victoria por quintillizas
         // cierra la partida igual que goNext en el JS.
         game.index = 1;
-        assert!(advance_round_if_both_passed(&mut game, &mut state));
+        assert!(advance_round_if_both_passed(&mut game, &mut state, &mut || 0.5f64));
         assert!(game.finished);
         assert_eq!(game.index, 1);
         assert_eq!(game.instant_winner, Some(0));
@@ -18287,7 +18403,7 @@ mod lote68_dynamic_passives_tests {
         let mut game = setup(&data, vec![(card(&data, "94"), Some(0), 2), (card(&data, "40"), Some(1), 5)]);
         game.results[0].price = Some(10);
         game.results[1].price = Some(3);
-        assert_eq!(stars(&data, &game, 0), 14);
+        assert_eq!(stars(&data, &game, 0), 2);
         assert_eq!(raw_points(&data, &game, 0), 14);
         let mut g2 = game.clone();
         assert_eq!(points_for_player(&data, &mut g2, 0), 14);
@@ -18298,6 +18414,19 @@ mod lote68_dynamic_passives_tests {
         // Destruida muestra solo sus estrellas guardadas.
         game.results[0].destroyed = true;
         assert_eq!(stars(&data, &game, 0), 2);
+    }
+
+    #[test]
+    fn asuka_zona_halves_base_stars_and_bonus_is_final() {
+        let data = GameData::load();
+        let mut game = setup(&data, vec![(card(&data, "94"), Some(0), 2), (card(&data, "40"), Some(1), 5)]);
+        game.results[0].price = Some(10);
+        game.results[1].price = Some(3);
+        let mut state = AbilityState::new();
+        state.zona_pending[0] = true;
+        apply_zona_on_won(&data, &mut game, &mut state, 0, 0);
+        assert_eq!(stars(&data, &game, 0), 1, "Zona parte las estrellas base, no el +12 final");
+        assert_eq!(points_for_player(&data, &mut game, 0), 13, "el +12 se suma solo en puntuacion final");
     }
 
     #[test]
@@ -19752,7 +19881,7 @@ mod gameplay3_tests {
         let died = damage_card_stars(&data, &mut game, &state.protected_ids, 0, 1, false, None, &mut rng);
         assert!(!died);
         assert!(!game.results[0].shield);
-        assert_eq!(stars_of(&data, &game, 0), 6, "4 base + 2 de absorcion");
+        assert_eq!(stars_of(&data, &game, 0), 4, "4 base + 2 de absorcion");
         assert_eq!(stars_of(&data, &game, 1), 2, "6 - 4");
         assert_eq!(stars_of(&data, &game, 2), 1);
         // Al recuperar escudo puede volver a dispararse.

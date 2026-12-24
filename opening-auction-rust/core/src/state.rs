@@ -242,7 +242,7 @@ pub fn create_game(
         Some(v) if v >= 1 => v,
         _ => ((count / 2) as i64).max(1),
     };
-    Ok(Game {
+    let mut game = Game {
         players,
         starter: if starter == 1 { 1 } else { 0 },
         openings,
@@ -266,7 +266,12 @@ pub fn create_game(
         instant_winner: None,
         pending_history: Vec::new(),
         petrified_invoked: Vec::new(),
-    })
+    };
+    if game.openings.first().map(|o| o.id_string() == "909").unwrap_or(false) {
+        game.results[0].kenpachi_coin_for = Some("909".to_string());
+        game.results[0].kenpachi_coin_heads = rng() < 0.5;
+    }
+    Ok(game)
 }
 
 pub fn valid_index(game: &Game, index: usize) -> bool {

@@ -253,7 +253,9 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                             room.data = Some(room_data.clone());
                             room.started = true;
                             room.game = Some(g);
-                            room.astate = AbilityState::new();
+                            let mut st0 = AbilityState::new();
+                            if let Some(gg) = room.game.as_ref() { oa_core::engine::log_initial_kenpachi_coin(gg, &mut st0); }
+                            room.astate = st0;
                             room.targetings = [None, None];
                             room.bids_ready = [None, None];
                             let msg = snapshot_msg(&code, room);

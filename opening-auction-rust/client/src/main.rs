@@ -545,7 +545,15 @@ where
     FW: Fn(usize) + Clone + 'static,
     FI: Fn(usize) + Clone + 'static,
 {
-    let entries = oa_core::engine::collection_entries(g, pid);
+    let live_entries = oa_core::engine::collection_entries(g, pid);
+    let mut slot_entries: Vec<_> = live_entries.iter().filter(|e| e.index.is_some() && !is_moved_result(&e.result)).cloned().collect();
+    slot_entries.sort_by_key(|e| e.index.unwrap_or(0));
+    let mut moved_entries: Vec<_> = live_entries.iter().filter(|e| e.index.is_some() && is_moved_result(&e.result)).cloned().collect();
+    moved_entries.sort_by_key(|e| e.index.unwrap_or(0));
+    let invoked_entries: Vec<_> = live_entries.iter().filter(|e| e.index.is_none()).cloned().collect();
+    let mut dead_entries: Vec<_> = oa_core::engine::destroyed_entries(g, pid);
+    dead_entries.sort_by_key(|e| e.index.unwrap_or(0));
+    let entries: Vec<_> = slot_entries.into_iter().chain(moved_entries).chain(invoked_entries).chain(dead_entries).collect();
     let mut total_stars = 0i64;
     let mut inv_pos = 0usize;
     let cards: Vec<_> = entries.iter().map(|e| {
@@ -1144,8 +1152,10 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let n1 = name1.get_untracked();
         let pool = competitive_pool(&d);
         if let Ok(g) = create_game(&[n0.as_str(), n1.as_str()], starter_pid, &pool, &mut rng, &competitive_options(&m, pool.len())) {
+            let mut st0 = AbilityState::new();
+            oa_core::engine::log_initial_kenpachi_coin(&g, &mut st0);
             set_game.set(Some(g));
-            set_astate.set(AbilityState::new());
+            set_astate.set(st0);
             set_targeting.set(None);
             set_bid0.set(1); set_bid1.set(1);
             set_bid_inf0.set(false); set_bid_inf1.set(false);
@@ -1466,7 +1476,8 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                             <section class="stage">
                                 <div class="stage-top"><span class="stage-badge"><i></i>"PUJA EN CURSO"</span>{if !g.pool_label.is_empty() { view! { <span class="stage-badge">{g.pool_label.clone()}</span> }.into_view() } else { view! { <span></span> }.into_view() }}<span class="turn-badge">{format!("Abre la puja: {}", match turn { Some(t) => g.players[t].name.as_str(), _ => "—" })}</span></div>
                                 {cur.map(|card| {
-                                    let base = data.characters.iter().position(|c| c.id_string() == card.id_string()).map(|pos| oa_core::state::base_stars_for_index(&data, pos)).unwrap_or(0);
+                                    let mut base = data.characters.iter().position(|c| c.id_string() == card.id_string()).map(|pos| oa_core::state::base_stars_for_index(&data, pos)).unwrap_or(0);
+                                    if card.id_string() == "909" && g.results.get(idx).map(|r| r.kenpachi_coin_heads).unwrap_or(false) { base = 5; }
                                     let stars = stars_label(base);
                                     let ab = card_ability(&data, &card);
                                     let star_text = match &ab { Some((head, _)) => format!("{stars} · {head}"), None => stars };
@@ -2077,7 +2088,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                             let guest_p = online_guest_name.get_untracked().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "Jugador 2".to_string());
                                             match create_game(&[host_p.as_str(), guest_p.as_str()], 0, &host_pool, &mut rng_h, &competitive_options("blind", host_pool.len())) {
                                                 Ok(g) => {
-                                                    let st0 = AbilityState::new();
+                                                    let mut st0 = AbilityState::new();
+                                                    oa_core::engine::log_initial_kenpachi_coin(&g, &mut st0);
                                                     let tg0: [Option<Targeting>; 2] = [None, None];
                                                     set_host_data_sig.set(Some(room_data));
                                                     set_host_game.set(Some(g.clone()));
@@ -2730,7 +2742,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                     <section class="stage">
                                         <div class="stage-top"><span class="stage-badge"><i></i>"PUJA EN CURSO"</span>{if !g.pool_label.is_empty() { view! { <span class="stage-badge">{g.pool_label.clone()}</span> }.into_view() } else { view! { <span></span> }.into_view() }}<span class="turn-badge">{format!("Abre la puja: {}", match turn { Some(0) => "Jugador 1", Some(1) => "Jugador 2", _ => "—" })}</span></div>{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus ⚡ y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }
                                         {cur.map(|card| {
-                                            let base = data_clone.characters.iter().position(|c| c.id_string() == card.id_string()).map(|pos| oa_core::state::base_stars_for_index(&data_clone, pos)).unwrap_or(0);
+                                            let mut base = data_clone.characters.iter().position(|c| c.id_string() == card.id_string()).map(|pos| oa_core::state::base_stars_for_index(&data_clone, pos)).unwrap_or(0);
+                                            if card.id_string() == "909" && g.results.get(idx).map(|r| r.kenpachi_coin_heads).unwrap_or(false) { base = 5; }
                                             let stars = stars_label(base);
                                             let ab = card_ability(&data_clone, &card);
                                             let star_text = match &ab { Some((head, _)) => format!("{stars} · {head}"), None => stars };
