@@ -49,11 +49,10 @@ fn fx_tick(gen: u64, set_fx: WriteSignal<Option<FxAnim>>, kind: &'static str, si
     let face = if left == 0 { final_face.clone() } else { cycle_face(kind, sides, left) };
     set_fx.set(Some(FxAnim { kind, face, text: text.clone() }));
     let Some(window) = web_sys::window() else { return; };
-    let cb = Closure::wrap(Box::new(move || {
+    let cb = Closure::once_into_js(move || {
         if left == 0 { set_fx.set(None); } else { fx_tick(gen, set_fx, kind, sides, final_face.clone(), text.clone(), left - 1); }
-    }) as Box<dyn FnMut()>);
-    let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(cb.as_ref().unchecked_ref(), if left == 0 { 1100 } else { 70 });
-    cb.forget();
+    });
+    let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(cb.unchecked_ref(), if left == 0 { 1100 } else { 70 });
 }
 
 fn show_roll_fx(set_fx: WriteSignal<Option<FxAnim>>, kind: &'static str, sides: i64, final_face: String, text: String) {
@@ -65,9 +64,8 @@ fn show_fx(set_fx: WriteSignal<Option<FxAnim>>, text: String) {
     let gen = next_fx_gen();
     set_fx.set(Some(FxAnim { kind: "toast", face: String::new(), text }));
     if let Some(window) = web_sys::window() {
-        let timeout = Closure::wrap(Box::new(move || if FX_GEN.with(|c| c.get()) == gen { set_fx.set(None); }) as Box<dyn FnMut()>);
-        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(timeout.as_ref().unchecked_ref(), 2800);
-        timeout.forget();
+        let timeout = Closure::once_into_js(move || if FX_GEN.with(|c| c.get()) == gen { set_fx.set(None); });
+        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(timeout.unchecked_ref(), 2800);
     }
 }
 
@@ -838,23 +836,20 @@ where
         });
     }
     // Eliminadas: se muestran bajo su dueño aunque las ganara el rival.
-    for (i, r) in g.results.iter().enumerate() {
-        if r.destroyed && r.destroyed_owner == Some(pid) {
-            if let Some(o) = g.openings.get(i) {
-                let mut rr = r.clone();
-                let stars = oa_core::engine::card_stars(data, g, o, pid, &mut rr);
-                cards.push(ResultCardView {
-                    class: "history-card is-destroyed".to_string(),
-                    opening: o.clone(),
-                    stars,
-                    meta: format!("Ronda {} · ✕ Eliminada", i + 1),
-                    badges: vec![("history-card__badge is-destroyed-badge", "✕ Eliminada".to_string())],
-                    won_index: None,
-                    invoked_index: None,
-                    allowed: false,
-                });
-            }
-        }
+    for e in oa_core::engine::destroyed_entries(g, pid) {
+        let i = e.index.unwrap_or(0);
+        let mut rr = e.result;
+        let stars = oa_core::engine::card_stars(data, g, &e.opening, pid, &mut rr);
+        cards.push(ResultCardView {
+            class: "history-card is-destroyed".to_string(),
+            opening: e.opening,
+            stars,
+            meta: format!("Ronda {} · ✕ Eliminada", i + 1),
+            badges: vec![("history-card__badge is-destroyed-badge", "✕ Eliminada".to_string())],
+            won_index: None,
+            invoked_index: None,
+            allowed: false,
+        });
     }
     let empty = cards.is_empty();
     let cards_view = cards.into_iter().map(|c| {
@@ -969,7 +964,6 @@ fn results_screen<FP, FA, FN, FW, FI, FV>(
     final_points: bool,
     targeting: Option<Targeting>,
     history: Vec<String>,
-    trace: Vec<String>,
     on_pass: FP,
     on_ability: FA,
     on_nanami: FN,
@@ -1041,14 +1035,6 @@ where
                 <div class="results-history">
                     <h3>"Registro de la partida"</h3>
                     <ol class="history-log">{history.into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}</ol>
-                </div>
-            })}
-            {(!trace.is_empty()).then(|| view! {
-                <div class="results-history results-trace">
-                    <details class="history-trace" open=true>
-                        <summary>{format!("Log de interacciones ({})", trace.len())}</summary>
-                        <pre class="history-trace__pre" style="max-height:320px;overflow:auto;white-space:pre-wrap;font-size:11px">{trace.join("\n")}</pre>
-                    </details>
                 </div>
             })}
             <p class="fineprint fineprint--center">{clip_note}</p>
@@ -1295,7 +1281,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         set_astate.set(st);
     };
 
-    let click_invoked = move |pid: usize, inv_idx: usize| {
+    let click_invoked = move |_pid: usize, inv_idx: usize| {
         let data = data.get_value();
         let (Some(mut g), mut st, Some(mut t)) = (game.get(), astate.get(), targeting.get()) else { return };
         let mut rng = rand_with(seed);
@@ -1461,7 +1447,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                         {finished.then(|| {
                             let names: Vec<String> = g.players.iter().map(|p| p.name.clone()).collect();
                             let hist: Vec<String> = st.history.iter().map(|e| history_text(e, &names)).filter(|s| !s.is_empty()).collect();
-                            let results = results_screen(&data, &g, &st, None, final_points.get(), targeting.get(), hist, st.trace.clone(),
+                            let results = results_screen(&data, &g, &st, None, final_points.get(), targeting.get(), hist,
                                 pass_local.clone(), use_pending.clone(), discard_local.clone(), click_won.clone(), click_invoked.clone(),
                                 move || set_final_points.set(true));
                             view! {
@@ -1626,17 +1612,10 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 // Sin partida (preparación) no hay historial que mostrar.
                 let st_now = astate.get();
                 let done = game.get().map(|g| is_finished(&g, &st_now)).unwrap_or(true);
-                let trace = st_now.trace;
                 (!done).then(|| view! {
                     <ol class="history-log">
                         {log.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}
                     </ol>
-                    {(!trace.is_empty()).then(|| view! {
-                        <details class="history-trace" style="margin-top:8px">
-                            <summary>{format!("Log de interacciones ({})", trace.len())}</summary>
-                            <pre class="history-trace__pre" style="max-height:260px;overflow:auto;white-space:pre-wrap;font-size:11px">{trace.join("\n")}</pre>
-                        </details>
-                    })}
                 })
             }}
             {move || if show_collection.get() {
@@ -1824,7 +1803,7 @@ fn App() -> impl IntoView {
     let (status, set_status) = create_signal("Sin conectar".to_string());
     let (room_code, set_room_code) = create_signal(Option::<String>::None);
     let (player, set_player) = create_signal(Option::<i64>::None);
-    let (log, set_log) = create_signal(Vec::<String>::new());
+    let (_log, set_log) = create_signal(Vec::<String>::new());
     let (join_code, set_join_code) = create_signal(String::new());
     let (socket, set_socket) = create_signal(Option::<WebSocket>::None);
     let (snap_game, set_snap_game) = create_signal(Option::<Game>::None);
@@ -1941,15 +1920,7 @@ fn App() -> impl IntoView {
                                             let new_index = g.index as i64;
                                             let prev = prev_index.get_untracked();
                                             if new_index > prev {
-                                                if prev >= 0 {
-                                                    let last = (prev as usize).min(g.results.len().saturating_sub(1));
-                                                    if let Some(winner) = g.results.get(last).and_then(|r| r.winner) {
-                                                        let cname = g.openings.get(last).map(|o| o.name.clone()).unwrap_or_default();
-                                                        let price = g.results[last].price.unwrap_or(0);
-
-                                                    }
-                                                }
-                                                show_fx(set_fx, format!("⚔️ Puja {}", new_index + 1));
+                                                show_fx(set_fx, format!("?? Puja {}", new_index + 1));
                                             }
                                             set_prev_index.set(new_index);
                                             if new_index != prev {
@@ -2065,7 +2036,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                     let ws_h = socket.get_untracked();
                                     let broadcast_h = |g: &Game, st: &AbilityState, tg: &[Option<Targeting>; 2]| {
                                         if let Some(ws) = &ws_h {
-                                            let snap = serde_json::json!({"type": "snapshot", "code": code_h, "state": {"game": g, "state": st, "targetings": tg}});
+                                            let public_game = oa_core::state::masked_for_broadcast(g);
+                                            let snap = serde_json::json!({"type": "snapshot", "code": code_h, "state": {"game": public_game, "state": st, "targetings": tg}});
                                             let _ = ws.send_with_str(&serde_json::json!({"type": "host_snapshot", "snapshot": snap}).to_string());
                                         }
                                     };
@@ -2272,12 +2244,18 @@ set_snap_targetings.set(snap.targetings.clone());
                             }
                             Some("peer_left") => {
                                 set_online_bid_sent.set(false);
-                                if value.get("slot").and_then(|v| v.as_i64()) == Some(1) {
+                                let slot_left = value.get("slot").and_then(|v| v.as_i64());
+                                if slot_left == Some(1) {
                                     set_online_guest_name_ws.set(None);
                                 }
-                                set_status.set("El rival se ha desconectado".to_string());
-                                set_log.update(|lines| lines.push("El rival se ha desconectado.".to_string()));
-                                show_fx(set_fx, "El rival se ha desconectado".to_string());
+                                let message = if slot_left == Some(0) {
+                                    "El anfitrión cerró la sala: la partida no puede continuar.".to_string()
+                                } else {
+                                    "El rival se ha desconectado".to_string()
+                                };
+                                set_status.set(message.clone());
+                                set_log.update(|lines| lines.push((message.clone() + ".").to_string()));
+                                show_fx(set_fx, message);
                             }
                             _ => set_log.update(|lines| lines.push(raw)),
                         }
@@ -2348,15 +2326,14 @@ set_snap_targetings.set(snap.targetings.clone());
             set_rooms_loading.set(false);
             let still_open = open_rooms_open;
             let set_tick = set_rooms_tick;
-            let cb = Closure::wrap(Box::new(move || {
+            let cb = Closure::once_into_js(move || {
                 if still_open.get_untracked() {
                     set_tick.update(|t| *t = t.wrapping_add(1));
                 }
-            }) as Box<dyn FnMut()>);
+            });
             if let Some(win) = web_sys::window() {
-                let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(cb.as_ref().unchecked_ref(), 4000);
+                let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(cb.unchecked_ref(), 4000);
             }
-            cb.forget();
         });
     });
 
@@ -2425,7 +2402,7 @@ set_snap_targetings.set(snap.targetings.clone());
                             <div class="lobby-heading">
                                 <p class="eyebrow"><span></span>" Salas online"</p>
                                 <h1 class="display lobby-title">"PREPARAR PARTIDA"</h1>
-                                <p class="lobby-lead">"Guarda tu nombre, abre una sala o entra en una partida que ya esté esperando rival."</p>
+                                <p class="lobby-lead">"Guarda tu nombre, abre una sala o entra en una partida que ya está esperando rival. En online el anfitrión lleva el motor: la partida se pierde si cierra o recarga su pestaña; juega con gente de confianza."</p>
                             </div>
                             <div class="lobby-grid">
                                 <section class="lobby-card lobby-card--main">
@@ -2689,35 +2666,9 @@ set_snap_targetings.set(snap.targetings.clone());
                             let finished = is_finished(&g, &st);
                             let my_targeting = snap_targetings.get().get(my_slot).cloned().flatten();
                             let data_clone = data.get_value();
-                            let send_start = send_action_sv.get_value();
-                            let send_bid = send_action_sv.get_value();
-                            let has_tgt = my_targeting.is_some();
-                            let on_resolve_won = {
-                                let send_resolve = send_action_sv.get_value();
-                                move |i: usize| {
-                                    if has_tgt {
-                                        let _ = &send_resolve;
-                                        send_resolve("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i})));
-                                    }
-                                }
-                            };
-                            let on_resolve_inv = {
-                                let send_resolve = send_action_sv.get_value();
-                                move |i: usize| {
-                                    if has_tgt {
-                                        send_resolve("resolve", room_code.get_untracked(), Some(serde_json::json!({"invoked_index": i})));
-                                    }
-                                }
-                            };
-                            let on_ability = {
-                                let send_ability = send_action_sv.get_value();
-                                move |pi: usize| {
-                                    send_ability("ability", room_code.get_untracked(), Some(serde_json::json!({"pending_index": pi})));
-                                    show_fx(set_fx, "⚡ Habilidad lanzada".to_string());
-                                }
-                            };
                             // Acciones de la pantalla de resultados (mínimo: pasar
                             // turno, habilidades, Nanami y resolver objetivos).
+                            let has_tgt = my_targeting.is_some();
                             let r_on_pass = { let s = send_action_sv.get_value(); move |_pid: usize| s("pass_turn", room_code.get_untracked(), None) };
                             let r_on_ability = { let s = send_action_sv.get_value(); move |_pid: usize, pi: usize| { s("ability", room_code.get_untracked(), Some(serde_json::json!({"pending_index": pi}))); show_fx(set_fx, "⚡ Habilidad lanzada".to_string()); } };
                             let r_on_nanami = { let s = send_action_sv.get_value(); move |_pid: usize| s("discard_nanami", room_code.get_untracked(), None) };
@@ -2733,7 +2684,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                         } else {
                                             view! { <p><button class="btn btn--quiet" disabled=true>"Esperando al anfitrión…"</button></p> }.into_view()
                                         };
-                                        let results = results_screen(&data_clone, &g, &st, Some(my_slot), online_final_points.get(), my_targeting.clone(), history.get(), st.trace.clone(),
+                                        let results = results_screen(&data_clone, &g, &st, Some(my_slot), online_final_points.get(), my_targeting.clone(), history.get(),
                                             r_on_pass, r_on_ability, r_on_nanami, r_on_won, r_on_inv, r_on_final);
                                         view! { <div>{results}{restart}</div> }
                                     })}
@@ -2781,7 +2732,6 @@ set_snap_targetings.set(snap.targetings.clone());
                                         let has_bench = !bench.is_empty();
                                         let has_nanami = g.results.iter().zip(g.openings.iter()).any(|(r, o)| r.winner == Some(pid) && o.id_string() == "133704");
                                         let pname = if pid == 0 { "Jugador 1" } else { "Jugador 2" };
-                                        let has_targeting = my_targeting.is_some();
                                         view! {
                                         <aside class=if pid == 0 { "player-panel player-panel--p1" } else { "player-panel player-panel--p2" }>
                                             <div class="panel-top"><span class="player-tag"><i></i>{pname}</span><span class="item-count">{format!("{} / {}", display_items(&g, pid, idx), oa_core::state::max_items_for(&g, pid))}</span></div>
@@ -2840,18 +2790,11 @@ set_snap_targetings.set(snap.targetings.clone());
                         {move || {
                             let st_now = snap_state.get().unwrap_or_default();
                             let done = snap_game.get().map(|g| is_finished(&g, &st_now)).unwrap_or(false);
-                            let trace = st_now.trace;
                             (!done && snap_game.get().is_some()).then(|| view! {
                                 <h3 class="history-log__title">"Historial"</h3>
                                 <ol class="history-log">
                                     {history.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}
                                 </ol>
-                                {(!trace.is_empty()).then(|| view! {
-                                    <details class="history-trace" style="margin-top:8px">
-                                        <summary>{format!("Log de interacciones ({})", trace.len())}</summary>
-                                        <pre class="history-trace__pre" style="max-height:260px;overflow:auto;white-space:pre-wrap;font-size:11px">{trace.join("\n")}</pre>
-                                    </details>
-                                })}
                             })
                         }}
                         {move || if show_collection.get() {

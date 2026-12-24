@@ -7,6 +7,9 @@ local y un túnel saliente).
 
 - Producción: <https://subasta-anime.pages.dev> (rama `main` de Pages).
 - Worker de salas: <https://subasta-anime-ws.pinkyleeg2000.workers.dev>.
+- En el online de producción el motor corre en el navegador del anfitrión (Jugador 1):
+  no es un árbitro imparcial y la partida se pierde si cierra o recarga su pestaña.
+  Para partidas serias usa el servidor Axum autoritativo. El lobby lo avisa también en pantalla.
 - El JS de `../web/` queda **congelado como legado** (referencia histórica, sin mantenimiento).
   No se regenera `OpeningAuction.html` ni se editan sus fuentes.
 - Los JSON de `data/` son la **fuente de verdad** de datos del juego. `tools/convert-data.mjs`

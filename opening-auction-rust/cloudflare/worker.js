@@ -1,7 +1,6 @@
 // Opening Auction — sala WebSocket en Cloudflare.
-// Un único Durable Object mantiene las salas (código -> sockets) y las pools
-// guardadas del servidor. La lógica del juego la ejecuta el cliente anfitrión
-// (Jugador 1) con el motor oa-core compilado a WASM: este Worker solo enruta
+// Un único Durable Object mantiene las salas (código -> sockets). La lógica
+// del juego la ejecuta el cliente anfitrión (Jugador 1) con el motor oa-core compilado a WASM: este Worker solo enruta
 // las acciones de juego al anfitrión y difunde sus snapshots a ambos.
 function cleanName(value, fallback) {
   const name = String(value || "").trim().replace(/\s+/g, " ").slice(0, 20);
@@ -13,7 +12,6 @@ export class RoomDO {
     this.ctx = ctx;
     this.env = env;
     this.rooms = new Map();
-    this.pools = {};
     this.loaded = false;
   }
 
@@ -21,12 +19,10 @@ export class RoomDO {
     if (this.loaded) return;
     const stored = await this.ctx.storage.get("state");
     if (stored) {
-      this.pools = stored.pools || {};
       this.rooms = new Map();
       for (const [code, v] of Object.entries(stored.rooms || {})) {
         this.rooms.set(code, {
           sockets: [null, null],
-          lastSnapshot: v.lastSnapshot || null,
           hostName: v.hostName || "Jugador 1",
           guestName: v.guestName || "",
           started: !!v.started,
@@ -54,14 +50,13 @@ export class RoomDO {
     const rooms = {};
     for (const [code, v] of this.rooms.entries()) {
       rooms[code] = {
-        lastSnapshot: v.lastSnapshot,
         hostName: v.hostName || "",
         guestName: v.guestName || "",
         started: !!v.started,
         createdAt: v.createdAt || 0,
       };
     }
-    await this.ctx.storage.put("state", { rooms, pools: this.pools });
+    await this.ctx.storage.put("state", { rooms });
   }
 
   async fetch(request) {
@@ -73,7 +68,7 @@ export class RoomDO {
       if (url.pathname === "/api/rooms") {
         const rooms = [];
         for (const [code, room] of this.rooms.entries()) {
-          if (room.sockets[0] && !room.sockets[1] && !room.started && !room.lastSnapshot) {
+          if (room.sockets[0] && !room.sockets[1] && !room.started) {
             rooms.push({
               code,
               host: room.hostName || "Jugador 1",
@@ -131,14 +126,12 @@ export class RoomDO {
       const room = this.rooms.get(attRoom);
       if (!room || room.sockets[0] !== ws) return;
       if (!data.snapshot || typeof data.snapshot !== "object") return;
-      room.lastSnapshot = data.snapshot;
       const text = JSON.stringify(data.snapshot);
       for (const s of room.sockets) {
         if (s) {
           try { s.send(text); } catch {}
         }
       }
-      await this.persist();
       return;
     }
 
@@ -164,7 +157,6 @@ export class RoomDO {
       const hostName = cleanName(data.payload && data.payload.name, "Jugador 1");
       this.rooms.set(code, {
         sockets: [ws, null],
-        lastSnapshot: null,
         hostName,
         guestName: "",
         started: false,
@@ -187,7 +179,7 @@ export class RoomDO {
         ws.send(JSON.stringify({ type: "error", message: "sala no encontrada" }));
         return;
       }
-      if (room.started || room.lastSnapshot) {
+      if (room.started) {
         ws.send(JSON.stringify({ type: "error", message: "la partida ya ha empezado" }));
         return;
       }
@@ -201,7 +193,6 @@ export class RoomDO {
       ws.serializeAttachment({ room: code, slot: 1 });
       ws.send(JSON.stringify({ type: "room", code, player: 1, host: room.hostName || "Jugador 1", guest: guestName }));
       try { room.sockets[0]?.send(JSON.stringify({ type: "peer_joined", slot: 1, name: guestName })); } catch {}
-      if (room.lastSnapshot) ws.send(JSON.stringify(room.lastSnapshot));
       await this.persist();
       return;
     }
@@ -209,30 +200,15 @@ export class RoomDO {
     if (!attRoom || attSlot === null) return;
     const room = this.rooms.get(attRoom);
     if (!room || room.sockets[attSlot] !== ws) return;
-    if (kind === "start") {
+    if (kind === "start" && attSlot === 0) {
       room.started = true;
       await this.persist();
     }
 
-    if (kind === "save_pool") {
-      const p = data.payload || {};
-      if (p.name) {
-        this.pools[p.name] = String(p.ids || "").split(",").map((s) => s.trim()).filter(Boolean);
-        await this.persist();
-      }
-      return;
-    }
-
-    let action = data;
-    if (kind === "start" && typeof action.payload?.pool === "string" && action.payload.pool.startsWith("saved:")) {
-      const ids = this.pools[action.payload.pool.slice(6)] || [];
-      action = JSON.parse(JSON.stringify(action));
-      action.payload.pool = "custom:" + ids.join(",");
-    }
     const host = room.sockets[0];
     if (host) {
       try {
-        host.send(JSON.stringify({ type: "host_action", from: attSlot, action }));
+        host.send(JSON.stringify({ type: "host_action", from: attSlot, action: data }));
       } catch {}
     }
   }

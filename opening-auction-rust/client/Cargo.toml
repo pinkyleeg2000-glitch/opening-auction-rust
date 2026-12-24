@@ -2,6 +2,7 @@
 name = "oa-client"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [[bin]]
 name = "oa-client"
@@ -11,6 +12,7 @@ path = "src/main.rs"
 oa-core = { path = "../core" }
 leptos = { version = "0.6", features = ["csr"] }
 wasm-bindgen = "0.2"
+# Necesario para activar `full`/`visit-mut` en el `syn` que usa leptos_macro.
 syn = { version = "2", features = ["full", "visit-mut"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

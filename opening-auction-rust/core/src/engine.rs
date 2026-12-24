@@ -2116,7 +2116,7 @@ pub struct AbilityState {
     pub events: Vec<String>,
     #[serde(default)]
     pub history: Vec<HistoryEntry>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(skip)]
     pub trace: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auto_targeting: Option<Targeting>,
@@ -9575,10 +9575,6 @@ pub fn resolve_invoked_target_mut(data: &GameData, game: &mut Game, state: &mut 
     };
     trace_emit(state, &label, &result, &before, &after);
     res
-}
-
-fn resolve_blind_round_raw_logged(data: &GameData, game: &mut Game, state: &mut AbilityState, rng: &mut dyn FnMut() -> f64) {
-    resolve_blind_round_raw(data, game, state, rng);
 }
 
 pub fn resolve_blind_round(data: &GameData, game: &mut Game, state: &mut AbilityState, rng: &mut dyn FnMut() -> f64) {
@@ -22257,4 +22253,32 @@ mod lote24_tests {
         assert!(state.trace.iter().any(|l| l.contains("ERROR:")));
     }
 
+}
+
+#[cfg(test)]
+mod audit_consistency_tests {
+    use super::*;
+
+    #[test]
+    fn manual_ability_descriptions_are_registered_in_manual_effects() {
+        let data = GameData::load();
+        for (id, a) in data.abilities.iter().chain(data.baked_abilities.iter()) {
+            let desc = a.desc.as_deref().unwrap_or("").to_lowercase();
+            if desc.contains("cuando quieras") {
+                assert!(
+                    MANUAL_EFFECTS.contains(&a.effect.as_str()),
+                    "la habilidad {id} ({}) se describe como manual pero falta en MANUAL_EFFECTS",
+                    a.effect
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn every_manual_effect_has_effect_info() {
+        let data = GameData::load();
+        for effect in MANUAL_EFFECTS {
+            assert!(data.effect_info.contains_key(*effect), "falta effect_info para {effect}");
+        }
+    }
 }

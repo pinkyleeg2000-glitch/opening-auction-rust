@@ -278,7 +278,7 @@ pub fn valid_index(game: &Game, index: usize) -> bool {
     index < game.results.len()
 }
 
-fn spend_for(game: &Game, player_id: usize, results: &[RoundResult]) -> i64 {
+fn spend_for(player_id: usize, results: &[RoundResult]) -> i64 {
     results
         .iter()
         .filter(|r| r.paid_by.unwrap_or_else(|| usize::MAX) == player_id || (r.paid_by.is_none() && r.winner == Some(player_id)))
@@ -288,7 +288,7 @@ fn spend_for(game: &Game, player_id: usize, results: &[RoundResult]) -> i64 {
 
 pub fn spent_before(game: &Game, player_id: usize, index: usize) -> i64 {
     let end = index.min(game.results.len());
-    spend_for(game, player_id, &game.results[..end])
+    spend_for(player_id, &game.results[..end])
 }
 
 pub fn saldo_before(game: &Game, player_id: usize, index: usize) -> i64 {
@@ -514,6 +514,20 @@ pub fn is_resolved(result: &RoundResult) -> bool {
     result.winner.is_some() || result.unsold
 }
 
+/// Foto pública para difundir por WebSocket: en una puja ciega abierta no
+/// revela las pujas ya recibidas hasta que la ronda queda resuelta.
+pub fn masked_for_broadcast(game: &Game) -> Game {
+    let mut out = game.clone();
+    if out.mode == "blind"
+        && out.results.get(out.index).map(|r| !is_resolved(r)).unwrap_or(false)
+    {
+        if let Some(row) = out.bids.get_mut(out.index) {
+            *row = [0, 0];
+        }
+    }
+    out
+}
+
 pub fn is_complete(game: &Game) -> bool {
     !game.results.is_empty() && game.results.iter().all(is_resolved)
 }
@@ -530,7 +544,7 @@ pub fn auction_over(game: &Game) -> bool {
 }
 
 pub fn final_saldo(game: &Game, player_id: usize) -> i64 {
-    game.starting_money + game.money_bonus[player_id] - spend_for(game, player_id, &game.results.clone())
+    game.starting_money + game.money_bonus[player_id] - spend_for(player_id, &game.results)
 }
 
 pub fn items_for(game: &Game, player_id: usize) -> Vec<ItemFor> {
@@ -892,5 +906,19 @@ mod tests {
         // Destruida que venía de una movida: clear_won_result conserva slot_freed.
         game.results[3] = RoundResult { destroyed: true, destroyed_owner: Some(0), unsold: true, slot_freed: true, ..Default::default() };
         assert_eq!(slot_items_before(&game, 0, 4), 0);
+    }
+
+    #[test]
+    fn masked_for_broadcast_hides_only_open_blind_bids() {
+        let (mut blind, _) = game_with(GameOptions { mode: Some("blind".to_string()), ..Default::default() });
+        blind.bids[0] = [7, 0];
+        let masked = masked_for_broadcast(&blind);
+        assert_eq!(masked.bids[0], [0, 0], "no revela la primera puja mientras sigue abierta");
+        assert_eq!(blind.bids[0], [7, 0], "el estado interno conserva la puja");
+        blind.results[0] = RoundResult { winner: Some(0), price: Some(7), ..Default::default() };
+        assert_eq!(masked_for_broadcast(&blind).bids[0], [7, 0], "al resolver ya se puede mostrar");
+        let (mut spoken, _) = game_with(GameOptions::default());
+        spoken.bids[0] = [3, 2];
+        assert_eq!(masked_for_broadcast(&spoken).bids[0], [3, 2], "en puja hablada no se oculta nada");
     }
 }

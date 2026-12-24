@@ -79,11 +79,12 @@ fn next_rand(state: &mut u64) -> f64 {
 }
 
 fn snapshot_msg(code: &str, room: &Room) -> String {
+    let game = room.game.as_ref().map(oa_core::state::masked_for_broadcast);
     json!({
         "type": "snapshot",
         "code": code,
         "state": {
-            "game": room.game,
+            "game": game,
             "state": room.astate,
             "targetings": room.targetings,
         }
@@ -164,7 +165,6 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                 let Some(code) = action.room.as_ref().map(|c| c.trim().to_uppercase()) else { continue };
                 if code.is_empty() { continue; }
                 let mut tx_join = None;
-                let mut snapshot_text = None;
                 let mut join_err = None;
                 {
                     let mut rooms = state.rooms.lock().await;
@@ -206,9 +206,6 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                 };
                 let _ = out_tx.send(json!({"type": "room", "code": code, "player": 1, "host": host_label, "guest": guest_name}).to_string()).await;
                 let _ = tx.send(json!({"type": "peer_joined", "slot": 1, "name": guest_name}).to_string());
-                if let Some(text) = snapshot_text {
-                    let _ = out_tx.send(text).await;
-                }
             }
             "start" => {
                 let (Some(code), Some(slot)) = (my_room.clone(), my_slot) else { continue };
@@ -290,7 +287,7 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                         let amount = if !unlimited && oa_core::engine::rival_even_restricted(&data, game, slot) { oa_core::engine::even_bid_for(&data, game, slot, amount0, saldo) } else { amount0 };
                         // Sin saldo (o sin hueco) la puja vale 0: no se puja 1 con 0 €.
                         let clamped = if oa_core::state::can_player_win(game, slot, idx) { oa_core::state::clamp_bid(game, slot, idx, amount as f64, 1, unlimited) } else { 0 };
-                        oa_core::engine::trace_log(&mut room.astate, format!("R{} J{} ENVIA PUJA {} -> {}", idx + 1, slot + 1, amount0, clamped));
+                        oa_core::engine::trace_log(&mut room.astate, format!("R{} J{} ENVIA PUJA", idx + 1, slot + 1));
                         game.bids[idx][slot] = clamped;
                         room.bids_ready[slot] = Some(clamped);
                         if (room.bids_ready[0].is_some() && room.bids_ready[1].is_some()) || !oa_core::state::can_player_win(game, 1 - slot, idx) {
@@ -489,22 +486,19 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
     }
     if let (Some(code), Some(slot)) = (my_room, my_slot) {
         let mut rooms = state.rooms.lock().await;
-        let mut notify = false;
-        let mut empty = false;
+        let mut remove = false;
         if let Some(room) = rooms.get_mut(&code) {
             if slot < 2 && room.slots[slot] {
                 room.slots[slot] = false;
                 if slot == 1 { room.guest_name.clear(); }
-                notify = room.slots[0] || room.slots[1];
-                empty = !notify || !room.slots[0];
+                if room.slots[0] || room.slots[1] {
+                    let _ = room.tx.send(json!({"type": "peer_left", "slot": slot}).to_string());
+                }
+                remove = !room.slots[0];
             }
         }
-        if empty {
+        if remove {
             rooms.remove(&code);
-        } else if notify {
-            if let Some(room) = rooms.get(&code) {
-                let _ = room.tx.send(json!({"type": "peer_left", "slot": slot}).to_string());
-            }
         }
     }
 }
@@ -553,4 +547,31 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await.expect("bind 3000");
     println!("Servidor en http://127.0.0.1:3000/ws (y cliente estático en /)");
     axum::serve(listener, app).await.expect("serve");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_does_not_leak_open_blind_bid() {
+        let data = GameData::load();
+        let catalog: Vec<_> = data.characters.iter().take(2).cloned().collect();
+        let mut seed = 7u64;
+        let mut rng = || next_rand(&mut seed);
+        let opts = GameOptions { count: Some(2), mode: Some("blind".to_string()), ..Default::default() };
+        let mut game = create_game(&["A", "B"], 0, &catalog, &mut rng, &opts).unwrap();
+        game.bids[0] = [7, 0];
+        let (tx, _) = broadcast::channel::<String>(4);
+        let mut room = Room {
+            tx, slots: [true, true], game: Some(game), astate: AbilityState::new(), targetings: [None, None],
+            bids_ready: [Some(7), None], data: None, host_name: "A".into(), guest_name: "B".into(), started: true, created_at: 0,
+        };
+        let v: serde_json::Value = serde_json::from_str(&snapshot_msg("ABCDEF", &room)).unwrap();
+        assert_eq!(v["state"]["game"]["bids"][0], serde_json::json!([0, 0]));
+        room.game.as_mut().unwrap().results[0].winner = Some(0);
+        room.game.as_mut().unwrap().results[0].price = Some(7);
+        let v: serde_json::Value = serde_json::from_str(&snapshot_msg("ABCDEF", &room)).unwrap();
+        assert_eq!(v["state"]["game"]["bids"][0], serde_json::json!([7, 0]));
+    }
 }
