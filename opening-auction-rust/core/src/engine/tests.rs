@@ -5520,6 +5520,7 @@ mod full_game_seeds_tests {
         let mut state = AbilityState::new();
         // Replica la política de targeting del harness JS (ver campo).
         state.js_target_policy = true;
+        check_invariants(data, &game, &state).unwrap_or_else(|e| panic!("invariantes seed {seed_val} al crear: {e}"));
         let mut stuck = 0usize;
         let mut steps = 0;
         while !auction_over(&game) && steps < 500 {
@@ -5583,6 +5584,7 @@ mod full_game_seeds_tests {
                         if state.pending[w].len() >= before_len && !state.pending[w].is_empty() {
                             state.pending[w].remove(0);
                         }
+                        check_invariants(data, &game, &state).unwrap_or_else(|e| panic!("invariantes seed {seed_val} habilidad ronda {idx}: {e}"));
                     }
                     if let Some(t) = leftover {
                         state.auto_targeting = Some(t);
@@ -5593,6 +5595,7 @@ mod full_game_seeds_tests {
                     end_of_round_with_rng(data, &mut game, &mut state, &mut rng);
                 }
             }
+            check_invariants(data, &game, &state).unwrap_or_else(|e| panic!("invariantes seed {seed_val} ronda {idx}: {e}"));
             if auction_over(&game) {
                 game.finished = true;
                 break;
@@ -12465,5 +12468,180 @@ mod lote68_manual_states_tests {
         state2.protected_ids[1].push("40".to_string());
         assert!(resolve_target(&data, &mut game2, &mut state2, &mut t2, 1, &mut rng2).is_err());
         assert_eq!(t2.phase.as_deref(), Some("enemy"));
+    }
+}
+
+#[cfg(test)]
+mod invariants_fuzz_tests {
+    use super::*;
+    use crate::state::*;
+
+    fn next_rand(state: &mut u64) -> f64 {
+        *state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        ((*state >> 11) as f64) / ((1u64 << 53) as f64)
+    }
+
+    fn fuzz_trial(data: &GameData, catalog: &[CardData], seed: u64) -> Result<(), String> {
+        let mut rng_state = seed.max(1);
+        let mut rng = || next_rand(&mut rng_state);
+        let mode = if seed % 2 == 0 { "blind" } else { "spoken" };
+        let opts = GameOptions {
+            count: Some(12),
+            starting_money: Some(20),
+            starting_mana: Some(5),
+            mode: Some(mode.to_string()),
+            clip_mode: Some("drop".to_string()),
+            start_order: Some("loser".to_string()),
+            max_items: Some(5),
+            pool_label: Some("Solo habilidades".to_string()),
+        };
+        let mut game = create_game(&["Ana", "Beto"], (seed % 2) as usize, catalog, &mut rng, &opts)
+            .map_err(|e| format!("seed {seed}: create_game: {e}"))?;
+        let mut state = AbilityState::new();
+        let mut target: Option<Targeting> = None;
+        let mut target_attempts = 0usize;
+        let fail = |seed: u64, step: usize, e: &str, game: &Game, state: &AbilityState| {
+            format!("seed {seed} paso {step}: {e}\n{}", serde_json::to_string(&(game, state)).unwrap_or_default())
+        };
+        for step in 0..300usize {
+            if let Err(e) = check_invariants(data, &game, &state) {
+                return Err(fail(seed, step, &e, &game, &state));
+            }
+            if game.finished || auction_over(&game) { break; }
+            let idx = game.index;
+            if idx >= game.results.len() { break; }
+            if let Some(mut t) = target.take() {
+                target_attempts += 1;
+                if target_attempts > 24 {
+                    // Cancelar como el boton de la UI: devuelve el man� pagado.
+                    if t.mana_cost > 0 && !state.is_unlimited[t.pid] && t.pid <= 1 {
+                        game.mana[t.pid] = (game.mana[t.pid] + t.mana_cost).min(game.max_mana[t.pid].max(1));
+                    }
+                    target_attempts = 0;
+                    continue;
+                }
+                let invoked_owner = 1 - t.pid;
+                let invoked_len = game.invoked[invoked_owner].len();
+                let use_invoked = invoked_len > 0 && rng() < 0.35;
+                let res = if use_invoked {
+                    let j = ((rng() * invoked_len as f64).floor() as usize).min(invoked_len - 1);
+                    resolve_invoked_target_mut(data, &mut game, &mut state, &mut t, j, &mut rng)
+                } else {
+                    let i = ((rng() * game.openings.len() as f64).floor() as usize).min(game.openings.len() - 1);
+                    resolve_target(data, &mut game, &mut state, &mut t, i, &mut rng)
+                };
+                match res {
+                    Ok(ResolveOutcome::Done) => {
+                        let mut next = state.auto_targeting.take();
+                        if next.is_none() && rng() < 0.4 {
+                            let _ = auto_pass_phase(data, &mut game, &mut state, &mut rng);
+                            next = state.auto_targeting.take();
+                        }
+                        target = next;
+                        target_attempts = 0;
+                    }
+                    Ok(ResolveOutcome::KeepTargeting) => target = Some(t),
+                    Err(_) => target = Some(t),
+                }
+                continue;
+            }
+            if !is_resolved(&game.results[idx]) {
+                if game.mode == "blind" {
+                    let mut bids = [0i64; 2];
+                    for pid in 0..2 {
+                        if can_player_win(&game, pid, idx) {
+                            let saldo = saldo_before(&game, pid, idx).max(1);
+                            bids[pid] = 1 + (rng() * saldo as f64).floor() as i64;
+                        }
+                    }
+                    game.bids[idx] = bids;
+                    resolve_blind_round(data, &mut game, &mut state, &mut rng);
+                    target = state.auto_targeting.take();
+                    if target.is_none() && rng() < 0.5 {
+                        let _ = auto_pass_phase(data, &mut game, &mut state, &mut rng);
+                        target = state.auto_targeting.take();
+                    }
+                } else {
+                    let can0 = can_player_win(&game, 0, idx);
+                    let can1 = can_player_win(&game, 1, idx);
+                    let winner = if rng() < 0.15 { None }
+                        else if can0 && can1 { Some(if rng() < 0.5 { 0 } else { 1 }) }
+                        else if can0 { Some(0) } else if can1 { Some(1) } else { None };
+                    let ok = match winner {
+                        Some(pid) => {
+                            let saldo = saldo_before(&game, pid, idx).max(1);
+                            let amount = clamp_bid(&game, pid, idx, 1.0 + (rng() * saldo as f64).floor(), 1, false);
+                            game.bids[idx][pid] = amount;
+                            record_winner(&mut game, pid, idx, false)
+                        }
+                        None => mark_unsold(&mut game, idx),
+                    };
+                    if ok {
+                        on_round_resolved(data, &mut game, &mut state, idx, &mut rng);
+                        end_of_round_with_rng(data, &mut game, &mut state, &mut rng);
+                        refresh_manual_pendings(data, &game, &mut state);
+                        target = state.auto_targeting.take();
+                        if target.is_none() && rng() < 0.4 {
+                            let _ = auto_pass_phase(data, &mut game, &mut state, &mut rng);
+                            target = state.auto_targeting.take();
+                        }
+                    }
+                }
+                continue;
+            }
+            let active = state.turn_active;
+            if active < 2 && !state.pending[active].is_empty() && rng() < 0.6 {
+                let pi = ((rng() * state.pending[active].len() as f64).floor() as usize).min(state.pending[active].len() - 1);
+                let cost = pending_mana_cost(data, &game, &state, active, &state.pending[active][pi]);
+                let mana_ok = state.is_unlimited[active] || game.mana[active] >= cost;
+                let can_now = can_use_ability_now(&game, &state, active, &state.pending[active][pi].effect);
+                let source_ok = !pending_source_destroyed(&game, active, &state.pending[active][pi].id);
+                if mana_ok && can_now && source_ok && rng() < 0.75 {
+                    match activate_manual_ability(data, &mut game, &mut state, active, pi, &mut rng) {
+                        Ok(ActivationOutcome::NeedsTargeting(t)) => {
+                            target = Some(t);
+                            target_attempts = 0;
+                        }
+                        Ok(ActivationOutcome::Direct) => {
+                            target = state.auto_targeting.take();
+                            if target.is_none() && rng() < 0.3 {
+                                let _ = auto_pass_phase(data, &mut game, &mut state, &mut rng);
+                                target = state.auto_targeting.take();
+                            }
+                        }
+                        Err(_) => {}
+                    }
+                    continue;
+                }
+            }
+            if active < 2 && !state.turn_passed[active] {
+                if rng() < 0.15 {
+                    if discard_nanami(data, &mut game, &mut state, active, &mut rng).is_some() && rng() < 0.3 {
+                        let _ = auto_pass_phase(data, &mut game, &mut state, &mut rng);
+                    }
+                } else if pass_turn_phase(data, &mut game, &mut state, active, &mut rng) {
+                    if rng() < 0.25 {
+                        let _ = auto_pass_phase(data, &mut game, &mut state, &mut rng);
+                    }
+                }
+                target = state.auto_targeting.take();
+            } else {
+                let _ = auto_pass_phase(data, &mut game, &mut state, &mut rng);
+                target = state.auto_targeting.take();
+            }
+        }
+        check_invariants(data, &game, &state).map_err(|e| format!("seed {seed} final: {e}"))
+    }
+
+    #[test]
+    fn random_legal_actions_keep_invariants_200_seeds() {
+        let data = GameData::load();
+        let catalog: Vec<CardData> = data.characters.iter().filter(|c| data.abilities.contains_key(&c.id_string())).cloned().collect();
+        for trial in 1..=200u64 {
+            let seed = 0x9E3779B97F4A7C15u64.wrapping_mul(trial) ^ trial.wrapping_mul(0xBF58476D1CE4E5B9);
+            if let Err(e) = fuzz_trial(&data, &catalog, seed) {
+                panic!("fuzz invariantes: {e}");
+            }
+        }
     }
 }

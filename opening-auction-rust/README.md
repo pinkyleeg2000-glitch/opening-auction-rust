@@ -33,7 +33,10 @@ local y un túnel saliente).
 
 Requisitos: Rust con target `wasm32-unknown-unknown`, `trunk`, Node/npx para Wrangler.
 
-1. Tests del core: `cargo test -p oa-core` (incluye integridad de datos y 42 partidas completas).
+1. Tests del core: `cargo test -p oa-core` (incluye integridad de datos, 42 partidas completas y un fuzz de 200 semillas con invariantes).
+   Para reproducir un fallo local: pulsa «Copiar repro» en la partida, guarda el JSON y ejecuta
+   `REPRO_PATH=repro.json cargo test -p oa-core replay_repro_file -- --ignored`
+   (en PowerShell: `$env:REPRO_PATH="repro.json"; cargo test -p oa-core replay_repro_file -- --ignored`).
 2. Comprobar cliente/servidor: `cargo check -p oa-client -p oa-server`.
 3. Servidor local: `cargo run -p oa-server` (http://127.0.0.1:3000).
 4. Cliente en desarrollo: en `client/`, `trunk serve`.

@@ -114,7 +114,7 @@ pub struct InvokedCard {
     pub flags: std::collections::HashMap<String, i64>,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct GameOptions {
     pub count: Option<usize>,
     pub starting_money: Option<i64>,

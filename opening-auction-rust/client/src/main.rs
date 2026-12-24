@@ -5,6 +5,7 @@
 
 use leptos::*;
 use oa_core::engine::*;
+use oa_core::repro::{Repro, ReproAction, ReproSnapshot};
 use oa_core::state::{create_game, Game, GameOptions};
 use oa_core::{CardData, ClientAction, GameData};
 use std::cell::Cell;
@@ -370,6 +371,16 @@ fn fresh_seed() -> u64 {
     let t = web_sys::window().and_then(|w| w.performance()).map(|p| p.now() as u64).unwrap_or(0);
     let s = t.wrapping_mul(0x9E3779B97F4A7C15) ^ n.wrapping_mul(0xBF58476D1CE4E5B9) ^ 0x94D049BB133111EB;
     if s == 0 { 0x9E3779B97F4A7C15 } else { s }
+}
+
+#[derive(Clone)]
+struct ReproHeader {
+    seed: u64,
+    names: [String; 2],
+    starter_pick: Option<usize>,
+    options: GameOptions,
+    pool_ids: Vec<String>,
+    auto_pass: bool,
 }
 
 fn stars_label(stars: i64) -> String {
@@ -1081,6 +1092,8 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let (auto_pass, set_auto_pass) = create_signal(load_auto_pass());
     // Deshacer provisional de un paso en local (ver undo_local más abajo).
     let (undo_snap, set_undo_snap) = create_signal(Option::<(Game, AbilityState, u64)>::None);
+    let (repro_header, set_repro_header) = create_signal(Option::<ReproHeader>::None);
+    let (repro_actions, set_repro_actions) = create_signal(Vec::<ReproAction>::new());
     // Historial fiel: vuelca al registro las entradas que emite el motor (mismo
     // texto que el JS), igual que la vista online hace con el snapshot.
     let (prev_history_len, set_prev_history_len) = create_signal(0usize);
@@ -1119,6 +1132,8 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         set_astate.set(st);
         set_targeting.set(None);
         set_undo_snap.set(None);
+        set_repro_header.set(None);
+        set_repro_actions.set(Vec::new());
         set_bid0.set(1); set_bid1.set(1);
         set_bid_inf0.set(false); set_bid_inf1.set(false);
         set_bid_stage.set(0);
@@ -1128,18 +1143,31 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     // Crea (o reinicia) la partida local con los ajustes de la preparación.
     let start_game = move || {
         let d = data.get_value();
-        seed.set_value(Cell::new(fresh_seed()));
+        let initial_seed = fresh_seed();
+        seed.set_value(Cell::new(initial_seed));
         let mut rng = rand_with(seed);
         let pick = starter.get_untracked();
+        let starter_pick = if pick == 2 { None } else { Some(pick) };
         // Aleatorio: moneda al aire, como Math.random() del setup del JS.
-        let starter_pid = oa_core::state::starter_for_choice(if pick == 2 { None } else { Some(pick) }, &mut rng);
+        let starter_pid = oa_core::state::starter_for_choice(starter_pick, &mut rng);
         let m = mode.get_untracked();
         let n0 = name0.get_untracked();
         let n1 = name1.get_untracked();
         let pool = competitive_pool(&d);
-        if let Ok(g) = create_game(&[n0.as_str(), n1.as_str()], starter_pid, &pool, &mut rng, &competitive_options(&m, pool.len())) {
+        let options = competitive_options(&m, pool.len());
+        if let Ok(g) = create_game(&[n0.as_str(), n1.as_str()], starter_pid, &pool, &mut rng, &options) {
             let mut st0 = AbilityState::new();
             oa_core::engine::log_initial_kenpachi_coin(&g, &mut st0);
+            let pool_ids: Vec<String> = pool.iter().map(|c| c.id_string()).collect();
+            set_repro_header.set(Some(ReproHeader {
+                seed: initial_seed,
+                names: [n0.clone(), n1.clone()],
+                starter_pick,
+                options,
+                pool_ids,
+                auto_pass: auto_pass.get_untracked(),
+            }));
+            set_repro_actions.set(Vec::new());
             set_game.set(Some(g));
             set_astate.set(st0);
             set_targeting.set(None);
@@ -1180,6 +1208,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let c0 = if can0 { oa_core::state::clamp_bid(&g, 0, idx, v0 as f64, 1, un0) } else { 0 };
         let c1 = if can1 { oa_core::state::clamp_bid(&g, 1, idx, v1 as f64, 1, un1) } else { 0 };
         g.bids[idx] = [c0, c1];
+        set_repro_actions.update(|v| v.push(ReproAction::ResolveBlind { bids: [c0, c1] }));
         let mut rng = rand_with(seed);
         oa_core::engine::resolve_blind_round(&data, &mut g, &mut st, &mut rng);
         if st.auto_targeting.is_none() { run_auto_pass(&mut g, &mut st); }
@@ -1202,6 +1231,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
         let idx = g.index;
         if oa_core::state::is_resolved(&g.results[idx]) { return; }
+        let mut repro_bid = None;
         let ok = match winner {
             Some(pid) => {
                 let (_, _, even_bid, _) = bid_limits(&g, &data, &st, pid, idx);
@@ -1212,6 +1242,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                     oa_core::state::clamp_bid(&g, pid, idx, requested as f64, 1, st.active_infinite[pid])
                 } else { 0 };
                 g.bids[idx][pid] = amount;
+                repro_bid = Some(amount);
                 oa_core::state::record_winner(&mut g, pid, idx, st.active_infinite[pid])
             }
             None => oa_core::state::mark_unsold(&mut g, idx),
@@ -1220,6 +1251,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             set_log.update(|l| l.push("No se pudo registrar esa puja. Revisa el saldo.".to_string()));
             return;
         }
+        set_repro_actions.update(|v| v.push(ReproAction::CloseAuction { winner, bid: repro_bid }));
         oa_core::engine::trace_log(&mut st, format!("R{} CIERRA PUJA ganador:{:?} -> OK", idx + 1, winner));
         let mut rng = rand_with(seed);
         oa_core::engine::on_round_resolved(&data, &mut g, &mut st, idx, &mut rng);
@@ -1238,6 +1270,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let use_pending = move |pid: usize, pending_index: usize| {
         let data = data.get_value();
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
+        set_repro_actions.update(|v| v.push(ReproAction::UsePending { pid, pending_index }));
         let mut rng = rand_with(seed);
         match activate_manual_ability(&data, &mut g, &mut st, pid, pending_index, &mut rng) {
             Ok(ActivationOutcome::Direct) => { set_log.update(|l| l.push("Habilidad aplicada.".to_string())); show_fx(set_fx, "⚡ Habilidad aplicada".to_string()); if st.auto_targeting.is_none() { run_auto_pass(&mut g, &mut st); } save_undo(); }
@@ -1257,6 +1290,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let click_won = move |idx: usize| {
         let data = data.get_value();
         let (Some(mut g), mut st, Some(mut t)) = (game.get(), astate.get(), targeting.get()) else { return };
+        set_repro_actions.update(|v| v.push(ReproAction::ResolveTarget { index: idx }));
         let mut rng = rand_with(seed);
         match resolve_target(&data, &mut g, &mut st, &mut t, idx, &mut rng) {
             Ok(out) => {
@@ -1284,6 +1318,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let click_invoked = move |_pid: usize, inv_idx: usize| {
         let data = data.get_value();
         let (Some(mut g), mut st, Some(mut t)) = (game.get(), astate.get(), targeting.get()) else { return };
+        set_repro_actions.update(|v| v.push(ReproAction::ResolveInvoked { invoked_index: inv_idx }));
         let mut rng = rand_with(seed);
         match oa_core::engine::resolve_invoked_target_mut(&data, &mut g, &mut st, &mut t, inv_idx, &mut rng) {
             Ok(out) => {
@@ -1309,6 +1344,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     // cierra la selección. La habilidad ya se consumió al abrirse el objetivo.
     let cancel_local = move || {
         let Some(t) = targeting.get_untracked() else { return };
+        set_repro_actions.update(|v| v.push(ReproAction::CancelTarget));
         if t.mana_cost > 0 {
             if let (Some(mut g), st) = (game.get_untracked(), astate.get_untracked()) {
                 if !st.is_unlimited[t.pid] {
@@ -1325,6 +1361,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let discard_local = move |pid: usize| {
         let data = data.get_value();
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
+        set_repro_actions.update(|v| v.push(ReproAction::DiscardNanami { pid }));
         let mut rng = rand_with(seed);
         match discard_nanami(&data, &mut g, &mut st, pid, &mut rng) {
             Some(paid) => { set_log.update(|l| l.push(format!("Nanami descartada: te devuelven {paid}€."))); show_fx(set_fx, "🪙 Nanami descartada".to_string()); run_auto_pass(&mut g, &mut st); save_undo(); }
@@ -1337,6 +1374,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let pass_local = move |pid: usize| {
         let data = data.get_value();
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
+        set_repro_actions.update(|v| v.push(ReproAction::PassTurn { pid }));
         let idx = g.index;
         let mut rng = rand_with(seed);
         if !oa_core::engine::pass_turn_phase(&data, &mut g, &mut st, pid, &mut rng) { return; }
@@ -1354,6 +1392,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
 
     let rollback_local = move |_| {
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
+        set_repro_actions.update(|v| v.push(ReproAction::Rollback));
         let idx = g.index;
         let resolved_current = g.results.get(idx).map(|r| oa_core::state::is_resolved(r)).unwrap_or(false) && !g.finished;
         let ok = if resolved_current { oa_core::engine::rollback_to(&mut g, &mut st, idx) } else { rollback_current(&mut g, &mut st) };
@@ -1364,6 +1403,39 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         set_game.set(Some(g));
         set_astate.set(st);
     };
+
+    let copy_repro_fn = std::rc::Rc::new(move || {
+        let Some(h) = repro_header.get_untracked() else {
+            set_log.update(|l| l.push("No hay repro disponible: reinicia la partida para capturar una nueva.".to_string()));
+            return;
+        };
+        let Some(g) = game.get_untracked() else { return; };
+        let st = astate.get_untracked();
+        let trace_start = st.trace.len().saturating_sub(200);
+        let trace = st.trace[trace_start..].to_vec();
+        let actions = repro_actions.get_untracked();
+        let n_actions = actions.len();
+        let snapshot = ReproSnapshot { game: g, state: st, targeting: targeting.get_untracked() };
+        let repro = Repro {
+            version: 1,
+            seed: h.seed,
+            names: h.names,
+            starter_pick: h.starter_pick,
+            options: h.options,
+            pool_ids: h.pool_ids,
+            auto_pass: h.auto_pass,
+            actions,
+            trace,
+            snapshot: Some(snapshot),
+        };
+        match serde_json::to_string(&repro) {
+            Ok(text) => {
+                copy_to_clipboard(text);
+                set_log.update(|l| l.push(format!("Repro copiado ({n_actions} acciones). Guarda el JSON y pasalo a REPRO_PATH para reproducirlo en un test.")));
+            }
+            Err(e) => set_log.update(|l| l.push(format!("No se pudo crear el repro: {e}"))),
+        }
+    });
 
     view! {
         <div>
@@ -1450,10 +1522,14 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                             let results = results_screen(&data, &g, &st, None, final_points.get(), targeting.get(), hist,
                                 pass_local.clone(), use_pending.clone(), discard_local.clone(), click_won.clone(), click_invoked.clone(),
                                 move || set_final_points.set(true));
+                            let copy_finished = copy_repro_fn.clone();
                             view! {
                                 <div>
                                     {results}
-                                    <p><button class="btn btn--primary" on:click=move |_| start_game()>"Volver a jugar"</button></p>
+                                    <p>
+                                        <button class="btn btn--primary" on:click=move |_| start_game()>"Volver a jugar"</button>
+                                        <button class="btn btn--quiet btn--sm" on:click=move |_| copy_finished()>"Copiar repro"</button>
+                                    </p>
                                 </div>
                             }
                         })}
@@ -1479,6 +1555,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                         <p>
                             <button class="btn btn--quiet btn--sm" on:click=rollback_local>"Borrar resultado"</button>
                             <button class="btn btn--quiet btn--sm" disabled=move || undo_snap.get().is_none() on:click=undo_local>"Deshacer"</button>
+                            {let copy_footer = copy_repro_fn.clone(); view! { <button class="btn btn--quiet btn--sm" on:click=move |_| copy_footer()>"Copiar repro"</button> }.into_view()}
                             {(!oa_core::state::is_resolved(&g.results[idx]) && g.mode != "blind").then(|| view! {
                                 <button class="btn btn--quiet btn--sm" on:click=move |_| close_auction(None)>"Sin vender"</button>
                             })}

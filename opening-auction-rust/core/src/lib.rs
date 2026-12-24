@@ -11,6 +11,7 @@ use std::collections::HashMap;
 
 pub mod state;
 pub mod engine;
+pub mod repro;
 
 /// Carta del catálogo. `id` es número o string tipo "mal-12345" en origen.
 #[derive(Debug, Clone, Serialize, Deserialize)]

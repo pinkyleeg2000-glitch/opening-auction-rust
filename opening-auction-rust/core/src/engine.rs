@@ -9853,5 +9853,52 @@ pub fn pass_turn_phase(data: &GameData, game: &mut Game, state: &mut AbilityStat
 
 
 
+/// Comprueba que una partida sigue en un estado coherente. Devuelve el primer
+/// problema encontrado para que un test o el fuzz puedan mostrar semilla y paso.
+pub fn check_invariants(data: &GameData, game: &Game, state: &AbilityState) -> Result<(), String> {
+    if data.characters.is_empty() { return Err("catalogo vacio".to_string()); }
+    if game.players.len() != 2 { return Err(format!("jugadores={}, esperado 2", game.players.len())); }
+    if game.openings.is_empty() { return Err("sin aperturas".to_string()); }
+    if game.results.len() != game.openings.len() { return Err(format!("results={} openings={}", game.results.len(), game.openings.len())); }
+    if game.bids.len() != game.openings.len() { return Err(format!("bids={} openings={}", game.bids.len(), game.openings.len())); }
+    if game.index >= game.openings.len() { return Err(format!("index={} fuera de {}", game.index, game.openings.len())); }
+    if game.invoked.len() != 2 { return Err(format!("invoked={}, esperado 2", game.invoked.len())); }
+    if state.pending.len() != 2 { return Err(format!("pending={}, esperado 2", state.pending.len())); }
+    if state.protected_ids.len() != 2 { return Err(format!("protected_ids={}, esperado 2", state.protected_ids.len())); }
+    if state.turn_active > 1 { return Err(format!("turn_active={}", state.turn_active)); }
+    if let Some(t) = &state.auto_targeting {
+        if t.pid > 1 { return Err(format!("auto_targeting.pid={}", t.pid)); }
+        if t.effect.is_empty() { return Err("auto_targeting sin efecto".to_string()); }
+    }
+    for pid in 0..2 {
+        if game.mana[pid] < 0 { return Err(format!("mana[{}]={}", pid, game.mana[pid])); }
+        if game.max_mana[pid] < 0 { return Err(format!("max_mana[{}]={}", pid, game.max_mana[pid])); }
+        for (pi, p) in state.pending[pid].iter().enumerate() {
+            if p.id.is_empty() { return Err(format!("pending[{}][{}] sin id", pid, pi)); }
+            if !MANUAL_EFFECTS.contains(&p.effect.as_str()) {
+                return Err(format!("pending[{}][{}] efecto no manual: {}", pid, pi, p.effect));
+            }
+        }
+        for inv in &game.invoked[pid] {
+            if inv.card.id_string().is_empty() { return Err(format!("invocada sin id de jugador {}", pid)); }
+        }
+    }
+    for (i, r) in game.results.iter().enumerate() {
+        if let Some(w) = r.winner { if w > 1 { return Err(format!("results[{}].winner={}", i, w)); } }
+        if let Some(o) = r.destroyed_owner { if o > 1 { return Err(format!("results[{}].destroyed_owner={}", i, o)); } }
+        if r.destroyed && r.winner.is_some() {
+            return Err(format!("results[{}] destruida pero con ganador {:?}", i, r.winner));
+        }
+        if let Some(price) = r.price { if price < 0 { return Err(format!("results[{}].price={}", i, price)); } }
+        if !r.destroyed && r.destroyed_owner.is_some() {
+            return Err(format!("results[{}] con destroyed_owner sin destroyed", i));
+        }
+        if game.openings.get(i).map(|o| o.id_string().is_empty()).unwrap_or(true) {
+            return Err(format!("opening[{}] sin id", i));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests;
