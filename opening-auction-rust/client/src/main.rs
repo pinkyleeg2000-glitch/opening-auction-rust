@@ -596,6 +596,14 @@ fn status_icons(data: &GameData, g: &Game, st: &AbilityState, pid: usize, o: &Ca
     v
 }
 
+fn hover_still_inside(ev: &web_sys::MouseEvent) -> bool {
+    ev.current_target()
+        .and_then(|t| t.dyn_into::<web_sys::Node>().ok())
+        .zip(ev.related_target().and_then(|t| t.dyn_into::<web_sys::Node>().ok()))
+        .map(|(cur, rel)| cur.contains(Some(&rel)))
+        .unwrap_or(false)
+}
+
 // Ficha rápida al pulsar un nombre de carta en una descripción.
 #[component]
 fn CardPreview(data: StoredValue<GameData>, preview: ReadSignal<Option<CardData>>, set_preview: WriteSignal<Option<CardData>>) -> impl IntoView {
@@ -1842,8 +1850,8 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                             let hover_img = shown.clone();
                                             view! {
                                                 <button title=title class=class
-                                                    on:mouseenter=move |_| set_hover_slot.set(Some((hover_img.clone(), hover_name.clone())))
-                                                    on:mouseleave=move |_| set_hover_slot.set(None)
+                                                    on:mouseover=move |_| set_hover_slot.set(Some((hover_img.clone(), hover_name.clone())))
+                                                    on:mouseout=move |ev| { if !hover_still_inside(&ev) { set_hover_slot.set(None); } }
                                                     on:click=move |_| { if allowed { click_won(i); } }>
                                                     {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
                                                     {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags.into_iter().map(|(icon, tip)| view! { <span class="status-icon" title=tip>{icon}</span> }).collect_view()}</span> })}
@@ -3068,8 +3076,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                                         let hover_img = shown.clone();
                                                         view! {
                                                             <button title=title class=class
-                                                                on:mouseenter=move |_| set_hover_slot.set(Some((hover_img.clone(), hover_name.clone())))
-                                                                on:mouseleave=move |_| set_hover_slot.set(None)
+                                                                on:mouseover=move |_| set_hover_slot.set(Some((hover_img.clone(), hover_name.clone())))
+                                                                on:mouseout=move |ev| { if !hover_still_inside(&ev) { set_hover_slot.set(None); } }
                                                                 on:click=move |_| { if allowed { sa("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } }>
                                                                 {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
                                                                 {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags.into_iter().map(|(icon, tip)| view! { <span class="status-icon" title=tip>{icon}</span> }).collect_view()}</span> })}
