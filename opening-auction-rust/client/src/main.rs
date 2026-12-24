@@ -282,36 +282,131 @@ fn mana_icons(mana: i64, max: i64) -> String {
 
 // Palabras clave de las descripciones con color propio (criterio: una familia
 // de color por tipo de efecto). Se aplica al texto visible, no a los tooltips.
-const KEYWORDS: &[(&str, &str)] = &[
-    ("◆", "kw-mana"), ("maná", "kw-mana"), ("★", "kw-stars"), ("estrellas", "kw-stars"),
-    ("escudo", "kw-shield"), ("protegida", "kw-protect"), ("inmortal", "kw-immortal"),
-    ("invoca", "kw-invoke"), ("roba", "kw-steal"), ("destruye", "kw-destroy"),
-    ("daño", "kw-damage"), ("turno", "kw-turn"), ("ronda", "kw-turn"),
-];
+#[derive(Clone, Debug, PartialEq)]
+enum DescToken {
+    Text(String),
+    Keyword(String, &'static str),
+    Card(String, usize),
+}
 
-fn rich_text(text: &str) -> impl IntoView {
-    let mut parts: Vec<(String, &'static str)> = Vec::new();
+type CardClick = std::rc::Rc<dyn Fn(CardData)>;
+
+fn is_word_char(c: char) -> bool { c.is_alphanumeric() || c == '_' }
+
+fn starts_with_ci(chars: &[char], pos: usize, pat: &str) -> Option<usize> {
+    let mut idx = pos;
+    for pc in pat.chars() {
+        let c = *chars.get(idx)?;
+        if c.to_lowercase().next()? != pc.to_lowercase().next()? { return None; }
+        idx += 1;
+    }
+    Some(idx)
+}
+
+fn keyword_class(word: &str) -> Option<&'static str> {
+    let w = word.to_lowercase();
+    let rules: &[(&str, &str)] = &[
+        ("maná", "kw-mana"),
+        ("mana", "kw-mana"),
+        ("estrella", "kw-stars"),
+        ("escudo", "kw-shield"),
+        ("proteg", "kw-protect"),
+        ("inmortal", "kw-immortal"),
+        ("invoc", "kw-invoke"),
+        ("rob", "kw-steal"),
+        ("destru", "kw-destroy"),
+        ("elimin", "kw-destroy"),
+        ("dañ", "kw-damage"),
+        ("quem", "kw-damage"),
+        ("turno", "kw-turn"),
+        ("ronda", "kw-turn"),
+    ];
+    rules.iter().find(|(stem, _)| w.starts_with(stem)).map(|(_, cls)| *cls)
+}
+
+fn desc_tokens(data: &GameData, text: &str) -> Vec<DescToken> {
+    let chars: Vec<char> = text.chars().collect();
+    let mut names: Vec<(&str, usize, usize)> = data.characters.iter().enumerate()
+        .filter(|(_, c)| c.name.chars().count() >= 3)
+        .map(|(i, c)| (c.name.as_str(), i, c.name.chars().count()))
+        .collect();
+    names.sort_by(|a, b| b.2.cmp(&a.2));
+    let mut out: Vec<DescToken> = Vec::new();
     let mut buf = String::new();
-    let mut i = 0;
-    while i < text.len() {
-        let rest = &text[i..];
-        let rest_l = rest.to_lowercase();
-        let hit = KEYWORDS.iter().find(|(kw, _)| rest_l.starts_with(&kw.to_lowercase()));
-        match hit {
-            Some((kw, cls)) => {
-                if !buf.is_empty() { parts.push((std::mem::take(&mut buf), "")); }
-                parts.push((rest[..kw.len()].to_string(), *cls));
-                i += kw.len();
-            }
-            None => {
-                let ch = rest.chars().next().unwrap();
-                buf.push(ch);
-                i += ch.len_utf8();
+    let flush = |buf: &mut String, out: &mut Vec<DescToken>| {
+        if !buf.is_empty() { out.push(DescToken::Text(std::mem::take(buf))); }
+    };
+    let mut i = 0usize;
+    while i < chars.len() {
+        let c = chars[i];
+        let boundary = i == 0 || !is_word_char(chars[i - 1]);
+        if boundary {
+            let hit = names.iter().find(|entry| {
+                starts_with_ci(&chars, i, entry.0)
+                    .map(|end| end == chars.len() || !is_word_char(chars[end]))
+                    .unwrap_or(false)
+            }).copied();
+            if let Some((_, idx, len)) = hit {
+                flush(&mut buf, &mut out);
+                out.push(DescToken::Card(chars[i..i + len].iter().collect(), idx));
+                i += len;
+                continue;
             }
         }
+        if c == '◆' {
+            flush(&mut buf, &mut out);
+            out.push(DescToken::Keyword("◆".to_string(), "kw-mana"));
+            i += 1;
+            continue;
+        }
+        if c == '★' {
+            flush(&mut buf, &mut out);
+            out.push(DescToken::Keyword("★".to_string(), "kw-stars"));
+            i += 1;
+            continue;
+        }
+        if boundary && is_word_char(c) {
+            let mut j = i;
+            while j < chars.len() && is_word_char(chars[j]) { j += 1; }
+            let word: String = chars[i..j].iter().collect();
+            if let Some(cls) = keyword_class(&word) {
+                flush(&mut buf, &mut out);
+                out.push(DescToken::Keyword(word, cls));
+                i = j;
+                continue;
+            }
+            buf.push_str(&word);
+            i = j;
+            continue;
+        }
+        buf.push(c);
+        i += 1;
     }
-    if !buf.is_empty() { parts.push((buf, "")); }
-    parts.into_iter().map(|(t, cls)| view! { <span class=cls>{t}</span> }).collect_view()
+    flush(&mut buf, &mut out);
+    out
+}
+
+fn desc_view(data: &GameData, text: &str, on_card: &CardClick) -> impl IntoView {
+    let tokens = desc_tokens(data, text);
+    let cards: Vec<Option<CardData>> = tokens.iter().map(|t| match t {
+        DescToken::Card(_, idx) => data.characters.get(*idx).cloned(),
+        _ => None,
+    }).collect();
+    tokens.into_iter().zip(cards).map(|(tok, card)| match tok {
+        DescToken::Text(t) => view! { <span>{t}</span> }.into_view(),
+        DescToken::Keyword(t, cls) => view! { <span class=cls>{t}</span> }.into_view(),
+        DescToken::Card(name, _) => {
+            let cb = on_card.clone();
+            let c = card.clone();
+            let title = format!("Ver ficha de {name}");
+            view! {
+                <button type="button" class="card-link" title=title on:click=move |ev| {
+                    ev.stop_propagation();
+                    if let Some(card) = c.clone() { cb(card); }
+                }>{name}</button>
+            }.into_view()
+        }
+    }).collect_view()
 }
 
 fn rand_with(seed: StoredValue<Cell<u64>>) -> impl FnMut() -> f64 {
@@ -458,12 +553,89 @@ fn desc_parts(desc: &str) -> (String, Option<String>, String) {
     (desc.to_string(), None, String::new())
 }
 
-fn mana_desc(desc: &str) -> impl IntoView {
+fn mana_desc(data: &GameData, desc: &str, on_card: &CardClick) -> impl IntoView {
     let (before, cost, after) = desc_parts(desc);
     view! {
-        {rich_text(&before)}
+        {desc_view(data, &before, on_card)}
         {cost.map(|c| view! { <span class="mana-cost">{c}</span> })}
-        {rich_text(&after)}
+        {desc_view(data, &after, on_card)}
+    }
+}
+
+const BADGE_SHIELD_TIP: &str = "Escudo: absorbe el próximo golpe o efecto dirigido y se rompe.";
+const BADGE_PROTECT_TIP: &str = "Protegida: no puede ser objetivo de habilidades enemigas.";
+const BADGE_IMMORTAL_TIP: &str = "Inmortal: no puede ser eliminada y sus ★ no bajan de 1.";
+const BADGE_TAUNT_TIP: &str = "Provoca: las habilidades enemigas de un solo objetivo deben elegirla.";
+const BADGE_POISON_TIP: &str = "Envenenada: pierde 1★ al final de cada ronda (mínimo 1★).";
+const BADGE_BURN_TIP: &str = "Quemada: pierde 1★ al final de cada ronda durante 3 rondas.";
+const BADGE_PETRIFIED_TIP: &str = "Petrificada: queda a 1★ y no puede usar su habilidad ni ganar ★ hasta que desaparezca Hancock.";
+const BADGE_DESTROYED_TIP: &str = "Eliminada: no cuenta para puntos ni ocupa hueco (salvo efectos que lo indiquen).";
+
+fn status_badges(data: &GameData, g: &Game, st: &AbilityState, pid: usize, o: &CardData, r: &oa_core::state::RoundResult) -> Vec<(&'static str, String, &'static str)> {
+    let mut v = Vec::new();
+    if oa_core::engine::is_petrified(g, o, r) { v.push(("history-card__badge is-petrified-badge", "🗿 Petrificada".to_string(), BADGE_PETRIFIED_TIP)); }
+    if r.shield { v.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string(), BADGE_SHIELD_TIP)); }
+    if card_is_protected(st, pid, o, r) { v.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string(), BADGE_PROTECT_TIP)); }
+    if oa_core::engine::is_immortal(data, o, r) { v.push(("history-card__badge is-immortal-badge", "♾ Inmortal".to_string(), BADGE_IMMORTAL_TIP)); }
+    if r.taunt { v.push(("history-card__badge is-taunt-badge", "😡 Provoca".to_string(), BADGE_TAUNT_TIP)); }
+    if r.poisoned { v.push(("history-card__badge is-poisoned-badge", "☠ Envenenada".to_string(), BADGE_POISON_TIP)); }
+    if r.burn_turns > 0 { v.push(("history-card__badge is-burned-badge", format!("🔥 Quemada · {}", r.burn_turns), BADGE_BURN_TIP)); }
+    if r.destroyed { v.push(("history-card__badge is-destroyed-badge", "✕ Eliminada".to_string(), BADGE_DESTROYED_TIP)); }
+    v
+}
+
+fn status_icons(data: &GameData, g: &Game, st: &AbilityState, pid: usize, o: &CardData, r: &oa_core::state::RoundResult) -> Vec<(&'static str, &'static str)> {
+    let mut v = Vec::new();
+    if r.shield { v.push(("🛡", BADGE_SHIELD_TIP)); }
+    if card_is_protected(st, pid, o, r) { v.push(("🔒", BADGE_PROTECT_TIP)); }
+    if oa_core::engine::is_immortal(data, o, r) { v.push(("♾", BADGE_IMMORTAL_TIP)); }
+    if r.taunt { v.push(("😡", BADGE_TAUNT_TIP)); }
+    if r.poisoned { v.push(("☠", BADGE_POISON_TIP)); }
+    if r.burn_turns > 0 { v.push(("🔥", BADGE_BURN_TIP)); }
+    if oa_core::engine::is_petrified(g, o, r) { v.push(("🗿", BADGE_PETRIFIED_TIP)); }
+    v
+}
+
+// Ficha rápida al pulsar un nombre de carta en una descripción.
+#[component]
+fn CardPreview(data: StoredValue<GameData>, preview: ReadSignal<Option<CardData>>, set_preview: WriteSignal<Option<CardData>>) -> impl IntoView {
+    view! {
+        {move || preview.get().map(|c| {
+            let d = data.get_value();
+            let pos = d.characters.iter().position(|x| x.id_string() == c.id_string()).unwrap_or(usize::MAX);
+            let stars = if pos < d.characters.len() { oa_core::state::base_stars_for_index(&d, pos) } else { 0 };
+            let ab = ability_for(&d, &c, None);
+            let on_card: CardClick = {
+                let set = set_preview;
+                std::rc::Rc::new(move |nc: CardData| set.set(Some(nc)))
+            };
+            let ability_view = ab.map(|a| {
+                let label = a.label.clone().unwrap_or_else(|| a.effect.clone());
+                let desc = if a.desc.is_empty() { label.clone() } else { a.desc.clone() };
+                let sym = if PASSIVE_EFFECTS.contains(&a.effect.as_str()) { "✦" } else { "⚡" };
+                let oc = on_card.clone();
+                view! {
+                    <p class="detail-ability">
+                        <strong>{format!("{sym} {label} - ")}</strong>
+                        {desc_view(&d, &desc, &oc)}
+                        <span class="ability-meta">{kw_text(&a)}</span>
+                    </p>
+                }
+            });
+            view! {
+                <div class="character-detail" on:click=move |_| set_preview.set(None)>
+                    <div class="character-detail__panel" role="dialog" aria-modal="true" aria-labelledby="detail-name"
+                        on:click=move |ev| ev.stop_propagation()>
+                        <button class="btn btn--ghost btn--sm" type="button" on:click=move |_| set_preview.set(None)>"Cerrar"</button>
+                        {(!c.image.is_empty()).then(|| view! { <img id="detail-image" src=c.image.clone() alt=c.name.clone() /> })}
+                        <h3 id="detail-name">{c.name.clone()}</h3>
+                        <p id="detail-anime">{c.anime.clone()}</p>
+                        <p class="detail-meta">{format!("{} ★", stars)}</p>
+                        {ability_view}
+                    </div>
+                </div>
+            }
+        })}
     }
 }
 
@@ -549,7 +721,7 @@ where
 // Columna de colección del jugador `pid`. Si `targetable`, cada carta se puede
 // pulsar para resolver el objetivo pendiente (ganada -> índice de ronda;
 // invocada -> índice dentro de `g.invoked[pid]`, mismo orden que collection_entries).
-fn collection_column<FW, FI>(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targeting: Option<&Targeting>, on_won: FW, on_invoked: FI) -> impl IntoView
+fn collection_column<FW, FI>(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targeting: Option<&Targeting>, on_won: FW, on_invoked: FI, on_card: CardClick) -> impl IntoView
 where
     FW: Fn(usize) + Clone + 'static,
     FI: Fn(usize) + Clone + 'static,
@@ -569,11 +741,7 @@ where
         let mut r = e.result.clone();
         let stars = oa_core::engine::card_stars(data, g, &e.opening, pid, &mut r);
         total_stars += stars;
-        let ab_text = ability_for(data, &e.opening, None).map(|a| {
-            let label = a.label.clone().unwrap_or_else(|| a.effect.clone());
-            let desc = if a.desc.is_empty() { label.clone() } else { a.desc.clone() };
-            format!("{} {} — {}{}", if a.trigger == "passive" { "✦" } else { "⚡" }, label, desc, kw_text(&a))
-        });
+        let ab = ability_for(data, &e.opening, None);;
         let meta = if e.result.invoked {
             "Invocada · gratis".to_string()
         } else if e.result.destroyed {
@@ -589,16 +757,8 @@ where
         if e.result.shield { class.push_str(" is-shielded"); }
         if is_moved_result(&e.result) { class.push_str(" is-moved"); }
         if allowed { class.push_str(" is-targetable"); }
-        let mut badges: Vec<(&'static str, String)> = Vec::new();
-        if oa_core::engine::is_petrified(g, &e.opening, &e.result) { badges.push(("history-card__badge is-petrified-badge", "\u{1F5FF} Petrificada".to_string())); }
-        if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string())); }
-        if card_is_protected(st, pid, &e.opening, &e.result) { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
-        if oa_core::engine::is_immortal(data, &e.opening, &e.result) { badges.push(("history-card__badge is-immortal-badge", "♾ Inmortal".to_string())); }
-        if e.result.taunt { badges.push(("history-card__badge is-taunt-badge", "😡 Provoca".to_string())); }
-        if e.result.poisoned { badges.push(("history-card__badge is-poisoned-badge", "☠ Envenenada".to_string())); }
-        if e.result.burn_turns > 0 { badges.push(("history-card__badge is-burned-badge", format!("🔥 Quemada · {}", e.result.burn_turns))); }
-        if e.result.destroyed { badges.push(("history-card__badge is-destroyed-badge", "✕ Eliminada".to_string())); }
-        (class, e.opening.clone(), meta, stars, ab_text, e.index, invoked_index, badges, shown_image, allowed)
+        let badges = status_badges(data, g, st, pid, &e.opening, &e.result);
+        (class, e.opening.clone(), meta, stars, ab, e.index, invoked_index, badges, shown_image, allowed)
     }).collect();
     view! {
         <div class="history-column">
@@ -607,6 +767,7 @@ where
                 {cards.into_iter().map(|(class, opening, meta, stars, ab, won_index, invoked_index, badges, shown_image, allowed)| {
                     let fw = on_won.clone();
                     let fi = on_invoked.clone();
+                    let oc = on_card.clone();
                     let on_click = move |_| {
                         if !allowed { return; }
                         if let Some(i) = won_index { fw(i); } else if let Some(j) = invoked_index { fi(j); }
@@ -619,8 +780,19 @@ where
                                 <span>{opening.anime.clone()}</span>
                                 <span class="history-card__meta">{meta}</span>
                                 <span class="history-card__stars">{stars_label(stars)}</span>
-                                {ab.map(|text| view! { <span class="history-card__ability">{mana_desc(&text)}</span> })}
-                                {(!badges.is_empty()).then(|| view! { <span class="history-card__badges">{badges.into_iter().map(|(cls, text)| view! { <span class=cls>{text}</span> }).collect_view()}</span> })}
+                                {ab.map(|a| {
+                                    let label = a.label.clone().unwrap_or_else(|| a.effect.clone());
+                                    let desc = if a.desc.is_empty() { label.clone() } else { a.desc.clone() };
+                                    let sym = if PASSIVE_EFFECTS.contains(&a.effect.as_str()) { "✦" } else { "⚡" };
+                                    view! {
+                                        <span class="history-card__ability">
+                                            {format!("{sym} {label} - ")}
+                                            {mana_desc(data, &desc, &oc)}
+                                            <span class="ability-meta">{kw_text(&a)}</span>
+                                        </span>
+                                    }
+                                })}
+                                {(!badges.is_empty()).then(|| view! { <span class="history-card__badges">{badges.into_iter().map(|(cls, text, tip)| view! { <span class=cls title=tip>{text}</span> }).collect_view()}</span> })}
                             </div>
                         </article>
                     }
@@ -636,7 +808,7 @@ struct BenchCardView {
     stars: i64,
     destroyed: bool,
     is_invoked: bool,
-    tags: String,
+    tags: Vec<(&'static str, &'static str)>,
     allowed: bool,
     won_index: Option<usize>,
     invoked_index: Option<usize>,
@@ -652,14 +824,7 @@ fn bench_rows(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targetin
         let Some(o) = g.openings.get(i) else { continue; };
         let mut rr = r.clone();
         let stars = card_stars(data, g, o, pid, &mut rr);
-        let mut tags = String::new();
-        if r.shield { tags.push('🛡'); }
-        if card_is_protected(st, pid, o, r) { tags.push('🔒'); }
-        if oa_core::engine::is_immortal(data, o, r) { tags.push('♾'); }
-        if r.taunt { tags.push('😡'); }
-        if r.poisoned { tags.push('☠'); }
-        if r.burn_turns > 0 { tags.push('🔥'); }
-        if oa_core::engine::is_petrified(g, o, r) { tags.push('\u{1F5FF}'); }
+        let tags = status_icons(data, g, st, pid, o, r);
         let allowed = targeting.map(|t| card_targetable_by_taunt(data, g, st, t, pid, Some(i), None)).unwrap_or(false);
         let ab = card_ability(data, o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
         let origin = if r.destroyed && r.slot_freed { "invocada \u{b7} eliminada" } else if r.stolen_makima { "robada" } else if r.invoked { "invocada" } else { "movida de equipo" };
@@ -683,14 +848,7 @@ fn bench_rows(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targetin
             ..Default::default()
         };
         let stars = card_stars(data, g, o, pid, &mut pseudo);
-        let mut tags = String::new();
-        if inv.shield { tags.push('🛡'); }
-        if card_is_protected(st, pid, o, &pseudo) { tags.push('🔒'); }
-        if oa_core::engine::is_immortal(data, o, &pseudo) { tags.push('♾'); }
-        if inv.taunt { tags.push('😡'); }
-        if inv.poisoned { tags.push('☠'); }
-        if inv.burn_turns > 0 { tags.push('🔥'); }
-        if oa_core::engine::is_petrified(g, o, &pseudo) { tags.push('\u{1F5FF}'); }
+        let tags = status_icons(data, g, st, pid, o, &pseudo);
         let allowed = targeting.map(|t| card_targetable_by_taunt(data, g, st, t, pid, None, Some(j))).unwrap_or(false);
         let ab = card_ability(data, o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
         let title = if ab.is_empty() { format!("{} · {stars}★ · invocada", o.name) } else { format!("{} · {stars}★ · invocada · {}", o.name, ab) };
@@ -724,7 +882,7 @@ where
                         <button title=title class=class on:click=on_click>
                             {(!image.is_empty()).then(|| view! { <img src=image.clone() alt="" /> })}
                             <span class="strip-stars">{format!("{stars}★")}</span>
-                            {(!tags.is_empty()).then(|| view! { <span class="strip-shield">{tags.clone()}</span> })}
+                            {(!tags.is_empty()).then(|| view! { <span class="strip-shield">{tags.into_iter().map(|(icon, tip)| view! { <span class="status-icon" title=tip>{icon}</span> }).collect_view()}</span> })}
                             {is_invoked.then(|| view! { <span class="strip-tag">"INV"</span> })}
                             <span>{if destroyed { "✖" } else { "" }}</span>
                         </button>
@@ -745,7 +903,7 @@ struct ResultCardView {
     opening: CardData,
     stars: i64,
     meta: String,
-    badges: Vec<(&'static str, String)>,
+    badges: Vec<(&'static str, String, &'static str)>,
     won_index: Option<usize>,
     invoked_index: Option<usize>,
     allowed: bool,
@@ -796,14 +954,7 @@ where
         if e.result.shield { class.push_str(" is-shielded"); }
         if is_moved_result(&e.result) { class.push_str(" is-moved"); }
         if allowed { class.push_str(" is-targetable"); }
-        let mut badges: Vec<(&'static str, String)> = Vec::new();
-        if oa_core::engine::is_petrified(g, &e.opening, &e.result) { badges.push(("history-card__badge is-petrified-badge", "\u{1F5FF} Petrificada".to_string())); }
-        if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string())); }
-        if card_is_protected(st, pid, &e.opening, &e.result) { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
-        if oa_core::engine::is_immortal(data, &e.opening, &e.result) { badges.push(("history-card__badge is-immortal-badge", "♾ Inmortal".to_string())); }
-        if e.result.taunt { badges.push(("history-card__badge is-taunt-badge", "😡 Provoca".to_string())); }
-        if e.result.poisoned { badges.push(("history-card__badge is-poisoned-badge", "☠ Envenenada".to_string())); }
-        if e.result.burn_turns > 0 { badges.push(("history-card__badge is-burned-badge", format!("🔥 Quemada · {}", e.result.burn_turns))); }
+        let badges = status_badges(data, g, st, pid, &e.opening, &e.result);
         cards.push(ResultCardView {
             class,
             opening: e.opening.clone(),
@@ -827,14 +978,7 @@ where
         if e.result.shield { class.push_str(" is-shielded"); }
         if is_moved_result(&e.result) { class.push_str(" is-moved"); }
         if allowed { class.push_str(" is-targetable"); }
-        let mut badges: Vec<(&'static str, String)> = Vec::new();
-        if oa_core::engine::is_petrified(g, &e.opening, &e.result) { badges.push(("history-card__badge is-petrified-badge", "\u{1F5FF} Petrificada".to_string())); }
-        if e.result.shield { badges.push(("history-card__badge is-shield-badge", "🛡️ Escudo".to_string())); }
-        if card_is_protected(st, pid, &e.opening, &e.result) { badges.push(("history-card__badge is-protected-badge", "🔒 Protegida".to_string())); }
-        if e.result.taunt { badges.push(("history-card__badge is-taunt-badge", "😡 Provoca".to_string())); }
-        if e.result.poisoned { badges.push(("history-card__badge is-poisoned-badge", "☠ Envenenada".to_string())); }
-        if e.result.burn_turns > 0 { badges.push(("history-card__badge is-burned-badge", format!("🔥 Quemada · {}", e.result.burn_turns))); }
-        if e.result.destroyed { badges.push(("history-card__badge is-destroyed-badge", "✕ Eliminada".to_string())); }
+        let badges = status_badges(data, g, st, pid, &e.opening, &e.result);
         cards.push(ResultCardView {
             class,
             opening: e.opening.clone(),
@@ -856,7 +1000,7 @@ where
             opening: e.opening,
             stars,
             meta: format!("Ronda {} · ✕ Eliminada", i + 1),
-            badges: vec![("history-card__badge is-destroyed-badge", "✕ Eliminada".to_string())],
+            badges: vec![("history-card__badge is-destroyed-badge", "✕ Eliminada".to_string(), BADGE_DESTROYED_TIP)],
             won_index: None,
             invoked_index: None,
             allowed: false,
@@ -880,7 +1024,7 @@ where
                     <span>{opening.anime.clone()}</span>
                     <span class="history-card__meta">{meta}</span>
                     <span class="history-card__stars">{stars_label(stars)}</span>
-                    {(!badges.is_empty()).then(|| view! { <span class="history-card__badges">{badges.into_iter().map(|(cls, text)| view! { <span class=cls>{text}</span> }).collect_view()}</span> })}
+                    {(!badges.is_empty()).then(|| view! { <span class="history-card__badges">{badges.into_iter().map(|(cls, text, tip)| view! { <span class=cls title=tip>{text}</span> }).collect_view()}</span> })}
                 </div>
             </article>
         }
@@ -1043,10 +1187,10 @@ where
             </div>
             {(!unsold.is_empty()).then(|| view! { <p class="unsold-note">{format!("Sin vender: {}", unsold.join(" · "))}</p> })}
             {(!history.is_empty()).then(|| view! {
-                <div class="results-history">
-                    <h3>"Registro de la partida"</h3>
+                <details class="results-history">
+                    <summary class="btn btn--quiet btn--sm">"Registro de la partida"</summary>
                     <ol class="history-log">{history.into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}</ol>
-                </div>
+                </details>
             })}
             <p class="fineprint fineprint--center">{clip_note}</p>
         </div>
@@ -1073,6 +1217,9 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let (log, set_log) = create_signal(Vec::<String>::new());
     let (fx, set_fx) = create_signal(Option::<FxAnim>::None);
     let (show_collection, set_show_collection) = create_signal(false);
+    let (show_log, set_show_log) = create_signal(false);
+    let (preview_card, set_preview_card) = create_signal(Option::<CardData>::None);
+    let (hover_slot, set_hover_slot) = create_signal(Option::<(String, String)>::None);
     let (auto_target_local_key, set_auto_target_local_key) = create_signal(Option::<String>::None);
     create_effect(move |_| {
         let key = targeting.get().as_ref().map(target_key);
@@ -1177,6 +1324,9 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             set_prev_history_len.set(0);
             set_log.set(vec![format!("Partida local: 5 huecos por jugador (los extra suman), 30 €, maná 5, puja {}.", if m == "blind" { "a ciegas" } else { "estándar" })]);
             set_show_collection.set(false);
+            set_show_log.set(false);
+            set_preview_card.set(None);
+            set_hover_slot.set(None);
             set_final_points.set(false);
             set_fx.set(None);
         }
@@ -1437,6 +1587,34 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         }
     });
 
+    {
+        let pass_key = pass_local.clone();
+        let keydown = Closure::wrap(Box::new(move |ev: web_sys::KeyboardEvent| {
+            if ev.key() != " " && ev.code() != "Space" { return; }
+            if let Some(target) = ev.target() {
+                if let Some(el) = target.dyn_ref::<web_sys::Element>() {
+                    let tag = el.tag_name().to_uppercase();
+                    if matches!(tag.as_str(), "INPUT" | "TEXTAREA" | "SELECT" | "BUTTON" | "A") { return; }
+                    if el.get_attribute("contenteditable").is_some() { return; }
+                }
+            }
+            if show_collection.get_untracked() || show_log.get_untracked() || preview_card.get_untracked().is_some() || targeting.get_untracked().is_some() { return; }
+            let Some(g) = game.get_untracked() else { return; };
+            let st = astate.get_untracked();
+            if is_finished(&g, &st) { return; }
+            if !g.results.get(g.index).map(oa_core::state::is_resolved).unwrap_or(false) { return; }
+            if st.turn_passed.iter().all(|x| *x) { return; }
+            let active = st.turn_active;
+            if active > 1 || st.turn_passed[active] { return; }
+            ev.prevent_default();
+            pass_key(active);
+        }) as Box<dyn FnMut(web_sys::KeyboardEvent)>);
+        if let Some(win) = web_sys::window() {
+            let _ = win.add_event_listener_with_callback("keydown", keydown.as_ref().unchecked_ref());
+        }
+        keydown.forget();
+    }
+
     view! {
         <div>
             {move || {
@@ -1528,6 +1706,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                     {results}
                                     <p>
                                         <button class="btn btn--primary" on:click=move |_| start_game()>"Volver a jugar"</button>
+                                        <button class="btn btn--quiet" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"Volver al inicio"</button>
                                         <button class="btn btn--quiet btn--sm" on:click=move |_| copy_finished()>"Copiar repro"</button>
                                     </p>
                                 </div>
@@ -1543,7 +1722,10 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                     let stars = stars_label(base);
                                     let ab = card_ability(&data, &card);
                                     let star_text = match &ab { Some((head, _)) => format!("{stars} · {head}"), None => stars };
-                                    let desc_view = ab.map(|(head, desc)| view! { <span class="opening-ability-desc"><span class="opening-ability-head">{head}</span><span class="opening-ability-text">{mana_desc(&desc)}</span></span> });
+                                    let desc_view = ab.map(|(head, desc)| {
+                                        let oc: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
+                                        view! { <span class="opening-ability-desc"><span class="opening-ability-head">{head}</span><span class="opening-ability-text">{mana_desc(&data, &desc, &oc)}</span></span> }
+                                    });
                                     view! { <div>
                                         <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
                                         <div class="stage-info"><button class="btn btn--ghost btn--sm stage-collection-btn" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><div class="title-reveal is-visible"><span class="title-reveal__kicker">"CARTA REVELADA"</span><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
@@ -1556,6 +1738,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                             <button class="btn btn--quiet btn--sm" on:click=rollback_local>"Borrar resultado"</button>
                             <button class="btn btn--quiet btn--sm" disabled=move || undo_snap.get().is_none() on:click=undo_local>"Deshacer"</button>
                             {let copy_footer = copy_repro_fn.clone(); view! { <button class="btn btn--quiet btn--sm" on:click=move |_| copy_footer()>"Copiar repro"</button> }.into_view()}
+                            <button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.update(|v| *v = !*v)>"Registro"</button>
                             {(!oa_core::state::is_resolved(&g.results[idx]) && g.mode != "blind").then(|| view! {
                                 <button class="btn btn--quiet btn--sm" on:click=move |_| close_auction(None)>"Sin vender"</button>
                             })}
@@ -1573,13 +1756,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                             let rows: Vec<_> = g.results.iter().enumerate()
                                 .filter(|(_, r)| oa_core::state::occupies_slot(r, pid))
                                 .filter_map(|(i, r)| g.openings.get(i).map(|o| {
-                                    let mut tags = String::new();
-                                    if r.shield { tags.push('🛡'); }
-                                    if card_is_protected(&st, pid, o, r) { tags.push('🔒'); }
-                                    if oa_core::engine::is_immortal(&data, o, r) { tags.push('♾'); }
-                                    if r.taunt { tags.push('😡'); }
-                                    if r.poisoned { tags.push('☠'); }
-                                    if r.burn_turns > 0 { tags.push('🔥'); }
+                                    let tags = status_icons(&data, &g, &st, pid, o, r);
                                     let allowed = target_now.as_ref().map(|t| card_targetable_by_taunt(&data, &g, &st, t, pid, Some(i), None)).unwrap_or(false);
                                     (i, o.clone(), r.destroyed, tags, allowed, display_image(&data, &g, o, Some(r)))
                                 }))
@@ -1661,11 +1838,16 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                             let ab = card_ability(&data, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
                                             let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
                                             let class = format!("{}{}", if destroyed { "is-destroyed" } else { "" }, if allowed { " is-targetable" } else { "" });
+                                            let hover_name = o.name.clone();
+                                            let hover_img = shown.clone();
                                             view! {
-                                                <button title=title class=class on:click=move |_| { if allowed { click_won(i); } }>
+                                                <button title=title class=class
+                                                    on:mouseenter=move |_| set_hover_slot.set(Some((hover_img.clone(), hover_name.clone())))
+                                                    on:mouseleave=move |_| set_hover_slot.set(None)
+                                                    on:click=move |_| { if allowed { click_won(i); } }>
                                                     {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
-                                                    {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags}</span> })}
-                                                    <span>{if destroyed { "✖" } else { "" }}</span>
+                                                    {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags.into_iter().map(|(icon, tip)| view! { <span class="status-icon" title=tip>{icon}</span> }).collect_view()}</span> })}
+                                                    <span>{if destroyed { "✕" } else { "" }}</span>
                                                 </button>
                                             }
                                         }).collect_view()}
@@ -1685,34 +1867,40 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                     </div>
                 }.into_view()
             }}
-            {move || {
-                // Sin partida (preparación) no hay historial que mostrar.
-                let st_now = astate.get();
-                let done = game.get().map(|g| is_finished(&g, &st_now)).unwrap_or(true);
-                (!done).then(|| view! {
-                    <ol class="history-log">
-                        {log.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}
-                    </ol>
-                })
-            }}
             {move || if show_collection.get() {
                 let dc = data.get_value();
                 let Some(gc) = game.get() else { return view! { <span></span> }.into_view(); };
                 let pending_target = targeting.get();
                 let stc = astate.get();
+                let on_card_modal: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
                 view! {
                     <div class="history-modal">
                         <div class="history-panel">
                             <div class="history-panel__head"><h2>"Colección e historial"</h2><button class="btn btn--quiet btn--sm" on:click=move |_| set_show_collection.set(false)>"Cerrar"</button></div>
                             {pending_target.clone().map(|t| target_banner(&gc, &t, "Cancelar", cancel_local.clone()))}
                             <div class="history-columns">
-                                {collection_column(&dc, &gc, &stc, 0, pending_target.as_ref(), move |i| click_won(i), move |j| click_invoked(0, j))}
-                                {collection_column(&dc, &gc, &stc, 1, pending_target.as_ref(), move |i| click_won(i), move |j| click_invoked(1, j))}
+                                {collection_column(&dc, &gc, &stc, 0, pending_target.as_ref(), move |i| click_won(i), move |j| click_invoked(0, j), on_card_modal.clone())}
+                                {collection_column(&dc, &gc, &stc, 1, pending_target.as_ref(), move |i| click_won(i), move |j| click_invoked(1, j), on_card_modal.clone())}
                             </div>
                         </div>
                     </div>
                 }.into_view()
             } else { view! { <span></span> }.into_view() }}
+            {move || show_log.get().then(|| view! {
+                <div class="history-modal" on:click=move |_| set_show_log.set(false)>
+                    <div class="history-panel" on:click=move |ev| ev.stop_propagation()>
+                        <div class="history-panel__head"><h2>"Registro de la partida"</h2><button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.set(false)>"Cerrar"</button></div>
+                        <ol class="history-log">{log.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}</ol>
+                    </div>
+                </div>
+            })}
+            <CardPreview data=data preview=preview_card set_preview=set_preview_card />
+            {move || hover_slot.get().map(|(img, name)| view! {
+                <div class="slot-hover-card" aria-hidden="true">
+                    {(!img.is_empty()).then(|| view! { <img src=img alt="" /> })}
+                    <strong>{name}</strong>
+                </div>
+            })}
         </div>
     }
 }
@@ -1849,10 +2037,20 @@ fn CharacterGallery(data: StoredValue<GameData>, set_show: WriteSignal<bool>) ->
                 {move || selected.get().map(|(idx, c)| {
                     let d = data.get_value();
                     let stars = oa_core::state::base_stars_for_index(&d, idx);
-                    let ability_line = ability_for(&d, &c, None).map(|a| {
+                    let ability_line = ability_for(&d, &c, None);
+                    let on_card_gallery: CardClick = {
+                        let d2 = d.clone();
+                        std::rc::Rc::new(move |nc: CardData| {
+                            if let Some(pos) = d2.characters.iter().position(|x| x.id_string() == nc.id_string()) {
+                                set_selected.set(Some((pos, nc)));
+                            }
+                        })
+                    };
+                    let ability_view = ability_line.map(|a| {
                         let label = a.label.clone().unwrap_or_else(|| a.effect.clone());
-                        format!("{} · {} {} — {}{}", "★".repeat(stars.max(0) as usize),
-                            if PASSIVE_EFFECTS.contains(&a.effect.as_str()) { "✦" } else { "⚡" }, label, a.desc, kw_text(&a))
+                        let desc = if a.desc.is_empty() { label.clone() } else { a.desc.clone() };
+                        let sym = if PASSIVE_EFFECTS.contains(&a.effect.as_str()) { "✦" } else { "⚡" };
+                        view! { <p class="detail-ability"><strong>{format!("{sym} {label} - ")}</strong>{desc_view(&d, &desc, &on_card_gallery)}<span class="ability-meta">{kw_text(&a)}</span></p> }
                     });
                     view! {
                         <div class="character-detail" on:click=move |_| set_selected.set(None)>
@@ -1862,8 +2060,9 @@ fn CharacterGallery(data: StoredValue<GameData>, set_show: WriteSignal<bool>) ->
                                 {(!c.image.is_empty()).then(|| view! { <img id="detail-image" src=c.image.clone() alt=c.name.clone() /> })}
                                 <h3 id="detail-name">{c.name.clone()}</h3>
                                 <p id="detail-anime">{c.anime.clone()}</p>
+                                <p class="detail-meta">{format!("{} ★", stars)}</p>
                                 {(c.favorites > 0).then(|| view! { <p class="detail-meta">{format!("Favoritos: {}", thousands(c.favorites))}</p> })}
-                                {ability_line.map(|line| view! { <p class="detail-ability">{line}</p> })}
+                                {ability_view}
                             </div>
                         </div>
                     }
@@ -1889,6 +2088,9 @@ fn App() -> impl IntoView {
     let (history, set_history) = create_signal(Vec::<String>::new());
     let (fx, set_fx) = create_signal(Option::<FxAnim>::None);
     let (show_collection, set_show_collection) = create_signal(false);
+    let (show_log, set_show_log) = create_signal(false);
+    let (preview_card, set_preview_card) = create_signal(Option::<CardData>::None);
+    let (hover_slot, set_hover_slot) = create_signal(Option::<(String, String)>::None);
     // Clave del objetivo que ya abrió el menú solo (no reabrir por snapshot).
     let (auto_target_key, set_auto_target_key) = create_signal(Option::<String>::None);
     let (show_gallery, set_show_gallery) = create_signal(false);
@@ -2369,6 +2571,35 @@ set_snap_targetings.set(snap.targetings.clone());
     });
     let send_action_sv = StoredValue::new(send_action.clone());
 
+    {
+        let key_send = send_action.clone();
+        let keydown = Closure::wrap(Box::new(move |ev: web_sys::KeyboardEvent| {
+            if ev.key() != " " && ev.code() != "Space" { return; }
+            if let Some(target) = ev.target() {
+                if let Some(el) = target.dyn_ref::<web_sys::Element>() {
+                    let tag = el.tag_name().to_uppercase();
+                    if matches!(tag.as_str(), "INPUT" | "TEXTAREA" | "SELECT" | "BUTTON" | "A") { return; }
+                    if el.get_attribute("contenteditable").is_some() { return; }
+                }
+            }
+            if screen.get_untracked() != "room" { return; }
+            if show_collection.get_untracked() || show_log.get_untracked() || preview_card.get_untracked().is_some() || show_gallery.get_untracked() { return; }
+            let Some(g) = snap_game.get_untracked() else { return; };
+            let Some(st) = snap_state.get_untracked() else { return; };
+            if is_finished(&g, &st) { return; }
+            if !g.results.get(g.index).map(oa_core::state::is_resolved).unwrap_or(false) { return; }
+            let Some(my) = player.get_untracked().filter(|p| *p == 0 || *p == 1).map(|p| p as usize) else { return; };
+            if st.turn_active != my || st.turn_passed[my] || st.turn_passed.iter().all(|x| *x) { return; }
+            if snap_targetings.get_untracked().get(my).and_then(|o| o.as_ref()).is_some() { return; }
+            ev.prevent_default();
+            key_send("pass_turn", room_code.get_untracked(), None);
+        }) as Box<dyn FnMut(web_sys::KeyboardEvent)>);
+        if let Some(win) = web_sys::window() {
+            let _ = win.add_event_listener_with_callback("keydown", keydown.as_ref().unchecked_ref());
+        }
+        keydown.forget();
+    }
+
     let send_join = send_action.clone();
     let join_room_action: std::rc::Rc<dyn Fn(String)> = std::rc::Rc::new(move |code: String| {
         let name = normalize_player_name(&user_name.get_untracked());
@@ -2665,7 +2896,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                 return view! {
                                     <div class="waiting-shell">
                                         <header class="lobby-topbar">
-                                            <button class="btn btn--ghost btn--sm lobby-back" type="button" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"← Salir"</button>
+                                            <button class="btn btn--ghost btn--sm lobby-back" type="button" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"← Volver al inicio"</button>
                                             <div class="brand-line lobby-brand">
                                                 <span class="brand-mark">"OA"</span>
                                                 <span class="brand-name">"Opening Auction"</span>
@@ -2753,7 +2984,7 @@ set_snap_targetings.set(snap.targetings.clone());
                             let r_on_inv = { let s = send_action_sv.get_value(); move |_pid: usize, j: usize| { if has_tgt { s("resolve", room_code.get_untracked(), Some(serde_json::json!({"invoked_index": j}))); } } };
                             let r_on_final = move || set_online_final_points.set(true);
                             view! {
-                                <div>
+                                <div class="online-game">
                                     {finished.then(|| {
                                         let restart = if player.get() == Some(0) {
                                             let ss = send_action_sv.get_value();
@@ -2763,7 +2994,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                         };
                                         let results = results_screen(&data_clone, &g, &st, Some(my_slot), online_final_points.get(), my_targeting.clone(), history.get(),
                                             r_on_pass, r_on_ability, r_on_nanami, r_on_won, r_on_inv, r_on_final);
-                                        view! { <div>{results}{restart}</div> }
+                                        view! { <div>{results}<p><button class="btn btn--quiet" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"Volver al inicio"</button></p>{restart}</div> }
                                     })}
                                     {(!finished).then(|| view! {
                                     <div class="game-layout">
@@ -2775,7 +3006,10 @@ set_snap_targetings.set(snap.targetings.clone());
                                             let stars = stars_label(base);
                                             let ab = card_ability(&data_clone, &card);
                                             let star_text = match &ab { Some((head, _)) => format!("{stars} · {head}"), None => stars };
-                                            let desc_view = ab.map(|(head, desc)| view! { <span class="opening-ability-desc"><span class="opening-ability-head">{head}</span><span class="opening-ability-text">{mana_desc(&desc)}</span></span> });
+                                            let desc_view = ab.map(|(head, desc)| {
+                                                let oc: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
+                                                view! { <span class="opening-ability-desc"><span class="opening-ability-head">{head}</span><span class="opening-ability-text">{mana_desc(&data_clone, &desc, &oc)}</span></span> }
+                                            });
                                             view! { <div>
                                                 <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
                                                 <div class="stage-info"><button class="btn btn--ghost btn--sm stage-collection-btn" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><div class="title-reveal is-visible"><span class="title-reveal__kicker">"CARTA REVELADA"</span><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
@@ -2785,19 +3019,13 @@ set_snap_targetings.set(snap.targetings.clone());
                                     </section>
                                     <span></span>
                                     {my_targeting.clone().map(|t| view! { <p>{targeting_hint_text(&g, &t)}</p> })}
-                                    <p>{ { let sa = send_action_sv.get_value(); view! { <span><button class="btn btn--quiet btn--sm" on:click=move |_| sa("rollback", room_code.get_untracked(), None)>"Borrar resultado"</button></span> } } }</p>
+                                    <p>{ { let sa = send_action_sv.get_value(); view! { <span><button class="btn btn--quiet btn--sm" on:click=move |_| sa("rollback", room_code.get_untracked(), None)>"Borrar resultado"</button></span> } } } <button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.update(|v| *v = !*v)>"Registro"</button> <button class="btn btn--quiet btn--sm" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"Volver al inicio"</button></p>
                                     {(0..2usize).map(|pid| {
                                         let pendings = if pid == my_slot { st.pending[pid].clone() } else { Vec::new() };
                                         let rows: Vec<_> = g.results.iter().enumerate()
                                             .filter(|(_, r)| oa_core::state::occupies_slot(r, pid))
                                             .filter_map(|(i, r)| g.openings.get(i).map(|o| {
-                                                let mut tags = String::new();
-                                                if r.shield { tags.push('🛡'); }
-                                                if card_is_protected(&st, pid, o, r) { tags.push('🔒'); }
-                                                if oa_core::engine::is_immortal(&data_clone, o, r) { tags.push('♾'); }
-                                                if r.taunt { tags.push('😡'); }
-                                                if r.poisoned { tags.push('☠'); }
-                                                if r.burn_turns > 0 { tags.push('🔥'); }
+                                                let tags = status_icons(&data_clone, &g, &st, pid, o, r);
                                                 let allowed = my_targeting.as_ref().map(|t| card_targetable_by_taunt(&data_clone, &g, &st, t, pid, Some(i), None)).unwrap_or(false);
                                                 (i, o.clone(), r.destroyed, tags, allowed, display_image(&data_clone, &g, o, Some(r)))
                                             }))
@@ -2831,15 +3059,23 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 </div> }.into_view()
                                             }}</div>
                                             <div class="owned-strip team-slots">
-                                                    {won_rows.into_iter().map(|(i, o, destroyed, tags, allowed, shown)| { let sa = send_action_sv.get_value();
+                                                    {won_rows.into_iter().map(|(i, o, destroyed, tags, allowed, shown)| {
+                                                        let sa = send_action_sv.get_value();
                                                         let ab = card_ability(&data_clone, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
                                                         let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
                                                         let class = format!("{}{}", if destroyed { "is-destroyed" } else { "" }, if allowed { " is-targetable" } else { "" });
-                                                        view! { <button title=title class=class on:click=move |_| { if allowed { sa("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } }>
-                                                            {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
-                                                            {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags}</span> })}
-                                                            <span>{if destroyed { "✖" } else { "" }}</span>
-                                                        </button> }
+                                                        let hover_name = o.name.clone();
+                                                        let hover_img = shown.clone();
+                                                        view! {
+                                                            <button title=title class=class
+                                                                on:mouseenter=move |_| set_hover_slot.set(Some((hover_img.clone(), hover_name.clone())))
+                                                                on:mouseleave=move |_| set_hover_slot.set(None)
+                                                                on:click=move |_| { if allowed { sa("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } }>
+                                                                {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
+                                                                {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags.into_iter().map(|(icon, tip)| view! { <span class="status-icon" title=tip>{icon}</span> }).collect_view()}</span> })}
+                                                                <span>{if destroyed { "✕" } else { "" }}</span>
+                                                            </button>
+                                                        }
                                                     }).collect_view()}
                                                     {(0..(oa_core::state::max_items_for(&g, pid) - won_count).max(0)).map(|_| view! { <span class="team-slot team-slot--empty" title="Hueco libre">"+"</span> }).collect_view()}
                                                 </div>
@@ -2864,22 +3100,13 @@ set_snap_targetings.set(snap.targetings.clone());
                                 </div>
                             }.into_view()
                         }}
-                        {move || {
-                            let st_now = snap_state.get().unwrap_or_default();
-                            let done = snap_game.get().map(|g| is_finished(&g, &st_now)).unwrap_or(false);
-                            (!done && snap_game.get().is_some()).then(|| view! {
-                                <h3 class="history-log__title">"Historial"</h3>
-                                <ol class="history-log">
-                                    {history.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}
-                                </ol>
-                            })
-                        }}
                         {move || if show_collection.get() {
                             let dc = data.get_value();
                             let Some(gc) = snap_game.get() else { return view! { <span></span> }.into_view(); };
                             let my_target = snap_targetings.get().get(player.get().map(|p| p as usize).unwrap_or(0)).cloned().flatten();
                             let targetable = my_target.is_some();
                             let stc = snap_state.get().unwrap_or_default();
+                            let on_card_modal: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
                             let sa = send_action_sv.get_value();
                             let sa_w = sa.clone();
                             let on_won = move |i: usize| { if targetable { sa_w("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } };
@@ -2891,18 +3118,33 @@ set_snap_targetings.set(snap.targetings.clone());
                                         <div class="history-panel__head"><h2>"Colección e historial"</h2><button class="btn btn--quiet btn--sm" on:click=move |_| set_show_collection.set(false)>"Cerrar"</button></div>
                                         {my_target.clone().map(|t| target_banner(&gc, &t, "Cerrar", move || set_show_collection.set(false)))}
                                         <div class="history-columns">
-                                            {collection_column(&dc, &gc, &stc, 0, my_target.as_ref(), on_won.clone(), on_inv.clone())}
-                                            {collection_column(&dc, &gc, &stc, 1, my_target.as_ref(), on_won, on_inv)}
+                                            {collection_column(&dc, &gc, &stc, 0, my_target.as_ref(), on_won.clone(), on_inv.clone(), on_card_modal.clone())}
+                                            {collection_column(&dc, &gc, &stc, 1, my_target.as_ref(), on_won, on_inv, on_card_modal.clone())}
                                         </div>
                                     </div>
                                 </div>
                             }.into_view()
                         } else { view! { <span></span> }.into_view() }}
+                        {move || show_log.get().then(|| view! {
+                            <div class="history-modal" on:click=move |_| set_show_log.set(false)>
+                                <div class="history-panel" on:click=move |ev| ev.stop_propagation()>
+                                    <div class="history-panel__head"><h2>"Registro de la partida"</h2><button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.set(false)>"Cerrar"</button></div>
+                                    <ol class="history-log">{history.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}</ol>
+                                </div>
+                            </div>
+                        })}
+                        {move || hover_slot.get().map(|(img, name)| view! {
+                            <div class="slot-hover-card" aria-hidden="true">
+                                {(!img.is_empty()).then(|| view! { <img src=img alt="" /> })}
+                                <strong>{name}</strong>
+                            </div>
+                        })}
                     </div>
                 }.into_view()
             } else {
                 view! { <span></span> }.into_view()
             }}
+            <CardPreview data=data preview=preview_card set_preview=set_preview_card />
         </main>
     }
 }
@@ -2913,7 +3155,7 @@ fn main() {
 
 #[cfg(test)]
 mod gallery_tests {
-    use super::{bench_rows, card_is_protected, collate_key, search_key, target_owner_pid, thousands};
+    use super::{bench_rows, card_is_protected, collate_key, desc_tokens, search_key, target_owner_pid, thousands, DescToken};
     use oa_core::engine::{AbilityState, Targeting};
     use oa_core::GameData;
 
@@ -3013,5 +3255,26 @@ mod gallery_tests {
         assert!(rows.iter().any(|r| r.won_index == Some(1) && r.destroyed && r.is_invoked));
         assert!(rows.iter().any(|r| r.invoked_index == Some(0) && r.is_invoked && !r.destroyed));
         assert!(rows.iter().all(|r| r.won_index != Some(2)), "la carta que ocupa hueco no va al banquillo");
+    }
+
+    #[test]
+    fn desc_tokens_colors_whole_inflected_words() {
+        let data = GameData::load();
+        let tokens = desc_tokens(&data, "Cuando quieras: invoca un aliado; los invocados ganan 1★.");
+        assert!(tokens.iter().any(|t| matches!(t, DescToken::Keyword(w, "kw-invoke") if w == "invoca")));
+        assert!(tokens.iter().any(|t| matches!(t, DescToken::Keyword(w, "kw-invoke") if w == "invocados")));
+        assert!(!tokens.iter().any(|t| matches!(t, DescToken::Text(w) if w.contains("dos"))));
+        assert!(tokens.iter().any(|t| matches!(t, DescToken::Keyword(w, "kw-stars") if w == "★")));
+    }
+
+    #[test]
+    fn desc_tokens_finds_card_names_as_whole_words() {
+        let data = GameData::load();
+        let tokens = desc_tokens(&data, "Marco nunca pierde estrellas; Meruem ataca.");
+        let cards: Vec<&str> = tokens.iter().filter_map(|t| if let DescToken::Card(n, _) = t { Some(n.as_str()) } else { None }).collect();
+        assert!(cards.contains(&"Marco"));
+        assert!(cards.contains(&"Meruem"));
+        let none = desc_tokens(&data, "Marcomental no es una carta.");
+        assert!(!none.iter().any(|t| matches!(t, DescToken::Card(..))));
     }
 }

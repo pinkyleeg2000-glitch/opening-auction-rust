@@ -4172,3 +4172,60 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
   margin: 10px 0 0;
   color: #cfd6ff;
 }
+
+/* ===== Mejoras de interfaz (10 puntos) ===== */
+.display--results,
+.screen--results.is-characters .display--results {
+  margin: 8px 0 10px;
+  font-family: var(--body);
+  font-size: clamp(1.3rem, 1.9vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+@media (max-width: 760px) {
+  .display--results,
+  .screen--results.is-characters .display--results { font-size: clamp(1.15rem, 5vw, 1.45rem); }
+}
+.online-game { padding: 16px 20px 28px; }
+.abilities-block { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+.abilities-block > span:empty { display: none; }
+.abilities-block .ability-btn { width: 100%; justify-content: flex-start; }
+.abilities-block .ability-badge { align-self: flex-start; }
+.results-abilities { flex-direction: column; align-items: stretch; }
+.results-abilities .ability-btn { width: 100%; justify-content: flex-start; }
+.card-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #9fd8ff;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+.card-link:hover, .card-link:focus-visible { color: #fff; text-decoration: underline; }
+.ability-meta { color: var(--muted); font-size: 0.82em; font-weight: 400; }
+.status-icon { pointer-events: auto; cursor: help; }
+.history-card__badge { cursor: help; }
+.slot-hover-card {
+  position: fixed;
+  right: 24px;
+  top: 24px;
+  z-index: 140;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 172px;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(14, 10, 26, 0.96);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.slot-hover-card img { width: 150px; height: 190px; object-fit: contain; border-radius: 8px; background: #05040a; }
+.slot-hover-card strong { font-size: 0.82rem; text-align: center; }
+.results-history summary { display: inline-flex; cursor: pointer; list-style: none; }
+.results-history summary::-webkit-details-marker { display: none; }
+.results-history[open] summary { margin-bottom: 10px; }
