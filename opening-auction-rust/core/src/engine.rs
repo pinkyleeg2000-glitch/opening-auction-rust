@@ -15432,10 +15432,10 @@ mod full_game_seeds_tests {
         assert_eq!(winners, vec![-1, 0, -1, 1, 0, -1, 0, -1, -1, 0, -1, -1, -1, -1, -1, 1, -1, -1, 0, -1]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 11);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 7);
-        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (7, 5));
+        assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (9, 5));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["46494", "mal-2767", "172759", "mal-2159", "mal-91975", "mal-193421", "723", "mal-3149", "144596", "mal-7453", "35253", "mal-3179", "mal-148495", "67329", "1", "mal-67325", "mal-123868", "14", "mal-143981", "64769"]);
-        assert_eq!(stars, vec![4, 1, 4, 3, 1, 2, 3, 2, 2, 1, 3, 1, 1, 3, 4, 2, 2, 5, 1, 3]);
+        assert_eq!(stars, vec![4, 1, 4, 3, 1, 2, 3, 2, 2, 3, 3, 1, 1, 3, 4, 2, 2, 5, 1, 3]);
         assert_eq!(destroyed, vec![false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]);
         assert_eq!(game.money_bonus, [5, -8]);
         assert_eq!(game.mana, [1, 1]);

@@ -237,6 +237,7 @@ mod tests {
         assert_eq!(data.base_stars("73935"), Some(5));
         assert_eq!(data.base_stars("mal-2455"), Some(3));
         assert_eq!(data.base_stars("mal-12300"), Some(3));
+        assert_eq!(data.base_stars("mal-7453"), Some(3));
         let name = |id: &str| data.characters.iter().find(|c| c.id_string() == id).unwrap().name.clone();
         assert_eq!(name("mal-16412"), "Mark Evans");
         assert_eq!(name("127691"), "Satoru Gojo");
