@@ -1626,5 +1626,11 @@
   },
   "label": "Sonrisa luminosa",
   "desc": "Al comprarla o invocarla: tu aliado vivo con menos★ (sin contarse a ella) gana +2★."
+ },
+ "mal-7453": {
+  "effect": "kuma-vanish",
+  "mana": 2,
+  "label": "Nikyu Nikyu",
+  "desc": "Cuando quieras: haz desaparecer una carta enemiga de tu elección (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan). Su hueco queda libre."
  }
 }

@@ -2399,5 +2399,10 @@
     5
    ]
   ]
+ },
+ "kuma-vanish": {
+  "explain": "Hace desaparecer una carta enemiga elegida: el escudo o la protección absorben el golpe; la inmortalidad y la intocabilidad lo frenan. Su hueco queda libre.",
+  "desc": "Cuando quieras: haz desaparecer una carta enemiga de tu elección (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan). Su hueco queda libre.",
+  "params": []
  }
 }
