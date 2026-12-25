@@ -1949,13 +1949,14 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                     });
                                     view! { <div class="stage-cover">
                                         <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
-                                        <div class="stage-info"><button class="btn btn--ghost btn--sm stage-collection-btn" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><div class="title-reveal is-visible"><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
+                                        <div class="stage-info"><div class="title-reveal is-visible"><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
                                     </div> }
                                 })}
                                 {show_next.then(|| { let n = next.clone().unwrap(); view! { <span class="opening-peek">"Siguiente: " {n.name.clone()}</span> } })}
                             </section>
                         <footer class="game-footer"><div class="footer-center">{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus habilidades y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }</div></footer>
                         <p class="game-utilities">
+                            <button class="btn btn--ghost btn--sm" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button>
                             <button class="btn btn--quiet btn--sm" on:click=rollback_local>"Borrar resultado"</button>
                             <button class="btn btn--quiet btn--sm" disabled=move || undo_snap.get().is_none() on:click=undo_local>"Deshacer"</button>
                             {let copy_footer = copy_repro_fn.clone(); view! { <button class="btn btn--quiet btn--sm" on:click=move |_| copy_footer()>"Copiar repro"</button> }.into_view()}
@@ -3289,14 +3290,14 @@ set_snap_targetings.set(snap.targetings.clone());
                                             });
                                             view! { <div class="stage-cover">
                                                 <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
-                                                <div class="stage-info"><button class="btn btn--ghost btn--sm stage-collection-btn" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><div class="title-reveal is-visible"><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
+                                                <div class="stage-info"><div class="title-reveal is-visible"><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
                                             </div> }
                                         })}
                                         {show_next.then(|| { let n = next.clone().unwrap(); view! { <span class="opening-peek">"Siguiente: " {n.name.clone()}</span> } })}
                                     </section>
                                     <span></span>
                                     {my_targeting.clone().map(|t| view! { <p class="game-target-hint">{targeting_hint_text(&g, &t)}</p> })}
-                                    <p class="game-utilities">{ { let sa = send_action_sv.get_value(); view! { <span><button class="btn btn--quiet btn--sm" on:click=move |_| sa("rollback", room_code.get_untracked(), None)>"Borrar resultado"</button></span> } } }{(!oa_core::state::is_resolved(&g.results[idx]) && g.mode != "blind").then(|| { let sa = send_action_sv.get_value(); view! { <button class="btn btn--quiet btn--sm" on:click=move |_| sa("close_auction", room_code.get_untracked(), Some(serde_json::json!({"winner": null, "amount": 0})))>"Sin vender"</button> } })} <button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.update(|v| *v = !*v)>"Registro"</button> <button class="btn btn--quiet btn--sm" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"Volver al inicio"</button></p>
+                                    <p class="game-utilities"><button class="btn btn--ghost btn--sm" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button>{ { let sa = send_action_sv.get_value(); view! { <span><button class="btn btn--quiet btn--sm" on:click=move |_| sa("rollback", room_code.get_untracked(), None)>"Borrar resultado"</button></span> } } }{(!oa_core::state::is_resolved(&g.results[idx]) && g.mode != "blind").then(|| { let sa = send_action_sv.get_value(); view! { <button class="btn btn--quiet btn--sm" on:click=move |_| sa("close_auction", room_code.get_untracked(), Some(serde_json::json!({"winner": null, "amount": 0})))>"Sin vender"</button> } })} <button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.update(|v| *v = !*v)>"Registro"</button> <button class="btn btn--quiet btn--sm" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"Volver al inicio"</button></p>
                                     {(0..2usize).map(|pid| {
                                         let pendings = if pid == my_slot { st.pending[pid].clone() } else { Vec::new() };
                                         let rows: Vec<_> = g.results.iter().enumerate()
