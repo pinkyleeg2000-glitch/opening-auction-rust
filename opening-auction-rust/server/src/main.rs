@@ -241,7 +241,8 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                     pool_label: Some("Solo habilidades".to_string()),
                     ..Default::default()
                 };
-                let created = create_game(&[host_name.as_str(), guest_name.as_str()], 0, &pool_cards, &mut rng, &options);
+                let starter = oa_core::state::starter_for_choice(None, &mut rng);
+                let created = create_game(&[host_name.as_str(), guest_name.as_str()], starter, &pool_cards, &mut rng, &options);
                 let mut start_err: Option<String> = None;
                 let mut rooms = state.rooms.lock().await;
                 if let Some(room) = rooms.get_mut(&code) {
@@ -265,6 +266,72 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                 drop(rooms);
                 if let Some(e) = start_err {
                     let _ = out_tx.send(json!({"type": "error", "message": e}).to_string()).await;
+                }
+            }
+            "close_auction" => {
+                let (Some(code), Some(slot)) = (my_room.clone(), my_slot) else { continue };
+                let payload = action.payload.as_ref();
+                let winner = payload.and_then(|p| p.get("winner")).and_then(|v| v.as_u64()).map(|v| v as usize).filter(|v| *v < 2);
+                let amount0 = payload.and_then(|p| p.get("amount")).and_then(|v| v.as_i64()).unwrap_or(1);
+                let mut rooms = state.rooms.lock().await;
+                let data = rooms.get(&code).and_then(|r| r.data.clone()).map(|a| (*a).clone()).unwrap_or_else(|| (*state.data).clone());
+                let mut reject: Option<String> = None;
+                if let Some(room) = rooms.get_mut(&code) {
+                    let mut broadcast_msg: Option<String> = None;
+                    if let Some(game) = room.game.as_mut() {
+                        let idx = game.index;
+                        let resolved = game.results.get(idx).map(oa_core::state::is_resolved).unwrap_or(false);
+                        if resolved || game.finished {
+                            reject = Some("La puja ya está resuelta.".to_string());
+                        } else if winner.map(|w| w != slot).unwrap_or(false) {
+                            reject = Some("No puedes cerrar la puja a favor de otro jugador.".to_string());
+                        } else {
+                            let unlimited = room.astate.active_infinite[slot];
+                            let even_bid = oa_core::engine::rival_even_restricted(&data, game, slot);
+                            let ok = match winner {
+                                Some(pid) => {
+                                    let saldo = oa_core::state::saldo_before(game, pid, idx);
+                                    let requested = if unlimited { 9999 } else if even_bid { oa_core::engine::even_bid_for(&data, game, pid, amount0, saldo) } else { amount0 };
+                                    let amount = if oa_core::state::can_player_win(game, pid, idx) {
+                                        oa_core::state::clamp_bid(game, pid, idx, requested as f64, 1, unlimited)
+                                    } else { 0 };
+                                    if idx < game.bids.len() { game.bids[idx][pid] = amount; }
+                                    oa_core::state::record_winner(game, pid, idx, unlimited)
+                                }
+                                None => oa_core::state::mark_unsold(game, idx),
+                            };
+                            if !ok {
+                                reject = Some("No se pudo registrar esa puja. Revisa el saldo.".to_string());
+                            } else {
+                                let mut rng = || next_rand(&mut rng_state);
+                                on_round_resolved(&data, game, &mut room.astate, idx, &mut rng);
+                                end_of_round_with_rng(&data, game, &mut room.astate, &mut rng);
+                                refresh_manual_pendings(&data, game, &mut room.astate);
+                                if room.astate.auto_targeting.is_none() {
+                                    let mut rng_ap = || next_rand(&mut rng_state);
+                                    auto_pass_phase(&data, game, &mut room.astate, &mut rng_ap);
+                                }
+                                room.bids_ready = [None, None];
+                                room.targetings = [None, None];
+                                if let Some(t) = room.astate.auto_targeting.take() {
+                                    let owner = t.pid;
+                                    room.targetings[owner] = Some(t);
+                                }
+                                broadcast_msg = Some(snapshot_msg(&code, room));
+                            }
+                        }
+                    } else {
+                        reject = Some("La partida aún no ha empezado.".to_string());
+                    }
+                    if let Some(msg) = broadcast_msg {
+                        let _ = room.tx.send(msg);
+                    }
+                } else {
+                    reject = Some("Sala no encontrada.".to_string());
+                }
+                drop(rooms);
+                if let Some(message) = reject {
+                    let _ = out_tx.send(json!({"type": "error", "message": message}).to_string()).await;
                 }
             }
             "bid" => {
