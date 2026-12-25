@@ -1380,7 +1380,6 @@ where
         .filter(|(_, r)| r.unsold && !r.destroyed)
         .filter_map(|(i, _)| g.openings.get(i).map(|o| o.name.clone()))
         .collect();
-    let pool_line = format!("Personajes · {}", if g.pool_label.is_empty() { "Todos".to_string() } else { g.pool_label.clone() });
     let clip_note = if g.clip_mode == "random" {
         "El play de cada vídeo empieza en el clip aleatorio. «Ver completo» lo reproduce desde el principio."
     } else {
@@ -1397,7 +1396,6 @@ where
                 <p class="muted">"Aquí están vuestros personajes y lo que os queda en el bolsillo. El resto es cosa vuestra."</p>
                 {target_hint.map(|hint| view! { <p class="history-target-hint">{hint}</p> })}
                 <div class="results-actions">{final_btn}</div>
-                <p class="results-top">{pool_line}</p>
             </div>
             <div class="results-grid">
                 {results_column(data, g, st, 0, my_slot, final_points, targetable, targeting.as_ref(), on_pass.clone(), on_ability.clone(), on_nanami.clone(), on_won.clone(), on_invoked.clone())}
@@ -1938,7 +1936,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                         {(!finished).then(|| view! {
                         <div class="game-layout">
                             <section class="stage">
-                                <div class="stage-top"><span class="stage-badge"><i></i>"PUJA EN CURSO"</span>{if !g.pool_label.is_empty() { view! { <span class="stage-badge">{g.pool_label.clone()}</span> }.into_view() } else { view! { <span></span> }.into_view() }}<span class="turn-badge">{format!("Abre la puja: {}", match turn { Some(t) => g.players[t].name.as_str(), _ => "—" })}</span></div>
+                                <div class="stage-top"><span class="stage-badge"><i></i>"PUJA EN CURSO"</span><span class="turn-badge">{format!("Abre la puja: {}", match turn { Some(t) => g.players[t].name.as_str(), _ => "—" })}</span></div>
                                 {cur.map(|card| {
                                     let mut base = data.characters.iter().position(|c| c.id_string() == card.id_string()).map(|pos| oa_core::state::base_stars_for_index(&data, pos)).unwrap_or(0);
                                     if card.id_string() == "909" && g.results.get(idx).map(|r| r.kenpachi_coin_heads).unwrap_or(false) { base = 5; }
@@ -1951,7 +1949,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                     });
                                     view! { <div class="stage-cover">
                                         <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
-                                        <div class="stage-info"><button class="btn btn--ghost btn--sm stage-collection-btn" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><div class="title-reveal is-visible"><span class="title-reveal__kicker">"CARTA REVELADA"</span><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
+                                        <div class="stage-info"><button class="btn btn--ghost btn--sm stage-collection-btn" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><div class="title-reveal is-visible"><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
                                     </div> }
                                 })}
                                 {show_next.then(|| { let n = next.clone().unwrap(); view! { <span class="opening-peek">"Siguiente: " {n.name.clone()}</span> } })}
@@ -3278,7 +3276,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                     {(!finished).then(|| view! {
                                     <div class="game-layout">
                                     <section class="stage">
-                                        <div class="stage-top"><span class="stage-badge"><i></i>"PUJA EN CURSO"</span>{if !g.pool_label.is_empty() { view! { <span class="stage-badge">{g.pool_label.clone()}</span> }.into_view() } else { view! { <span></span> }.into_view() }}<span class="turn-badge">{format!("Abre la puja: {}", match turn { Some(0) => "Jugador 1", Some(1) => "Jugador 2", _ => "—" })}</span></div>{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus habilidades y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }
+                                        <div class="stage-top"><span class="stage-badge"><i></i>"PUJA EN CURSO"</span><span class="turn-badge">{format!("Abre la puja: {}", match turn { Some(0) => "Jugador 1", Some(1) => "Jugador 2", _ => "—" })}</span></div>{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus habilidades y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }
                                         {cur.map(|card| {
                                             let mut base = data_clone.characters.iter().position(|c| c.id_string() == card.id_string()).map(|pos| oa_core::state::base_stars_for_index(&data_clone, pos)).unwrap_or(0);
                                             if card.id_string() == "909" && g.results.get(idx).map(|r| r.kenpachi_coin_heads).unwrap_or(false) { base = 5; }
@@ -3291,7 +3289,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                             });
                                             view! { <div class="stage-cover">
                                                 <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
-                                                <div class="stage-info"><button class="btn btn--ghost btn--sm stage-collection-btn" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><div class="title-reveal is-visible"><span class="title-reveal__kicker">"CARTA REVELADA"</span><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
+                                                <div class="stage-info"><button class="btn btn--ghost btn--sm stage-collection-btn" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><div class="title-reveal is-visible"><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
                                             </div> }
                                         })}
                                         {show_next.then(|| { let n = next.clone().unwrap(); view! { <span class="opening-peek">"Siguiente: " {n.name.clone()}</span> } })}
