@@ -4535,3 +4535,7 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
 .stage-cover .opening-stars { font-size: 1.02rem; }
 .stage-cover .opening-ability-desc { margin-top: 4px; padding: 7px 9px; background: rgba(10, 8, 20, 0.55); }
 .stage-cover .opening-ability-text { font-size: 0.72rem; line-height: 1.4; }
+
+.owned-strip button.is-targetable { outline: 2px solid #7ee2a8; outline-offset: 2px; border-radius: 8px; box-shadow: 0 0 14px rgba(126, 226, 168, .65); }
+.history-card.is-targetable { cursor: pointer; border-color: #7ee2a8; box-shadow: 0 0 0 1px #7ee2a8 inset, 0 0 16px rgba(126, 226, 168, .35); }
+.result-card.is-targetable { cursor: pointer; border-color: #7ee2a8; box-shadow: 0 0 0 1px #7ee2a8 inset, 0 0 16px rgba(126, 226, 168, .35); }

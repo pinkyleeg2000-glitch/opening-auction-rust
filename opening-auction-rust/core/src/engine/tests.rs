@@ -12645,3 +12645,77 @@ mod invariants_fuzz_tests {
         }
     }
 }
+
+
+#[cfg(test)]
+mod highlight_targets_tests {
+    use super::*;
+    use crate::state::{create_game, GameOptions, RoundResult};
+
+    fn card(data: &GameData, id: &str) -> CardData {
+        data.characters.iter().find(|c| c.id_string() == id).expect("card").clone()
+    }
+
+    fn setup(data: &GameData, cards: Vec<(CardData, Option<usize>, i64, bool)>) -> (Game, AbilityState) {
+        let catalog: Vec<CardData> = cards.iter().map(|(c, _, _, _)| c.clone()).collect();
+        let mut rng = || 0.42f64;
+        let mut game = create_game(&["A", "B"], 0, &catalog, &mut rng, &GameOptions { count: Some(cards.len()), ..Default::default() }).unwrap();
+        for (i, (c, winner, stars, taunt)) in cards.into_iter().enumerate() {
+            game.openings[i] = c;
+            game.results[i] = RoundResult { winner, price: Some(1), stars: Some(stars), taunt, ..Default::default() };
+        }
+        (game, AbilityState::new())
+    }
+
+    fn tgt(pid: usize, effect: &str, source_id: &str) -> Targeting {
+        Targeting {
+            pid, effect: effect.to_string(), label: String::new(), desc: String::new(),
+            source_id: Some(source_id.to_string()), phase: None, params: std::collections::HashMap::new(),
+            mana_cost: 0, first_index: None, remaining: 0, picks: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn highlights_respect_star_limits_and_side() {
+        let data = GameData::load();
+        let (game, state) = setup(&data, vec![
+            (card(&data, "89277"), Some(0), 3, false),
+            (card(&data, "40"), Some(1), 3, false),
+            (card(&data, "94"), Some(1), 4, false),
+        ]);
+        let t = tgt(0, "garou-hunt", "89277");
+        assert!(card_targetable_by_taunt(&data, &game, &state, &t, 1, Some(1), None), "3 estrellas entra en el limite");
+        assert!(!card_targetable_by_taunt(&data, &game, &state, &t, 1, Some(2), None), "4 estrellas supera el limite");
+        assert!(!card_targetable_by_taunt(&data, &game, &state, &t, 0, Some(0), None), "el propio aliado no es objetivo rival");
+    }
+
+    #[test]
+    fn highlights_respect_relative_stars_and_taunt() {
+        let data = GameData::load();
+        let (mut game, state) = setup(&data, vec![
+            (card(&data, "71933"), Some(0), 4, false),
+            (card(&data, "40"), Some(1), 3, false),
+            (card(&data, "94"), Some(1), 2, false),
+        ]);
+        let mut t = tgt(0, "karma-sting", "71933");
+        assert!(card_targetable_by_taunt(&data, &game, &state, &t, 1, Some(1), None));
+        assert!(card_targetable_by_taunt(&data, &game, &state, &t, 1, Some(2), None));
+        game.results[1].taunt = true;
+        t.params.insert("count".to_string(), 1);
+        assert!(card_targetable_by_taunt(&data, &game, &state, &t, 1, Some(1), None), "el provocador sigue siendo objetivo valido");
+        assert!(!card_targetable_by_taunt(&data, &game, &state, &t, 1, Some(2), None), "con provocador activo el resto no se ilumina");
+    }
+
+    #[test]
+    fn highlights_exact_star_requirement() {
+        let data = GameData::load();
+        let (game, state) = setup(&data, vec![
+            (card(&data, "23277"), Some(0), 4, false),
+            (card(&data, "40"), Some(1), 1, false),
+            (card(&data, "94"), Some(1), 2, false),
+        ]);
+        let t = tgt(0, "meruem-execute", "23277");
+        assert!(card_targetable_by_taunt(&data, &game, &state, &t, 1, Some(1), None));
+        assert!(!card_targetable_by_taunt(&data, &game, &state, &t, 1, Some(2), None));
+    }
+}

@@ -2425,75 +2425,254 @@ pub fn card_targetable_by_taunt(
     index: Option<usize>,
     invoked_index: Option<usize>,
 ) -> bool {
-    if targeting.effect == "shield-ally-choice" {
-        if owner != targeting.pid || invoked_index.is_some() { return false; }
-        let Some(i) = index else { return false; };
-        let Some(r) = game.results.get(i) else { return false; };
-        return r.winner == Some(targeting.pid) && !r.destroyed && !r.invoked
-            && r.moved_from.is_none() && !r.stolen_makima && targeting.first_index != Some(i);
-    }
-    if targeting.effect == "koro-teach" {
-        if owner != targeting.pid || invoked_index.is_some() { return false; }
-        let Some(i) = index else { return false; };
-        let Some(r) = game.results.get(i) else { return false; };
-        if r.winner != Some(targeting.pid) || r.destroyed || r.invoked || r.moved_from.is_some() || r.stolen_makima || targeting.picks.contains(&i) {
-            return false;
-        }
-        let src_id = targeting.source_id.clone().unwrap_or_else(|| "65643".to_string());
-        let Some(si) = find_source_item(game, targeting.pid, &src_id, true) else { return false; };
-        if si == i { return false; }
-        let Some(o) = game.openings.get(i) else { return false; };
-        let koro_entry = game.openings[si].clone();
-        let mut kr = game.results[si].clone();
-        let koro_stars = card_stars(data, game, &koro_entry, targeting.pid, &mut kr);
-        let mut cr = r.clone();
-        return card_stars(data, game, o, targeting.pid, &mut cr) < koro_stars;
-    }
-    if targeting.effect == "minus-two-enemies" {
-        if owner != 1 - targeting.pid || invoked_index.is_some() { return false; }
-        let Some(i) = index else { return false; };
-        let Some(r) = game.results.get(i) else { return false; };
-        if r.winner != Some(1 - targeting.pid) || r.destroyed || r.moved_from.is_some() || r.invoked || r.stolen_makima {
-            return false;
-        }
-        let Some(o) = game.openings.get(i) else { return false; };
-        if is_untargetable(data, o, r) { return false; }
-        if taunt_restriction_active(game, targeting.pid, &targeting.effect) {
-            let legal = taunt_legal_targets(data, game, state, targeting.pid, &targeting.effect, Some(&targeting.params), targeting.source_id.as_deref());
-            return legal.contains(&TauntTarget::Slot(i));
-        }
-        return true;
-    }
-    if targeting.effect == "giyuu-water" {
-        if owner != 1 - targeting.pid { return false; }
-        let basic;
-        if let Some(i) = index {
-            let Some(r) = game.results.get(i) else { return false; };
-            basic = r.winner == Some(1 - targeting.pid) && !r.destroyed && r.moved_from.is_none() && !r.invoked && !r.stolen_makima
-                && game.openings.get(i).map(|o| !is_untargetable(data, o, r)).unwrap_or(false);
-        } else if let Some(j) = invoked_index {
-            let Some(inv) = game.invoked.get(1 - targeting.pid).and_then(|l| l.get(j)) else { return false; };
-            basic = !inv.destroyed && !is_untargetable(data, &inv.card, &RoundResult::default());
-        } else {
-            return false;
-        }
-        if !basic { return false; }
-        if taunt_restriction_active(game, targeting.pid, &targeting.effect) {
-            let legal = taunt_legal_targets(data, game, state, targeting.pid, &targeting.effect, Some(&targeting.params), targeting.source_id.as_deref());
-            return if let Some(i) = index { legal.contains(&TauntTarget::Slot(i)) } else if let Some(j) = invoked_index { legal.contains(&TauntTarget::Invoked(j)) } else { false };
-        }
-        return true;
-    }
-    if owner != 1 - targeting.pid { return true; }
-    if !taunt_restriction_active(game, targeting.pid, &targeting.effect) { return true; }
-    let legal = taunt_legal_targets(data, game, state, targeting.pid, &targeting.effect, Some(&targeting.params), targeting.source_id.as_deref());
-    if let Some(i) = index {
-        legal.contains(&TauntTarget::Slot(i))
-    } else if let Some(j) = invoked_index {
-        legal.contains(&TauntTarget::Invoked(j))
+    let pid = targeting.pid;
+    if pid > 1 || owner > 1 { return false; }
+    let effect = targeting.effect.as_str();
+    if index.is_some() == invoked_index.is_some() { return false; }
+    let is_invoked = invoked_index.is_some();
+    if is_invoked && !effect_targets_invoked(effect) { return false; }
+    let (entry, result): (CardData, RoundResult) = if let Some(j) = invoked_index {
+        let Some(inv) = game.invoked.get(owner).and_then(|v| v.get(j)) else { return false; };
+        (inv.card.clone(), RoundResult {
+            invoked: true,
+            stars: inv.stars,
+            star_delta: inv.star_delta,
+            bonus_points: inv.bonus_points,
+            shield: inv.shield,
+            destroyed: inv.destroyed,
+            destroyed_owner: if inv.destroyed { Some(owner) } else { None },
+            taunt: inv.taunt,
+            poisoned: inv.poisoned,
+            burn_turns: inv.burn_turns,
+            ..Default::default()
+        })
     } else {
-        false
+        let i = index.unwrap();
+        let Some(o) = game.openings.get(i) else { return false; };
+        let Some(r) = game.results.get(i) else { return false; };
+        (o.clone(), r.clone())
+    };
+    let src_id = targeting.source_id.clone().filter(|s| !s.is_empty());
+    let src_id_or = |default: &str| -> String { src_id.clone().unwrap_or_else(|| default.to_string()) };
+    let src_slot = |id: &str, alive: bool| -> Option<usize> {
+        find_source_item(game, pid, id, alive).filter(|&si| game.results.get(si).map(|r| r.winner == Some(pid)).unwrap_or(false))
+    };
+    let recv_stars = |recv: AutoReceiver| -> i64 {
+        match recv {
+            AutoReceiver::Slot(si) => stars_now(data, game, si, pid),
+            AutoReceiver::Invoked(o, i) => game.invoked.get(o).and_then(|v| v.get(i)).map(|inv| invoked_stars_now(data, game, inv, pid)).unwrap_or(0),
+        }
+    };
+    let target_stars = || -> i64 {
+        if let Some(j) = invoked_index {
+            game.invoked.get(owner).and_then(|v| v.get(j)).map(|inv| invoked_stars_now(data, game, inv, owner)).unwrap_or(0)
+        } else {
+            let i = index.unwrap();
+            let mut rr = game.results[i].clone();
+            card_stars(data, game, &entry, owner, &mut rr)
+        }
+    };
+    let base_stars = || -> i64 {
+        data.characters.iter().position(|c| c.id_string() == entry.id_string())
+            .map(|pos| crate::state::base_stars_for_index(data, pos)).unwrap_or(0)
+    };
+    let alive_ally = || result.winner == Some(pid) && !result.destroyed;
+    let alive_enemy = || result.winner == Some(1 - pid) && !result.destroyed;
+
+    if effect == "shield-ally-choice" {
+        return !is_invoked && owner == pid && alive_ally() && result.moved_from.is_none()
+            && !result.stolen_makima && targeting.first_index != index;
     }
+    if effect == "koro-teach" {
+        if is_invoked || owner != pid || !alive_ally() || result.moved_from.is_some() || result.stolen_makima || targeting.picks.contains(&index.unwrap()) {
+            return false;
+        }
+        let id = src_id_or("65643");
+        let Some(si) = src_slot(&id, true) else { return false; };
+        if Some(si) == index { return false; }
+        let koro = stars_now(data, game, si, pid);
+        return target_stars() < koro;
+    }
+    if effect == "geass-transfer" {
+        if targeting.phase.as_deref() == Some("enemy") {
+            return !is_invoked && alive_enemy() && !is_untargetable(data, &entry, &result) && (owner != 1 - pid || !taunt_restriction_active(game, pid, effect) || taunt_legal_targets(data, game, state, pid, effect, Some(&targeting.params), targeting.source_id.as_deref()).contains(&TauntTarget::Slot(index.unwrap())));
+        }
+        return !is_invoked && alive_ally();
+    }
+    if effect == "cavalry-charge" {
+        if targeting.phase.as_deref() == Some("enemy") {
+            return !is_invoked && alive_enemy() && !is_protected(state, owner, &entry, &result)
+                && !is_untargetable(data, &entry, &result) && !is_marco(data, &entry)
+                && (owner != 1 - pid || !taunt_restriction_active(game, pid, effect) || taunt_legal_targets(data, game, state, pid, effect, Some(&targeting.params), targeting.source_id.as_deref()).contains(&TauntTarget::Slot(index.unwrap())));
+        }
+        return !is_invoked && alive_ally();
+    }
+
+    let is_revive = matches!(effect, "revive-own-destroyed" | "alluka-trade-revive" | "clean-one-destroyed");
+    let ally_effects = [
+        "marco-heal", "protect-buff", "protect-choice", "equalize-ally-points", "odokawa-discard",
+        "swap-one-anime", "revive-own-destroyed", "alluka-trade-revive", "clean-one-destroyed",
+        "ging-bless", "shield-ally-choice", "koro-teach", "askeladd-double", "kuroko-discount",
+        "netero-sacrifice", "dazai-sacrifice", "rem-silence",
+    ];
+    let any_owner_effects = ["copy-ability", "move-up-to-3-stars", "law-swap"];
+    // Early-target effects whose expected owner is always the rival.
+    let early_enemy = matches!(effect, "hancock-stone" | "rem-silence" | "netero-sacrifice" | "dazai-sacrifice" | "chrollo-copy");
+    let expected_owner: Option<usize> = if is_revive {
+        if !(result.destroyed && result.destroyed_owner == Some(pid)) { return false; }
+        Some(pid)
+    } else if ally_effects.contains(&effect) && !early_enemy {
+        Some(pid)
+    } else if any_owner_effects.contains(&effect) {
+        result.winner
+    } else {
+        Some(1 - pid)
+    };
+    let Some(expected_owner) = expected_owner else { return false; };
+    if owner != expected_owner { return false; }
+    if !is_revive && ((!is_invoked && result.winner != Some(expected_owner)) || result.destroyed) { return false; }
+    if is_revive && !result.destroyed { return false; }
+    let exempt_generic = matches!(effect, "revive-own-destroyed" | "alluka-trade-revive" | "clean-one-destroyed" | "copy-ability" | "marco-heal" | "protect-buff");
+    if !exempt_generic && is_untargetable(data, &entry, &result) { return false; }
+    if owner == 1 - pid && taunt_restriction_active(game, pid, effect) {
+        let legal = taunt_legal_targets(data, game, state, pid, effect, Some(&targeting.params), targeting.source_id.as_deref());
+        let ok = if let Some(i) = index { legal.contains(&TauntTarget::Slot(i)) } else if let Some(j) = invoked_index { legal.contains(&TauntTarget::Invoked(j)) } else { false };
+        if !ok { return false; }
+    }
+
+    match effect {
+        "chrollo-copy" => {
+            if src_slot(&src_id_or("58"), true).is_none() { return false; }
+            if result.flags.contains_key("abilityDisabled") || slot_ability_blocked(game, &result) { return false; }
+            let Some(ab) = ability_for(data, &entry, None) else { return false; };
+            return MANUAL_EFFECTS.contains(&ab.effect.as_str()) && ab.effect != "chrollo-copy";
+        }
+        "askeladd-double" => {
+            if is_invoked || result.moved_from.is_some() || result.stolen_makima || result.invoked { return false; }
+            let id = src_id_or("13020");
+            let Some(si) = src_slot(&id, true) else { return false; };
+            if Some(si) == index { return false; }
+            if crate::state::saldo_before(game, pid, game.results.len()) < tparam(data, targeting, "euros", 5) { return false; }
+            return target_stars() < stars_now(data, game, si, pid);
+        }
+        "hancock-stone" => {
+            if is_marco(data, &entry) || entry.gender != "Male" { return false; }
+            if find_owned_receiver(game, pid, &src_id_or("16342"), true).is_none() { return false; }
+            return target_stars() > 1;
+        }
+        "kuroko-discount" => {
+            if is_invoked || result.moved_from.is_some() || result.stolen_makima || result.invoked { return false; }
+            let Some(ab) = ability_for(data, &entry, None) else { return false; };
+            if !MANUAL_EFFECTS.contains(&ab.effect.as_str()) { return false; }
+            if result.kuroko_discount > 0 { return false; }
+            if ability_mana_cost(data, &entry, Some(&result)) + state.manual_cost_plus[pid] < 2 { return false; }
+            return find_owned_receiver(game, pid, &src_id_or("mal-18769"), true).is_some();
+        }
+        "netero-sacrifice" => {
+            if is_marco(data, &entry) { return false; }
+            let Some(si) = src_slot(&src_id_or("mal-14489"), true) else { return false; };
+            return target_stars() > stars_now(data, game, si, pid);
+        }
+        "dazai-sacrifice" => {
+            if is_marco(data, &entry) { return false; }
+            return src_slot(&src_id_or("89198"), true).is_some();
+        }
+        "rem-silence" => {
+            if is_marco(data, &entry) || result.moved_from.is_some() || result.flags.contains_key("abilityDisabled") || slot_ability_blocked(game, &result) {
+                return false;
+            }
+            if !ability_for(data, &entry, None).map(|a| MANUAL_EFFECTS.contains(&a.effect.as_str())).unwrap_or(false) { return false; }
+            return src_slot(&src_id_or("88575"), true).is_some();
+        }
+        "marco-heal" => {
+            let Some(pos) = data.characters.iter().position(|c| c.id_string() == entry.id_string()) else { return false; };
+            return target_stars() < crate::state::base_stars_for_index(data, pos);
+        }
+        "protect-buff" => {
+            let self_id = src_id_or("319");
+            return entry.id_string() != self_id;
+        }
+        "odokawa-discard" => {
+            if is_invoked || result.moved_from.is_some() || result.stolen_makima || result.invoked { return false; }
+            let Some(si) = src_slot(&src_id_or("mal-191215"), true) else { return false; };
+            if Some(si) == index { return false; }
+            return crate::state::saldo_before(game, pid, game.results.len()) >= tparam(data, targeting, "euros", 10);
+        }
+        "ging-bless" => {
+            let id = src_id_or("mal-26");
+            let Some(src) = find_owned_receiver(game, pid, &id, true) else { return false; };
+            return !(matches!(src, AutoReceiver::Slot(si) if Some(si) == index) || entry.id_string() == id);
+        }
+        "copy-ability" => {
+            let Some(ab) = ability_for(data, &entry, None) else { return false; };
+            if !MANUAL_EFFECTS.contains(&ab.effect.as_str()) { return false; }
+            return find_source_item(game, pid, "85", false).is_some();
+        }
+        "move-up-to-3-stars" => {
+            if owner == pid || is_invoked { return false; }
+            if ochako_blocks_move(data, game, pid, owner) { return false; }
+            let id = src_id_or("pending-shigeo");
+            let Some(si) = find_owned_receiver(game, pid, &id, true) else { return false; };
+            return target_stars() < recv_stars(si);
+        }
+        "law-swap" => {
+            if is_invoked || result.moved_from.is_some() || result.stolen_makima || result.slot_freed || result.invoked { return false; }
+            if is_protected(state, owner, &entry, &result) { return false; }
+            if targeting.phase.as_deref() == Some("second") && targeting.first_index == Some(index.unwrap()) { return false; }
+            return !ochako_blocks_move(data, game, pid, owner);
+        }
+        "karma-sting" => {
+            if is_marco(data, &entry) { return false; }
+            let id = src_id_or("71933");
+            let Some(si) = src_slot(&id, false).filter(|&si| Some(si) != index) else { return false; };
+            return target_stars() < stars_now(data, game, si, pid);
+        }
+        "steal-up-to-3-stars" => {
+            if base_stars() > tparam(data, targeting, "maxStars", 3) { return false; }
+            if is_protected(state, owner, &entry, &result) || is_immortal(data, &entry, &result) { return false; }
+            return !ochako_blocks_move(data, game, pid, owner);
+        }
+        "equalize-ally-points" => {
+            if let Some(id) = src_id.clone() {
+                if let Some(si) = src_slot(&id, false) {
+                    if Some(si) == index { return false; }
+                } else { return false; }
+            }
+            return true;
+        }
+        "unprotect" => return is_protected(state, owner, &entry, &result) || result.shield,
+        "discard-delete-rival" => return base_stars() <= tparam(data, targeting, "maxStars", 4),
+        "kamusari" => {
+            if is_marco(data, &entry) || src_slot(&src_id_or("727"), true).is_none() { return false; }
+            return target_stars() > tparam(data, targeting, "targetStars", 1);
+        }
+        "garou-hunt" => {
+            if is_marco(data, &entry) || src_slot(&src_id_or("89277"), true).is_none() { return false; }
+            return target_stars() <= tparam(data, targeting, "starsLimit", 3);
+        }
+        "psychic-destroy-weaker" => {
+            if is_marco(data, &entry) { return false; }
+            let Some(si) = src_slot(&src_id_or("90107"), true) else { return false; };
+            return target_stars() < stars_now(data, game, si, pid);
+        }
+        "demon-hunt" | "flame-alchemy" | "final-flash" | "bakugou-dice" => return !is_marco(data, &entry),
+        "switch-team-enemy" => {
+            return target_stars() <= tparam(data, targeting, "maxStars", 2) && !ochako_blocks_move(data, game, pid, owner);
+        }
+        "perona-hollow" => {
+            let key = if let Some(i) = index { i } else { usize::MAX - invoked_index.unwrap() };
+            if targeting.picks.contains(&key) { return false; }
+            return target_stars() > tparam(data, targeting, "targetStars", 1);
+        }
+        "meruem-execute" => return target_stars() == tparam(data, targeting, "targetStars", 1),
+        "loid-steal" => return target_stars() > tparam(data, targeting, "targetStars", 1),
+        "nobara-sting" => return is_invoked && !is_protected(state, owner, &entry, &result) && !is_marco(data, &entry),
+        "swap-one-anime" | "protect-choice" => { if is_invoked { return false; } }
+        "revive-own-destroyed" | "alluka-trade-revive" | "clean-one-destroyed" => {}
+        _ => {}
+    }
+    let _ = (alive_ally, alive_enemy);
+    true
 }
 
 fn collect_living_enemy_targets(data: &GameData, game: &Game, pid: usize) -> Vec<TauntTarget> {
