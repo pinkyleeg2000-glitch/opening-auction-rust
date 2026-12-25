@@ -1949,7 +1949,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                         let oc: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
                                         view! { <span class="opening-ability-desc"><span class="opening-ability-head">{ability_icon(kind)} " " {label}</span><span class="opening-ability-text">{mana_desc(&data, &desc, &oc)}</span></span> }
                                     });
-                                    view! { <div>
+                                    view! { <div class="stage-cover">
                                         <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
                                         <div class="stage-info"><button class="btn btn--ghost btn--sm stage-collection-btn" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><div class="title-reveal is-visible"><span class="title-reveal__kicker">"CARTA REVELADA"</span><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
                                     </div> }
@@ -1957,7 +1957,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                 {show_next.then(|| { let n = next.clone().unwrap(); view! { <span class="opening-peek">"Siguiente: " {n.name.clone()}</span> } })}
                             </section>
                         <footer class="game-footer"><div class="footer-center">{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus habilidades y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }</div></footer>
-                        <p>
+                        <p class="game-utilities">
                             <button class="btn btn--quiet btn--sm" on:click=rollback_local>"Borrar resultado"</button>
                             <button class="btn btn--quiet btn--sm" disabled=move || undo_snap.get().is_none() on:click=undo_local>"Deshacer"</button>
                             {let copy_footer = copy_repro_fn.clone(); view! { <button class="btn btn--quiet btn--sm" on:click=move |_| copy_footer()>"Copiar repro"</button> }.into_view()}
@@ -1973,7 +1973,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                 view! { <div class=format!("ability-anim is-{}", a.kind)><div class="ability-anim__face">{a.face}</div><div class="ability-anim__text">{a.text}</div></div> }.into_view()
                             }
                         })}
-                        {target_hint.map(|h| view! { <p>{h}</p> })}
+                        {target_hint.map(|h| view! { <p class="game-target-hint">{h}</p> })}
                         {[0usize, 1].iter().map(|&pid| {
                             let pendings = st.pending[pid].clone();
                             let rows: Vec<_> = g.results.iter().enumerate()
@@ -1992,8 +1992,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                             let won_count = won_rows.len() as i64;
                             let has_bench = !bench.is_empty();
                             let has_nanami = g.results.iter().zip(g.openings.iter()).any(|(r, o)| r.winner == Some(pid) && o.id_string() == "133704");
-                            let pname = g.players[pid].name.clone();
-                            // Orden de la puja a ciegas: empieza quien abre la ronda
+                                                        // Orden de la puja a ciegas: empieza quien abre la ronda
                             // (el mismo jugador que muestra el badge de turno).
                             let blind_first = oa_core::state::turn_for(&g, idx).unwrap_or(g.starter);
                             let first_stage: i64 = if blind_first == 0 { 0 } else { 1 };
@@ -2001,7 +2000,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                             let bidding_now = if bid_stage.get() == 0 { blind_first } else if bid_stage.get() == 1 { 1 - blind_first } else { 2 };
                             view! {
                                 <aside class=if pid == 0 { "player-panel player-panel--p1" } else { "player-panel player-panel--p2" }>
-                                    <div class="panel-top"><span class="player-tag"><i></i>{pname}</span><span class="item-count">{format!("{} / {}", display_items(&g, pid, idx), oa_core::state::max_items_for(&g, pid))}</span></div>
+                                    <div class="panel-top"><span class="player-tag"><i></i>{format!("JUGADOR {}", pid + 1)}</span><span class="item-count">{format!("{} / {}", display_items(&g, pid, idx), oa_core::state::max_items_for(&g, pid))}</span></div>
                                     <h2 class="player-name">{g.players[pid].name.clone()}</h2>
                                     <div class="saldo-block"><span class="micro-label">"Saldo disponible"</span><strong class="saldo">{format!("{} €{}", display_saldo(&g, pid, idx), if st.active_infinite[pid] { " ∞" } else { "" })}</strong></div>
                                     <div class="mana-block"><span class="micro-label">"Maná"</span><strong class="mana" title=format!("{} / {}", g.mana[pid], g.max_mana[pid])>{mana_icons(g.mana[pid], g.max_mana[pid])}</strong></div>
@@ -3235,7 +3234,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 let oc: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
                                                 view! { <span class="opening-ability-desc"><span class="opening-ability-head">{ability_icon(kind)} " " {label}</span><span class="opening-ability-text">{mana_desc(&data_clone, &desc, &oc)}</span></span> }
                                             });
-                                            view! { <div>
+                                            view! { <div class="stage-cover">
                                                 <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
                                                 <div class="stage-info"><button class="btn btn--ghost btn--sm stage-collection-btn" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><div class="title-reveal is-visible"><span class="title-reveal__kicker">"CARTA REVELADA"</span><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
                                             </div> }
@@ -3243,8 +3242,8 @@ set_snap_targetings.set(snap.targetings.clone());
                                         {show_next.then(|| { let n = next.clone().unwrap(); view! { <span class="opening-peek">"Siguiente: " {n.name.clone()}</span> } })}
                                     </section>
                                     <span></span>
-                                    {my_targeting.clone().map(|t| view! { <p>{targeting_hint_text(&g, &t)}</p> })}
-                                    <p>{ { let sa = send_action_sv.get_value(); view! { <span><button class="btn btn--quiet btn--sm" on:click=move |_| sa("rollback", room_code.get_untracked(), None)>"Borrar resultado"</button></span> } } } <button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.update(|v| *v = !*v)>"Registro"</button> <button class="btn btn--quiet btn--sm" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"Volver al inicio"</button></p>
+                                    {my_targeting.clone().map(|t| view! { <p class="game-target-hint">{targeting_hint_text(&g, &t)}</p> })}
+                                    <p class="game-utilities">{ { let sa = send_action_sv.get_value(); view! { <span><button class="btn btn--quiet btn--sm" on:click=move |_| sa("rollback", room_code.get_untracked(), None)>"Borrar resultado"</button></span> } } } <button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.update(|v| *v = !*v)>"Registro"</button> <button class="btn btn--quiet btn--sm" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"Volver al inicio"</button></p>
                                     {(0..2usize).map(|pid| {
                                         let pendings = if pid == my_slot { st.pending[pid].clone() } else { Vec::new() };
                                         let rows: Vec<_> = g.results.iter().enumerate()
@@ -3263,10 +3262,9 @@ set_snap_targetings.set(snap.targetings.clone());
                                         let won_count = won_rows.len() as i64;
                                         let has_bench = !bench.is_empty();
                                         let has_nanami = g.results.iter().zip(g.openings.iter()).any(|(r, o)| r.winner == Some(pid) && o.id_string() == "133704");
-                                        let pname = if pid == 0 { "Jugador 1" } else { "Jugador 2" };
-                                        view! {
+                                                                                view! {
                                         <aside class=if pid == 0 { "player-panel player-panel--p1" } else { "player-panel player-panel--p2" }>
-                                            <div class="panel-top"><span class="player-tag"><i></i>{pname}</span><span class="item-count">{format!("{} / {}", display_items(&g, pid, idx), oa_core::state::max_items_for(&g, pid))}</span></div>
+                                            <div class="panel-top"><span class="player-tag"><i></i>{format!("JUGADOR {}", pid + 1)}</span><span class="item-count">{format!("{} / {}", display_items(&g, pid, idx), oa_core::state::max_items_for(&g, pid))}</span></div>
                                             <h2 class="player-name">{g.players[pid].name.clone()}</h2>
                                             <div class="saldo-block"><span class="micro-label">"Saldo disponible"</span><strong class="saldo">{format!("{} €{}", display_saldo(&g, pid, idx), if st.active_infinite[pid] { " ∞" } else { "" })}</strong></div>
                                             <div class="mana-block"><span class="micro-label">"Maná"</span><strong class="mana" title=format!("{} / {}", g.mana[pid], g.max_mana[pid])>{mana_icons(g.mana[pid], g.max_mana[pid])}</strong></div>
