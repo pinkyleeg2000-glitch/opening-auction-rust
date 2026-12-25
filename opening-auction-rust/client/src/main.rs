@@ -2000,7 +2000,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                             let bidding_now = if bid_stage.get() == 0 { blind_first } else if bid_stage.get() == 1 { 1 - blind_first } else { 2 };
                             view! {
                                 <aside class=if pid == 0 { "player-panel player-panel--p1" } else { "player-panel player-panel--p2" }>
-                                    <div class="panel-top"><span class="player-tag"><i></i>{format!("JUGADOR {}", pid + 1)}</span><span class="item-count">{format!("{} / {}", display_items(&g, pid, idx), oa_core::state::max_items_for(&g, pid))}</span></div>
+                                    <div class="panel-top"><span class="item-count">{format!("{} / {}", display_items(&g, pid, idx), oa_core::state::max_items_for(&g, pid))}</span></div>
                                     <h2 class="player-name">{g.players[pid].name.clone()}</h2>
                                     <div class="saldo-block"><span class="micro-label">"Saldo disponible"</span><strong class="saldo">{format!("{} €{}", display_saldo(&g, pid, idx), if st.active_infinite[pid] { " ∞" } else { "" })}</strong></div>
                                     <div class="mana-block"><span class="micro-label">"Maná"</span><strong class="mana" title=format!("{} / {}", g.mana[pid], g.max_mana[pid])>{mana_icons(g.mana[pid], g.max_mana[pid])}</strong></div>
@@ -3319,7 +3319,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                         let has_nanami = g.results.iter().zip(g.openings.iter()).any(|(r, o)| r.winner == Some(pid) && o.id_string() == "133704");
                                                                                 view! {
                                         <aside class=if pid == 0 { "player-panel player-panel--p1" } else { "player-panel player-panel--p2" }>
-                                            <div class="panel-top"><span class="player-tag"><i></i>{format!("JUGADOR {}", pid + 1)}</span><span class="item-count">{format!("{} / {}", display_items(&g, pid, idx), oa_core::state::max_items_for(&g, pid))}</span></div>
+                                            <div class="panel-top"><span class="item-count">{format!("{} / {}", display_items(&g, pid, idx), oa_core::state::max_items_for(&g, pid))}</span></div>
                                             <h2 class="player-name">{g.players[pid].name.clone()}</h2>
                                             <div class="saldo-block"><span class="micro-label">"Saldo disponible"</span><strong class="saldo">{format!("{} €{}", display_saldo(&g, pid, idx), if st.active_infinite[pid] { " ∞" } else { "" })}</strong></div>
                                             <div class="mana-block"><span class="micro-label">"Maná"</span><strong class="mana" title=format!("{} / {}", g.mana[pid], g.max_mana[pid])>{mana_icons(g.mana[pid], g.max_mana[pid])}</strong></div>
