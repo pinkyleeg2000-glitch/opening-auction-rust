@@ -8351,10 +8351,11 @@ mod turn_phase_tests {
     }
 
     #[test]
-    fn finishing_initializes_final_turn_phase_with_loser() {
+    fn finishing_does_not_reopen_turns() {
         let data = GameData::load();
         let (mut game, mut state) = setup(&data, vec![(card(&data, "40"), Some(0), 2), (card(&data, "94"), Some(1), 3)]);
         game.index = 1;
+        state.turn_active = 1;
         state.turn_passed = [true, true];
         state.pending[0].push(PendingAbility {
             id: "40".to_string(), effect: "peek-next".to_string(), label: String::new(), desc: String::new(),
@@ -8362,48 +8363,27 @@ mod turn_phase_tests {
         });
         assert!(advance_round_if_both_passed(&mut game, &mut state, &mut || 0.5f64));
         assert!(game.finished);
-        assert_eq!(state.turn_round, 1);
-        // Ganó el 1 en la ǧltima ronda: abre el turno el 0.
-        assert_eq!(state.turn_active, 0);
-        assert_eq!(state.turn_passed, [false, false]);
-        // Los pendientes se conservan.
+        assert_eq!(state.turn_active, 1);
+        assert_eq!(state.turn_passed, [true, true], "no se reinicia otra fase de turnos");
         assert_eq!(state.pending[0].len(), 1);
+        assert!(!can_use_ability_now(&game, &state, 1, "retumbar"));
     }
 
     #[test]
-    fn finishing_without_winner_uses_turn_for_fallback() {
+    fn finishing_without_winner_keeps_passes() {
         let data = GameData::load();
         let (mut game, mut state) = setup(&data, vec![(card(&data, "40"), None, 2)]);
         game.results[0].unsold = true;
+        state.turn_active = 0;
+        state.turn_passed = [true, true];
         assert!(advance_round_if_both_passed(&mut game, &mut state, &mut || 0.5f64));
         assert!(game.finished);
-        // turnFor devuelve 0 (o null) con un solo opening: el turno es para el 1.
-        assert_eq!(state.turn_active, 1);
-        assert_eq!(state.turn_passed, [false, false]);
-    }
-
-    #[test]
-    fn final_phase_pass_flips_turn_without_advancing() {
-        let data = GameData::load();
-        let (mut game, mut state) = setup(&data, vec![(card(&data, "40"), Some(0), 2), (card(&data, "94"), Some(1), 3)]);
-        game.index = 1;
-        assert!(advance_round_if_both_passed(&mut game, &mut state, &mut || 0.5f64));
         assert_eq!(state.turn_active, 0);
-        let mut rng = || 0.5f64;
-        assert!(!pass_turn_phase(&data, &mut game, &mut state, 1, &mut rng));
-        assert!(pass_turn_phase(&data, &mut game, &mut state, 0, &mut rng));
-        assert_eq!(state.turn_active, 1);
-        assert_eq!(state.turn_passed, [true, false]);
-        assert!(pass_turn_phase(&data, &mut game, &mut state, 1, &mut rng));
-        // El ǧltimo que pasa conserva el turno, como en la pantalla de resultados.
-        assert_eq!(state.turn_active, 1);
         assert_eq!(state.turn_passed, [true, true]);
-        assert_eq!(game.index, 1);
-        assert!(game.finished);
     }
 
     #[test]
-    fn final_phase_ability_only_for_turn_active() {
+    fn last_round_loser_starts_and_winner_answers() {
         let data = GameData::load();
         let (mut game, mut state) = setup(&data, vec![
             (card(&data, "40882"), Some(1), 2),
@@ -8411,20 +8391,23 @@ mod turn_phase_tests {
             (card(&data, "40"), Some(1), 2),
         ]);
         game.index = 2;
+        state.turn_passed = [true, true];
+        let mut rng = || 0.5f64;
+        on_round_resolved(&data, &mut game, &mut state, 2, &mut rng);
         state.pending[1].push(PendingAbility {
             id: "40882".to_string(), effect: "retumbar".to_string(), label: String::new(), desc: String::new(),
             mana: Some(2), params: HashMap::new(), limit: "unlimited".to_string(), trigger: "manual".to_string(),
         });
-        assert!(advance_round_if_both_passed(&mut game, &mut state, &mut || 0.5f64));
-        assert_eq!(state.turn_active, 0);
-        let mut rng = || 0.5f64;
+        assert_eq!(state.turn_active, 0, "abre el perdedor de la ultima puja");
+        assert!(!game.finished);
         assert!(activate_manual_ability(&data, &mut game, &mut state, 1, 0, &mut rng).is_err());
-        assert_eq!(state.pending[1].len(), 1);
         assert!(pass_turn_phase(&data, &mut game, &mut state, 0, &mut rng));
         assert_eq!(state.turn_active, 1);
         assert!(activate_manual_ability(&data, &mut game, &mut state, 1, 0, &mut rng).is_ok());
+        assert!(pass_turn_phase(&data, &mut game, &mut state, 1, &mut rng));
+        assert!(game.finished);
+        assert_eq!(state.turn_passed, [true, true]);
     }
-
     #[test]
     fn midgame_resolved_ability_only_for_turn_active() {
         let data = GameData::load();
@@ -8479,6 +8462,25 @@ mod turn_phase_tests {
     }
 
     #[test]
+    fn last_round_nanami_discard_only_for_turn_active() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![(card(&data, "133704"), Some(1), 2), (card(&data, "40"), Some(1), 3)]);
+        game.index = 1;
+        state.turn_passed = [true, true];
+        let mut rng = || 0.5f64;
+        on_round_resolved(&data, &mut game, &mut state, 1, &mut rng);
+        assert!(!game.finished);
+        assert_eq!(state.turn_active, 0);
+        assert_eq!(discard_nanami(&data, &mut game, &mut state, 1, &mut rng), None);
+        assert_eq!(game.results[0].winner, Some(1));
+        assert_eq!(game.money_bonus, [0, 0]);
+        assert!(pass_turn_phase(&data, &mut game, &mut state, 0, &mut rng));
+        assert_eq!(state.turn_active, 1);
+        assert_eq!(discard_nanami(&data, &mut game, &mut state, 1, &mut rng), Some(1));
+        assert!(game.results[0].destroyed);
+        assert_eq!(game.money_bonus, [0, 0]);
+    }
+    #[test]
     fn final_phase_nanami_discard_only_for_turn_active() {
         let data = GameData::load();
         let (mut game, mut state) = setup(&data, vec![(card(&data, "133704"), Some(1), 2), (card(&data, "40"), Some(1), 3)]);
@@ -8500,24 +8502,24 @@ mod turn_phase_tests {
     }
 
     #[test]
-    fn quint_win_finishes_game_and_starts_final_phase() {
+    fn quint_win_finishes_game_without_extra_turn_phase() {
         let data = GameData::load();
         let ids = ["mal-161470", "126372", "126373", "126374", "126375"];
         let mut cards: Vec<(CardData, Option<usize>, i64)> = ids.iter().map(|id| (card(&data, id), Some(0), 2)).collect();
         cards.push((card(&data, "94"), Some(1), 3));
         let (mut game, mut state) = setup(&data, cards);
-        // En la ronda 2 y con rondas por delante: la victoria por quintillizas
-        // cierra la partida igual que goNext en el JS.
         game.index = 1;
+        state.turn_active = 1;
+        state.turn_passed = [true, true];
+        state.turn_round = 1;
         assert!(advance_round_if_both_passed(&mut game, &mut state, &mut || 0.5f64));
         assert!(game.finished);
         assert_eq!(game.index, 1);
         assert_eq!(game.instant_winner, Some(0));
-        assert_eq!(state.turn_round, 5);
-        assert_eq!(state.turn_active, 0);
-        assert_eq!(state.turn_passed, [false, false]);
+        assert_eq!(state.turn_round, 1);
+        assert_eq!(state.turn_active, 1);
+        assert_eq!(state.turn_passed, [true, true], "no se abre otra fase de resultados");
     }
-
     #[test]
     fn resolve_blind_round_keeps_index_until_turns() {
         let data = GameData::load();

@@ -137,7 +137,7 @@ pub fn can_use_ability_now(game: &Game, state: &AbilityState, pid: usize, effect
         return false;
     }
     if game.finished {
-        return state.turn_active == pid;
+        return state.turn_active == pid && !state.turn_passed[pid];
     }
     let resolved = game.results.get(game.index).map(crate::state::is_resolved).unwrap_or(false);
     if !resolved {
@@ -9939,28 +9939,6 @@ fn resolve_blind_round_raw(data: &GameData, game: &mut Game, state: &mut Ability
     refresh_manual_pendings(data, game, state);
 }
 
-// turnActivePidForRound (app.js:2897-2901): abre el turno el perdedor de la
-// ronda; sin ganador (sin vender o empate) se usa el contrario de turnFor.
-fn turn_active_pid_for_round(game: &Game, index: usize) -> usize {
-    if let Some(result) = game.results.get(index) {
-        if let Some(winner) = result.winner {
-            if winner == 0 || winner == 1 {
-                return 1 - winner;
-            }
-        }
-    }
-    1 - crate::state::turn_for(game, index).unwrap_or(0)
-}
-
-// initResultsTurnPhase (app.js:2923-2930): fase de turno final sobre el ǧltimo
-// resultado; los pendientes se conservan.
-fn init_results_turn_phase(game: &Game, state: &mut AbilityState) {
-    let Some(last) = game.results.len().checked_sub(1) else { return };
-    state.turn_round = last as i64;
-    state.turn_active = turn_active_pid_for_round(game, last);
-    state.turn_passed = [false, false];
-}
-
 fn ensure_kenpachi_coin_logged(game: &mut Game, state: &mut AbilityState, index: usize, rng: &mut dyn FnMut() -> f64) {
     if index >= game.results.len() || index >= game.openings.len() { return; }
     if game.openings[index].id_string() != id::KENPACHI { return; }
@@ -10005,10 +9983,7 @@ pub fn advance_round_if_both_passed(game: &mut Game, state: &mut AbilityState, r
     // goNext (app.js:6009): la victoria por las cinco quintillizas cierra la
     // partida antes de abrir la ronda siguiente.
     if refresh_quint_win(game, state).is_some() {
-        if !game.finished {
-            game.finished = true;
-            init_results_turn_phase(game, state);
-        }
+        game.finished = true;
         return true;
     }
     let next = idx + 1;
@@ -10018,7 +9993,6 @@ pub fn advance_round_if_both_passed(game: &mut Game, state: &mut AbilityState, r
         if !game.finished {
             game.finished = true;
             trace_log(state, format!("[FIN PARTIDA] no hay mas pujas ({}) - fase de resultados", if deck_end { "baraja agotada" } else { "ningun jugador puede pujar" }));
-            init_results_turn_phase(game, state);
         }
     } else {
         game.index = next;

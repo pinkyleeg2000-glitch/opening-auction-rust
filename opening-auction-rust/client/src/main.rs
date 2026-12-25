@@ -229,17 +229,6 @@ fn is_finished(g: &oa_core::state::Game, st: &oa_core::engine::AbilityState) -> 
     g.finished || (oa_core::state::auction_over(g) && !turn_pending)
 }
 
-fn nanami_owned(g: &oa_core::state::Game, pid: usize) -> bool {
-    g.results.iter().zip(g.openings.iter()).any(|(r, o)| r.winner == Some(pid) && o.id_string() == "133704")
-}
-
-// Espejo de hasUsableAbilities (app.js:6408): pendientes manuales o Nanami.
-fn has_usable_abilities(g: &oa_core::state::Game, st: &oa_core::engine::AbilityState) -> bool {
-    [0usize, 1].iter().any(|&pid| {
-        st.pending[pid].iter().any(|p| MANUAL_EFFECTS.contains(&p.effect.as_str())) || nanami_owned(g, pid)
-    })
-}
-
 // Espejo de computeQuintWinner (app.js:1079-1087) como respaldo cuando el
 // servidor aún no ha fijado instant_winner.
 fn quint_winner(g: &oa_core::state::Game) -> Option<usize> {
@@ -1217,9 +1206,6 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             }
         }
     });
-    // «Ver puntuación final»: señal de UI (como ui.finalPoints del JS), se
-    // reinicia al empezar una partida nueva o al retroceder.
-    let (final_points, set_final_points) = create_signal(false);
     let (auto_pass, set_auto_pass) = create_signal(load_auto_pass());
     // Deshacer provisional de un paso en local (ver undo_local más abajo).
     let (undo_snap, set_undo_snap) = create_signal(Option::<(Game, AbilityState, u64)>::None);
@@ -1311,7 +1297,6 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             set_show_log.set(false);
             set_preview_card.set(None);
             set_hover_slot.set(None);
-            set_final_points.set(false);
             set_fx.set(None);
         }
     };
@@ -1536,7 +1521,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let resolved_current = g.results.get(idx).map(|r| oa_core::state::is_resolved(r)).unwrap_or(false) && !g.finished;
         let ok = if resolved_current { oa_core::engine::rollback_to(&mut g, &mut st, idx) } else { rollback_current(&mut g, &mut st) };
         match ok {
-            true => { save_undo(); set_final_points.set(false); set_log.update(|l| l.push("Resultado borrado: la ronda vuelve a estar en juego.".to_string())); set_targeting.set(None); set_bid0.set(1); set_bid1.set(1); set_bid_stage.set(0); }
+            true => { save_undo(); set_log.update(|l| l.push("Resultado borrado: la ronda vuelve a estar en juego.".to_string())); set_targeting.set(None); set_bid0.set(1); set_bid1.set(1); set_bid_stage.set(0); }
             false => set_log.update(|l| l.push("No hay foto de ronda para borrar todavía.".to_string())),
         }
         set_game.set(Some(g));
@@ -1677,8 +1662,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 let idx = g.index;
                 let turn = oa_core::state::turn_for(&g, idx);
                 let finished = is_finished(&g, &st);
-                let has_usable = has_usable_abilities(&g, &st);
-                let final_done = finished && (!has_usable || final_points.get());
+                let final_done = finished && both_passed(&st);
                 let cur = g.openings.get(idx).cloned();
                 let next = g.openings.get(idx + 1).cloned();
                 let show_next = next.is_some() && (st.peek_next.iter().any(|x| *x) || st.ulquiorra_peek.iter().any(|p| *p == Some(idx + 1)));
@@ -1720,7 +1704,6 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                         <footer class="game-footer"><div class="footer-center">{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if !final_done && resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus habilidades y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }</div></footer>
                         <p class="game-utilities">
                             <button class="btn btn--ghost btn--sm" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button>
-                            { (finished && !final_done).then(|| view! { <button class="btn btn--primary btn--sm" on:click=move |_| set_final_points.set(true)>"Ver puntuación final"</button> }) }
                             {(!finished).then(|| {
                                 let copy_footer = copy_repro_fn.clone();
                                 view! {
@@ -2093,9 +2076,6 @@ fn App() -> impl IntoView {
     let (snap_chat, set_snap_chat) = create_signal(Vec::<ChatMessage>::new());
     let (show_chat, set_show_chat) = create_signal(false);
     let (chat_draft, set_chat_draft) = create_signal(String::new());
-    // «Ver puntuación final» en online: señal de UI local, se reinicia cuando
-    // la partida deja de estar terminada (nueva partida o retroceso).
-    let (online_final_points, set_online_final_points) = create_signal(false);
     let (auto_pass, _set_auto_pass) = create_signal(load_auto_pass());
     let (online_auto_pass_sent, set_online_auto_pass_sent) = create_signal(Option::<String>::None);
     let (user_name, set_user_name) = create_signal(load_user_name());
@@ -2132,7 +2112,6 @@ fn App() -> impl IntoView {
         let set_history = set_history;
         let set_fx = set_fx;
         let set_prev_index = set_prev_index;
-        let set_online_final_points = set_online_final_points;
         let set_screen_ws = set_screen;
         let set_lobby_error_ws = set_lobby_error;
         let set_joining_code_ws = set_joining_code;
@@ -2208,10 +2187,6 @@ fn App() -> impl IntoView {
                                                 set_online_bid.set(1);
                                             }
                                             set_snap_game.set(Some(g.clone()));
-                                            // Nueva partida o retroceso: se vuelve a la fase de pujas.
-                                            if !g.finished {
-                                                set_online_final_points.set(false);
-                                            }
                                         }
                                         if let Some(st) = &snap.state {
                                             set_snap_state.set(Some(st.clone()));
@@ -3055,8 +3030,7 @@ set_snap_targetings.set(snap.targetings.clone());
                             let next = g.openings.get(idx + 1).cloned();
                             let show_next = next.is_some() && (st.peek_next[my_slot] || st.ulquiorra_peek[my_slot] == Some(idx + 1));
                             let finished = is_finished(&g, &st);
-                            let has_usable = has_usable_abilities(&g, &st);
-                            let final_done = finished && (!has_usable || online_final_points.get());
+                            let final_done = finished && both_passed(&st);
                             let my_targeting = snap_targetings.get().get(my_slot).cloned().flatten();
                             let data_clone = data.get_value();
                             // Acciones de la pantalla de resultados (mínimo: pasar
@@ -3108,7 +3082,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                     <span></span>
                                     { { let resolved = oa_core::state::is_resolved(&g.results[idx]); if !final_done && resolved && !st.turn_passed.iter().all(|x| *x) && my_targeting.is_none() { view! { <p class="turn-banner">{format!("Turno de {}: usa tus habilidades y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }
                                     {my_targeting.clone().map(|t| view! { <p class="game-target-hint">{targeting_hint_text(&g, &t)}</p> })}
-                                    <p class="game-utilities"><button class="btn btn--ghost btn--sm" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button>{ (finished && !final_done).then(|| view! { <button class="btn btn--primary btn--sm" on:click=move |_| set_online_final_points.set(true)>"Ver puntuación final"</button> }) }<button class="btn btn--ghost btn--sm" on:click=move |_| set_show_chat.update(|v| *v = !*v)>{move || if show_chat.get() { "Cerrar chat" } else { "Chat" }}</button>{(!final_done).then(|| { let sa = send_action_sv.get_value(); view! { <span><button class="btn btn--quiet btn--sm" on:click=move |_| sa("rollback", room_code.get_untracked(), None)>"Borrar resultado"</button></span> } })}<button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.update(|v| *v = !*v)>"Registro"</button>{(!final_done).then(|| view! { <button class="btn btn--quiet btn--sm" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"Volver al inicio"</button> })}</p>
+                                    <p class="game-utilities"><button class="btn btn--ghost btn--sm" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><button class="btn btn--ghost btn--sm" on:click=move |_| set_show_chat.update(|v| *v = !*v)>{move || if show_chat.get() { "Cerrar chat" } else { "Chat" }}</button>{(!final_done).then(|| { let sa = send_action_sv.get_value(); view! { <span><button class="btn btn--quiet btn--sm" on:click=move |_| sa("rollback", room_code.get_untracked(), None)>"Borrar resultado"</button></span> } })}<button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.update(|v| *v = !*v)>"Registro"</button>{(!final_done).then(|| view! { <button class="btn btn--quiet btn--sm" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"Volver al inicio"</button> })}</p>
                                     {(0..2usize).map(|pid| {
                                         let pendings = st.pending[pid].clone();
                                         let rows: Vec<_> = g.results.iter().enumerate()
