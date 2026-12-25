@@ -701,29 +701,83 @@ fn slot_hover_pos(ev: &web_sys::MouseEvent) -> (i32, i32) {
 }
 
 #[derive(Clone, PartialEq)]
+enum HoverSource {
+    Slot { index: usize, pid: usize },
+    Invoked { owner: usize, index: usize },
+}
+
+#[derive(Clone, PartialEq)]
 struct HoverSlot {
     img: String,
     name: String,
     id: String,
+    source: HoverSource,
+    tags: Vec<(&'static str, &'static str)>,
     x: i32,
     y: i32,
 }
 
 #[component]
-fn SlotHoverCard(data: StoredValue<GameData>, hover: ReadSignal<Option<HoverSlot>>) -> impl IntoView {
+fn SlotHoverCard(
+    data: StoredValue<GameData>,
+    hover: ReadSignal<Option<HoverSlot>>,
+    game: ReadSignal<Option<Game>>,
+) -> impl IntoView {
     view! {
         {move || hover.get().map(|h| {
             let d = data.get_value();
-            let card = d.characters.iter().find(|c| c.id_string() == h.id).cloned();
-            let stars = d.characters.iter().position(|c| c.id_string() == h.id)
+            let g_opt = game.get();
+            let mut card = d.characters.iter().find(|c| c.id_string() == h.id).cloned();
+            let mut img = h.img.clone();
+            let mut stars = d.characters.iter().position(|c| c.id_string() == h.id)
                 .map(|pos| oa_core::state::base_stars_for_index(&d, pos)).unwrap_or(0);
+            if let Some(g) = g_opt.as_ref() {
+                match &h.source {
+                    HoverSource::Slot { index, pid } => {
+                        if let (Some(c), Some(r)) = (g.openings.get(*index), g.results.get(*index)) {
+                            let mut rr = r.clone();
+                            stars = oa_core::engine::card_stars(&d, g, c, *pid, &mut rr);
+                            img = display_image(&d, g, c, Some(r));
+                            card = Some(c.clone());
+                        }
+                    }
+                    HoverSource::Invoked { owner, index } => {
+                        if let Some(inv) = g.invoked.get(*owner).and_then(|v| v.get(*index)) {
+                            let mut pseudo = oa_core::state::RoundResult {
+                                invoked: true,
+                                stars: inv.stars,
+                                star_delta: inv.star_delta,
+                                bonus_points: inv.bonus_points,
+                                shield: inv.shield,
+                                destroyed: inv.destroyed,
+                                destroyed_owner: if inv.destroyed { Some(*owner) } else { None },
+                                taunt: inv.taunt,
+                                poisoned: inv.poisoned,
+                                burn_turns: inv.burn_turns,
+                                ..Default::default()
+                            };
+                            stars = oa_core::engine::card_stars(&d, g, &inv.card, *owner, &mut pseudo);
+                            img = display_image(&d, g, &inv.card, None);
+                            card = Some(inv.card.clone());
+                        }
+                    }
+                }
+            }
+            let name = card.as_ref().map(|c| c.name.clone()).unwrap_or_else(|| h.name.clone());
             let ab = card.as_ref().and_then(|c| card_ability(&d, c));
             let oc: CardClick = std::rc::Rc::new(|_| {});
             view! {
                 <div class="slot-hover-card" aria-hidden="true" style=format!("left: {}px; top: {}px;", h.x, h.y)>
-                    {(!h.img.is_empty()).then(|| view! { <img src=h.img.clone() alt="" /> })}
-                    <strong>{h.name.clone()}</strong>
+                    {(!img.is_empty()).then(|| view! { <img src=img.clone() alt="" /> })}
+                    <strong>{name}</strong>
                     <span class="slot-hover-stars">{stars_label(stars)}</span>
+                    {(!h.tags.is_empty()).then(|| view! {
+                        <span class="slot-hover-tags">
+                            {h.tags.iter().map(|(icon, tip)| view! {
+                                <span class="slot-hover-tag" aria-label=*tip>{*icon} " " {tip.split(':').next().unwrap_or(tip)}</span>
+                            }).collect_view()}
+                        </span>
+                    })}
                     {ab.map(|(kind, label, desc)| view! {
                         <div class="slot-hover-ability">
                             <span class="slot-hover-ability__head">{ability_icon(kind)} " " {label}</span>
@@ -815,6 +869,11 @@ fn card_is_protected(st: &AbilityState, pid: usize, card: &CardData, result: &oa
 // Cabecera del modo objetivo: qué habilidad está pendiente y qué hará el
 // próximo click (misma idea que el hint del historial del JS).
 fn targeting_hint_text(g: &Game, t: &Targeting) -> String {
+    if mandatory_targeting(&t.effect) {
+        let owner = t.pid;
+        let name = g.players.get(owner).map(|p| p.name.clone()).unwrap_or_else(|| format!("Jugador {}", owner + 1));
+        return format!("«{}»: elige un aliado de {} para ponerle el escudo (obligatorio).", t.label, name);
+    }
     if t.effect == "geass-transfer" {
         let gain = t.params.get("gain").copied().unwrap_or(1);
         let dmg = t.params.get("damage").copied().unwrap_or(1);
@@ -834,6 +893,11 @@ fn target_key(t: &Targeting) -> String {
     format!("{}|{}|{}|{}|{}|{}", t.pid, t.effect, t.label, t.phase.clone().unwrap_or_default(), t.remaining, t.picks.len())
 }
 
+// Objetivos que el jugador está obligado a completar antes de seguir.
+fn mandatory_targeting(effect: &str) -> bool {
+    effect == "shield-ally-choice"
+}
+
 // Banner compartido por local y online (historial y resultados): habilidad en
 // curso, acción del próximo click y botón de cancelar.
 fn target_banner<F>(g: &Game, t: &Targeting, cancel_label: &'static str, on_cancel: F) -> impl IntoView
@@ -851,7 +915,7 @@ where
         <div class="history-target">
             <p class=hint_class>
                 <span>{hint}</span>
-                <button class="btn btn--ghost btn--sm" type="button" on:click=move |_| on_cancel()>{cancel_label}</button>
+                {(!cancel_label.is_empty()).then(|| view! { <button class="btn btn--ghost btn--sm" type="button" on:click=move |_| on_cancel()>{cancel_label}</button> })}
             </p>
             {(!desc.is_empty()).then(|| view! { <p class="history-target-desc">{desc}</p> })}
         </div>
@@ -999,7 +1063,7 @@ fn bench_rows(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targetin
     rows
 }
 
-fn bench_strip<FW, FI>(rows: Vec<BenchCardView>, on_won: FW, on_invoked: FI, set_hover: WriteSignal<Option<HoverSlot>>) -> impl IntoView
+fn bench_strip<FW, FI>(rows: Vec<BenchCardView>, on_won: FW, on_invoked: FI, set_hover: WriteSignal<Option<HoverSlot>>, owner: usize) -> impl IntoView
 where
     FW: Fn(usize) + Clone + 'static,
     FI: Fn(usize) + Clone + 'static,
@@ -1015,6 +1079,12 @@ where
                     let hover_img = image.clone();
                     let hover_name = name;
                     let hover_id = id;
+                    let hover_source = if let Some(wi) = won_index {
+                        HoverSource::Slot { index: wi, pid: owner }
+                    } else {
+                        HoverSource::Invoked { owner, index: invoked_index.unwrap_or(0) }
+                    };
+                    let hover_tags = tags.clone();
                     let on_click = move |_| {
                         if !allowed { return; }
                         if let Some(i) = won_index { fw(i); } else if let Some(j) = invoked_index { fi(j); }
@@ -1024,13 +1094,13 @@ where
                     if is_invoked { class.push_str(" is-invoked"); }
                     if allowed { class.push_str(" is-targetable"); }
                     view! {
-                        <button title=title class=class
-                            on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover.set(Some(HoverSlot { img: hover_img.clone(), name: hover_name.clone(), id: hover_id.clone(), x: hx, y: hy })) }
+                        <button aria-label=title class=class
+                            on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover.set(Some(HoverSlot { img: hover_img.clone(), name: hover_name.clone(), id: hover_id.clone(), source: hover_source.clone(), tags: hover_tags.clone(), x: hx, y: hy })) }
                             on:mouseout=move |ev| { if !hover_still_inside(&ev) { set_hover.set(None); } }
                             on:click=on_click>
                             {(!image.is_empty()).then(|| view! { <img src=image.clone() alt="" /> })}
                             <span class="strip-stars">{format!("{stars}★")}</span>
-                            {(!tags.is_empty()).then(|| view! { <span class="strip-shield">{tags.into_iter().map(|(icon, tip)| view! { <span class="status-icon" title=tip>{icon}</span> }).collect_view()}</span> })}
+                            {(!tags.is_empty()).then(|| view! { <span class="strip-shield">{tags.into_iter().map(|(icon, tip)| view! { <span class="status-icon" aria-label=tip>{icon}</span> }).collect_view()}</span> })}
                             {is_invoked.then(|| view! { <span class="strip-tag">"INV"</span> })}
                             <span>{if destroyed { "✖" } else { "" }}</span>
                         </button>
@@ -1353,7 +1423,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let (name1, set_name1) = create_signal("Jugador 2".to_string());
     // 0 = Jugador 1, 1 = Jugador 2, 2 = aleatorio (como el setup del JS).
     let (starter, set_starter) = create_signal(0usize);
-    let (mode, set_mode) = create_signal("blind".to_string());
+    let (mode, set_mode) = create_signal("spoken".to_string());
     let (game, set_game) = create_signal(Option::<Game>::None);
     let (astate, set_astate) = create_signal(AbilityState::new());
     let (targeting, set_targeting) = create_signal(Option::<Targeting>::None);
@@ -1642,6 +1712,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     // cierra la selección. La habilidad ya se consumió al abrirse el objetivo.
     let cancel_local = move || {
         let Some(t) = targeting.get_untracked() else { return };
+        if mandatory_targeting(&t.effect) { return; }
         set_repro_actions.update(|v| v.push(ReproAction::CancelTarget));
         if t.mana_cost > 0 {
             if let (Some(mut g), st) = (game.get_untracked(), astate.get_untracked()) {
@@ -1672,6 +1743,10 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let pass_local = move |pid: usize| {
         let data = data.get_value();
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
+        if targeting.get_untracked().as_ref().map(|t| mandatory_targeting(&t.effect)).unwrap_or(false) {
+            set_log.update(|l| l.push("Primero elige a quién darle el escudo.".to_string()));
+            return;
+        }
         set_repro_actions.update(|v| v.push(ReproAction::PassTurn { pid }));
         let idx = g.index;
         let mut rng = rand_with(seed);
@@ -1807,9 +1882,9 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                 <div class="config-grid">
                                     <label class="config-field">
                                         <span class="micro-label">"Puja"</span>
-                                        <select on:change=move |ev| set_mode.set(event_target_value(&ev))>
-                                            <option value="blind">"A ciegas"</option>
+                                        <select prop:value=move || mode.get() on:change=move |ev| set_mode.set(event_target_value(&ev))>
                                             <option value="spoken">"Estándar"</option>
+                                            <option value="blind">"A ciegas"</option>
                                         </select>
                                     </label>
                                     <label class="config-field config-field--check">
@@ -1906,7 +1981,9 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                 .filter_map(|(i, r)| g.openings.get(i).map(|o| {
                                     let tags = status_icons(&data, &g, &st, pid, o, r);
                                     let allowed = target_now.as_ref().map(|t| card_targetable_by_taunt(&data, &g, &st, t, pid, Some(i), None)).unwrap_or(false);
-                                    (i, o.clone(), r.destroyed, tags, allowed, display_image(&data, &g, o, Some(r)))
+                                    let mut rr = r.clone();
+                                    let stars = oa_core::engine::card_stars(&data, &g, o, pid, &mut rr);
+                                    (i, o.clone(), r.destroyed, tags, allowed, display_image(&data, &g, o, Some(r)), stars)
                                 }))
                                 .collect();
                             // Las movidas/invocadas no ocupan hueco ni van en la franja del equipo.
@@ -1982,27 +2059,30 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                         view! { <span class="micro-label">"Puja confirmada ✓"</span> }.into_view()
                                     }}</div>
                                     <div class="owned-strip team-slots">
-                                        {won_rows.into_iter().map(|(i, o, destroyed, tags, allowed, shown)| {
+                                        {won_rows.into_iter().map(|(i, o, destroyed, tags, allowed, shown, stars)| {
                                             let ab = card_ability(&data, &o).map(|(_, label, desc)| format!("{label}: {desc}")).unwrap_or_default();
                                             let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
                                             let class = format!("{}{}", if destroyed { "is-destroyed" } else { "" }, if allowed { " is-targetable" } else { "" });
                                             let hover_name = o.name.clone();
                                             let hover_id = o.id_string();
                                             let hover_img = shown.clone();
+                                            let hover_tags = tags.clone();
+                                            let hover_source = HoverSource::Slot { index: i, pid };
                                             view! {
-                                                <button title=title class=class
-                                                    on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover_slot.set(Some(HoverSlot { img: hover_img.clone(), name: hover_name.clone(), id: hover_id.clone(), x: hx, y: hy })) }
+                                                <button aria-label=title class=class
+                                                    on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover_slot.set(Some(HoverSlot { img: hover_img.clone(), name: hover_name.clone(), id: hover_id.clone(), source: hover_source.clone(), tags: hover_tags.clone(), x: hx, y: hy })) }
                                                     on:mouseout=move |ev| { if !hover_still_inside(&ev) { set_hover_slot.set(None); } }
                                                     on:click=move |_| { if allowed { click_won(i); } }>
                                                     {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
-                                                    {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags.into_iter().map(|(icon, tip)| view! { <span class="status-icon" title=tip>{icon}</span> }).collect_view()}</span> })}
+                                                    <span class="strip-stars">{format!("{}★", stars)}</span>
+                                                    {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags.into_iter().map(|(icon, tip)| view! { <span class="status-icon" aria-label=tip>{icon}</span> }).collect_view()}</span> })}
                                                     <span>{if destroyed { "✕" } else { "" }}</span>
                                                 </button>
                                             }
                                         }).collect_view()}
                                         {(0..(oa_core::state::max_items_for(&g, pid) - won_count).max(0)).map(|_| view! { <span class="team-slot team-slot--empty" title="Hueco libre">"+"</span> }).collect_view()}
                                     </div>
-                                    {has_bench.then(|| bench_strip(bench, click_won.clone(), move |j| click_invoked(pid, j), set_hover_slot))}
+                                    {has_bench.then(|| bench_strip(bench, click_won.clone(), move |j| click_invoked(pid, j), set_hover_slot, pid))}
                                     {let resolved = oa_core::state::is_resolved(&g.results[idx]);
                                      if resolved && !st.turn_passed.iter().all(|x| *x) {
                                         view! { <button class=if st.turn_active == pid { "btn btn--primary btn--sm pass-btn" } else { "btn btn--quiet btn--sm pass-btn" } disabled=st.turn_active != pid || st.turn_passed[pid] on:click=move |_| pass_local(pid)>"Pasar turno (Izuku)"</button> }.into_view()
@@ -2021,12 +2101,13 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 let Some(gc) = game.get() else { return view! { <span></span> }.into_view(); };
                 let pending_target = targeting.get();
                 let stc = astate.get();
+                let forced_target = pending_target.as_ref().map(|t| mandatory_targeting(&t.effect)).unwrap_or(false);
                 let on_card_modal: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
                 view! {
                     <div class="history-modal">
                         <div class="history-panel">
-                            <div class="history-panel__head"><h2>"Colección e historial"</h2><button class="btn btn--quiet btn--sm" on:click=move |_| set_show_collection.set(false)>"Cerrar"</button></div>
-                            {pending_target.clone().map(|t| target_banner(&gc, &t, "Cancelar", cancel_local.clone()))}
+                            <div class="history-panel__head"><h2>"Colección e historial"</h2>{(!forced_target).then(|| view! { <button class="btn btn--quiet btn--sm" on:click=move |_| set_show_collection.set(false)>"Cerrar"</button> })}</div>
+                            {pending_target.clone().map(|t| { let label = if mandatory_targeting(&t.effect) { "" } else { "Cancelar" }; target_banner(&gc, &t, label, cancel_local.clone()) })}
                             <div class="history-columns">
                                 {collection_column(&dc, &gc, &stc, 0, pending_target.as_ref(), move |i| click_won(i), move |j| click_invoked(0, j), on_card_modal.clone())}
                                 {collection_column(&dc, &gc, &stc, 1, pending_target.as_ref(), move |i| click_won(i), move |j| click_invoked(1, j), on_card_modal.clone())}
@@ -2044,7 +2125,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 </div>
             })}
             <CardPreview data=data preview=preview_card set_preview=set_preview_card />
-            <SlotHoverCard data=data hover=hover_slot />
+            <SlotHoverCard data=data hover=hover_slot game=game />
         </div>
     }
 }
@@ -2481,7 +2562,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                             let host_pool = competitive_pool(&room_data);
                                             let host_p = online_host_name.get_untracked().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "Jugador 1".to_string());
                                             let guest_p = online_guest_name.get_untracked().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "Jugador 2".to_string());
-                                            match create_game(&[host_p.as_str(), guest_p.as_str()], 0, &host_pool, &mut rng_h, &competitive_options("blind", host_pool.len())) {
+                                            match create_game(&[host_p.as_str(), guest_p.as_str()], 0, &host_pool, &mut rng_h, &competitive_options("spoken", host_pool.len())) {
                                                 Ok(g) => {
                                                     let mut st0 = AbilityState::new();
                                                     oa_core::engine::log_initial_kenpachi_coin(&g, &mut st0);
@@ -3171,7 +3252,9 @@ set_snap_targetings.set(snap.targetings.clone());
                                             .filter_map(|(i, r)| g.openings.get(i).map(|o| {
                                                 let tags = status_icons(&data_clone, &g, &st, pid, o, r);
                                                 let allowed = my_targeting.as_ref().map(|t| card_targetable_by_taunt(&data_clone, &g, &st, t, pid, Some(i), None)).unwrap_or(false);
-                                                (i, o.clone(), r.destroyed, tags, allowed, display_image(&data_clone, &g, o, Some(r)))
+                                                let mut rr = r.clone();
+                                                let stars = oa_core::engine::card_stars(&data_clone, &g, o, pid, &mut rr);
+                                                (i, o.clone(), r.destroyed, tags, allowed, display_image(&data_clone, &g, o, Some(r)), stars)
                                             }))
                                             .collect();
                                         // Las movidas/invocadas no ocupan hueco ni van en la franja del equipo.
@@ -3203,7 +3286,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 </div> }.into_view()
                                             }}</div>
                                             <div class="owned-strip team-slots">
-                                                    {won_rows.into_iter().map(|(i, o, destroyed, tags, allowed, shown)| {
+                                                    {won_rows.into_iter().map(|(i, o, destroyed, tags, allowed, shown, stars)| {
                                                         let sa = send_action_sv.get_value();
                                                         let ab = card_ability(&data_clone, &o).map(|(_, label, desc)| format!("{label}: {desc}")).unwrap_or_default();
                                                         let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
@@ -3211,13 +3294,16 @@ set_snap_targetings.set(snap.targetings.clone());
                                                         let hover_name = o.name.clone();
                                                         let hover_id = o.id_string();
                                                         let hover_img = shown.clone();
+                                                        let hover_tags = tags.clone();
+                                                        let hover_source = HoverSource::Slot { index: i, pid };
                                                         view! {
-                                                            <button title=title class=class
-                                                                on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover_slot.set(Some(HoverSlot { img: hover_img.clone(), name: hover_name.clone(), id: hover_id.clone(), x: hx, y: hy })) }
+                                                            <button aria-label=title class=class
+                                                                on:mouseover=move |ev| { let (hx, hy) = slot_hover_pos(&ev); set_hover_slot.set(Some(HoverSlot { img: hover_img.clone(), name: hover_name.clone(), id: hover_id.clone(), source: hover_source.clone(), tags: hover_tags.clone(), x: hx, y: hy })) }
                                                                 on:mouseout=move |ev| { if !hover_still_inside(&ev) { set_hover_slot.set(None); } }
                                                                 on:click=move |_| { if allowed { sa("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } }>
                                                                 {(!shown.is_empty()).then(|| view! { <img src=shown.clone() alt="" /> })}
-                                                                {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags.into_iter().map(|(icon, tip)| view! { <span class="status-icon" title=tip>{icon}</span> }).collect_view()}</span> })}
+                                                                <span class="strip-stars">{format!("{}★", stars)}</span>
+                                                                {(!tags.is_empty()).then(|| view! { <span class="strip-states">{tags.into_iter().map(|(icon, tip)| view! { <span class="status-icon" aria-label=tip>{icon}</span> }).collect_view()}</span> })}
                                                                 <span>{if destroyed { "✕" } else { "" }}</span>
                                                             </button>
                                                         }
@@ -3229,7 +3315,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                     let si = send_action_sv.get_value();
                                                     let on_w = move |i: usize| { if has_tgt { sw("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } };
                                                     let on_i = move |j: usize| { if has_tgt { si("resolve", room_code.get_untracked(), Some(serde_json::json!({"invoked_index": j}))); } };
-                                                    bench_strip(bench, on_w, on_i, set_hover_slot)
+                                                    bench_strip(bench, on_w, on_i, set_hover_slot, pid)
                                                 })}
                                                 {let resolved = oa_core::state::is_resolved(&g.results[idx]);
                                                  if pid == my_slot && resolved && !st.turn_passed.iter().all(|x| *x) {
@@ -3249,6 +3335,7 @@ set_snap_targetings.set(snap.targetings.clone());
                             let dc = data.get_value();
                             let Some(gc) = snap_game.get() else { return view! { <span></span> }.into_view(); };
                             let my_target = snap_targetings.get().get(player.get().map(|p| p as usize).unwrap_or(0)).cloned().flatten();
+                            let forced_target = my_target.as_ref().map(|t| mandatory_targeting(&t.effect)).unwrap_or(false);
                             let targetable = my_target.is_some();
                             let stc = snap_state.get().unwrap_or_default();
                             let on_card_modal: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
@@ -3260,8 +3347,8 @@ set_snap_targetings.set(snap.targetings.clone());
                             view! {
                                 <div class="history-modal">
                                     <div class="history-panel">
-                                        <div class="history-panel__head"><h2>"Colección e historial"</h2><button class="btn btn--quiet btn--sm" on:click=move |_| set_show_collection.set(false)>"Cerrar"</button></div>
-                                        {my_target.clone().map(|t| target_banner(&gc, &t, "Cerrar", move || set_show_collection.set(false)))}
+                                        <div class="history-panel__head"><h2>"Colección e historial"</h2>{(!forced_target).then(|| view! { <button class="btn btn--quiet btn--sm" on:click=move |_| set_show_collection.set(false)>"Cerrar"</button> })}</div>
+                                        {my_target.clone().map(|t| { let label = if mandatory_targeting(&t.effect) { "" } else { "Cerrar" }; target_banner(&gc, &t, label, move || set_show_collection.set(false)) })}
                                         <div class="history-columns">
                                             {collection_column(&dc, &gc, &stc, 0, my_target.as_ref(), on_won.clone(), on_inv.clone(), on_card_modal.clone())}
                                             {collection_column(&dc, &gc, &stc, 1, my_target.as_ref(), on_won, on_inv, on_card_modal.clone())}
@@ -3278,7 +3365,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                 </div>
                             </div>
                         })}
-                        <SlotHoverCard data=data hover=hover_slot />
+                        <SlotHoverCard data=data hover=hover_slot game=snap_game />
                     </div>
                 }.into_view()
             } else {
@@ -3295,7 +3382,7 @@ fn main() {
 
 #[cfg(test)]
 mod gallery_tests {
-    use super::{ability_kind, bench_rows, card_is_protected, collate_key, desc_tokens, search_key, target_owner_pid, thousands, AbilityKind, DescToken};
+    use super::{ability_kind, bench_rows, card_is_protected, collate_key, desc_tokens, mandatory_targeting, search_key, target_owner_pid, thousands, AbilityKind, DescToken};
     use oa_core::engine::{AbilityState, Targeting};
     use oa_core::GameData;
 
@@ -3429,6 +3516,13 @@ mod gallery_tests {
         for ab in data.abilities.values() {
             assert!(data.effect_info.get(&ab.effect).and_then(|i| i.category.as_deref()).is_some(), "sin categoría: {}", ab.effect);
         }
+    }
+
+    #[test]
+    fn mandatory_targeting_marks_shinji_shield_choice() {
+        assert!(mandatory_targeting("shield-ally-choice"));
+        assert!(!mandatory_targeting("protect-choice"));
+        assert!(!mandatory_targeting("delete-random-rival"));
     }
 
 }

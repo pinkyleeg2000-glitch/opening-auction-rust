@@ -235,7 +235,7 @@ async fn handle_socket(socket: WebSocket, state: AppState) {
                     max_items: Some(5),
                     starting_money: Some(30),
                     starting_mana: Some(5),
-                    mode: Some("blind".to_string()),
+                    mode: Some("spoken".to_string()),
                     clip_mode: Some("drop".to_string()),
                     start_order: Some("loser".to_string()),
                     pool_label: Some("Solo habilidades".to_string()),
