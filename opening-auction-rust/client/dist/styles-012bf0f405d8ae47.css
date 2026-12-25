@@ -4231,3 +4231,12 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
 .results-history summary { display: inline-flex; cursor: pointer; list-style: none; }
 .results-history summary::-webkit-details-marker { display: none; }
 .results-history[open] summary { margin-bottom: 10px; }
+
+.ab-kind { display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em; border-radius: 4px; vertical-align: -0.22em; flex: 0 0 auto; line-height: 0; }
+.ab-kind svg { width: 0.95em; height: 0.95em; display: block; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.ab-kind--attack { background: #f87171; color: #230b0e; }
+.ab-kind--control { background: #7dd3fc; color: #08202b; }
+.ab-kind--defense { background: #4ade80; color: #072313; }
+.ab-kind--summon { background: #f472b6; color: #2a0b1d; }
+.ab-kind--special { background: #c084fc; color: #1f0b2e; }
+.opening-ability-head, .slot-hover-ability__head, .detail-ability strong { display: inline-flex; align-items: center; gap: 5px; }

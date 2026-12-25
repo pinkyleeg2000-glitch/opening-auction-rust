@@ -1,11 +1,13 @@
 {
  "infinite-next": {
-  "explain": "La próxima ronda se puja sin límite de dinero y, si ganas, la carta sale gratis (0 €)."
+  "explain": "La próxima ronda se puja sin límite de dinero y, si ganas, la carta sale gratis (0 €).",
+  "category": "special"
  },
  "win-current-auction": {
   "explain": "Durante una puja sin resolver, ganas la puja actual sin pagar euros (1 vez por partida).",
   "desc": "Cuando quieras, durante una puja sin resolver: ganas la puja actual sin pagar nada (0 €). 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "double-points-next": {
   "explain": "La próxima carta que ganes vale el multiplicador de estrellas indicado y queda protegida.",
@@ -18,19 +20,24 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "special"
  },
  "delete-random-rival": {
-  "explain": "Borra una carta al azar del rival: la protegida se salva con aviso y la que tiene escudo lo pierde; inmortales e intocables no entran en el sorteo."
+  "explain": "Borra una carta al azar del rival: la protegida se salva con aviso y la que tiene escudo lo pierde; inmortales e intocables no entran en el sorteo.",
+  "category": "attack"
  },
  "delete-cheapest-rival": {
-  "explain": "Borra la carta más barata del rival (la que pagó menos €)."
+  "explain": "Borra la carta más barata del rival (la que pagó menos €).",
+  "category": "attack"
  },
  "protect-most-expensive": {
-  "explain": "Al ganarla, protege tu carta más cara."
+  "explain": "Al ganarla, protege tu carta más cara.",
+  "category": "defense"
  },
  "protect-choice": {
-  "explain": "Protege una de tus cartas de los borrados dirigidos."
+  "explain": "Protege una de tus cartas de los borrados dirigidos.",
+  "category": "defense"
  },
  "protect-buff": {
   "explain": "Protege a otra carta aliada y le da estrellas extra.",
@@ -43,7 +50,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "defense"
  },
  "titan-form": {
   "explain": "Multiplica tus estrellas actuales ×{mult} (1 vez por partida).",
@@ -56,7 +64,8 @@
     1,
     9
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "senku-mana-round": {
   "explain": "Al final de cada puja, si está viva: +{amount} de maná (actual y máximo) a cambio de gastar {cost} € (sin saldo suficiente no genera).",
@@ -76,7 +85,8 @@
     0,
     9
    ]
-  ]
+  ],
+  "category": "special"
  },
  "odokawa-discard": {
   "explain": "Pagas {euros} €; esta carta y otra aliada elegida van a tus invocaciones y se eliminan allí (no ocupan hueco).",
@@ -89,7 +99,8 @@
     0,
     99
    ]
-  ]
+  ],
+  "category": "control"
  },
  "hancock-stone": {
   "explain": "Al comprarla o invocarla, los hombres rivales pierden estrellas. Cuando quieras (1 vez por partida): un hombre rival queda petrificado a 1★, sin poder usar su habilidad ni ganar★, hasta que Hancock sea eliminada; al eliminarla recupera las estrellas perdidas.",
@@ -109,12 +120,14 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "netero-sacrifice": {
   "explain": "Te eliminas junto a una carta enemiga con más estrellas que Netero (ambos ocupan hueco), 1 vez por partida.",
   "desc": "Cuando quieras: elimina a Netero y a una carta enemiga con más ★ que él (ambos ocupan hueco). 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "exodia-pair": {
   "explain": "Al final de ronda, si dos cartas vivas de tu equipo (incluido Yami, en hueco o invocadas) comparten anime, Yami gana estrellas (1 vez por partida).",
@@ -127,7 +140,8 @@
     0,
     99
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "kuroko-discount": {
   "explain": "Una habilidad aliada de 2 o más maná cuesta {amount} menos el resto de la partida (1 vez por partida).",
@@ -140,7 +154,8 @@
     1,
     3
    ]
-  ]
+  ],
+  "category": "special"
  },
  "askeladd-double": {
   "explain": "Pagas {euros} € y un aliado con menos estrellas que Askeladd multiplica las suyas ×{mult} (1 vez por partida).",
@@ -160,7 +175,8 @@
     0,
     99
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "garou-hunt": {
   "explain": "Elimina la carta enemiga elegida si tiene {starsLimit}★ o menos (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★).",
@@ -173,13 +189,16 @@
     0,
     9
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "reroll-current": {
-  "explain": "Durante una puja, descarta la carta actual y sale otra al azar; las pujas se reinician."
+  "explain": "Durante una puja, descarta la carta actual y sale otra al azar; las pujas se reinician.",
+  "category": "special"
  },
  "peek-next": {
-  "explain": "Ves quién es la siguiente carta antes de pujar."
+  "explain": "Ves quién es la siguiente carta antes de pujar.",
+  "category": "special"
  },
  "bonus2-next": {
   "explain": "Tu próxima carta ganada gana estrellas extra.",
@@ -192,7 +211,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "rival-minus2-best": {
   "explain": "La mejor carta del rival (más ★) pierde estrellas; si llega a 0, se destruye.",
@@ -205,7 +225,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "money-per-rival": {
   "explain": "Ganas euros por cada personaje que tenga el rival en su equipo.",
@@ -218,7 +239,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "refund-half-self": {
   "explain": "Te devuelven parte de lo que pagaste por esta misma carta.",
@@ -238,11 +260,13 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "special"
  },
  "swap-one-anime": {
   "explain": "Elige una carta de tu equipo (incluido Edward) y se intercambia por otra aleatoria de su mismo anime con habilidad que no esté ya en la partida, aunque aún no haya salido.",
-  "desc": "Cuando quieras: elige una carta de tu equipo (puede ser Edward) y se intercambia por otra aleatoria de su mismo anime que tenga habilidad y no esté ya en la partida (aunque aún no haya salido)."
+  "desc": "Cuando quieras: elige una carta de tu equipo (puede ser Edward) y se intercambia por otra aleatoria de su mismo anime que tenga habilidad y no esté ya en la partida (aunque aún no haya salido).",
+  "category": "control"
  },
  "dice-points": {
   "explain": "Tira uno o más dados y suma el resultado como estrellas extra a esta carta; si lo indica, la carta queda quemada.",
@@ -269,7 +293,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "special"
  },
  "dice-money": {
   "explain": "Tira un dado y gana ese dinero en €.",
@@ -282,7 +307,8 @@
     2,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "dice-stars": {
   "explain": "Tira un dado y gana ese número de estrellas; con el parámetro de escudo activo, la tirada máxima da un escudo.",
@@ -302,12 +328,14 @@
     0,
     1
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "izuku-coin": {
   "explain": "Al acabar tu turno tira una moneda: si sale cara, esta carta gana 1★.",
   "desc": "Al final de tu turno: lanza una moneda; cara = gana 1★.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "karma-sting": {
   "explain": "Inflige {damage} de daño a una carta enemiga con menos estrellas que Karma (no intocable; el escudo o la protección absorben el golpe y la inmortalidad deja un mínimo de 1★).",
@@ -320,7 +348,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "manual-dice-money": {
   "explain": "Tira un dado y gana ese dinero en €.",
@@ -333,12 +362,14 @@
     2,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "invoke-same-anime": {
   "explain": "Al comprarla o invocarla, invoca a un personaje al azar con habilidad del mismo anime que aún no esté en la partida.",
   "desc": "Al comprarla o invocarla: invoca a un personaje al azar del mismo anime que aún no esté en la partida.",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "ally-random-buff": {
   "explain": "Al comprarla o invocarla, una carta aliada viva al azar (puede ser la misma) gana estrellas extra.",
@@ -351,7 +382,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "conditional-double-mihawk": {
   "explain": "Vale el doble de estrellas mientras Mihawk esté en el equipo rival.",
@@ -364,7 +396,8 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "conditional-double-chrollo": {
   "explain": "Vale el doble de estrellas mientras Chrollo esté en el equipo rival.",
@@ -377,7 +410,8 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "conditional-double-sakura": {
   "explain": "Vale el doble de estrellas mientras Sakura esté en tu equipo.",
@@ -390,7 +424,8 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "conditional-triple-komugi": {
   "explain": "Vale el triple de estrellas mientras Komugi esté en tu equipo.",
@@ -403,7 +438,8 @@
     1,
     9
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "conditional-plus1-no-kurapika": {
   "explain": "Gana estrellas extra mientras Kurapika NO esté en el equipo rival.",
@@ -416,7 +452,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "dynamic-stars-sanji": {
   "explain": "Suma estrellas por cada mujer aliada y resta por cada mujer rival (mínimo {minStars}).",
@@ -450,7 +487,8 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "ally-stars-bonus": {
   "explain": "Vale estrellas extra mientras su compañero de equipo esté vivo en el mismo equipo.",
@@ -470,7 +508,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "titan-curiosity": {
   "explain": "Vale estrellas extra mientras alguna carta viva de la partida supere el umbral de estrellas.",
@@ -490,7 +529,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "precision-shot": {
   "explain": "Vale +3★ por cada aliado vivo que ocupe hueco en tu equipo con exactamente 3★ actuales (sin contarse a sí misma).",
@@ -503,7 +543,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "combo-five": {
   "explain": "Si su compañero de combo está en tu equipo, ambos ganan estrellas extra sobre su base.",
@@ -516,7 +557,8 @@
     0,
     9
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "kaguya-five-stars": {
   "explain": "Vale al menos 5★ mientras Kaguya esté viva en la partida.",
@@ -529,10 +571,12 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "negate-rival-ability": {
-  "explain": "Anula la siguiente habilidad que gane el rival (incluidas las manuales ya listas)."
+  "explain": "Anula la siguiente habilidad que gane el rival (incluidas las manuales ya listas).",
+  "category": "special"
  },
  "transform-own": {
   "explain": "Una carta tuya al azar se convierte en un personaje aleatorio con habilidad, de al menos las estrellas base indicadas, que no está en la partida.",
@@ -545,7 +589,8 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "special"
  },
  "steal-1-euro": {
   "explain": "Roba euros del saldo del rival al comprarla o invocarla.",
@@ -558,7 +603,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "steal-5-euros": {
   "explain": "Roba euros del saldo del rival al comprarla o invocarla.",
@@ -571,7 +617,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "steal-one-star-men": {
   "explain": "Roba las cartas del rival de 2★ base o menos: las que ocupan hueco pasan a ocupar hueco en tu equipo (solo si tienes hueco libre); las de banquillo o invocaciones van contigo sin ocupar hueco.",
@@ -584,25 +631,32 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "control"
  },
  "discard-refund": {
-  "explain": "En tu turno o durante una puja: se elimina esta carta y te devuelven todo lo que pagaste por ella."
+  "explain": "En tu turno o durante una puja: se elimina esta carta y te devuelven todo lo que pagaste por ella.",
+  "category": "control"
  },
  "invoke-random": {
-  "explain": "Invoca gratis un personaje aleatorio con habilidad que no esté ya en la partida (hueco amarillo, sin repetir)."
+  "explain": "Invoca gratis un personaje aleatorio con habilidad que no esté ya en la partida (hueco amarillo, sin repetir).",
+  "category": "summon"
  },
  "invoke-random-1star": {
-  "explain": "Invoca para tu equipo un personaje aleatorio con habilidad de 1★ base que no esté ya en la partida (hueco amarillo)."
+  "explain": "Invoca para tu equipo un personaje aleatorio con habilidad de 1★ base que no esté ya en la partida (hueco amarillo).",
+  "category": "summon"
  },
  "star-drain-all-enemies": {
-  "explain": "Todas las cartas enemigas vivas (invocadas incluidas) pierden 1★: el escudo o la protección absorben su golpe (el resto sí lo recibe)."
+  "explain": "Todas las cartas enemigas vivas (invocadas incluidas) pierden 1★: el escudo o la protección absorben su golpe (el resto sí lo recibe).",
+  "category": "attack"
  },
  "invoke-pochita": {
-  "explain": "Al comprarla o invocarla, Pochita se une a tu equipo si aún no está en la partida."
+  "explain": "Al comprarla o invocarla, Pochita se une a tu equipo si aún no está en la partida.",
+  "category": "summon"
  },
  "double-money": {
-  "explain": "Duplica el dinero que te queda tras esta compra."
+  "explain": "Duplica el dinero que te queda tras esta compra.",
+  "category": "special"
  },
  "refund-on-win": {
   "explain": "Al comprarla o invocarla, la siguiente carta que compres devuelve el porcentaje indicado de su precio.",
@@ -615,7 +669,8 @@
     0,
     100
    ]
-  ]
+  ],
+  "category": "special"
  },
  "nobara-sting": {
   "explain": "Inflige {damage} de daño a una invocación rival elegida (el escudo lo absorbe). 1 vez por partida.",
@@ -628,12 +683,14 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "panda-to-invoked": {
   "explain": "Al comprarla o invocarla pasa a las invocaciones de su equipo sin ocupar hueco.",
   "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco).",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "yumeko-roll": {
   "explain": "Tira un dado de {sides} caras: si sale exactamente {needed}, Yumeko gana {stars}★ y un escudo.",
@@ -660,7 +717,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "explosion-both": {
   "explain": "Borra una carta aleatoria (tuya o del rival, salvo protegidas e inmortales).",
@@ -672,13 +730,16 @@
     0,
     1
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "coin-toss": {
-  "explain": "Lanza una moneda: con cara eliges una carta del rival para eliminarla; con cruz no pasa nada."
+  "explain": "Lanza una moneda: con cara eliges una carta del rival para eliminarla; con cruz no pasa nada.",
+  "category": "special"
  },
  "law-swap": {
-  "explain": "Elige dos cartas vivas e intercambia sus equipos: cada una ocupa el hueco que deja la otra."
+  "explain": "Elige dos cartas vivas e intercambia sus equipos: cada una ocupa el hueco que deja la otra.",
+  "category": "control"
  },
  "minus1-rival-men": {
   "explain": "Todos los hombres del equipo rival pierden estrellas.",
@@ -691,7 +752,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "income-per-round-end": {
   "explain": "Al final de cada puja ganas euros mientras esté en tu equipo.",
@@ -704,7 +766,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "special"
  },
  "rent-per-round": {
   "explain": "Al final de cada puja roba euros del rival mientras la carta esté viva en tu equipo.",
@@ -717,7 +780,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "point-per-round-end": {
   "explain": "Al acabar cada puja esta carta gana estrellas mientras esté en tu equipo; al llegar a 5★ consigue un escudo (1 vez).",
@@ -730,7 +794,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "special"
  },
  "chika-point": {
   "explain": "Cada vez que tu equipo gane una carta, Chika gana estrellas extra.",
@@ -743,7 +808,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "special"
  },
  "saiyan-bonus": {
   "explain": "Si destruyen a un compañero de tu equipo, Goku gana estrellas extra (1 vez).",
@@ -756,7 +822,8 @@
     0,
     50
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "mana-regen-on-buy": {
   "explain": "Al comprarla o invocarla, recuperas maná (hasta el tope indicado).",
@@ -776,7 +843,8 @@
     1,
     3
    ]
-  ]
+  ],
+  "category": "special"
  },
  "discard-delete-rival": {
   "explain": "Descarta este personaje para eliminar una carta rival de pocas ★.",
@@ -789,7 +857,8 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "control"
  },
  "extend-slots": {
   "explain": "La subasta gana huecos para cada jugador.",
@@ -802,7 +871,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "special"
  },
  "expand-team-slot": {
   "explain": "Tu equipo gana huecos extra y Mai se pone su traje de coneja.",
@@ -815,7 +885,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "special"
  },
  "poison-rival-card": {
   "explain": "Elige una carta del rival: si tiene pocas estrellas la eliminas; si no, pierde estrellas para siempre.",
@@ -835,7 +906,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "protect-all-destroy-self": {
   "explain": "Protege todas tus cartas, pero Darkness se elimina.",
@@ -848,7 +920,8 @@
     0,
     1
    ]
-  ]
+  ],
+  "category": "defense"
  },
  "coin-steal-money": {
   "explain": "Lanza una moneda: cara ganas euros; cruz pierdes euros (hasta lo que tengas).",
@@ -868,7 +941,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "pay5-delete-any": {
   "explain": "Pagas euros y eliminas una carta del rival que elijas (el escudo o la protección absorben el golpe).",
@@ -881,7 +955,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "zenitsu-bonus": {
   "explain": "Vale estrellas extra si el rival tiene una carta más cara que la que pagaste por Zenitsu.",
@@ -894,10 +969,12 @@
     0,
     50
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "revive-own-destroyed": {
-  "explain": "Revive una de tus cartas destruidas con su precio original."
+  "explain": "Revive una de tus cartas destruidas con su precio original.",
+  "category": "defense"
  },
  "ai-per-incorporation": {
   "explain": "Vale estrellas por cada carta que entre en tu equipo además de ella.",
@@ -910,7 +987,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "comeback-bonus": {
   "explain": "Al final de la partida: si vas por detrás en estrellas, gana estrellas extra.",
@@ -923,7 +1001,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "mikey-vengeance": {
   "explain": "Vale estrellas por cada carta destruida en la partida (sin tope práctico).",
@@ -943,7 +1022,8 @@
     0,
     99
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "half-fire-next": {
   "explain": "Tu próxima carta ganada cuesta menos y vale estrellas extra.",
@@ -963,7 +1043,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "todoroki-coin": {
   "explain": "Al comprarla o invocarla tira una moneda: cara, ella gana estrellas; cruz, el dueño gana maná máximo.",
@@ -983,15 +1064,18 @@
     0,
     3
    ]
-  ]
+  ],
+  "category": "special"
  },
  "chrollo-copy": {
   "explain": "Elige una carta rival y usa su habilidad manual como si fuera tuya: la primera vez gratis, después pagando su coste.",
   "desc": "Cuando quieras: usa la habilidad manual de una carta rival elegida. La primera vez es gratis; después pagas su coste de maná.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "untargetable": {
-  "explain": "Ninguna habilidad puede señalarte: ni los borrados al azar te eligen."
+  "explain": "Ninguna habilidad puede señalarte: ni los borrados al azar te eligen.",
+  "category": "defense"
  },
  "rival-even-bids": {
   "explain": "Tu rival solo puede pujar cantidades pares (con un mínimo) mientras esta carta esté en tu equipo.",
@@ -1004,10 +1088,12 @@
     2,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "immortal": {
-  "explain": "No puedes ser destruido por ninguna habilidad."
+  "explain": "No puedes ser destruido por ninguna habilidad.",
+  "category": "defense"
  },
  "steal-up-to-3-stars": {
   "explain": "Envía una carta enemiga de pocas ★ a tus invocaciones (franja amarilla, sin ocupar hueco; su dueño anterior pierde 1 hueco permanente; no protegida, inmortal ni intocable), sin pagar euros.",
@@ -1020,30 +1106,38 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "control"
  },
  "send-last-won": {
-  "explain": "Una sola vez: envía al rival la última carta que ganaste después de Usopp; va a su franja amarilla sin ocupar hueco y la sigues pagando tú."
+  "explain": "Una sola vez: envía al rival la última carta que ganaste después de Usopp; va a su franja amarilla sin ocupar hueco y la sigues pagando tú.",
+  "category": "control"
  },
  "alluka-trade-revive": {
-  "explain": "Revive una carta destruida de tu equipo, pero muere una carta viva al azar de cualquiera de los dos equipos (salvo Alluka, la revivida, protegidas e inmortales)."
+  "explain": "Revive una carta destruida de tu equipo, pero muere una carta viva al azar de cualquiera de los dos equipos (salvo Alluka, la revivida, protegidas e inmortales).",
+  "category": "defense"
  },
  "summon-next-meruem": {
   "explain": "Al comprarla o invocarla pasa a tus invocaciones sin ocupar hueco y la siguiente carta del mazo será Meruem.",
-  "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco) y la siguiente carta del mazo será Meruem."
+  "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco) y la siguiente carta del mazo será Meruem.",
+  "category": "summon"
  },
  "protect-random-ally": {
-  "explain": "Al comprarla o invocarla, protege a un aliado al azar."
+  "explain": "Al comprarla o invocarla, protege a un aliado al azar.",
+  "category": "defense"
  },
  "switch-team-self": {
   "explain": "Cambia al equipo rival sin ocupar hueco allí y libera su hueco (1 vez por partida).",
-  "desc": "Cuando quieras: cambia al equipo rival sin ocupar hueco allí y libera su hueco. 1 vez por partida."
+  "desc": "Cuando quieras: cambia al equipo rival sin ocupar hueco allí y libera su hueco. 1 vez por partida.",
+  "category": "control"
  },
  "equalize-ally-points": {
-  "explain": "Elige un aliado; esta carta copia sus estrellas."
+  "explain": "Elige un aliado; esta carta copia sus estrellas.",
+  "category": "summon"
  },
  "copy-ability": {
-  "explain": "Copia una habilidad activable (⚡) de un personaje vivo de la partida para usarla cuando quieras."
+  "explain": "Copia una habilidad activable (⚡) de un personaje vivo de la partida para usarla cuando quieras.",
+  "category": "special"
  },
  "move-up-to-3-stars": {
   "explain": "Mueve una carta enemiga viva con menos estrellas que Shigeo a tu equipo; ocupa un hueco normal y su dueño anterior pierde 1 hueco permanente.",
@@ -1056,7 +1150,8 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "control"
  },
  "summon-miyuki": {
   "explain": "Al comprarla o invocarla por el umbral o más, Miyuki se une a tu equipo; si no, al rival.",
@@ -1069,7 +1164,8 @@
     0,
     99
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "minus-two-enemies": {
   "explain": "Elige cartas del rival; cada una pierde estrellas (puede destruirse si llega a 0) y esta carta gana estrellas una vez por activación.",
@@ -1096,7 +1192,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "renji-roar": {
   "explain": "Esta carta gana estrellas al instante y la carta rival que elijas pierde estrellas (si llega a 0, se destruye).",
@@ -1116,7 +1213,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "divide-stars": {
   "explain": "La carta rival elegida divide sus estrellas entre el divisor hacia abajo; si llega a 0, se destruye.",
@@ -1129,12 +1227,14 @@
     2,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "crush-one-stars-on-enter": {
   "explain": "Al comprarla o invocarla, elimina todas las cartas rivales vivas que tengan exactamente 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).",
   "desc": "Al comprarla o invocarla: elimina todas las cartas rivales vivas que tengan exactamente 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "ally-random-spread": {
   "explain": "Al comprarla o invocarla, reparte estrellas aleatoriamente entre sus aliados vivos mediante sumas de +1★ (puede repetir en la misma carta).",
@@ -1147,15 +1247,18 @@
     1,
     20
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "protect-self": {
   "explain": "Al comprarla o invocarla, se protege a sí misma.",
-  "params": []
+  "params": [],
+  "category": "defense"
  },
  "shield-ally-choice": {
   "explain": "Al comprarla o invocarla, elige un aliado vivo que ocupe hueco y le pone un escudo que absorbe el primer golpe.",
-  "params": []
+  "params": [],
+  "category": "defense"
  },
  "bless-lowest-ally": {
   "explain": "Da estrellas a la carta aliada viva con menos estrellas actuales (empate: la primera en orden de hueco y luego invocadas).",
@@ -1168,12 +1271,14 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "enter-taunt": {
   "explain": "Al comprarla o invocarla, provoca: mientras esté viva, las habilidades enemigas de un solo objetivo que quiten estrellas o eliminen cartas deben elegirla.",
   "desc": "Al comprarla o invocarla: provoca a los rivales mientras esté viva.",
-  "params": []
+  "params": [],
+  "category": "defense"
  },
  "rival-damage": {
   "explain": "Daño dirigido a una carta enemiga (hueco o invocada): pierde estrellas y se destruye si llega a 0 (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde).",
@@ -1186,12 +1291,14 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "destroy-planet": {
   "explain": "Destruye el planeta: al final de esta ronda y de cada ronda siguiente, un jugador al azar con hueco libre pierde 1 hueco permanente; si uno no puede, le toca al otro.",
   "desc": "Cuando quieras: destruye el planeta. Al final de esta ronda y de cada ronda siguiente, un jugador al azar con huecos de equipo disponibles pierde 1 hueco permanente hasta que ambos se queden sin huecos. 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "max-mana-up": {
   "explain": "Al comprarla o invocarla, tu maná máximo sube; además ganas el maná actual indicado (y € si el parámetro lo dice) para el resto de la partida.",
@@ -1218,77 +1325,92 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "special"
  },
  "invoke-pikachu": {
   "explain": "Invoca a Pikachu como carta amarilla (no ocupa hueco), 1 vez por partida.",
   "desc": "Cuando quieras: invoca a Pikachu (no ocupa hueco). 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "purge-invoked": {
   "explain": "Destruye de golpe todas las cartas invocadas o robadas del rival (las amarillas que no ocupan hueco).",
   "desc": "Cuando quieras: destruye todas las cartas invocadas o robadas del rival (las que no ocupan hueco).",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "clean-destroyed": {
   "explain": "Limpia todas las cartas eliminadas de ambos equipos: salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse (1 vez por partida).",
   "desc": "Cuando quieras: limpia todas las cartas eliminadas de ambos equipos; salen del tablero, liberan su hueco y ya no cuentan ni pueden revivirse. 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "max-mana-per-round": {
   "explain": "Al final de cada ronda, tu maná máximo sube +1 y recuperas 1 de maná actual mientras esta carta esté viva.",
   "desc": "Pasiva: al final de cada ronda ganas +1 de maná máximo y recuperas 1 de maná mientras esté viva en tu equipo.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "self-taunt": {
   "explain": "Provoca: mientras esta carta esté viva, las habilidades enemigas de un solo objetivo que quiten estrellas o eliminen cartas deben elegirla. Si hay varias provocadoras, el atacante elige entre ellas; las de área no se ven afectadas.",
   "desc": "Cuando quieras: provoca a los rivales. Mientras esté viva, las habilidades enemigas de un solo objetivo que quiten estrellas o eliminen cartas deben elegirla (si hay varias provocadoras, el atacante elige entre ellas; las de área no se ven afectadas).",
-  "params": []
+  "params": [],
+  "category": "defense"
  },
  "poison-strike": {
   "explain": "Daño dirigido: la carta enemiga elegida pierde 1★ y queda envenenada (−1★ al final de cada ronda, mínimo 1★).",
   "desc": "Cuando quieras: una carta enemiga elegida pierde 1★ y queda envenenada (−1★ al final de cada ronda, mínimo 1★; el veneno termina al llegar a 1★ o si Chopper lo cura).",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "taunt-burn-random": {
   "explain": "Provoca y quema a un enemigo al azar (−1★ al final de cada ronda durante 3 rondas; 1 vez por partida).",
   "desc": "Cuando quieras: provoca a los rivales y quema a un enemigo al azar (−1★ al final de cada ronda durante 3 rondas). 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "burn-one": {
   "explain": "Quema a la carta enemiga elegida: −1★ al final de cada ronda durante 3 rondas (re-aplicar reinicia a 3).",
   "desc": "Cuando quieras: una carta enemiga elegida queda quemada (−1★ al final de cada ronda durante 3 rondas; si se repite, se reinicia a 3).",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "burn-all-enemies": {
   "explain": "Quema a todas las cartas enemigas vivas: −1★ al final de cada ronda durante 3 rondas.",
   "desc": "Cuando quieras: todas las cartas enemigas vivas quedan quemadas (−1★ al final de cada ronda durante 3 rondas).",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "fire-strike": {
   "explain": "Daño dirigido: la carta enemiga elegida pierde 1★ y queda quemada (−1★ al final de cada ronda durante 3 rondas).",
   "desc": "Cuando quieras: una carta enemiga elegida pierde 1★ y queda quemada (−1★ al final de cada ronda durante 3 rondas).",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "poison-one": {
   "explain": "Envenena a la carta enemiga elegida: −1★ al final de cada ronda, mínimo 1★ (termina al llegar a 1★ o si Chopper lo cura).",
   "desc": "Cuando quieras: una carta enemiga elegida queda envenenada (−1★ al final de cada ronda, mínimo 1★; el veneno termina al llegar a 1★ o si Chopper lo cura).",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "chopper-aura": {
   "explain": "Al comprarla o invocarla pasa a tus invocaciones (sin hueco). Mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas).",
   "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco). Pasiva: mientras esté vivo, al final de cada ronda cura el veneno de todas tus cartas vivas (huecos e invocadas).",
-  "params": []
+  "params": [],
+  "category": "defense"
  },
  "invoke-random-females": {
   "explain": "Invoca 3 personajes femeninos aleatorios de la pool de habilidades que no estén ya en la partida, sin repetir y sin ocupar hueco.",
   "desc": "Cuando quieras: invoca 3 personajes femeninos aleatorios de la pool de habilidades que no estén ya en la partida (sin repetir y sin ocupar hueco).",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "invoke-random-male": {
   "explain": "Invoca un personaje masculino aleatorio de la pool de habilidades que no esté ya en la partida, sin ocupar hueco.",
   "desc": "Al comprarla o invocarla: invoca gratis a un personaje masculino aleatorio que no esté ya en la partida (sin ocupar hueco).",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "giyuu-water": {
   "explain": "Daño dirigido a una carta enemiga (hueco o invocada): pierde estrellas y se destruye si llega a 0 (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). Además cura el quemado de todas las cartas de ambos equipos, en hueco e invocadas.",
@@ -1301,12 +1423,14 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "clean-one-destroyed": {
   "explain": "Limpia una carta aliada eliminada: sale del tablero, libera su hueco y ya no cuenta ni puede revivirse.",
   "desc": "Cuando quieras: limpia una carta aliada eliminada; sale del tablero, libera su hueco y ya no cuenta ni puede revivirse.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "final-flash": {
   "explain": "Daño dirigido con salpicadura: una carta rival pierde más estrellas y el resto del equipo rival pierde menos (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida.",
@@ -1326,7 +1450,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "steal-mana": {
   "explain": "El rival pierde esa cantidad de su maná actual (su máximo no cambia).",
@@ -1339,12 +1464,14 @@
     1,
     3
    ]
-  ]
+  ],
+  "category": "special"
  },
  "silence-rival": {
   "explain": "El rival no puede usar habilidades de maná hasta que termine su próximo turno.",
   "desc": "Cuando quieras: el rival no puede usar habilidades de maná hasta acabar su próximo turno.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "bankai": {
   "explain": "Esta carta gana estrellas al instante: la primera vez la base, y cada uso suma el paso extra; el maná extra por uso lo fija el parámetro extraMana.",
@@ -1371,7 +1498,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "koro-teach": {
   "explain": "Eliges hasta {count} aliados con menos estrellas que esta carta y multiplicas sus estrellas ×{mult}; el resto de aliados no se toca.",
@@ -1391,12 +1519,14 @@
     2,
     4
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "death-note": {
   "explain": "Elimina la carta rival que elijas; el escudo o la protección absorben el golpe y la inmortalidad impide destruirla.",
   "desc": "Cuando quieras: elimina una carta del rival que no sea intocable (el escudo o la protección absorben el golpe; la inmortalidad impide destruirla).",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "pochita-bite": {
   "explain": "Mordisco gratuito 1 vez por partida: la carta rival elegida pierde estrellas (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).",
@@ -1409,17 +1539,20 @@
     0,
     3
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "transform-five": {
   "explain": "Te transformas al azar en un personaje de 5 estrellas que aún no ha salido y ganas su habilidad.",
   "desc": "Cuando quieras: transfórmate en un personaje de 5★ que aún no haya salido y gana su habilidad. 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "saitama-punch": {
   "explain": "Elimina únicamente a la carta rival más fuerte (más estrellas actuales; desempate por precio).",
   "desc": "Cuando quieras: elimina a la carta más fuerte del rival (más ★, desempate por precio).",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "satan-gold": {
   "explain": "Al comprarla o invocarla, ganas dinero al instante para tus próximas pujas.",
@@ -1432,7 +1565,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "buu-cookie": {
   "explain": "Convierte una carta rival en galleta: no puede usar su habilidad, queda con las estrellas indicadas y esta carta pierde estrellas.",
@@ -1452,7 +1586,8 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "crush-below": {
   "explain": "Elimina a todas las cartas enemigas que cumplan el umbral (el escudo o la protección lo absorben y la carta se salva).",
@@ -1465,27 +1600,32 @@
     0,
     99
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "psychic-destroy-weaker": {
   "explain": "Eliminación dirigida: elige una carta enemiga viva con menos estrellas que esta y destrúyela (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocable).",
   "desc": "Cuando quieras: destruye una carta enemiga viva con menos ★ que Saiki (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no intocable).",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "demon-hunt": {
   "explain": "Daño dirigido: esta carta pierde 1★ y la carta enemiga elegida recibe 2★ de daño (si llega a 0★ se destruye).",
   "desc": "Cuando quieras: elige una carta enemiga; Aki pierde 1★ y el objetivo recibe 2★ de daño (se destruye a 0★).",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "flame-alchemy": {
   "explain": "Daño dirigido: la carta enemiga elegida pierde 2★ y queda quemada (−1★ al final de cada ronda durante 3 rondas).",
   "desc": "Cuando quieras: una carta enemiga elegida pierde 2★ y queda quemada (−1★ al final de cada ronda durante 3 rondas).",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "beerus-hakai": {
   "explain": "Eliminación dirigida única: borra a la carta enemiga elegida, sea cual sea su estrella (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan).",
   "desc": "Cuando quieras: elimina una carta enemiga tenga las ★ que tenga (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan). 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "inuyasha-reflect": {
   "explain": "Pasiva: cada vez que una habilidad le quite estrellas sin destruirle, devuelve {mult}× ese daño al emisor. No refleja si el escudo absorbe el golpe ni si el daño lo destruye.",
@@ -1498,7 +1638,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "defense"
  },
  "nagisa-observer": {
   "explain": "Pasiva: cada activación manual pagada por tu equipo le da estrellas a esta carta (esté en hueco o invocada).",
@@ -1511,7 +1652,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "karasuma-drill": {
   "explain": "Todas tus cartas vivas (hueco e invocadas) ganan estrellas, incluida esta.",
@@ -1524,7 +1666,8 @@
     0,
     3
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "irina-steal-max": {
   "explain": "Al comprarla o invocarla: el rival pierde maná máximo (mínimo 0; su actual se recorta si lo supera) y tú ganas ese máximo extra; tu maná actual no cambia.",
@@ -1537,7 +1680,8 @@
     0,
     3
    ]
-  ]
+  ],
+  "category": "special"
  },
  "retumbar": {
   "explain": "Daño en área: todas las cartas vivas del rival pierden estrellas.",
@@ -1550,7 +1694,8 @@
     0,
     3
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "geass-transfer": {
   "explain": "Mueves estrellas a tu elección: primero eliges una carta tuya que gana y después una del rival que pierde.",
@@ -1570,12 +1715,14 @@
     0,
     3
    ]
-  ]
+  ],
+  "category": "control"
  },
  "rem-silence": {
   "explain": "Inutiliza la habilidad manual de una carta enemiga viva el resto de la partida (1 vez por partida).",
   "desc": "Cuando quieras: inutiliza para siempre la habilidad manual de una carta enemiga viva. 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "asuka-rich": {
   "explain": "Al final de la partida, si está viva y su precio es el mayor de todas las cartas vivas (sin empates), su equipo gana estrellas.",
@@ -1588,7 +1735,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "shikamaru-aura": {
   "explain": "Mientras Shikamaru esté vivo, las cartas rivales con {maxStars} estrellas actuales o menos no pueden usar su habilidad manual. A Shikamaru no le afecta.",
@@ -1601,12 +1749,14 @@
     1,
     3
    ]
-  ]
+  ],
+  "category": "special"
  },
  "dazai-sacrifice": {
   "explain": "Te eliminas junto a una carta enemiga elegida: ambos destruidos ocupando hueco (1 vez por partida).",
   "desc": "Cuando quieras: elimina a Dazai y a una carta enemiga en hueco (ambos ocupan hueco). 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "bakugou-dice": {
   "explain": "Tira un dado: con área, todas las cartas vivas del rival pierden ese número de estrellas; sin área, la carta enemiga elegida (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).",
@@ -1633,17 +1783,20 @@
     0,
     1
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "ulquiorra-peek": {
   "explain": "Al comprarla o invocarla, ves la siguiente puja y puedes cambiarla gratis una vez en esa puja (solo si hay siguiente puja).",
   "desc": "Al comprarla o invocarla: ves la siguiente puja y puedes cambiarla gratis una vez en esa puja.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "invoke-zerotwo": {
   "explain": "Al comprarla o invocarla, invoca gratis a Zero Two en tu zona de invocadas (1 vez por partida).",
   "desc": "Al comprarla o invocarla: invoca gratis a Zero Two si no está ya en la partida. 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "zerotwo-coin-kill": {
   "explain": "Al entrar en juego elimina a una carta viva al azar que no sea ella (1 vez por partida); si Hiro está vivo en tu equipo, gana estrellas.",
@@ -1656,7 +1809,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "ichigo-mana-drain": {
   "explain": "Al comprarla o invocarla consume maná al rival (1 vez por partida).",
@@ -1669,17 +1823,20 @@
     0,
     3
    ]
-  ]
+  ],
+  "category": "special"
  },
  "invoke-puck": {
   "explain": "Invoca a Puck como aliado extra que no ocupa hueco (1 vez por partida).",
   "desc": "Cuando quieras: invoca a Puck en tu equipo sin ocupar hueco. 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "mana-regen-turn": {
   "explain": "Al terminar la puja rellena tu maná hasta el máximo.",
   "desc": "Al final de ronda: rellena tu maná hasta el máximo.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "steal-3-stars": {
   "explain": "Roba estrellas de una carta rival: esta carta gana las que pierda el objetivo.",
@@ -1692,12 +1849,14 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "control"
  },
  "unprotect": {
   "explain": "Quita la protección o el escudo a una carta enemiga para poder afectarla.",
   "desc": "Cuando quieras: la carta del rival que elijas pierde su protección o su escudo.",
-  "params": []
+  "params": [],
+  "category": "control"
  },
  "guts-shield": {
   "explain": "Escudo pasivo: absorbe la siguiente habilidad dirigida a esta carta y gana estrellas.",
@@ -1710,7 +1869,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "defense"
  },
  "team-plus-one": {
   "explain": "Al comprarla o invocarla, todo tu equipo gana estrellas al instante.",
@@ -1723,17 +1883,20 @@
     0,
     3
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "invoke-sukuna": {
   "explain": "Invoca a Sukuna como aliado extra que no ocupa hueco y destruye todas las invocaciones y cartas movidas a invocaciones del rival (1 vez por partida).",
   "desc": "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye todas las invocaciones y cartas movidas a invocaciones del rival. 1 vez por partida.",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "sukuna-aura": {
   "explain": "Al comprarla o invocarla, destruye todas las invocaciones y cartas movidas a invocaciones del rival (las tuyas no se tocan; Anya lo impide).",
   "desc": "Al comprarla o invocarla: destruye todas las invocaciones y cartas movidas a invocaciones del rival.",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "pay5-invoke-ally": {
   "explain": "Pagas euros e invocas un aliado aleatorio con habilidad de pocas ★.",
@@ -1753,10 +1916,12 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "split-money": {
-  "explain": "Reparte el dinero que queda entre ambos equipos por igual."
+  "explain": "Reparte el dinero que queda entre ambos equipos por igual.",
+  "category": "special"
  },
  "leftover-to-points": {
   "explain": "Al final de la partida: ganas puntos por cada euro que te sobre.",
@@ -1769,7 +1934,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "special"
  },
  "galaxy-impact": {
   "explain": "Daño en área: todas las cartas vivas del rival pierden estrellas (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).",
@@ -1782,12 +1948,14 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "quint-to-invoked": {
   "explain": "Al comprarla o invocarla pasa a las invocaciones de su equipo (sin ocupar hueco) y vale 2★ base; con las cinco vivas en un equipo, ese jugador gana la partida.",
   "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco) y vale 2★ base; si un jugador reúne a las cinco quintillizas vivas, gana la partida.",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "invoke-quints": {
   "explain": "Al comprarla o invocarla invoca las quintillizas indicadas al azar que aún no estén en juego.",
@@ -1800,7 +1968,8 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "kamusari": {
   "explain": "Al comprarla o invocarla entra con escudo. Kamusari deja a una carta rival en las estrellas indicadas (1 vez por partida).",
@@ -1813,17 +1982,20 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "marco-heal": {
   "explain": "Esta carta no puede perder estrellas (sí puede ser eliminada). Cura a un aliado hasta sus estrellas base.",
   "desc": "Pasiva: Marco nunca pierde estrellas (pero puede ser eliminado). Cuando quieras: una carta de tu equipo vuelve a sus ★ base.",
-  "params": []
+  "params": [],
+  "category": "defense"
  },
  "enter-as-invoked": {
   "explain": "Al comprarla o invocarla pasa a las invocaciones de su equipo sin ocupar hueco, pero cuenta estrellas y puntos y puede recibir escudos.",
   "desc": "Al comprarla o invocarla: pasa a tus invocaciones (no ocupa hueco), cuenta ★ y puntos y puede recibir escudos.",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "mana-surge": {
   "explain": "Al comprarla o invocarla, tu maná máximo sube y recuperas maná actual al instante.",
@@ -1843,39 +2015,48 @@
     0,
     3
    ]
-  ]
+  ],
+  "category": "special"
  },
  "absolute-defense": {
   "explain": "Al comprarla o invocarla, un aliado vivo al azar (él mismo si no hay otro) gana un escudo que absorbe el primer golpe.",
-  "params": []
+  "params": [],
+  "category": "defense"
  },
  "impossible-jump": {
   "explain": "Al comprarla o invocarla, invoca a Tetsuya Kuroko si no está ya en la partida.",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "social-pressure": {
   "explain": "El rival pierde 1 hueco de equipo el resto de la partida (mínimo 0); las cartas ya colocadas no se descartan.",
-  "params": []
+  "params": [],
+  "category": "control"
  },
  "star-platinum": {
   "explain": "Silencia al rival hasta el final de su siguiente turno y su próxima compra pierde 1 estrella (mínimo 1; solo compras, no invocadas). Los escudos no interactúan.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "anti-magic": {
   "explain": "Las habilidades manuales del rival cuestan 1 maná más el resto de la partida.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "magic-donut": {
   "explain": "Si tienes al menos 5 €, pagas 5 € y tiras 1d2: con 1 ganas maná máximo y actual; con 2 ganas 1★.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "cavalry-charge": {
   "explain": "Elige 1 aliado vivo (puede ser Erwin) y 1 enemigo sin protección, inmortalidad ni intocabilidad: ambos quedan destruidos ocupando hueco; el escudo no salva del sacrificio.",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "no-death-aura": {
   "explain": "Pasiva global (mientras Anya esté viva, en cualquier equipo): ninguna carta baja de 1★; toda vía de destrucción deja la carta a 1★, también invocadas y ella misma.",
-  "params": []
+  "params": [],
+  "category": "defense"
  },
  "emperor-eye": {
   "explain": "Al comprarla o invocarla, reparte estrellas entre tus aliados vivos en orden de hueco.",
@@ -1888,7 +2069,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "emperor-time": {
   "explain": "Cada vez que eliminan a un miembro de tu equipo, tira un dado y gana esas estrellas.",
@@ -1901,15 +2083,18 @@
     2,
     20
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "zona": {
   "explain": "Al comprarla o invocarla: la próxima carta que gane o invoque el rival entra con la mitad de sus estrellas finales (redondeo abajo, mínimo 1).",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "perfect-copy": {
   "explain": "Al comprarla o invocarla: copia la próxima habilidad manual del rival: se lanza con objetivos nuevos, pagando el mismo maná efectivo y sin heredar sus límites.",
-  "params": []
+  "params": [],
+  "category": "special"
  },
  "demon-blood": {
   "explain": "Si una carta muere y esta carta está viva en tu equipo: gana estrellas y un aliado vivo al azar gana escudo.",
@@ -1922,7 +2107,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "coin-steal-stars": {
   "explain": "Al comprarla o invocarla lanza una moneda: cara roba euros al rival (hasta su saldo); cruz le da estrellas a esta carta.",
@@ -1942,7 +2128,8 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "control"
  },
  "newgate-quake": {
   "explain": "Daño aleatorio sin repetición: elige al azar tantas cartas enemigas vivas (hueco o invocadas) como el número indicado y cada una pierde el daño en estrellas (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no elige intocables ni Marco).",
@@ -1962,7 +2149,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "shield-burst": {
   "explain": "Al comprarla o invocarla entra con escudo. Si pierde el escudo estando viva (absorbido por una habilidad dirigida o retirado), inflige daño de estrellas a una carta enemiga al azar. Si vuelve a ganar escudo puede volver a dispararse.",
@@ -1982,7 +2170,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "defense"
  },
  "switch-team-enemy": {
   "explain": "Una carta enemiga viva cuyas estrellas actuales no superen el máximo indicado pasa a tu equipo en la franja amarilla sin ocupar hueco y su dueño anterior pierde 1 hueco permanente el resto de la partida; el escudo o la protección absorben el efecto dirigido y no elige intocables.",
@@ -1995,7 +2184,8 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "control"
  },
  "double-stars": {
   "explain": "Multiplica por el multiplicador indicado las estrellas actuales de esta carta; el multiplicador queda guardado en la carta (1 vez por partida).",
@@ -2008,7 +2198,8 @@
     1,
     9
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "mana-invoke-same-anime": {
   "explain": "Al comprarla o invocarla suma maná máximo y actual y además invoca gratis a un personaje aleatorio de su mismo anime que no esté ya en la partida (hueco amarillo, sin repetir).",
@@ -2028,7 +2219,8 @@
     0,
     3
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "roll-stars-shield": {
   "explain": "Gana las estrellas fijas indicadas (sin tirada); si el parámetro de escudo está activo, también gana un escudo.",
@@ -2048,7 +2240,8 @@
     0,
     1
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "pay5-mana-up": {
   "explain": "Paga 5 € para ganar +1 de maná máximo y +1 de maná actual; se puede repetir mientras tengas saldo.",
@@ -2061,12 +2254,14 @@
     0,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "invoke-naruto": {
   "explain": "Invoca un personaje aleatorio de Naruto o Naruto: Shippuden que no esté ya en la partida, sin ocupar hueco.",
   "desc": "Al comprarla o invocarla: invoca a un personaje aleatorio de Naruto o Naruto: Shippuden que no esté ya en la partida (sin ocupar hueco).",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "cost-tax-enemy": {
   "explain": "Entra con escudo y permite subir +1 el coste de maná de una carta enemiga con habilidad manual el resto de la partida.",
@@ -2086,10 +2281,12 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "special"
  },
  "enemy-move-lock": {
-  "explain": "Mientras siga viva (en hueco o invocada), las habilidades enemigas no pueden mover cartas de tu equipo. Al entrar pasa a tus invocaciones sin ocupar hueco."
+  "explain": "Mientras siga viva (en hueco o invocada), las habilidades enemigas no pueden mover cartas de tu equipo. Al entrar pasa a tus invocaciones sin ocupar hueco.",
+  "category": "control"
  },
  "feitan-rain": {
   "explain": "Si Feitan tiene 3★ o menos, reparte 10 de daño aleatorio (de 1 en 1) entre las cartas rivales vivas.",
@@ -2109,7 +2306,8 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "allmight-coin": {
   "explain": "Tira 1d2: cara suma +5★; cruz deja la carta en 1★ (1 vez por partida).",
@@ -2122,7 +2320,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "special"
  },
  "gohan-roll": {
   "explain": "Al entrar gana +1 de maná máximo y +1 actual; cuando quieras tira 1d6 y gana esas estrellas.",
@@ -2135,7 +2334,8 @@
     2,
     20
    ]
-  ]
+  ],
+  "category": "special"
  },
  "escanor-sun": {
   "explain": "Al entrar tira 1d12 y sus estrellas pasan a ser el resultado; con 7 o más gana un escudo.",
@@ -2155,7 +2355,8 @@
     1,
     20
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "zeke-quake": {
   "explain": "Duplica sus estrellas actuales e inflige 1 de daño a todos los enemigos vivos.",
@@ -2168,12 +2369,14 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "mihawk-slash": {
   "explain": "Inflige a una carta enemiga daño igual a las estrellas actuales de Mihawk.",
   "desc": "Cuando quieras: elige una carta enemiga y le inflige daño igual a las estrellas actuales de Mihawk.",
-  "params": []
+  "params": [],
+  "category": "attack"
  },
  "broly-erase": {
   "explain": "Al entrar elimina a todas las cartas enemigas cuya habilidad cueste más de 4 de maná.",
@@ -2186,7 +2389,8 @@
     1,
     10
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "meruem-execute": {
   "explain": "Elimina una carta enemiga de exactamente 1★; si queda eliminada, tira 1d6 y gana esas estrellas.",
@@ -2206,21 +2410,25 @@
     2,
     20
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "untargetable-enter-invoked": {
   "explain": "Ninguna habilidad puede elegirla, ni los borrados al azar. Al entrar pasa a tus invocaciones sin ocupar hueco.",
-  "desc": "Pasiva: ninguna habilidad puede elegirla, ni los borrados al azar. Al comprarla o invocarla pasa a tus invocaciones sin ocupar hueco."
+  "desc": "Pasiva: ninguna habilidad puede elegirla, ni los borrados al azar. Al comprarla o invocarla pasa a tus invocaciones sin ocupar hueco.",
+  "category": "defense"
  },
  "invoke-rika": {
   "explain": "Al entrar invoca a Rika (forma bestia) sin ocupar hueco si no está ya en la partida.",
   "desc": "Al comprarla o invocarla: invoca a Rika (forma bestia) si no está ya en la partida (sin ocupar hueco).",
-  "params": []
+  "params": [],
+  "category": "summon"
  },
  "reiner-defect": {
   "explain": "Al ganarla pasa al equipo rival ocupando un hueco normal.",
   "desc": "Al ganarla: pasa al equipo rival ocupando un hueco normal.",
-  "params": []
+  "params": [],
+  "category": "control"
  },
  "gaara-sand": {
   "explain": "Inflige daño a una carta enemiga y Gaara gana un escudo.",
@@ -2240,7 +2448,8 @@
     0,
     1
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "eris-bark": {
   "explain": "Gana estrellas extra; 1 vez por ronda.",
@@ -2253,7 +2462,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "rudeus-summon": {
   "explain": "Gana estrellas e invoca una mujer aleatoria de Mushoku Tensei; solo si queda alguna invocable.",
@@ -2266,7 +2476,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "loid-steal": {
   "explain": "Deja a una carta enemiga con estrellas en el mínimo indicado y roba las estrellas perdidas.",
@@ -2279,7 +2490,8 @@
     1,
     5
    ]
-  ]
+  ],
+  "category": "control"
  },
  "ryuk-dice": {
   "explain": "Tira 1d50; si sale el número indicado elimina a un enemigo al azar ignorando cualquier protección.",
@@ -2299,7 +2511,8 @@
     1,
     100
    ]
-  ]
+  ],
+  "category": "special"
  },
  "aizen-hypnosis": {
   "explain": "Entra con escudo y permite inutilizar la habilidad manual de una carta enemiga el resto de la partida.",
@@ -2312,7 +2525,8 @@
     0,
     1
    ]
-  ]
+  ],
+  "category": "special"
  },
  "minato-rasengan": {
   "explain": "Pasiva intocable; inflige daño a una carta enemiga y gana estrellas si la elimina.",
@@ -2332,7 +2546,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "perona-hollow": {
   "explain": "Deja a 2 cartas enemigas en hueco en el mínimo de estrellas indicado.",
@@ -2352,7 +2567,8 @@
     1,
     4
    ]
-  ]
+  ],
+  "category": "attack"
  },
  "ging-bless": {
   "explain": "Pasiva intocable; da estrellas a otra carta aliada viva (1 vez por partida).",
@@ -2365,7 +2581,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "aina-gift": {
   "explain": "Al entrar da estrellas a su aliado vivo con menos estrellas (sin contarse a ella).",
@@ -2378,7 +2595,8 @@
     0,
     10
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "sylphiette-gift": {
   "explain": "Al entrar da estrellas a un aliado vivo aleatorio: +2★ si es del mismo anime (con preferencia por ellos), +1★ si no.",
@@ -2398,11 +2616,13 @@
     0,
     5
    ]
-  ]
+  ],
+  "category": "summon"
  },
  "kuma-vanish": {
   "explain": "Hace desaparecer una carta enemiga elegida: el escudo o la protección absorben el golpe; la inmortalidad y la intocabilidad lo frenan. Su hueco queda libre.",
   "desc": "Cuando quieras: haz desaparecer una carta enemiga de tu elección (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan). Su hueco queda libre.",
-  "params": []
+  "params": [],
+  "category": "attack"
  }
 }

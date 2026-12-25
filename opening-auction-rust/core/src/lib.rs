@@ -69,6 +69,8 @@ pub struct EffectInfo {
     pub desc: Option<String>,
     #[serde(default)]
     pub params: Vec<serde_json::Value>,
+    #[serde(default)]
+    pub category: Option<String>,
 }
 
 /// Palabra clave por efecto (equivalente a KEYWORD_DEFAULTS).
@@ -226,6 +228,10 @@ mod tests {
         assert!(baked_names.keys().all(|id| ids.contains(id)), "nombre horneado sin carta");
         for effect in data.abilities.values().map(|a| &a.effect).chain(data.baked_abilities.values().map(|a| &a.effect)) {
             assert!(data.effect_info.contains_key(effect), "effect_info ausente para {effect}");
+        }
+        for (effect, info) in &data.effect_info {
+            let cat = info.category.as_deref().unwrap_or("");
+            assert!(matches!(cat, "attack" | "control" | "defense" | "summon" | "special"), "categoría inválida para {effect}: {cat:?}");
         }
         assert!(data.keyword_defaults.keys().all(|e| data.effect_info.contains_key(e)), "keyword_defaults con efecto desconocido");
     }

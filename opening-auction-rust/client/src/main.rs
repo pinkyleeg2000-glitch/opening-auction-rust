@@ -526,13 +526,69 @@ fn search_key(value: &str) -> String {
     }).collect()
 }
 
-fn card_ability(data: &GameData, card: &CardData) -> Option<(String, String)> {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum AbilityKind {
+    Attack,
+    Control,
+    Defense,
+    Summon,
+    Special,
+}
+
+impl AbilityKind {
+    fn from_key(key: &str) -> Self {
+        match key {
+            "attack" => Self::Attack,
+            "control" => Self::Control,
+            "defense" => Self::Defense,
+            "summon" => Self::Summon,
+            _ => Self::Special,
+        }
+    }
+    fn key(self) -> &'static str {
+        match self {
+            Self::Attack => "attack",
+            Self::Control => "control",
+            Self::Defense => "defense",
+            Self::Summon => "summon",
+            Self::Special => "special",
+        }
+    }
+    fn label(self) -> &'static str {
+        match self {
+            Self::Attack => "Ataque",
+            Self::Control => "Control",
+            Self::Defense => "Defensa",
+            Self::Summon => "Invocación",
+            Self::Special => "Especial",
+        }
+    }
+}
+
+fn ability_kind(data: &GameData, effect: &str) -> AbilityKind {
+    let key = data.effect_info.get(effect).and_then(|i| i.category.as_deref()).unwrap_or("special");
+    AbilityKind::from_key(key)
+}
+
+fn ability_icon(kind: AbilityKind) -> impl IntoView {
+    let class = format!("ab-kind ab-kind--{}", kind.key());
+    let title = kind.label();
+    let svg = match kind {
+        AbilityKind::Attack => view! { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5h6v6L9.5 20.5 3.5 14.5Z" fill="currentColor" stroke="none"/><path d="M11 7l6 6M6.5 13.5l4 4" fill="none"/></svg> }.into_view(),
+        AbilityKind::Control => view! { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg> }.into_view(),
+        AbilityKind::Defense => view! { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6Z"/><path d="M9 12l2 2 4-4"/></svg> }.into_view(),
+        AbilityKind::Summon => view! { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9Z" fill="currentColor" stroke="none"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9Z" fill="currentColor" stroke="none"/></svg> }.into_view(),
+        AbilityKind::Special => view! { <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 6.8l1.5 3.7 3.7 1.5-3.7 1.5L12 17.2l-1.5-3.7L6.8 12l3.7-1.5Z" fill="currentColor" stroke="none"/></svg> }.into_view(),
+    };
+    view! { <span class=class title=title aria-label=title>{svg}</span> }
+}
+
+fn card_ability(data: &GameData, card: &CardData) -> Option<(AbilityKind, String, String)> {
     let ab = ability_for(data, card, None)?;
+    let kind = ability_kind(data, &ab.effect);
     let label = ab.label.clone().unwrap_or_else(|| ab.effect.clone());
-    // Como abilitySymbol del JS: ✦ para efectos pasivos (PASSIVE_EFFECTS), no por trigger.
-    let sym = if PASSIVE_EFFECTS.contains(&ab.effect.as_str()) { "✦" } else { "⚡" };
     let desc = if ab.desc.is_empty() { label.clone() } else { ab.desc.clone() };
-    Some((format!("{sym} {label}"), desc))
+    Some((kind, label, desc))
 }
 
 // Separa una descripción en (antes, coste de maná, después) para pintar el coste.
@@ -668,9 +724,9 @@ fn SlotHoverCard(data: StoredValue<GameData>, hover: ReadSignal<Option<HoverSlot
                     {(!h.img.is_empty()).then(|| view! { <img src=h.img.clone() alt="" /> })}
                     <strong>{h.name.clone()}</strong>
                     <span class="slot-hover-stars">{stars_label(stars)}</span>
-                    {ab.map(|(head, desc)| view! {
+                    {ab.map(|(kind, label, desc)| view! {
                         <div class="slot-hover-ability">
-                            <span class="slot-hover-ability__head">{head}</span>
+                            <span class="slot-hover-ability__head">{ability_icon(kind)} " " {label}</span>
                             <span class="slot-hover-ability__text">{mana_desc(&d, &desc, &oc)}</span>
                         </div>
                     })}
@@ -696,11 +752,11 @@ fn CardPreview(data: StoredValue<GameData>, preview: ReadSignal<Option<CardData>
             let ability_view = ab.map(|a| {
                 let label = a.label.clone().unwrap_or_else(|| a.effect.clone());
                 let desc = if a.desc.is_empty() { label.clone() } else { a.desc.clone() };
-                let sym = if PASSIVE_EFFECTS.contains(&a.effect.as_str()) { "✦" } else { "⚡" };
+                let kind = ability_kind(&d, &a.effect);
                 let oc = on_card.clone();
                 view! {
                     <p class="detail-ability">
-                        <strong>{format!("{sym} {label} - ")}</strong>
+                        <strong>{ability_icon(kind)}{" "}{format!("{label} - ")}</strong>
                         {desc_view(&d, &desc, &oc)}
                         <span class="ability-meta">{kw_text(&a)}</span>
                     </p>
@@ -867,10 +923,10 @@ where
                                 {ab.map(|a| {
                                     let label = a.label.clone().unwrap_or_else(|| a.effect.clone());
                                     let desc = if a.desc.is_empty() { label.clone() } else { a.desc.clone() };
-                                    let sym = if PASSIVE_EFFECTS.contains(&a.effect.as_str()) { "✦" } else { "⚡" };
+                                    let kind = ability_kind(data, &a.effect);
                                     view! {
                                         <span class="history-card__ability">
-                                            {format!("{sym} {label} - ")}
+                                            {ability_icon(kind)}{" "}{format!("{label} - ")}
                                             {mana_desc(data, &desc, &oc)}
                                             <span class="ability-meta">{kw_text(&a)}</span>
                                         </span>
@@ -912,7 +968,7 @@ fn bench_rows(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targetin
         let stars = card_stars(data, g, o, pid, &mut rr);
         let tags = status_icons(data, g, st, pid, o, r);
         let allowed = targeting.map(|t| card_targetable_by_taunt(data, g, st, t, pid, Some(i), None)).unwrap_or(false);
-        let ab = card_ability(data, o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
+        let ab = card_ability(data, o).map(|(_, label, desc)| format!("{label}: {desc}")).unwrap_or_default();
         let origin = if r.destroyed && r.slot_freed { "invocada \u{b7} eliminada" } else if r.stolen_makima { "robada" } else if r.invoked { "invocada" } else { "movida de equipo" };
         let title = if ab.is_empty() { format!("{} · {stars}★ · {}", o.name, origin) } else { format!("{} · {stars}★ · {} · {}", o.name, origin, ab) };
         rows.push(BenchCardView { image: display_image(data, g, o, Some(r)), name: o.name.clone(), id: o.id_string(), title, stars, destroyed: r.destroyed, is_invoked: r.invoked || r.slot_freed, tags, allowed, won_index: Some(i), invoked_index: None });
@@ -936,7 +992,7 @@ fn bench_rows(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targetin
         let stars = card_stars(data, g, o, pid, &mut pseudo);
         let tags = status_icons(data, g, st, pid, o, &pseudo);
         let allowed = targeting.map(|t| card_targetable_by_taunt(data, g, st, t, pid, None, Some(j))).unwrap_or(false);
-        let ab = card_ability(data, o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
+        let ab = card_ability(data, o).map(|(_, label, desc)| format!("{label}: {desc}")).unwrap_or_default();
         let title = if ab.is_empty() { format!("{} · {stars}★ · invocada", o.name) } else { format!("{} · {stars}★ · invocada · {}", o.name, ab) };
         rows.push(BenchCardView { image: o.image.clone(), name: o.name.clone(), id: o.id_string(), title, stars, destroyed: inv.destroyed, is_invoked: true, tags, allowed, won_index: None, invoked_index: Some(j) });
     }
@@ -1149,7 +1205,7 @@ where
                 <button class="ability-btn" title=ab_title
                     disabled=!(clickable && (eff <= 0 || g.mana[pid] >= eff) && !dis_sil && !dis_src && !dis_phase)
                     on:click=move |_| { if clickable { fa(pid, pi); } }>
-                    "⚡ " {p.label.clone()} <span class="mana-cost">{format!("({}◆)", eff)}</span>
+                    {ability_icon(ability_kind(data, &p.effect))} " " {p.label.clone()} <span class="mana-cost">{format!("({}◆)", eff)}</span>
                 </button>
             }
         }).collect_view().into_view();
@@ -1248,7 +1304,7 @@ where
             None => format!("🏆 Ganador por estrellas: {} ({p1} ★)", g.players[1].name),
         }
     } else {
-        format!("Turno de {}: usa tus ⚡ pendientes y pulsa Pasar turno; «Ver puntuación final» al terminar los dos.", g.players[st.turn_active.min(1)].name)
+        format!("Turno de {}: usa tus habilidades pendientes y pulsa Pasar turno; «Ver puntuación final» al terminar los dos.", g.players[st.turn_active.min(1)].name)
     };
     let unsold: Vec<String> = g.results.iter().enumerate()
         .filter(|(_, r)| r.unsold && !r.destroyed)
@@ -1515,7 +1571,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         set_repro_actions.update(|v| v.push(ReproAction::UsePending { pid, pending_index }));
         let mut rng = rand_with(seed);
         match activate_manual_ability(&data, &mut g, &mut st, pid, pending_index, &mut rng) {
-            Ok(ActivationOutcome::Direct) => { set_log.update(|l| l.push("Habilidad aplicada.".to_string())); show_fx(set_fx, "⚡ Habilidad aplicada".to_string()); if st.auto_targeting.is_none() { run_auto_pass(&mut g, &mut st); } save_undo(); }
+            Ok(ActivationOutcome::Direct) => { set_log.update(|l| l.push("Habilidad aplicada.".to_string())); show_fx(set_fx, "Habilidad aplicada".to_string()); if st.auto_targeting.is_none() { run_auto_pass(&mut g, &mut st); } save_undo(); }
             Ok(ActivationOutcome::NeedsTargeting(t)) => {
                 set_log.update(|l| l.push(format!("«{}»: elige objetivo en la franja.", t.label)));
                 set_targeting.set(Some(t));
@@ -1813,10 +1869,10 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                     if card.id_string() == "909" && g.results.get(idx).map(|r| r.kenpachi_coin_heads).unwrap_or(false) { base = 5; }
                                     let stars = stars_label(base);
                                     let ab = card_ability(&data, &card);
-                                    let star_text = match &ab { Some((head, _)) => format!("{stars} · {head}"), None => stars };
-                                    let desc_view = ab.map(|(head, desc)| {
+                                    let star_text = match &ab { Some((kind, label, _)) => view! { {stars} " · " {ability_icon(*kind)} " " {label.clone()} }.into_view(), None => view! { {stars} }.into_view() };
+                                    let desc_view = ab.map(|(kind, label, desc)| {
                                         let oc: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
-                                        view! { <span class="opening-ability-desc"><span class="opening-ability-head">{head}</span><span class="opening-ability-text">{mana_desc(&data, &desc, &oc)}</span></span> }
+                                        view! { <span class="opening-ability-desc"><span class="opening-ability-head">{ability_icon(kind)} " " {label}</span><span class="opening-ability-text">{mana_desc(&data, &desc, &oc)}</span></span> }
                                     });
                                     view! { <div>
                                         <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
@@ -1825,7 +1881,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                 })}
                                 {show_next.then(|| { let n = next.clone().unwrap(); view! { <span class="opening-peek">"Siguiente: " {n.name.clone()}</span> } })}
                             </section>
-                        <footer class="game-footer"><div class="footer-center">{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus ⚡ y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }</div></footer>
+                        <footer class="game-footer"><div class="footer-center">{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus habilidades y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }</div></footer>
                         <p>
                             <button class="btn btn--quiet btn--sm" on:click=rollback_local>"Borrar resultado"</button>
                             <button class="btn btn--quiet btn--sm" disabled=move || undo_snap.get().is_none() on:click=undo_local>"Deshacer"</button>
@@ -1886,7 +1942,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                             let ab_title = if reason.is_empty() { format!("{}{}", p.desc, disc) } else { format!("{} · {}{}", p.desc, reason, disc) };
                                             view! {
                                                 <button class="ability-btn" title=ab_title disabled=move || { (eff > 0 && g.mana[pid] < eff) || dis_sil || dis_src || dis_phase } on:click=move |_| use_pending(pid, pi)>
-                                                    "⚡ " {p.label.clone()} <span class="mana-cost">{format!("({}◆)", eff)}</span>
+                                                    {ability_icon(ability_kind(&data, &p.effect))} " " {p.label.clone()} <span class="mana-cost">{format!("({}◆)", eff)}</span>
                                                 </button>
                                             }
                                         }).collect_view()}
@@ -1927,7 +1983,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                     }}</div>
                                     <div class="owned-strip team-slots">
                                         {won_rows.into_iter().map(|(i, o, destroyed, tags, allowed, shown)| {
-                                            let ab = card_ability(&data, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
+                                            let ab = card_ability(&data, &o).map(|(_, label, desc)| format!("{label}: {desc}")).unwrap_or_default();
                                             let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
                                             let class = format!("{}{}", if destroyed { "is-destroyed" } else { "" }, if allowed { " is-targetable" } else { "" });
                                             let hover_name = o.name.clone();
@@ -2116,7 +2172,7 @@ fn CharacterGallery(data: StoredValue<GameData>, set_show: WriteSignal<bool>) ->
                                         on:click=move |ev| { ev.stop_propagation(); set_anime_filter.set(Some(anime_click.clone())); }
                                         on:keydown=move |ev| ev.stop_propagation()>{anime.clone()}</button>
                                     <span class="gallery-card__stars" aria-label=format!("{stars} estrellas")>{ "★".repeat(stars.max(0) as usize) }</span>
-                                    {ab.map(|(head, desc)| view! { <span class="gallery-card__ability" title=desc>{head}</span> })}
+                                    {ab.map(|(kind, label, desc)| view! { <span class="gallery-card__ability" title=desc>{ability_icon(kind)} " " {label}</span> })}
                                 </article>
                             }
                         }).collect_view()
@@ -2137,8 +2193,8 @@ fn CharacterGallery(data: StoredValue<GameData>, set_show: WriteSignal<bool>) ->
                     let ability_view = ability_line.map(|a| {
                         let label = a.label.clone().unwrap_or_else(|| a.effect.clone());
                         let desc = if a.desc.is_empty() { label.clone() } else { a.desc.clone() };
-                        let sym = if PASSIVE_EFFECTS.contains(&a.effect.as_str()) { "✦" } else { "⚡" };
-                        view! { <p class="detail-ability"><strong>{format!("{sym} {label} - ")}</strong>{desc_view(&d, &desc, &on_card_gallery)}<span class="ability-meta">{kw_text(&a)}</span></p> }
+                        let kind = ability_kind(&d, &a.effect);
+                        view! { <p class="detail-ability"><strong>{ability_icon(kind)}{" "}{format!("{label} - ")}</strong>{desc_view(&d, &desc, &on_card_gallery)}<span class="ability-meta">{kw_text(&a)}</span></p> }
                     });
                     view! {
                         <div class="character-detail" on:click=move |_| set_selected.set(None)>
@@ -3066,7 +3122,7 @@ set_snap_targetings.set(snap.targetings.clone());
                             // turno, habilidades, Nanami y resolver objetivos).
                             let has_tgt = my_targeting.is_some();
                             let r_on_pass = { let s = send_action_sv.get_value(); move |_pid: usize| s("pass_turn", room_code.get_untracked(), None) };
-                            let r_on_ability = { let s = send_action_sv.get_value(); move |_pid: usize, pi: usize| { s("ability", room_code.get_untracked(), Some(serde_json::json!({"pending_index": pi}))); show_fx(set_fx, "⚡ Habilidad lanzada".to_string()); } };
+                            let r_on_ability = { let s = send_action_sv.get_value(); move |_pid: usize, pi: usize| { s("ability", room_code.get_untracked(), Some(serde_json::json!({"pending_index": pi}))); show_fx(set_fx, "Habilidad lanzada".to_string()); } };
                             let r_on_nanami = { let s = send_action_sv.get_value(); move |_pid: usize| s("discard_nanami", room_code.get_untracked(), None) };
                             let r_on_won = { let s = send_action_sv.get_value(); move |i: usize| { if has_tgt { s("resolve", room_code.get_untracked(), Some(serde_json::json!({"index": i}))); } } };
                             let r_on_inv = { let s = send_action_sv.get_value(); move |_pid: usize, j: usize| { if has_tgt { s("resolve", room_code.get_untracked(), Some(serde_json::json!({"invoked_index": j}))); } } };
@@ -3087,16 +3143,16 @@ set_snap_targetings.set(snap.targetings.clone());
                                     {(!finished).then(|| view! {
                                     <div class="game-layout">
                                     <section class="stage">
-                                        <div class="stage-top"><span class="stage-badge"><i></i>"PUJA EN CURSO"</span>{if !g.pool_label.is_empty() { view! { <span class="stage-badge">{g.pool_label.clone()}</span> }.into_view() } else { view! { <span></span> }.into_view() }}<span class="turn-badge">{format!("Abre la puja: {}", match turn { Some(0) => "Jugador 1", Some(1) => "Jugador 2", _ => "—" })}</span></div>{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus ⚡ y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }
+                                        <div class="stage-top"><span class="stage-badge"><i></i>"PUJA EN CURSO"</span>{if !g.pool_label.is_empty() { view! { <span class="stage-badge">{g.pool_label.clone()}</span> }.into_view() } else { view! { <span></span> }.into_view() }}<span class="turn-badge">{format!("Abre la puja: {}", match turn { Some(0) => "Jugador 1", Some(1) => "Jugador 2", _ => "—" })}</span></div>{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus habilidades y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }
                                         {cur.map(|card| {
                                             let mut base = data_clone.characters.iter().position(|c| c.id_string() == card.id_string()).map(|pos| oa_core::state::base_stars_for_index(&data_clone, pos)).unwrap_or(0);
                                             if card.id_string() == "909" && g.results.get(idx).map(|r| r.kenpachi_coin_heads).unwrap_or(false) { base = 5; }
                                             let stars = stars_label(base);
                                             let ab = card_ability(&data_clone, &card);
-                                            let star_text = match &ab { Some((head, _)) => format!("{stars} · {head}"), None => stars };
-                                            let desc_view = ab.map(|(head, desc)| {
+                                            let star_text = match &ab { Some((kind, label, _)) => view! { {stars} " · " {ability_icon(*kind)} " " {label.clone()} }.into_view(), None => view! { {stars} }.into_view() };
+                                            let desc_view = ab.map(|(kind, label, desc)| {
                                                 let oc: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
-                                                view! { <span class="opening-ability-desc"><span class="opening-ability-head">{head}</span><span class="opening-ability-text">{mana_desc(&data_clone, &desc, &oc)}</span></span> }
+                                                view! { <span class="opening-ability-desc"><span class="opening-ability-head">{ability_icon(kind)} " " {label}</span><span class="opening-ability-text">{mana_desc(&data_clone, &desc, &oc)}</span></span> }
                                             });
                                             view! { <div>
                                                 <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
@@ -3132,7 +3188,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                             <div class="saldo-block"><span class="micro-label">"Saldo disponible"</span><strong class="saldo">{format!("{} €{}", display_saldo(&g, pid, idx), if st.active_infinite[pid] { " ∞" } else { "" })}</strong></div>
                                             <div class="mana-block"><span class="micro-label">"Maná"</span><strong class="mana" title=format!("{} / {}", g.mana[pid], g.max_mana[pid])>{mana_icons(g.mana[pid], g.max_mana[pid])}</strong></div>
                                                 <span class="micro-label">"Habilidades"</span><div class="abilities-block">{if st.active_infinite[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "infinite-next")>"∞ Dinero infinito activo"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.active_double[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "double-points-next")>"Puntos ×2 activo"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.zona_pending[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "zona")>"÷2 Zona activa"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.bonus_next[pid] != 0 { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "bonus2-next")>{format!("{} listo (+{} ★)", if st.bonus_next_label[pid].is_empty() { "Geass".to_string() } else { st.bonus_next_label[pid].clone() }, st.bonus_next[pid])}</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.discount_next[pid] != 0 { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "half-fire-next")>{format!("Descuento −{} € listo", st.discount_next[pid])}</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.peek_next[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "peek-next")>"👀 Mira la siguiente"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{if st.negate_armed[pid] { view! { <span class="ability-badge" title=badge_title(&data.get_value(), "negate-rival-ability")>"Oscuridad lista"</span> }.into_view() } else { view! { <span></span> }.into_view() }}{pendings.into_iter().enumerate().map(|(pi, p)| {
-                                                    { let sa = send_action_sv.get_value(); let dis_phase = !can_use_now(&g, &st, pid, &p.effect); let dis_src = oa_core::engine::pending_source_destroyed(&g, pid, &p.id); let dis_sil = st.silenced[pid]; let base_mana = p.mana.unwrap_or(0); let eff = oa_core::engine::pending_mana_cost(&data_clone, &g, &st, pid, &p); let reason = ability_block_reason(&g, &st, pid, eff, &p.effect, dis_src); let disc = if eff < base_mana { format!(" · Kuroko −{}◆", base_mana - eff) } else { String::new() }; let ab_title = if reason.is_empty() { format!("{}{}", p.desc, disc) } else { format!("{} · {}{}", p.desc, reason, disc) }; view! { <button class="ability-btn" title=ab_title disabled=move || { (eff > 0 && g.mana[pid] < eff) || dis_sil || dis_src || dis_phase } on:click=move |_| { sa("ability", room_code.get_untracked(), Some(serde_json::json!({"pending_index": pi}))); show_fx(set_fx, "⚡ Habilidad lanzada".to_string()); }>"⚡ " {p.label.clone()} <span class="mana-cost">{format!("({}◆)", eff)}</span></button> } }
+                                                    { let sa = send_action_sv.get_value(); let dis_phase = !can_use_now(&g, &st, pid, &p.effect); let dis_src = oa_core::engine::pending_source_destroyed(&g, pid, &p.id); let dis_sil = st.silenced[pid]; let base_mana = p.mana.unwrap_or(0); let eff = oa_core::engine::pending_mana_cost(&data_clone, &g, &st, pid, &p); let reason = ability_block_reason(&g, &st, pid, eff, &p.effect, dis_src); let disc = if eff < base_mana { format!(" · Kuroko −{}◆", base_mana - eff) } else { String::new() }; let ab_title = if reason.is_empty() { format!("{}{}", p.desc, disc) } else { format!("{} · {}{}", p.desc, reason, disc) }; view! { <button class="ability-btn" title=ab_title disabled=move || { (eff > 0 && g.mana[pid] < eff) || dis_sil || dis_src || dis_phase } on:click=move |_| { sa("ability", room_code.get_untracked(), Some(serde_json::json!({"pending_index": pi}))); show_fx(set_fx, "⚡ Habilidad lanzada".to_string()); }>{ability_icon(ability_kind(&data_clone, &p.effect))} " " {p.label.clone()} <span class="mana-cost">{format!("({}◆)", eff)}</span></button> } }
                                                 }).collect_view()}{has_nanami.then(|| { let sa = send_action_sv.get_value(); view! { <button class="ability-btn" title="Te devuelven lo que pagaste por él." disabled=!can_use_now(&g, &st, pid, "discard-nanami") on:click=move |_| sa("discard_nanami", room_code.get_untracked(), None)>"Descartar a Nanami"</button> } })}</div>
                                             <div class="bid-block bid-block--blind"><span class="micro-label">"Puja"</span>{let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved {
                                                 view! { <span class="micro-label">{if st.turn_passed[pid] { "Turno pasado ✓".to_string() } else if st.turn_active == pid { format!("Turno de {}", g.players[pid].name) } else { "Espera turno rival".to_string() }}</span> }.into_view()
@@ -3149,7 +3205,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                             <div class="owned-strip team-slots">
                                                     {won_rows.into_iter().map(|(i, o, destroyed, tags, allowed, shown)| {
                                                         let sa = send_action_sv.get_value();
-                                                        let ab = card_ability(&data_clone, &o).map(|(head, desc)| format!("{head}: {desc}")).unwrap_or_default();
+                                                        let ab = card_ability(&data_clone, &o).map(|(_, label, desc)| format!("{label}: {desc}")).unwrap_or_default();
                                                         let title = if ab.is_empty() { o.name.clone() } else { format!("{} · {}", o.name, ab) };
                                                         let class = format!("{}{}", if destroyed { "is-destroyed" } else { "" }, if allowed { " is-targetable" } else { "" });
                                                         let hover_name = o.name.clone();
@@ -3239,7 +3295,7 @@ fn main() {
 
 #[cfg(test)]
 mod gallery_tests {
-    use super::{bench_rows, card_is_protected, collate_key, desc_tokens, search_key, target_owner_pid, thousands, DescToken};
+    use super::{ability_kind, bench_rows, card_is_protected, collate_key, desc_tokens, search_key, target_owner_pid, thousands, AbilityKind, DescToken};
     use oa_core::engine::{AbilityState, Targeting};
     use oa_core::GameData;
 
@@ -3361,4 +3417,18 @@ mod gallery_tests {
         let none = desc_tokens(&data, "Marcomental no es una carta.");
         assert!(!none.iter().any(|t| matches!(t, DescToken::Card(..))));
     }
+    #[test]
+    fn ability_kind_uses_effect_category() {
+        let data = GameData::load();
+        assert_eq!(ability_kind(&data, "crush-below"), AbilityKind::Attack);
+        assert_eq!(ability_kind(&data, "law-swap"), AbilityKind::Control);
+        assert_eq!(ability_kind(&data, "protect-choice"), AbilityKind::Defense);
+        assert_eq!(ability_kind(&data, "invoke-random"), AbilityKind::Summon);
+        assert_eq!(ability_kind(&data, "steal-mana"), AbilityKind::Special);
+        assert_eq!(ability_kind(&data, "no-existe"), AbilityKind::Special);
+        for ab in data.abilities.values() {
+            assert!(data.effect_info.get(&ab.effect).and_then(|i| i.category.as_deref()).is_some(), "sin categoría: {}", ab.effect);
+        }
+    }
+
 }
