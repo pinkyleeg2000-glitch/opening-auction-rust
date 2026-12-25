@@ -4612,3 +4612,33 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
 @media (max-width: 720px) {
   .chat-panel { top: 70px; right: 8px; bottom: 8px; width: calc(100vw - 16px); }
 }
+
+/* Mesa final (B): al acabar solo se transforma la columna izquierda */
+.game-layout.game-layout--finished .player-panel > .bid-block,
+.game-layout.game-layout--finished .player-panel > .bid-block.bid-block--blind,
+.game-layout.game-layout--finished .player-panel > .pass-btn,
+.game-layout.game-layout--finished .player-panel > .abilities-block,
+.game-layout.game-layout--finished .player-panel > .micro-label { display: none; }
+.stage-final { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; padding: clamp(18px, 2.2vw, 28px); border: 1px solid rgba(255, 209, 102, .45); border-radius: 18px; background: radial-gradient(circle at 50% 0%, rgba(255, 209, 102, .22), transparent 50%), linear-gradient(160deg, rgba(36, 28, 20, .95), rgba(12, 9, 20, .97)); box-shadow: 0 0 0 1px rgba(255, 209, 102, .08) inset, 0 18px 60px rgba(0, 0, 0, .35); }
+.stage-final::after { content: "★"; position: absolute; right: -10px; bottom: -40px; font-size: 11rem; line-height: 1; color: rgba(255, 209, 102, .06); pointer-events: none; }
+.stage-final__head { display: flex; align-items: center; gap: 12px; }
+.stage-final__seal { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; flex: 0 0 52px; border-radius: 50%; border: 2px solid var(--gold); color: #17110a; background: radial-gradient(circle at 35% 30%, #ffe6a6, var(--gold) 70%); font-size: 1.35rem; box-shadow: 0 0 28px rgba(255, 209, 102, .35); transform: rotate(-8deg); }
+.stage-final .eyebrow { margin: 0; color: var(--gold); }
+.stage-final__title { margin: 4px 0 0; font-size: clamp(2.6rem, 4.2vw, 4.6rem); line-height: .9; color: #fff7e3; overflow-wrap: anywhere; }
+.stage-final__title em { font-style: normal; color: var(--gold); }
+.stage-final__sub { margin: 0; color: #e1d7c8; font-size: .84rem; line-height: 1.45; max-width: 46ch; }
+.final-score { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.final-score__row { padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: rgba(8, 6, 16, .48); }
+.final-score__row--p1 { --score: var(--p1); }
+.final-score__row--p2 { --score: var(--p2); }
+.final-score__row.is-winner { border-color: rgba(255, 209, 102, .55); background: linear-gradient(90deg, rgba(255, 209, 102, .14), rgba(8, 6, 16, .48)); }
+.final-score__meta { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+.final-score__name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-weight: 700; font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.final-score__name i { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--score); box-shadow: 0 0 10px var(--score); }
+.final-score__meta strong { font-family: var(--display); font-size: 1.2rem; letter-spacing: .04em; color: #fff; white-space: nowrap; }
+.final-score__bar { display: block; height: 6px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, .07); }
+.final-score__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--score), rgba(255, 255, 255, .7)); }
+.final-score__row.is-winner .final-score__bar i { background: linear-gradient(90deg, var(--gold), #fff3cf); }
+.stage-final__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px; }
+.stage-final__actions .btn { width: auto; flex: 0 1 auto; }
+@media (max-width: 1000px) { .stage-final__title { font-size: clamp(2.5rem, 9vw, 4rem); } }
