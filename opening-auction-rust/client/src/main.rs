@@ -1995,13 +1995,19 @@ fn CharacterGallery(data: StoredValue<GameData>, set_show: WriteSignal<bool>) ->
                                             set_selected.set(Some((idx, c_key.clone())));
                                         }
                                     }>
-                                    {(!image.is_empty()).then(|| view! { <img src=image.clone() alt=name.clone() loading="lazy" /> })}
-                                    <div class="gallery-card__meta"><span class="gallery-rank">{format!("#{}", idx + 1)}</span></div>
-                                    <strong>{name.clone()}</strong>
-                                    <button class="gallery-anime" type="button" title=format!("Ver todos los personajes de {anime}")
-                                        on:click=move |ev| { ev.stop_propagation(); set_anime_filter.set(Some(anime_click.clone())); }
-                                        on:keydown=move |ev| ev.stop_propagation()>{anime.clone()}</button>
-                                    <span class="gallery-card__stars" aria-label=format!("{stars} estrellas")>{ "★".repeat(stars.max(0) as usize) }</span>
+                                    <div class="gallery-card__cover">
+                                        {(!image.is_empty()).then(|| view! { <img src=image.clone() alt=name.clone() loading="lazy" /> })}
+                                        <div class="gallery-card__caption">
+                                            <strong>{name.clone()}</strong>
+                                            <button class="gallery-anime" type="button" title=format!("Ver todos los personajes de {anime}")
+                                                on:click=move |ev| { ev.stop_propagation(); set_anime_filter.set(Some(anime_click.clone())); }
+                                                on:keydown=move |ev| ev.stop_propagation()>{anime.clone()}</button>
+                                        </div>
+                                    </div>
+                                    <div class="gallery-card__stats">
+                                        <span class="gallery-card__stars" aria-label=format!("{stars} estrellas")>{ "★".repeat(stars.max(0) as usize) }</span>
+                                        <span class="gallery-rank">{format!("#{}", idx + 1)}</span>
+                                    </div>
                                     {ab.map(|(kind, label, desc)| view! { <span class="gallery-card__ability" title=desc>{ability_icon(kind)} " " {label}</span> })}
                                 </article>
                             }

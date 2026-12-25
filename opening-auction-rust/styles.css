@@ -2673,51 +2673,97 @@ p {
   background: rgba(255, 255, 255, 0.025);
 }
 
-.gallery-card img {
-  display: block;
-  width: 100%;
+.gallery-card__cover {
+  position: relative;
   aspect-ratio: 2 / 3;
+  overflow: hidden;
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.2);
+}
+
+.gallery-card__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
-.gallery-card strong {
+.gallery-card__caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 24px 7px 6px;
+  background: linear-gradient(180deg, transparent, rgba(6, 5, 12, 0.6) 42%, rgba(6, 5, 12, 0.95));
+  pointer-events: none;
+}
+
+.gallery-card__caption strong {
   display: block;
   overflow: hidden;
-  margin-top: 6px;
   color: var(--text);
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.25;
   text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
   white-space: nowrap;
 }
 
-.gallery-card span {
-  display: block;
-  overflow: hidden;
-  margin-top: 2px;
-  color: var(--muted-2);
-  font-size: 0.58rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.gallery-anime {
+.gallery-card__caption .gallery-anime {
   display: block;
   width: 100%;
-  margin-top: 2px;
+  margin: 0;
   padding: 0;
   overflow: hidden;
   border: 0;
   background: transparent;
-  color: var(--muted-2);
+  color: #c9c2de;
   font: inherit;
-  font-size: 0.58rem;
+  font-size: 0.6rem;
+  line-height: 1.25;
   text-align: left;
   text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
   white-space: nowrap;
   cursor: pointer;
+  pointer-events: auto;
+}
+
+.gallery-card__stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 5px;
+}
+
+.gallery-card__stats .gallery-card__stars {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  color: var(--gold);
+  font-size: 0.7rem;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gallery-card__stats .gallery-rank {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--cyan);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
 .gallery-anime:hover,
@@ -3004,18 +3050,6 @@ p {
   font-size: 0.78rem;
 }
 
-.gallery-card__meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.gallery-card__meta .gallery-tick {
-  margin: 0;
-}
-
 .screen--results.is-characters .result-card {
   max-width: 288px;
 }
@@ -3201,8 +3235,8 @@ p {
   .history-columns { grid-template-columns: 1fr; }
   .history-panel { padding: 14px; }
 }
-.gallery-card span.gallery-card__stars { display: block; color: #ffd166; font-size: 0.8rem; letter-spacing: 0.08em; }
-.gallery-card span.gallery-card__ability { display: block; color: #4ade80; font-size: 0.8rem; font-weight: 700; }
+.gallery-card span.gallery-card__stars { display: block; color: #ffd166; font-size: 0.7rem; line-height: 1.15; letter-spacing: 0.04em; }
+.gallery-card span.gallery-card__ability { display: block; overflow: hidden; margin-top: 3px; color: #4ade80; font-size: 0.68rem; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
 .gallery-card button.gallery-card__ability { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; color: #4ade80; font-size: 0.8rem; font-weight: 700; line-height: 1.45; }
 .gallery-card button.gallery-card__ability.is-expanded { color: #bbf7d0; }
 .detail-ability { color: #4ade80; font-weight: 700; line-height: 1.5; }
