@@ -4722,7 +4722,7 @@ mod batch15_tests {
         let data = GameData::load();
         let (game, _state, _seed) = setup(&data, vec![(card(&data, "62"), Some(0), None, false), (card(&data, "mal-2064"), Some(1), None, false), (card(&data, "94"), Some(1), Some(3), false)], 7);
         let (stars, _d, _w, _m) = snap(&data, &game);
-        assert_eq!(stars, vec![10, 4, 3]);
+        assert_eq!(stars, vec![5, 4, 3], "Mihawk ya no dobla las estrellas de Zoro");
     }
 
     #[test]

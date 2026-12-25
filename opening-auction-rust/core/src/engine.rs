@@ -717,9 +717,6 @@ pub fn win_stars_value(
     if entry.id_string() == id::NARUTO && has_own(id::SAKURA) {
         mult *= param_for_id(data, id::NARUTO, "conditional-double-sakura", "mult").unwrap_or(2) as f64;
     }
-    if entry.id_string() == id::ZORO && has_rival(id::MIHAWK) {
-        mult *= param_for_id(data, id::ZORO, "conditional-double-mihawk", "mult").unwrap_or(2) as f64;
-    }
     if entry.id_string() == id::KURAPIKA && has_rival(id::CHROLLO) {
         mult *= param_for_id(data, id::KURAPIKA, "conditional-double-chrollo", "mult").unwrap_or(2) as f64;
     }
