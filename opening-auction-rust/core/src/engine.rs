@@ -141,7 +141,13 @@ pub fn can_use_ability_now(game: &Game, state: &AbilityState, pid: usize, effect
     }
     let resolved = game.results.get(game.index).map(crate::state::is_resolved).unwrap_or(false);
     if !resolved {
-        return BID_EFFECTS.contains(&effect);
+        if !BID_EFFECTS.contains(&effect) {
+            return false;
+        }
+        return match &game.auction {
+            Some(a) => a.round == game.index && a.turn == pid,
+            None => true,
+        };
     }
     state.turn_active == pid
 }
@@ -629,6 +635,64 @@ pub fn even_bid_for(data: &GameData, _game: &Game, _pid: usize, value: i64, sald
         r += 1;
     }
     r.min(cap)
+}
+
+/// Coloca una puja de la puja por turnos online. Devuelve la puja aceptada.
+pub fn auction_place_bid(data: &GameData, game: &mut Game, state: &AbilityState, pid: usize, requested: i64) -> Result<i64, String> {
+    if pid > 1 {
+        return Err("Jugador no valido.".to_string());
+    }
+    let idx = game.index;
+    let Some(a) = game.auction.clone() else {
+        return Err("La puja por turnos no esta activa.".to_string());
+    };
+    if game.finished || a.round != idx || game.results.get(idx).map(crate::state::is_resolved).unwrap_or(true) {
+        return Err("La puja ya esta resuelta.".to_string());
+    }
+    if a.turn != pid {
+        return Err("No es tu turno de puja.".to_string());
+    }
+    if !crate::state::can_player_win(game, pid, idx) {
+        return Err("No puedes pujar en esta ronda.".to_string());
+    }
+    let unlimited = state.active_infinite[pid];
+    let use_inf = unlimited && requested >= 9999;
+    let even = !use_inf && rival_even_restricted(data, game, pid);
+    let saldo = crate::state::saldo_before(game, pid, idx);
+    let min_base = if even { 2 } else { 1 };
+    let normalized = if use_inf {
+        9999
+    } else if even {
+        even_bid_for(data, game, pid, requested.max(1), saldo)
+    } else {
+        requested.max(1)
+    };
+    let amount = crate::state::clamp_bid(game, pid, idx, normalized as f64, min_base, unlimited);
+    match a.leader {
+        Some(leader) => {
+            if leader == pid {
+                return Err("Ya tienes la puja mas alta.".to_string());
+            }
+            if amount <= a.amount {
+                return Err(format!("Debes pujar mas de {} para superar la puja actual.", a.amount));
+            }
+        }
+        None => {
+            if amount < min_base {
+                return Err(format!("La primera puja debe ser de al menos {}.", min_base));
+            }
+        }
+    }
+    if let Some(row) = game.bids.get_mut(idx) {
+        row[pid] = amount;
+    }
+    game.auction = Some(crate::state::AuctionState {
+        leader: Some(pid),
+        amount,
+        turn: 1 - pid,
+        ..a
+    });
+    Ok(amount)
 }
 
 fn women_count(game: &Game, pid: usize) -> i64 {
@@ -1805,6 +1869,7 @@ pub fn rollback_to(game: &mut Game, state: &mut AbilityState, index: usize) -> b
     game.pending_history.clear();
     game.index = index;
     game.finished = false;
+    game.auction = None;
     log_change(state, game);
     true
 }
@@ -4060,6 +4125,11 @@ fn activate_manual_ability_inner(
                 ensure_kenpachi_coin_logged(game, state, idx, rng);
                 let initial = if game.mode == "blind" { 0 } else { 1 };
                 game.bids[idx] = [initial, initial];
+                if let Some(a) = game.auction.as_mut() {
+                    a.leader = None;
+                    a.amount = 0;
+                    a.turn = pid;
+                }
             }
             if pending.effect == "ulquiorra-peek" {
                 state.ulquiorra_peek[pid] = None;

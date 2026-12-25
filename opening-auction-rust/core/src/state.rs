@@ -126,6 +126,14 @@ pub struct GameOptions {
     pub max_items: Option<i64>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AuctionState {
+    pub round: usize,
+    pub turn: usize,
+    pub leader: Option<usize>,
+    pub amount: i64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Game {
     pub players: Vec<Player>,
@@ -157,6 +165,8 @@ pub struct Game {
     pub pending_history: Vec<crate::engine::HistoryEntry>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub petrified_invoked: Vec<(String, String, i64)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auction: Option<AuctionState>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -266,6 +276,7 @@ pub fn create_game(
         instant_winner: None,
         pending_history: Vec::new(),
         petrified_invoked: Vec::new(),
+        auction: None,
     };
     if game.openings.first().map(|o| o.id_string() == "909").unwrap_or(false) {
         game.results[0].kenpachi_coin_for = Some("909".to_string());
@@ -360,6 +371,48 @@ pub fn starter_for_choice(choice: Option<usize>, rng: Rng) -> usize {
     }
 }
 
+/// Prepara la puja por turnos de la ronda actual (solo online).
+pub fn init_auction(game: &mut Game) -> bool {
+    if game.finished || game.mode == "blind" {
+        game.auction = None;
+        return false;
+    }
+    let idx = game.index;
+    let resolved = game.results.get(idx).map(is_resolved).unwrap_or(true);
+    if resolved {
+        game.auction = None;
+        return false;
+    }
+    if game.auction.as_ref().map(|a| a.round == idx).unwrap_or(false) {
+        return true;
+    }
+    match turn_for(game, idx) {
+        Some(turn) => {
+            game.auction = Some(AuctionState { round: idx, turn, leader: None, amount: 0 });
+            true
+        }
+        None => {
+            game.auction = None;
+            false
+        }
+    }
+}
+
+/// El jugador pid se planta: devuelve el lider y su ultima puja.
+pub fn auction_pass(game: &Game, pid: usize) -> Result<(usize, i64), String> {
+    let Some(a) = &game.auction else { return Err("La puja por turnos no está activa.".to_string()); };
+    if a.round != game.index || game.results.get(game.index).map(is_resolved).unwrap_or(true) {
+        return Err("La puja ya está resuelta.".to_string());
+    }
+    if a.turn != pid {
+        return Err("No es tu turno de puja.".to_string());
+    }
+    match a.leader {
+        Some(leader) if a.amount >= 1 => Ok((leader, a.amount)),
+        _ => Err("Debes pujar al menos 1 antes de plantearte.".to_string()),
+    }
+}
+
 pub fn turn_for(game: &Game, index: usize) -> Option<usize> {
     if !valid_index(game, index) {
         return None;
@@ -437,6 +490,7 @@ pub fn record_winner(game: &mut Game, pid: usize, index: usize, free: bool) -> b
         reset_later(game, index);
     }
     game.results[index] = next;
+    game.auction = None;
     true
 }
 
@@ -463,6 +517,7 @@ pub fn mark_unsold(game: &mut Game, index: usize) -> bool {
     }
     reset_later(game, index);
     game.results[index] = next;
+    game.auction = None;
     true
 }
 
@@ -920,5 +975,46 @@ mod tests {
         let (mut spoken, _) = game_with(GameOptions::default());
         spoken.bids[0] = [3, 2];
         assert_eq!(masked_for_broadcast(&spoken).bids[0], [3, 2], "en puja hablada no se oculta nada");
+    }
+}
+
+
+#[cfg(test)]
+mod auction_tests {
+    use super::*;
+
+    fn game() -> Game {
+        let data = GameData::load();
+        let mut rng = || 0.42f64;
+        create_game(&["A", "B"], 0, &data.characters[..8].to_vec(), &mut rng, &GameOptions { count: Some(4), ..Default::default() }).unwrap()
+    }
+
+    #[test]
+    fn turn_auction_requires_bid_before_pass_and_clears_on_resolution() {
+        let mut g = game();
+        assert!(init_auction(&mut g));
+        let a = g.auction.clone().unwrap();
+        assert_eq!((a.round, a.turn, a.leader, a.amount), (0, 0, None, 0));
+        assert!(auction_pass(&g, 0).is_err());
+        g.bids[0][0] = 1;
+        g.auction = Some(AuctionState { round: 0, turn: 0, leader: Some(0), amount: 1 });
+        assert!(auction_pass(&g, 1).is_err(), "solo el que tiene el turno puede plantarse");
+        assert_eq!(auction_pass(&g, 0).unwrap(), (0, 1));
+        assert!(record_winner(&mut g, 0, 0, false));
+        assert!(g.auction.is_none(), "resolver la puja limpia el turno");
+    }
+
+    #[test]
+    fn init_auction_keeps_same_round_and_ignores_blind() {
+        let mut g = game();
+        assert!(init_auction(&mut g));
+        assert_eq!(g.auction.as_ref().unwrap().turn, 0);
+        g.auction.as_mut().unwrap().turn = 1;
+        assert!(init_auction(&mut g), "no reinicia una puja ya abierta");
+        assert_eq!(g.auction.as_ref().unwrap().turn, 1);
+        g.mode = "blind".to_string();
+        g.auction = Some(AuctionState { round: 0, turn: 0, leader: None, amount: 0 });
+        assert!(!init_auction(&mut g));
+        assert!(g.auction.is_none());
     }
 }

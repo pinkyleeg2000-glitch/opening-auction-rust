@@ -12719,3 +12719,66 @@ mod highlight_targets_tests {
         assert!(!card_targetable_by_taunt(&data, &game, &state, &t, 1, Some(2), None));
     }
 }
+
+
+#[cfg(test)]
+mod auction_place_tests {
+    use super::*;
+    use crate::state::{create_game, init_auction, record_winner, GameOptions};
+
+    fn game(data: &GameData) -> Game {
+        let mut rng = || 0.42f64;
+        create_game(&["A", "B"], 0, &data.characters[..8].to_vec(), &mut rng, &GameOptions { count: Some(4), ..Default::default() }).unwrap()
+    }
+
+    #[test]
+    fn turn_bids_must_raise_and_only_on_your_turn() {
+        let data = GameData::load();
+        let mut g = game(&data);
+        let st = AbilityState::new();
+        assert!(init_auction(&mut g));
+        assert!(auction_place_bid(&data, &mut g, &st, 1, 1).is_err(), "no es el turno del jugador 2");
+        assert!(crate::state::auction_pass(&g, 0).is_err(), "no puede plantarse sin pujar");
+        assert_eq!(auction_place_bid(&data, &mut g, &st, 0, 0).unwrap(), 1);
+        let a = g.auction.clone().unwrap();
+        assert_eq!((a.turn, a.leader, a.amount), (1, Some(0), 1));
+        assert!(auction_place_bid(&data, &mut g, &st, 1, 1).is_err(), "hay que superar la puja");
+        assert_eq!(auction_place_bid(&data, &mut g, &st, 1, 3).unwrap(), 3);
+        let a = g.auction.clone().unwrap();
+        assert_eq!((a.turn, a.leader, a.amount), (0, Some(1), 3));
+        assert!(auction_place_bid(&data, &mut g, &st, 0, 3).is_err());
+        assert_eq!(crate::state::auction_pass(&g, 0).unwrap(), (1, 3));
+        g.bids[0][1] = 3;
+        assert!(record_winner(&mut g, 1, 0, false));
+        assert!(g.auction.is_none());
+    }
+
+    #[test]
+    fn infinite_accepts_normal_bid_or_9999() {
+        let data = GameData::load();
+        let mut g = game(&data);
+        let mut st = AbilityState::new();
+        st.active_infinite[0] = true;
+        assert!(init_auction(&mut g));
+        assert_eq!(auction_place_bid(&data, &mut g, &st, 0, 4).unwrap(), 4, "Infinito desactivado puja normal");
+        assert_eq!(auction_place_bid(&data, &mut g, &st, 1, 5).unwrap(), 5);
+        assert_eq!(auction_place_bid(&data, &mut g, &st, 0, 9999).unwrap(), 9999, "Infinito activado manda 9999");
+    }
+
+    #[test]
+    fn bid_phase_abilities_need_auction_turn() {
+        let data = GameData::load();
+        let mut g = game(&data);
+        let st = AbilityState::new();
+        assert!(init_auction(&mut g));
+        assert!(can_use_ability_now(&g, &st, 0, "peek-next"));
+        assert!(!can_use_ability_now(&g, &st, 1, "peek-next"), "fuera de turno no");
+        assert!(!can_use_ability_now(&g, &st, 0, "saitama-punch"), "fuera de fase tampoco");
+        g.auction.as_mut().unwrap().turn = 1;
+        assert!(!can_use_ability_now(&g, &st, 0, "peek-next"));
+        assert!(can_use_ability_now(&g, &st, 1, "win-current-auction"));
+        g.auction = None;
+        assert!(can_use_ability_now(&g, &st, 0, "peek-next"), "sin puja por turnos (local) se mantiene");
+        assert!(can_use_ability_now(&g, &st, 1, "peek-next"));
+    }
+}

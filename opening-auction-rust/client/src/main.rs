@@ -127,6 +127,12 @@ struct OpenRoomsResponse {
     rooms: Vec<OpenRoom>,
 }
 
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+struct ChatMessage {
+    from: usize,
+    text: String,
+}
+
 async fn fetch_open_rooms() -> Result<Vec<OpenRoom>, String> {
     let win = web_sys::window().ok_or_else(|| "No se pudieron cargar las salas".to_string())?;
     let stamp = win.performance().map(|p| p.now() as u64).unwrap_or(0);
@@ -187,6 +193,12 @@ fn clamp_bid_input(v: i64, min_bid: i64, max_bid: i64, even: bool) -> i64 {
         v = if v + 1 <= hi { v + 1 } else { v - 1 };
     }
     v.max(min_bid)
+}
+
+fn next_bid_min(base_min: i64, current: i64, has_bid: bool, even: bool) -> i64 {
+    if !has_bid { return base_min.max(1); }
+    let next = if even { ((current / 2) + 1) * 2 } else { current + 1 };
+    next.max(base_min).max(1)
 }
 
 fn bid_limits(g: &oa_core::state::Game, data: &oa_core::GameData, st: &oa_core::engine::AbilityState, pid: usize, idx: usize) -> (i64, i64, bool, bool) {
@@ -2321,6 +2333,10 @@ fn App() -> impl IntoView {
     let (online_bid, set_online_bid) = create_signal(1i64);
     let (online_inf, set_online_inf) = create_signal(false);
     let (online_bid_sent, set_online_bid_sent) = create_signal(false);
+    let (host_chat, set_host_chat) = create_signal(Vec::<ChatMessage>::new());
+    let (snap_chat, set_snap_chat) = create_signal(Vec::<ChatMessage>::new());
+    let (show_chat, set_show_chat) = create_signal(false);
+    let (chat_draft, set_chat_draft) = create_signal(String::new());
     // «Ver puntuación final» en online: señal de UI local, se reinicia cuando
     // la partida deja de estar terminada (nueva partida o retroceso).
     let (online_final_points, set_online_final_points) = create_signal(false);
@@ -2373,6 +2389,9 @@ fn App() -> impl IntoView {
         let set_host_bids = set_host_bids;
         let set_host_targetings = set_host_targetings;
         let host_seed = host_seed;
+        let host_chat = host_chat;
+        let set_host_chat = set_host_chat;
+        let set_snap_chat = set_snap_chat;
         match WebSocket::new(&ws_url()) {
             Ok(ws) => {
                 set_socket.set(Some(ws.clone()));
@@ -2405,6 +2424,7 @@ fn App() -> impl IntoView {
                                 set_lobby_error_ws.set(None);
                                 set_joining_code_ws.set(None);
                                 set_code_copied_ws.set(false);
+                                set_snap_chat.set(Vec::new());
                                 set_log.update(|lines| lines.push(format!("Sala creada/unida: {}", raw)));
                             }
                             Some("peer_joined") => {
@@ -2415,9 +2435,10 @@ fn App() -> impl IntoView {
                             }
                             Some("snapshot") => {
                                 #[derive(serde::Deserialize)]
-                                struct SnapState { game: Option<Game>, state: Option<AbilityState>, targetings: Vec<Option<Targeting>> }
+                                struct SnapState { game: Option<Game>, state: Option<AbilityState>, targetings: Vec<Option<Targeting>>, #[serde(default)] chat: Vec<ChatMessage> }
                                 if let Some(state_val) = value.get("state") {
                                     if let Ok(snap) = serde_json::from_value::<SnapState>(state_val.clone()) {
+                                        set_snap_chat.set(snap.chat.clone());
                                         if let Some(g) = &snap.game {
                                             let new_index = g.index as i64;
                                             let prev = prev_index.get_untracked();
@@ -2540,7 +2561,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                     let broadcast_h = |g: &Game, st: &AbilityState, tg: &[Option<Targeting>; 2]| {
                                         if let Some(ws) = &ws_h {
                                             let public_game = oa_core::state::masked_for_broadcast(g);
-                                            let snap = serde_json::json!({"type": "snapshot", "code": code_h, "state": {"game": public_game, "state": st, "targetings": tg}});
+                                            let snap = serde_json::json!({"type": "snapshot", "code": code_h, "state": {"game": public_game, "state": st, "targetings": tg, "chat": host_chat.get_untracked()}});
                                             let _ = ws.send_with_str(&serde_json::json!({"type": "host_snapshot", "snapshot": snap}).to_string());
                                         }
                                     };
@@ -2563,10 +2584,12 @@ set_snap_targetings.set(snap.targetings.clone());
                                             let guest_p = online_guest_name.get_untracked().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "Jugador 2".to_string());
                                             let starter_h = oa_core::state::starter_for_choice(None, &mut rng_h);
                                             match create_game(&[host_p.as_str(), guest_p.as_str()], starter_h, &host_pool, &mut rng_h, &competitive_options("spoken", host_pool.len())) {
-                                                Ok(g) => {
+                                                Ok(mut g) => {
+                                                    oa_core::state::init_auction(&mut g);
                                                     let mut st0 = AbilityState::new();
                                                     oa_core::engine::log_initial_kenpachi_coin(&g, &mut st0);
                                                     let tg0: [Option<Targeting>; 2] = [None, None];
+                                                    set_host_chat.set(Vec::new());
                                                     set_host_data_sig.set(Some(room_data));
                                                     set_host_game.set(Some(g.clone()));
                                                     set_host_astate.set(Some(st0.clone()));
@@ -2579,56 +2602,76 @@ set_snap_targetings.set(snap.targetings.clone());
                                             }
                                         }
                                         "close_auction" => {
-                                            if let (Some(mut g), Some(mut st), Some(hd)) = (host_game.get_untracked(), host_astate.get_untracked(), host_data_sig.get_untracked()) {
-                                                let idx = g.index;
-                                                let resolved = g.results.get(idx).map(oa_core::state::is_resolved).unwrap_or(false);
-                                                let winner = payload.get("winner").and_then(|v| v.as_u64()).map(|v| v as usize).filter(|v| *v < 2);
-                                                if resolved || g.finished {
-                                                    host_err(from, "La puja ya está resuelta.");
-                                                } else if winner.map(|w| w != from).unwrap_or(false) {
-                                                    host_err(from, "No puedes cerrar la puja a favor de otro jugador.");
-                                                } else {
-                                                    let amount0 = payload.get("amount").and_then(|v| v.as_i64()).unwrap_or(1);
-                                                    let ok = match winner {
-                                                        Some(pid) => {
-                                                            let unlimited = st.active_infinite[pid];
-                                                            let even_bid = oa_core::engine::rival_even_restricted(&hd, &g, pid);
-                                                            let saldo = oa_core::state::saldo_before(&g, pid, idx);
-                                                            let requested = if unlimited { 9999 } else if even_bid { oa_core::engine::even_bid_for(&hd, &g, pid, amount0, saldo) } else { amount0 };
-                                                            let amount = if oa_core::state::can_player_win(&g, pid, idx) {
-                                                                oa_core::state::clamp_bid(&g, pid, idx, requested as f64, 1, unlimited)
-                                                            } else { 0 };
-                                                            if idx < g.bids.len() { g.bids[idx][pid] = amount; }
-                                                            oa_core::state::record_winner(&mut g, pid, idx, unlimited)
-                                                        }
-                                                        None => oa_core::state::mark_unsold(&mut g, idx),
-                                                    };
-                                                    if !ok {
-                                                        host_err(from, "No se pudo registrar esa puja. Revisa el saldo.");
-                                                    } else {
-                                                        let mut rng_h = rand_with(host_seed);
-                                                        oa_core::engine::on_round_resolved(&hd, &mut g, &mut st, idx, &mut rng_h);
-                                                        oa_core::engine::end_of_round_with_rng(&hd, &mut g, &mut st, &mut rng_h);
-                                                        oa_core::engine::refresh_manual_pendings(&hd, &g, &mut st);
-                                                        if st.auto_targeting.is_none() {
-                                                            let mut rng_ap = rand_with(host_seed);
-                                                            oa_core::engine::auto_pass_phase(&hd, &mut g, &mut st, &mut rng_ap);
-                                                        }
-                                                        let mut tg = host_targetings.get_untracked();
-                                                        tg[0] = None;
-                                                        tg[1] = None;
-                                                        if let Some(t) = st.auto_targeting.take() {
-                                                            let owner = t.pid;
-                                                            tg[owner] = Some(t);
-                                                        }
-                                                        set_host_targetings.set(tg);
-                                                        set_host_bids.set([None, None]);
+                                            host_err(from, "La puja se resuelve por turnos.");
+                                        }
+                                        "auction_bid" => {
+                                            if let (Some(mut g), Some(st), Some(hd)) = (host_game.get_untracked(), host_astate.get_untracked(), host_data_sig.get_untracked()) {
+                                                let requested = payload.get("amount").and_then(|v| v.as_i64()).unwrap_or(1);
+                                                match oa_core::engine::auction_place_bid(&hd, &mut g, &st, from, requested) {
+                                                    Ok(_) => {
                                                         set_host_game.set(Some(g.clone()));
-                                                        set_host_astate.set(Some(st.clone()));
-                                                        let tg2 = host_targetings.get_untracked();
-                                                        broadcast_h(&g, &st, &tg2);
+                                                        let tg = host_targetings.get_untracked();
+                                                        broadcast_h(&g, &st, &tg);
                                                     }
+                                                    Err(e) => host_err(from, &e),
                                                 }
+                                            } else {
+                                                host_err(from, "La partida aun no ha empezado.");
+                                            }
+                                        }
+                                        "auction_pass" => {
+                                            if let (Some(mut g), Some(mut st), Some(hd)) = (host_game.get_untracked(), host_astate.get_untracked(), host_data_sig.get_untracked()) {
+                                                match oa_core::state::auction_pass(&g, from) {
+                                                    Ok((winner, amount)) => {
+                                                        let idx = g.index;
+                                                        if idx < g.bids.len() { g.bids[idx][winner] = amount; }
+                                                        if !oa_core::state::record_winner(&mut g, winner, idx, st.active_infinite[winner]) {
+                                                            host_err(from, "No se pudo registrar esa puja. Revisa el saldo.");
+                                                        } else {
+                                                            let mut rng_h = rand_with(host_seed);
+                                                            oa_core::engine::on_round_resolved(&hd, &mut g, &mut st, idx, &mut rng_h);
+                                                            oa_core::engine::end_of_round_with_rng(&hd, &mut g, &mut st, &mut rng_h);
+                                                            oa_core::engine::refresh_manual_pendings(&hd, &g, &mut st);
+                                                            if st.auto_targeting.is_none() {
+                                                                let mut rng_ap = rand_with(host_seed);
+                                                                oa_core::engine::auto_pass_phase(&hd, &mut g, &mut st, &mut rng_ap);
+                                                            }
+                                                            let mut tg = host_targetings.get_untracked();
+                                                            tg[0] = None;
+                                                            tg[1] = None;
+                                                            if let Some(t) = st.auto_targeting.take() {
+                                                                let owner = t.pid;
+                                                                tg[owner] = Some(t);
+                                                            }
+                                                            set_host_targetings.set(tg);
+                                                            set_host_bids.set([None, None]);
+                                                            oa_core::state::init_auction(&mut g);
+                                                            set_host_game.set(Some(g.clone()));
+                                                            set_host_astate.set(Some(st.clone()));
+                                                            let tg2 = host_targetings.get_untracked();
+                                                            broadcast_h(&g, &st, &tg2);
+                                                        }
+                                                    }
+                                                    Err(e) => host_err(from, &e),
+                                                }
+                                            } else {
+                                                host_err(from, "La partida aun no ha empezado.");
+                                            }
+                                        }
+                                        "chat" => {
+                                            if let (Some(g), Some(st)) = (host_game.get_untracked(), host_astate.get_untracked()) {
+                                                let text = payload.get("text").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+                                                if text.is_empty() {
+                                                    host_err(from, "Escribe un mensaje.");
+                                                } else if text.chars().count() > 300 {
+                                                    host_err(from, "El mensaje es demasiado largo.");
+                                                } else {
+                                                    set_host_chat.update(|c| c.push(ChatMessage { from, text }));
+                                                    let tg = host_targetings.get_untracked();
+                                                    broadcast_h(&g, &st, &tg);
+                                                }
+                                            } else {
+                                                host_err(from, "La partida aun no ha empezado.");
                                             }
                                         }
                                         "bid" => {
@@ -2680,6 +2723,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                         let mut tg = host_targetings.get_untracked();
                                                         tg[from] = Some(t);
                                                         set_host_targetings.set(tg);
+                                                        oa_core::state::init_auction(&mut g);
                                                         set_host_game.set(Some(g.clone()));
                                                         set_host_astate.set(Some(st.clone()));
                                                         let tg2 = host_targetings.get_untracked();
@@ -2688,6 +2732,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                     Ok(ActivationOutcome::Direct) => {
                                                         let mut rng_ap = rand_with(host_seed);
                                                         oa_core::engine::auto_pass_phase(&hd, &mut g, &mut st, &mut rng_ap);
+                                                        oa_core::state::init_auction(&mut g);
                                                         set_host_game.set(Some(g.clone()));
                                                         set_host_astate.set(Some(st.clone()));
                                                         let tg = host_targetings.get_untracked();
@@ -2718,6 +2763,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                         }
                                                         let mut rng_ap = rand_with(host_seed);
                                                         oa_core::engine::auto_pass_phase(&hd, &mut g, &mut st, &mut rng_ap);
+                                                        oa_core::state::init_auction(&mut g);
                                                         set_host_targetings.set(tg);
                                                         set_host_game.set(Some(g.clone()));
                                                         set_host_astate.set(Some(st.clone()));
@@ -2748,6 +2794,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 discard_nanami(&hd, &mut g, &mut st, from, &mut rng_h);
                                                 let mut rng_ap = rand_with(host_seed);
                                                 oa_core::engine::auto_pass_phase(&hd, &mut g, &mut st, &mut rng_ap);
+                                                oa_core::state::init_auction(&mut g);
                                                 set_host_game.set(Some(g.clone()));
                                                 set_host_astate.set(Some(st.clone()));
                                                 let tg = host_targetings.get_untracked();
@@ -2765,6 +2812,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                         set_host_bids.set([None, None]);
                                                         set_host_targetings.set([None, None]);
                                                     }
+                                                    oa_core::state::init_auction(&mut g);
                                                     set_host_game.set(Some(g.clone()));
                                                     set_host_astate.set(Some(st.clone()));
                                                     let tg = host_targetings.get_untracked();
@@ -2780,6 +2828,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                                 if ok {
                                                     set_host_bids.set([None, None]);
                                                     set_host_targetings.set([None, None]);
+                                                    oa_core::state::init_auction(&mut g);
                                                     set_host_game.set(Some(g.clone()));
                                                     set_host_astate.set(Some(st.clone()));
                                                     let tg = host_targetings.get_untracked();
@@ -3277,7 +3326,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                     {(!finished).then(|| view! {
                                     <div class="game-layout">
                                     <section class="stage">
-                                        <div class="stage-top"><span class="stage-badge"><i></i>"PUJA EN CURSO"</span><span class="turn-badge">{format!("Abre la puja: {}", match turn { Some(0) => "Jugador 1", Some(1) => "Jugador 2", _ => "—" })}</span></div>{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus habilidades y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }
+                                        <div class="stage-top"><span class="stage-badge"><i></i>"PUJA EN CURSO"</span><span class="turn-badge">{if g.mode != "blind" { if let Some(a) = &g.auction { format!("Turno de puja: {}", g.players.get(a.turn).map(|p| p.name.as_str()).unwrap_or("—")) } else { "Puja por turnos".to_string() } } else { format!("Abre la puja: {}", match turn { Some(0) => "Jugador 1", Some(1) => "Jugador 2", _ => "—" }) }}</span></div>{ { let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved && !st.turn_passed.iter().all(|x| *x) { view! { <p class="turn-banner">{format!("Turno de {}: usa tus habilidades y pulsa Pasar turno", g.players[st.turn_active].name.clone())}</p> }.into_view() } else { view! { <span></span> }.into_view() } } }
                                         {cur.map(|card| {
                                             let mut base = data_clone.characters.iter().position(|c| c.id_string() == card.id_string()).map(|pos| oa_core::state::base_stars_for_index(&data_clone, pos)).unwrap_or(0);
                                             if card.id_string() == "909" && g.results.get(idx).map(|r| r.kenpachi_coin_heads).unwrap_or(false) { base = 5; }
@@ -3297,7 +3346,7 @@ set_snap_targetings.set(snap.targetings.clone());
                                     </section>
                                     <span></span>
                                     {my_targeting.clone().map(|t| view! { <p class="game-target-hint">{targeting_hint_text(&g, &t)}</p> })}
-                                    <p class="game-utilities"><button class="btn btn--ghost btn--sm" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button>{ { let sa = send_action_sv.get_value(); view! { <span><button class="btn btn--quiet btn--sm" on:click=move |_| sa("rollback", room_code.get_untracked(), None)>"Borrar resultado"</button></span> } } }{(!oa_core::state::is_resolved(&g.results[idx]) && g.mode != "blind").then(|| { let sa = send_action_sv.get_value(); view! { <button class="btn btn--quiet btn--sm" on:click=move |_| sa("close_auction", room_code.get_untracked(), Some(serde_json::json!({"winner": null, "amount": 0})))>"Sin vender"</button> } })} <button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.update(|v| *v = !*v)>"Registro"</button> <button class="btn btn--quiet btn--sm" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"Volver al inicio"</button></p>
+                                    <p class="game-utilities"><button class="btn btn--ghost btn--sm" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button><button class=move || format!("btn btn--sm {}", if show_chat.get() { "btn--win" } else { "btn--ghost" }) on:click=move |_| set_show_chat.update(|v| *v = !*v)>"Chat"</button>{ { let sa = send_action_sv.get_value(); view! { <span><button class="btn btn--quiet btn--sm" on:click=move |_| sa("rollback", room_code.get_untracked(), None)>"Borrar resultado"</button></span> } } } <button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.update(|v| *v = !*v)>"Registro"</button> <button class="btn btn--quiet btn--sm" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"Volver al inicio"</button></p>
                                     {(0..2usize).map(|pid| {
                                         let pendings = if pid == my_slot { st.pending[pid].clone() } else { Vec::new() };
                                         let rows: Vec<_> = g.results.iter().enumerate()
@@ -3328,17 +3377,53 @@ set_snap_targetings.set(snap.targetings.clone());
                                             <div class="bid-block bid-block--blind"><span class="micro-label">"Puja"</span>{let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved {
                                                 view! { <span class="micro-label">{if st.turn_passed[pid] { "Turno pasado ✓".to_string() } else if st.turn_active == pid { format!("Turno de {}", g.players[pid].name) } else { "Espera turno rival".to_string() }}</span> }.into_view()
                                             } else if g.mode != "blind" {
+                                                let auction = g.auction.clone();
                                                 let (min_bid, max_bid, even_bid, can_bid) = bid_limits(&g, &data_clone, &st, my_slot, idx);
+                                                let has_bid = auction.as_ref().and_then(|a| a.leader).is_some();
+                                                let current = auction.as_ref().map(|a| a.amount).unwrap_or(0);
+                                                let my_turn = auction.as_ref().map(|a| a.round == idx && a.turn == my_slot).unwrap_or(false);
+                                                let min_next = next_bid_min(min_bid, current, has_bid, even_bid);
                                                 let bid_note = if !can_bid {
                                                     if display_items(&g, my_slot, idx) >= oa_core::state::max_items_for(&g, my_slot) { "Máximo de cartas alcanzado." } else { "Sin saldo para pujar." }
                                                 } else if even_bid { "Itachi: pujas pares desde 2 €." } else { "" };
-                                                view! { <div class="bid-controls">
-                                                    {if pid == my_slot {
-                                                        let sa = send_action_sv.get_value();
-                                                        let inf = st.active_infinite[my_slot] && online_inf.get();
-                                                        view! { <span>{st.active_infinite[my_slot].then(|| view! { <button class=if online_inf.get() { "btn btn--win btn--sm" } else { "btn btn--quiet btn--sm" } on:click=move |_| set_online_inf.update(|v| *v = !*v)>"∞ Infinito"</button> })}{if inf { view! { <span class="bid-inf">"∞"</span> }.into_view() } else if can_bid { view! { <input class="bid-input" type="number" min=min_bid.to_string() max=max_bid.to_string() step=if even_bid { "2" } else { "1" } prop:value=move || clamp_bid_input(online_bid.get(), min_bid, max_bid, even_bid).to_string() on:input=move |ev| set_online_bid.set(clamp_bid_input(event_target_value(&ev).parse().unwrap_or(min_bid), min_bid, max_bid, even_bid)) /> }.into_view() } else { view! { <span class="micro-label">"Sin saldo o máximo de cartas."</span> }.into_view() }}<button class="btn btn--win" disabled={!can_bid && !inf} on:click=move |_| { let amount = if inf { 9999 } else if can_bid { clamp_bid_input(online_bid.get_untracked(), min_bid, max_bid, even_bid) } else { 0 }; sa("close_auction", room_code.get_untracked(), Some(serde_json::json!({"winner": my_slot, "amount": amount}))); }>"Ganó esta puja"</button></span> }.into_view()
+                                                view! { <div class="bid-controls bid-controls--turn">
+                                                    {if pid != my_slot {
+                                                        let leader_txt = auction.as_ref().and_then(|a| a.leader).map(|l| g.players.get(l).map(|p| p.name.clone()).unwrap_or_default()).unwrap_or_default();
+                                                        view! { <span class="micro-label">{if has_bid { format!("Puja actual: {} € ({})", current, leader_txt) } else { "Aún no hay pujas.".to_string() }}</span> }.into_view()
+                                                    } else if !my_turn {
+                                                        let next_name = auction.as_ref().and_then(|a| g.players.get(a.turn)).map(|p| p.name.clone()).unwrap_or_default();
+                                                        view! { <span class="micro-label">{format!("Turno de puja: {}", next_name)}</span> }.into_view()
                                                     } else {
-                                                        view! { <span class="micro-label">"Puja abierta"</span> }.into_view()
+                                                        let inf = st.active_infinite[my_slot] && online_inf.get();
+                                                        let can_send = if inf { can_bid && current < 9999 } else { can_bid && min_next <= max_bid };
+                                                        let on_pujar = send_action_sv.get_value();
+                                                        let on_planto = send_action_sv.get_value();
+                                                        view! {
+                                                            <div class="bid-turn">
+                                                                <span class="micro-label">{if has_bid { format!("Puja actual: {} € · mín. {} €", current, min_next) } else { format!("Te toca abrir la puja · mín. {} €", min_next) }}</span>
+                                                                <div class="bid-controls">
+                                                                    {st.active_infinite[my_slot].then(|| view! {
+                                                                        <button class=if online_inf.get() { "btn btn--win btn--sm" } else { "btn btn--quiet btn--sm" } type="button" on:click=move |_| set_online_inf.update(|v| *v = !*v)>"∞ Infinito"</button>
+                                                                    })}
+                                                                    {if inf {
+                                                                        view! { <span class="bid-inf">"∞"</span> }.into_view()
+                                                                    } else {
+                                                                        view! {
+                                                                            <button class="step-btn" type="button" disabled=(!can_bid || min_next > max_bid) on:click=move |_| set_online_bid.update(|v| *v = clamp_bid_input((*v).max(min_next) - if even_bid { 2 } else { 1 }, min_next, max_bid, even_bid))>"-"</button>
+                                                                            <input class="bid-input" type="number" min=min_next.to_string() max=max_bid.to_string() step=if even_bid { "2" } else { "1" } prop:value=move || clamp_bid_input(online_bid.get().max(min_next), min_next, max_bid, even_bid).to_string() on:input=move |ev| set_online_bid.set(clamp_bid_input(event_target_value(&ev).parse::<i64>().unwrap_or(min_next), min_next, max_bid, even_bid)) />
+                                                                            <button class="step-btn" type="button" disabled=(!can_bid || min_next > max_bid) on:click=move |_| set_online_bid.update(|v| *v = clamp_bid_input((*v).max(min_next) + if even_bid { 2 } else { 1 }, min_next, max_bid, even_bid))>"+"</button>
+                                                                        }.into_view()
+                                                                    }}
+                                                                    <button class="btn btn--win" type="button" disabled=!can_send on:click=move |_| {
+                                                                        let amount = if inf { 9999 } else { clamp_bid_input(online_bid.get_untracked().max(min_next), min_next, max_bid, even_bid) };
+                                                                        on_pujar("auction_bid", room_code.get_untracked(), Some(serde_json::json!({"amount": amount})));
+                                                                    }>"Pujar"</button>
+                                                                    {has_bid.then(|| view! {
+                                                                        <button class="btn btn--quiet" type="button" on:click=move |_| { on_planto("auction_pass", room_code.get_untracked(), None); }>"Me planto"</button>
+                                                                    })}
+                                                                </div>
+                                                            </div>
+                                                        }.into_view()
                                                     }}
                                                     {(!bid_note.is_empty()).then(|| view! { <span class="micro-label">{bid_note}</span> })}
                                                 </div> }.into_view()
@@ -3431,6 +3516,51 @@ set_snap_targetings.set(snap.targetings.clone());
                                     <ol class="history-log">{history.get().into_iter().map(|line| view! { <li>{line}</li> }).collect_view()}</ol>
                                 </div>
                             </div>
+                        })}
+                        {show_chat.get().then(|| {
+                            let msgs = snap_chat.get();
+                            let my = player.get().map(|p| p as usize).unwrap_or(0);
+                            let players_chat = snap_game.get().map(|gg| gg.players).unwrap_or_default();
+                            view! {
+                                <aside class="chat-panel">
+                                    <div class="chat-panel__head">
+                                        <strong>"Chat con el rival"</strong>
+                                        <button class="btn btn--quiet btn--sm" type="button" on:click=move |_| set_show_chat.set(false)>"Cerrar"</button>
+                                    </div>
+                                    <div class="chat-messages">
+                                        {if msgs.is_empty() {
+                                            view! { <p class="chat-empty">"Aún no hay mensajes."</p> }.into_view()
+                                        } else {
+                                            msgs.into_iter().map(|m| {
+                                                let mine = m.from == my;
+                                                let who = if mine { "Tú".to_string() } else { players_chat.get(m.from).map(|p| p.name.clone()).unwrap_or_else(|| "Rival".to_string()) };
+                                                view! { <div class=if mine { "chat-msg is-mine" } else { "chat-msg" }><span class="chat-who">{who}</span><p>{m.text}</p></div> }
+                                            }).collect_view().into_view()
+                                        }}
+                                    </div>
+                                    <div class="chat-form">
+                                        <input class="chat-input" type="text" maxlength="300" placeholder="Escribe al rival..." prop:value=move || chat_draft.get() on:input=move |ev| set_chat_draft.set(event_target_value(&ev)) on:keydown=move |ev| {
+                                            if ev.key() == "Enter" {
+                                                ev.prevent_default();
+                                                let text = chat_draft.get_untracked().trim().to_string();
+                                                if !text.is_empty() {
+                                                    let sa = send_action_sv.get_value();
+                                                    sa("chat", room_code.get_untracked(), Some(serde_json::json!({"text": text})));
+                                                    set_chat_draft.set(String::new());
+                                                }
+                                            }
+                                        } />
+                                        <button class="btn btn--win btn--sm" type="button" on:click=move |_| {
+                                            let text = chat_draft.get_untracked().trim().to_string();
+                                            if !text.is_empty() {
+                                                let sa = send_action_sv.get_value();
+                                                sa("chat", room_code.get_untracked(), Some(serde_json::json!({"text": text})));
+                                                set_chat_draft.set(String::new());
+                                            }
+                                        }>"Enviar"</button>
+                                    </div>
+                                </aside>
+                            }
                         })}
                         <SlotHoverCard data=data hover=hover_slot game=snap_game />
                     </div>
