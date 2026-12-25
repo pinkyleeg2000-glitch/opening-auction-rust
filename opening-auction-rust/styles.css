@@ -4326,7 +4326,7 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
   .game-layout .player-panel > .abilities-block { max-height: none; overflow: visible; }
 }
 
-.game-layout > .stage > .turn-banner { position: absolute; top: 52px; left: 12px; right: 12px; z-index: 7; margin: 0; padding: 5px 10px; border-radius: 10px; background: rgba(18, 13, 36, .9); border: 1px solid rgba(157, 123, 255, .35); font-size: .72rem; }
+.game-layout > .turn-banner { grid-area: turn; align-self: center; justify-self: stretch; margin: 0; padding: 5px 10px; border-radius: 10px; background: rgba(18, 13, 36, .9); border: 1px solid rgba(157, 123, 255, .35); font-size: .72rem; }
 .game-layout > .game-footer .turn-banner { margin: 0; padding: 4px 10px; border-radius: 10px; background: rgba(18, 13, 36, .7); font-size: .72rem; }
 
 /* ===== C3 bandas v2: info izquierda, personajes centro, habilidades derecha ===== */
@@ -4596,6 +4596,7 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
 }
 .chat-msg.is-mine p { border-color: var(--accent); background: var(--accent-soft); }
 .chat-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--line); }
+.chat-form .btn { width: auto; flex: 0 0 auto; }
 .chat-input {
   flex: 1;
   min-width: 0;
