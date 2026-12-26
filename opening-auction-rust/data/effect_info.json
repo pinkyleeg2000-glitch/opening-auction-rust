@@ -1813,8 +1813,8 @@
   "category": "attack"
  },
  "ichigo-mana-drain": {
-  "explain": "Al comprarla o invocarla consume maná al rival (1 vez por partida).",
-  "desc": "Al comprarla o invocarla: el rival pierde {amount} de maná. 1 vez por partida.",
+  "explain": "Al comprarla o invocarla reduce el maná y el maná máximo del rival (1 vez por partida).",
+  "desc": "Al comprarla o invocarla: el rival pierde {amount} de maná y {amount} de maná máximo. 1 vez por partida.",
   "params": [
    [
     "amount",

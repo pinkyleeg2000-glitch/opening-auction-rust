@@ -2600,7 +2600,7 @@ mod batch5_tests {
     fn batch_transform_own() {
         let data = GameData::load();
         let (mut game, mut state, seed_state) = setup(&data, vec![(card(&data, "mal-2455"), Some(0), 2, false), (card(&data, "40"), Some(0), 2, false), (card(&data, "62"), None, 3, false), (card(&data, "727"), None, 3, false), (card(&data, "94"), Some(1), 3, false)], 7);
-        // Solo se intercambia con cartas ya pasadas por la subasta (sin repetir futuras).
+        // El reemplazo sale del catálogo (sin repetir cartas ya en la partida).
         game.index = 3;
         game.results[3].winner = Some(1);
         game.results[3].price = Some(1);
@@ -2610,9 +2610,9 @@ mod batch5_tests {
         let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).unwrap();
         assert!(matches!(out, ActivationOutcome::Direct));
         let ids: Vec<String> = game.openings.iter().map(|c| c.id_string()).collect();
-        assert_eq!(ids, vec!["mal-2455", "62", "62", "727", "94"]);
+        assert_eq!(ids, vec!["mal-2455", "mal-725", "62", "727", "94"]);
         let (stars, _d, winners, _m) = snap(&data, &game);
-        assert_eq!(stars, vec![2, 2, 3, 3, 3]);
+        assert_eq!(stars, vec![2, 1, 3, 3, 3]);
         assert_eq!(winners, vec![0, 0, -1, 1, 1]);
         assert_eq!(game.mana, [1, 3]);
     }
@@ -4714,7 +4714,7 @@ mod batch15_tests {
         state.protected_ids[0].push("62".to_string());
         let mut rng = lcg(seed_state);
         assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
-        assert_eq!(ids(&game), vec!["40", "62", "94", "94"]);
+        assert_eq!(ids(&game), vec!["40", "62", "129133", "94"]);
     }
 
     #[test]
@@ -6206,7 +6206,7 @@ mod full_game_seeds_tests {
         assert_eq!(destroyed, vec![false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]);
         assert_eq!(game.money_bonus, [-5, 5]);
         assert_eq!(game.mana, [3, 0]);
-        assert_eq!(game.max_mana, [3, 3]);
+        assert_eq!(game.max_mana, [3, 2]);
         assert_eq!(game.max_items, 9);
         assert_eq!(invoked_ids(&game), vec![Vec::<String>::new(), vec!["mal-187463".to_string()]]);
         assert_eq!(state.protected_ids, vec![Vec::<String>::new(), vec!["40881".to_string()]]);
@@ -6411,15 +6411,15 @@ mod full_game_seeds_tests {
         let opts = GameOptions { count: Some(22), starting_money: Some(26), ..Default::default() };
         let (mut game, state, stuck) = run_full_game_opts(&data, &catalog, 998877, opts);
         let winners: Vec<i64> = game.results.iter().map(|r| r.winner.map(|w| w as i64).unwrap_or(-1)).collect();
-        assert_eq!(winners, vec![-1, -1, -1, 0, -1, -1, -1, -1, 1, 1, -1, 1, 0, -1, 1, -1, 0, 0, -1, -1, 0, 0]);
+        assert_eq!(winners, vec![-1, -1, -1, 0, 0, -1, -1, -1, 1, 1, -1, 1, -1, -1, 1, -1, 0, 0, -1, -1, 0, 0]);
         assert_eq!(saldo_before(&game, 0, game.results.len()), 8);
         assert_eq!(saldo_before(&game, 1, game.results.len()), 15);
         assert_eq!((points_for_player(&data, &mut game, 0), points_for_player(&data, &mut game, 1)), (29, 14));
         let (ids, stars, destroyed) = snap_all(&data, &game);
         assert_eq!(ids, vec!["46490".to_string(), "mal-3331".to_string(), "145341".to_string(), "64771".to_string(), "126635".to_string(), "2423".to_string(), "672".to_string(), "422".to_string(), "1081".to_string(), "mal-115175".to_string(), "5".to_string(), "121101".to_string(), "88892".to_string(), "mal-95985".to_string(), "45627".to_string(), "133700".to_string(), "133699".to_string(), "71".to_string(), "130102".to_string(), "40881".to_string(), "mal-138312".to_string(), "mal-4318".to_string()]);
         assert_eq!(stars, vec![3, 3, 4, 8, 4, 3, 4, 5, 1, 5, 4, 3, 4, 2, 5, 3, 5, 5, 5, 5, 2, 2]);
-        assert_eq!(destroyed, vec![false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]);
-        assert_eq!(game.money_bonus, [-3, 0]);
+        assert_eq!(destroyed, vec![false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false]);
+        assert_eq!(game.money_bonus, [-1, 0]);
         assert_eq!(game.mana, [2, 1]);
         assert_eq!(game.max_mana, [3, 3]);
         assert_eq!(game.max_items, 11);
@@ -7374,7 +7374,8 @@ mod batch27_tests {
         assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
         assert_eq!(texts(&state), vec![
             "Ronda 1 · Ana activa «undefined» con Luffy Monkey",
-            "Ronda 3 · Ana transforma: Shanks → Asuka Langley Souryuu",
+            "Ronda 3 · Ana activa «Elixir» con Maomao",
+            "Ronda 3 · Ana transforma: Shanks → Maomao",
         ]);
     }
 
@@ -9103,7 +9104,10 @@ mod gameplay_lote68_tests {
         let mut rng = || 0.0f64; // elige el primer candidato elegible y el primer aliado
         let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).unwrap();
         assert!(matches!(out, ActivationOutcome::Direct));
-        assert_eq!(game.openings[1].id_string(), high.id_string(), "descarta el candidato de 1-2★ base");
+        let chosen = &game.openings[1];
+        assert_ne!(chosen.id_string(), low.id_string(), "descarta el candidato de 1-2★ base");
+        assert!(data.characters.iter().position(|c| c.id_string() == chosen.id_string()).map(|pos| crate::state::base_stars_for_index(&data, pos) >= 3).unwrap_or(false), "el nuevo personaje tiene 3★ base o más");
+        assert!(ability_for(&data, chosen, None).is_some(), "el nuevo personaje tiene habilidad");
         assert_eq!(game.mana, [1, 3]);
     }
 }
@@ -12825,5 +12829,210 @@ mod roll_faces_tests {
         let json = r#"{"type":"dice","round":1,"roll":5,"sides":6,"dice":1}"#;
         let h: HistoryEntry = serde_json::from_str(json).expect("compatibilidad");
         assert!(h.rolls.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod regresion_8_fixes_tests {
+    use super::*;
+    use crate::state::*;
+
+    fn c(data: &GameData, id: &str) -> CardData {
+        data.characters.iter().find(|x| x.id_string() == id).expect("carta").clone()
+    }
+
+    fn setup(data: &GameData, entries: Vec<(CardData, Option<usize>, Option<i64>)>) -> (Game, AbilityState) {
+        let catalog: Vec<CardData> = entries.iter().map(|(card, _, _)| card.clone()).collect();
+        let mut rng = || 0.42f64;
+        let mut game = create_game(&["Ana", "Beto"], 0, &catalog, &mut rng, &GameOptions { count: Some(entries.len()), ..Default::default() }).unwrap();
+        for (i, (card, winner, stars)) in entries.into_iter().enumerate() {
+            game.openings[i] = card;
+            game.results[i] = RoundResult { winner, price: Some(2), stars, ..Default::default() };
+        }
+        (game, AbilityState::new())
+    }
+
+    fn pending(id: &str, effect: &str, mana: i64, limit: &str) -> PendingAbility {
+        PendingAbility {
+            id: id.to_string(), effect: effect.to_string(), label: String::new(), desc: String::new(),
+            mana: Some(mana), params: std::collections::HashMap::new(),
+            limit: limit.to_string(), trigger: "manual".to_string(),
+        }
+    }
+
+    fn invoked(card: CardData, stars: i64) -> InvokedCard {
+        InvokedCard {
+            card, stars: Some(stars), star_delta: 0, bonus_points: 0, shield: false, destroyed: false,
+            zt_rolled: false, taunt: false, poisoned: false, burn_turns: 0, flags: Default::default(),
+        }
+    }
+
+    fn targeting(pid: usize, effect: &str, source: &str) -> Targeting {
+        Targeting {
+            pid, effect: effect.to_string(), label: String::new(), desc: String::new(),
+            source_id: Some(source.to_string()), phase: None, params: Default::default(),
+            mana_cost: 0, first_index: Some(0), remaining: 1, picks: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn hisoka_steals_low_star_invoked_but_not_high_star() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "31"), Some(0), Some(2)), (c(&data, "94"), Some(1), Some(2))]);
+        let low = c(&data, "mal-725");
+        game.invoked[1].push(invoked(low.clone(), 1));
+        let t = targeting(0, "steal-up-to-3-stars", "31");
+        let mut rng = || 0.3f64;
+        resolve_invoked_target(&data, &mut game, &mut state, &t, 0, &mut rng).expect("roba invocada de 1 estrella");
+        assert_eq!(game.invoked[1].len(), 0);
+        assert_eq!(game.invoked[0].len(), 1);
+        assert_eq!(game.invoked[0][0].card.id_string(), low.id_string());
+
+        let high = c(&data, "62");
+        game.invoked[1].push(invoked(high, 5));
+        assert!(resolve_invoked_target(&data, &mut game, &mut state, &t, 0, &mut rng).is_err());
+        assert_eq!(game.invoked[1].len(), 1);
+    }
+
+    #[test]
+    fn orochimaru_uses_catalog_pool_and_resets_new_character() {
+        let data = GameData::load();
+        let orochi = c(&data, "mal-2455");
+        let (mut game, mut state) = setup(&data, vec![
+            (orochi.clone(), Some(0), Some(4)),
+            (c(&data, "40"), Some(0), Some(99)),
+        ]);
+        game.results[1].price = Some(2);
+        game.results[1].shield = true;
+        game.results[1].flags.insert("old".to_string(), 1);
+        game.mana = [10, 3];
+        state.pending[0].push(pending("mal-2455", "transform-own", 2, "oncePerGame"));
+
+        let candidates: Vec<CardData> = data.characters.iter().filter(|cand| {
+            let id = cand.id_string();
+            let base = data.characters.iter().position(|x| x.id_string() == id).map(|pos| crate::state::base_stars_for_index(&data, pos)).unwrap_or(0);
+            let ab = ability_for(&data, cand, None);
+            base >= 3 && ab.is_some() && !already_summoned_or_owned(&game, &id) && !game.openings.iter().any(|o| o.id_string() == id)
+        }).cloned().collect();
+        let wanted_pos = candidates.iter().position(|cand| {
+            ability_for(&data, cand, None).map(|ab| MANUAL_EFFECTS.contains(&ab.effect.as_str())).unwrap_or(false)
+        }).expect("hay candidato manual en catalogo");
+        let wanted = candidates[wanted_pos].clone();
+        let frac = (wanted_pos as f64 + 0.5) / candidates.len() as f64;
+        let mut rng = || frac;
+        let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).expect("transforma");
+        assert!(matches!(out, ActivationOutcome::Direct));
+        assert_eq!(game.openings[1].id_string(), wanted.id_string());
+        assert_eq!(game.results[1].winner, Some(0));
+        assert_eq!(game.results[1].price, Some(2));
+        assert!(game.results[1].stars.is_none(), "se recalculan las estrellas base del nuevo personaje");
+        assert!(!game.results[1].shield);
+        assert!(game.results[1].flags.is_empty());
+        assert!(!state.pending[0].iter().any(|p| p.id == "mal-2455"), "Orochimaru consumido");
+        assert!(state.pending[0].iter().any(|p| p.id == wanted.id_string()), "habilidad manual del nuevo personaje");
+    }
+
+    #[test]
+    fn ichigo_reduces_mana_and_max_mana() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "124382"), Some(0), Some(2)), (c(&data, "94"), Some(1), Some(3))]);
+        let mut rng = || 0.5f64;
+        assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut rng));
+        assert_eq!(game.max_mana, [3, 2]);
+        assert_eq!(game.mana, [3, 2]);
+    }
+
+    #[test]
+    fn zenitsu_free_still_counts_rival_one_euro() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "129131"), Some(0), Some(2)), (c(&data, "40"), Some(1), Some(3))]);
+        game.results[0].price = Some(0);
+        game.results[1].price = Some(1);
+        let mut rng = || 0.5f64;
+        on_round_resolved(&data, &mut game, &mut state, 1, &mut rng);
+        let mut r = game.results[0].clone();
+        assert_eq!(card_stars(&data, &game, &game.openings[0], 0, &mut r), 7);
+        assert_eq!(game.results[0].flags.get("zenitsuGranted"), Some(&1));
+
+        let (mut game2, mut state2) = setup(&data, vec![(c(&data, "129131"), Some(0), Some(2)), (c(&data, "40"), Some(1), Some(3))]);
+        game2.results[0].price = Some(0);
+        game2.results[1].price = Some(0);
+        on_round_resolved(&data, &mut game2, &mut state2, 1, &mut rng);
+        let mut r2 = game2.results[0].clone();
+        assert_eq!(card_stars(&data, &mut game2.clone(), &game2.openings[0], 0, &mut r2), 2);
+        assert!(!game2.results[0].flags.contains_key("zenitsuGranted"));
+    }
+
+    #[test]
+    fn levi_deletes_invoked_and_shield_absorbs_once() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "45627"), Some(0), Some(3))]);
+        game.invoked[1].push(invoked(c(&data, "94"), 3));
+        game.invoked[1][0].shield = true;
+        game.mana = [9, 3];
+        state.pending[0].push(pending("45627", "delete-random-rival", 0, "unlimited"));
+        let mut rng = || 0.0f64;
+        activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).expect("levi escudo");
+        assert!(!game.invoked[1][0].shield);
+        assert!(!game.invoked[1][0].destroyed);
+
+        state.pending[0].push(pending("45627", "delete-random-rival", 0, "unlimited"));
+        activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).expect("levi borra");
+        assert!(game.invoked[1][0].destroyed);
+
+        let (mut game2, mut state2) = setup(&data, vec![(c(&data, "45627"), Some(0), Some(3))]);
+        game2.invoked[1].push(invoked(c(&data, "94"), 3));
+        state2.protected_ids[1].push("94".to_string());
+        game2.mana = [9, 3];
+        state2.pending[0].push(pending("45627", "delete-random-rival", 0, "unlimited"));
+        activate_manual_ability(&data, &mut game2, &mut state2, 0, 0, &mut rng).expect("levi protegida");
+        assert!(!game2.invoked[1][0].destroyed);
+    }
+
+    #[test]
+    fn roy_and_aki_invoked_can_use_abilities() {
+        let data = GameData::load();
+        let mut rng = || 0.5f64;
+
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "94"), Some(0), Some(2)), (c(&data, "40"), Some(1), Some(3))]);
+        game.invoked[0].push(invoked(c(&data, "68"), 4));
+        game.mana = [9, 3];
+        state.pending[0].push(pending("68", "flame-alchemy", 0, "unlimited"));
+        let out = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).expect("Roy invocado puede activar");
+        let mut t = match out { ActivationOutcome::NeedsTargeting(t) => t, _ => panic!("esperaba objetivo") };
+        resolve_target(&data, &mut game, &mut state, &mut t, 1, &mut rng).expect("Roy quema objetivo");
+        assert_eq!(game.results[1].stars, Some(1), "3-2 estrellas");
+
+        let (mut game2, mut state2) = setup(&data, vec![(c(&data, "94"), Some(0), Some(2))]);
+        game2.invoked[0].push(invoked(c(&data, "137081"), 2));
+        game2.invoked[1].push(invoked(c(&data, "40"), 4));
+        game2.mana = [9, 3];
+        state2.pending[0].push(pending("137081", "demon-hunt", 0, "unlimited"));
+        let out2 = activate_manual_ability(&data, &mut game2, &mut state2, 0, 0, &mut rng).expect("Aki invocado puede activar");
+        let t2 = match out2 { ActivationOutcome::NeedsTargeting(t) => t, _ => panic!("esperaba objetivo") };
+        resolve_invoked_target(&data, &mut game2, &mut state2, &t2, 0, &mut rng).expect("Aki golpea invocada");
+        assert_eq!(game2.invoked[0][0].stars, Some(1), "Aki se quema 1 estrella");
+        assert_eq!(game2.invoked[1][0].stars, Some(2), "objetivo pierde 2 estrellas");
+    }
+
+    #[test]
+    fn mai_invoked_switches_image_once_per_game() {
+        let data = GameData::load();
+        let (mut game, mut state) = setup(&data, vec![(c(&data, "94"), Some(0), Some(2))]);
+        game.invoked[0].push(invoked(c(&data, "127222"), 2));
+        game.mana = [9, 3];
+        state.pending[0].push(pending("127222", "expand-team-slot", 0, "unlimited"));
+        let mut rng = || 0.5f64;
+        activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng).expect("Mai invocada");
+        assert_eq!(game.team_bonus_slots[0], 1);
+        assert_eq!(game.invoked[0][0].flags.get("bunnyForm"), Some(&1));
+        let entries = collection_entries(&game, 0);
+        let inv_entry = entries.iter().find(|e| e.index.is_none()).expect("entrada invocada");
+        assert!(inv_entry.result.bunny_form);
+
+        state.pending[0].push(pending("127222", "expand-team-slot", 0, "unlimited"));
+        let second = activate_manual_ability(&data, &mut game, &mut state, 0, 0, &mut rng);
+        assert!(second.is_err());
+        assert_eq!(game.team_bonus_slots[0], 1);
     }
 }

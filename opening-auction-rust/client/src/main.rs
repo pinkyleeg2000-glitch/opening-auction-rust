@@ -870,10 +870,11 @@ fn SlotHoverCard(
                                 taunt: inv.taunt,
                                 poisoned: inv.poisoned,
                                 burn_turns: inv.burn_turns,
+                                bunny_form: inv.flags.get("bunnyForm").copied().unwrap_or(0) != 0,
                                 ..Default::default()
                             };
                             stars = oa_core::engine::card_stars(&d, g, &inv.card, *owner, &mut pseudo);
-                            img = display_image(&d, g, &inv.card, None);
+                            img = invoked_display_image(&d, &inv.card, pseudo.bunny_form);
                             card = Some(inv.card.clone());
                         }
                     }
@@ -965,6 +966,16 @@ fn display_image(data: &GameData, game: &Game, opening: &CardData, result: Optio
         }
     }
     base
+}
+
+// Imagen de una carta invocada: Mai en traje de conejo si el flag está activo.
+fn invoked_display_image(data: &GameData, opening: &CardData, bunny: bool) -> String {
+    if bunny && opening.id_string() == "127222" {
+        if let Some(alt) = data.abilities.get("127222").and_then(|a| a.alt_image.clone()) {
+            return alt;
+        }
+    }
+    opening.image.clone()
 }
 
 // Quién posee las cartas que toca el objetivo abierto (targetOwnerPid del JS).
@@ -1071,7 +1082,11 @@ where
         };
         let invoked_index = if e.index.is_none() { let j = inv_pos; inv_pos += 1; Some(j) } else { None };
         let allowed = targeting.map(|t| oa_core::engine::card_targetable_by_taunt(data, g, st, t, pid, e.index, invoked_index)).unwrap_or(false);
-        let shown_image = display_image(data, g, &e.opening, e.index.map(|_| &e.result));
+        let shown_image = if e.index.is_none() {
+            invoked_display_image(data, &e.opening, e.result.bunny_form)
+        } else {
+            display_image(data, g, &e.opening, Some(&e.result))
+        };
         let mut class = String::from("history-card");
         if e.result.destroyed { class.push_str(" is-destroyed"); }
         if e.result.shield { class.push_str(" is-shielded"); }
@@ -1167,6 +1182,7 @@ fn bench_rows(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targetin
             taunt: inv.taunt,
             poisoned: inv.poisoned,
             burn_turns: inv.burn_turns,
+            bunny_form: inv.flags.get("bunnyForm").copied().unwrap_or(0) != 0,
             ..Default::default()
         };
         let stars = card_stars(data, g, o, pid, &mut pseudo);
@@ -1174,7 +1190,7 @@ fn bench_rows(data: &GameData, g: &Game, st: &AbilityState, pid: usize, targetin
         let allowed = targeting.map(|t| card_targetable_by_taunt(data, g, st, t, pid, None, Some(j))).unwrap_or(false);
         let ab = card_ability(data, o).map(|(_, label, desc)| format!("{label}: {desc}")).unwrap_or_default();
         let title = if ab.is_empty() { format!("{} · {stars}★ · invocada", o.name) } else { format!("{} · {stars}★ · invocada · {}", o.name, ab) };
-        rows.push(BenchCardView { image: o.image.clone(), name: o.name.clone(), id: o.id_string(), title, stars, destroyed: inv.destroyed, is_invoked: true, tags, allowed, won_index: None, invoked_index: Some(j) });
+        rows.push(BenchCardView { image: invoked_display_image(data, o, pseudo.bunny_form), name: o.name.clone(), id: o.id_string(), title, stars, destroyed: inv.destroyed, is_invoked: true, tags, allowed, won_index: None, invoked_index: Some(j) });
     }
     rows
 }
@@ -1506,7 +1522,17 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         set_repro_actions.update(|v| v.push(ReproAction::UsePending { pid, pending_index }));
         let mut rng = rand_with(seed);
         match activate_manual_ability(&data, &mut g, &mut st, pid, pending_index, &mut rng) {
-            Ok(ActivationOutcome::Direct) => { set_log.update(|l| l.push("Habilidad aplicada.".to_string())); show_fx(set_fx, "Habilidad aplicada".to_string()); if st.auto_targeting.is_none() { run_auto_pass(&mut g, &mut st); } save_undo(); }
+            Ok(ActivationOutcome::Direct) => {
+                set_log.update(|l| l.push("Habilidad aplicada.".to_string()));
+                show_fx(set_fx, "Habilidad aplicada".to_string());
+                if let Some(t) = st.auto_targeting.take() {
+                    set_targeting.set(Some(t));
+                    set_show_collection.set(true);
+                } else {
+                    run_auto_pass(&mut g, &mut st);
+                }
+                save_undo();
+            }
             Ok(ActivationOutcome::NeedsTargeting(t)) => {
                 set_log.update(|l| l.push(format!("«{}»: elige objetivo en la franja.", t.label)));
                 set_targeting.set(Some(t));
@@ -2580,13 +2606,20 @@ set_snap_targetings.set(snap.targetings.clone());
                                                         broadcast_h(&g, &st, &tg2);
                                                     }
                                                     Ok(ActivationOutcome::Direct) => {
-                                                        let mut rng_ap = rand_with(host_seed);
-                                                        oa_core::engine::auto_pass_phase(&hd, &mut g, &mut st, &mut rng_ap);
+                                                        let mut tg = host_targetings.get_untracked();
+                                                        if let Some(t2) = st.auto_targeting.take() {
+                                                            let owner = t2.pid;
+                                                            tg[owner] = Some(t2);
+                                                        } else {
+                                                            let mut rng_ap = rand_with(host_seed);
+                                                            oa_core::engine::auto_pass_phase(&hd, &mut g, &mut st, &mut rng_ap);
+                                                        }
                                                         oa_core::state::init_auction(&mut g);
+                                                        set_host_targetings.set(tg);
                                                         set_host_game.set(Some(g.clone()));
                                                         set_host_astate.set(Some(st.clone()));
-                                                        let tg = host_targetings.get_untracked();
-                                                        broadcast_h(&g, &st, &tg);
+                                                        let tg2 = host_targetings.get_untracked();
+                                                        broadcast_h(&g, &st, &tg2);
                                                     }
                                                     Err(e) => host_err(from, &e),
                                                 }

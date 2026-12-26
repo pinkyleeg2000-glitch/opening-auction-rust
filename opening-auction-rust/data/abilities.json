@@ -849,7 +849,7 @@
    "amount": 1
   },
   "label": "Interferencia",
-  "desc": "Al comprarla o invocarla: el rival pierde 1 de maná. 1 vez por partida."
+  "desc": "Al comprarla o invocarla: el rival pierde 1 de maná y 1 de maná máximo. 1 vez por partida."
  },
  "125886": {
   "effect": "mana-regen-turn",

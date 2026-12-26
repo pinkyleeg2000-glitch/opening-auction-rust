@@ -593,6 +593,7 @@ pub fn collection_entries(game: &Game, pid: usize) -> Vec<CollectionEntry> {
                 taunt: inv.taunt,
                 poisoned: inv.poisoned,
                 burn_turns: inv.burn_turns,
+                bunny_form: inv.flags.get("bunnyForm").copied().unwrap_or(0) != 0,
                 ..Default::default()
             },
         });
@@ -2326,7 +2327,7 @@ pub fn effect_targets_invoked(effect: &str) -> bool {
         "poison-rival-card" | "bakugou-dice" | "revive-own-destroyed" | "alluka-trade-revive"
         | "nobara-sting" | "psychic-destroy-weaker" | "demon-hunt" | "flame-alchemy"
         | "poison-strike" | "burn-one" | "fire-strike" | "poison-one" | "clean-one-destroyed"
-        | "switch-team-enemy" | "rival-damage" | "giyuu-water" | "meruem-execute" | "mihawk-slash" | "cost-tax-enemy" | "gaara-sand" | "loid-steal" | "minato-rasengan" | "aizen-hypnosis" | "ging-bless" | "minus-two-enemies" | "perona-hollow" | "hancock-stone"
+        | "switch-team-enemy" | "rival-damage" | "giyuu-water" | "meruem-execute" | "mihawk-slash" | "cost-tax-enemy" | "gaara-sand" | "loid-steal" | "minato-rasengan" | "aizen-hypnosis" | "ging-bless" | "minus-two-enemies" | "perona-hollow" | "hancock-stone" | "steal-up-to-3-stars"
     )
 }
 
@@ -2913,10 +2914,15 @@ fn activate_manual_ability_inner(
     }
     if pending.effect == "delete-random-rival" {
         let owner = 1 - pid;
-        let any = game.results.iter().enumerate().any(|(i, r)| {
+        let any_slot = game.results.iter().enumerate().any(|(i, r)| {
             r.winner == Some(owner) && !r.destroyed && game.openings.get(i).map(|o| !is_immortal(data, o, r) && !is_untargetable(data, o, r)).unwrap_or(false)
         });
-        if !any { return Err("El rival no tiene cartas borrables.".to_string()); }
+        let any_inv = game.invoked[owner].iter().any(|inv| {
+            !inv.destroyed
+                && !is_immortal(data, &inv.card, &RoundResult::default())
+                && !is_untargetable(data, &inv.card, &RoundResult::default())
+        });
+        if !any_slot && !any_inv { return Err("El rival no tiene cartas borrables.".to_string()); }
     }
     if pending.effect == "unprotect" {
         let owner = 1 - pid;
@@ -3127,12 +3133,20 @@ fn activate_manual_ability_inner(
                 if !has { return Err("Aguijón kármico: el rival no tiene cartas vivas con menos estrellas que Karma.".to_string()); }
             }
             "steal-up-to-3-stars" => {
-                let has = rival_any(&|i, r| {
-                    catalog_base_stars(data, &game.openings[i]).map(|b| b <= pp("maxStars", 3)).unwrap_or(false)
+                let max_stars = pp("maxStars", 3);
+                let has_slot = rival_any(&|i, r| {
+                    catalog_base_stars(data, &game.openings[i]).map(|b| b <= max_stars).unwrap_or(false)
                         && !state.protected_ids[rival].contains(&game.openings[i].id_string())
                         && game.openings.get(i).map(|o| !is_immortal(data, o, r) && !is_untargetable(data, o, r)).unwrap_or(false)
                 });
-                if !has { return Err("El rival no tiene cartas de 3★ o menos que robar.".to_string()); }
+                let has_inv = game.invoked[rival].iter().any(|inv| {
+                    !inv.destroyed
+                        && catalog_base_stars(data, &inv.card).map(|b| b <= max_stars).unwrap_or(false)
+                        && !state.protected_ids[rival].contains(&inv.card.id_string())
+                        && !is_immortal(data, &inv.card, &RoundResult::default())
+                        && !is_untargetable(data, &inv.card, &RoundResult::default())
+                });
+                if !has_slot && !has_inv { return Err("El rival no tiene cartas de 3★ o menos que robar.".to_string()); }
             }
             "send-last-won" => {
                 let usopp_idx = game.results.iter().enumerate()
@@ -3206,6 +3220,15 @@ fn activate_manual_ability_inner(
                 }) {
                     return Err("No tienes cartas propias para transformar: guarda la habilidad.".to_string());
                 }
+                let min_stars = pp("minStars", 3);
+                let has_pool = data.characters.iter().any(|cand| {
+                    let id = cand.id_string();
+                    ability_for(data, cand, None).is_some()
+                        && catalog_base_stars(data, cand).map(|b| b >= min_stars).unwrap_or(false)
+                        && !already_summoned_or_owned(game, &id)
+                        && !game.openings.iter().any(|o| o.id_string() == id)
+                });
+                if !has_pool { return Err("No hay personajes disponibles para transformar.".to_string()); }
             }
 
             "invoke-pikachu" => {
@@ -3222,8 +3245,10 @@ fn activate_manual_ability_inner(
                 }
             }
             "expand-team-slot" => {
-                if let Some(si) = source_idx {
-                    if once_used(si) { return Err("Pata de conejo: solo 1 vez por partida.".to_string()); }
+                if let Some(src) = find_owned_receiver(game, pid, &pending.id, true) {
+                    if recv_has_used_once(game, src, "expand-team-slot") { return Err("Pata de conejo: solo 1 vez por partida.".to_string()); }
+                } else {
+                    return Err("Mai ya no está en tu equipo.".to_string());
                 }
             }
             "invoke-puck" | "invoke-sukuna" => {
@@ -3341,7 +3366,7 @@ fn activate_manual_ability_inner(
                 if !has_slot && !has_inv { return Err("Kusuo: el rival no tiene cartas elegibles con menos estrellas.".to_string()); }
             }
             "demon-hunt" | "flame-alchemy" => {
-                if find_source_item(game, pid, &pending.id, false).is_none() {
+                if find_owned_receiver(game, pid, &pending.id, false).is_none() {
                     return Err("La carta que usa la habilidad ya no está en tu equipo.".to_string());
                 }
                 let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r));
@@ -3812,8 +3837,8 @@ fn activate_manual_ability_inner(
     }
     // Consumir el pendiente: las ilimitadas siguen disponibles (el JS las
     // re-renderiza cada turno); las de límite vuelven al refrescar la ronda.
-    if pending_index < state.pending[pid].len() {
-        let used = state.pending[pid].remove(pending_index);
+    if let Some(pos) = state.pending[pid].iter().position(|p| p.id == pending.id && p.effect == pending.effect) {
+        let used = state.pending[pid].remove(pos);
         if used.limit == "unlimited" && living_owned(game, pid, &used.id) {
             state.pending[pid].push(used);
         }
@@ -4265,20 +4290,56 @@ fn activate_manual_ability_inner(
             let owner = 1 - pid;
             let restrict = taunt_restriction_active(game, pid, "delete-random-rival");
             let legal = if restrict { taunt_legal_targets(data, game, state, pid, "delete-random-rival", Some(&pending.params), Some(&pending.id)) } else { Vec::new() };
-            let pool: Vec<usize> = game.results.iter().enumerate().filter(|(i, r)| r.winner == Some(owner) && !r.destroyed && game.openings.get(*i).map(|o| !is_immortal(data, o, r) && !is_untargetable(data, o, r)).unwrap_or(false)).filter(|(i, _)| !restrict || legal.iter().any(|t| *t == TauntTarget::Slot(*i))).map(|(i, _)| i).collect();
+            let mut pool: Vec<TauntTarget> = Vec::new();
+            for (i, r) in game.results.iter().enumerate() {
+                if r.winner == Some(owner) && !r.destroyed
+                    && game.openings.get(i).map(|o| !is_immortal(data, o, r) && !is_untargetable(data, o, r)).unwrap_or(false)
+                    && (!restrict || legal.iter().any(|t| *t == TauntTarget::Slot(i)))
+                {
+                    pool.push(TauntTarget::Slot(i));
+                }
+            }
+            for (j, inv) in game.invoked[owner].iter().enumerate() {
+                if !inv.destroyed
+                    && !is_immortal(data, &inv.card, &RoundResult::default())
+                    && !is_untargetable(data, &inv.card, &RoundResult::default())
+                    && (!restrict || legal.iter().any(|t| *t == TauntTarget::Invoked(j)))
+                {
+                    pool.push(TauntTarget::Invoked(j));
+                }
+            }
             if pool.is_empty() { return Err("El rival no tiene cartas borrables.".to_string()); }
             let pick = pool[((rng() * pool.len() as f64).floor() as usize).min(pool.len() - 1)];
-            let tid = game.openings[pick].id_string();
-            if state.protected_ids[owner].contains(&tid) || game.results[pick].protected {
-                // Protegida: se salva sin efecto (sin log en el core).
-            } else if game.results[pick].shield {
-                game.results[pick].shield = false;
-                let pick_entry = game.openings[pick].clone();
-                trigger_shield_burst(data, game, &state.protected_ids, owner, &pick_entry, Some(pick), rng);
-            } else {
-                let t_entry = game.openings[pick].clone();
-                clear_won_result(data, game, pick, rng);
-                log_hist2(state, game, HistoryEntry { typ: "delete".to_string(), pid: Some(pid), target_pid: Some(owner), round: pick as i64 + 1, label: Some(pending.label.clone()), name: Some(t_entry.name.clone()), anime: Some(t_entry.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
+            match pick {
+                TauntTarget::Slot(pick) => {
+                    let tid = game.openings[pick].id_string();
+                    if state.protected_ids[owner].contains(&tid) || game.results[pick].protected {
+                        // Protegida: se salva sin efecto (sin log en el core).
+                    } else if game.results[pick].shield {
+                        game.results[pick].shield = false;
+                        let pick_entry = game.openings[pick].clone();
+                        trigger_shield_burst(data, game, &state.protected_ids, owner, &pick_entry, Some(pick), rng);
+                    } else {
+                        let t_entry = game.openings[pick].clone();
+                        clear_won_result(data, game, pick, rng);
+                        log_hist2(state, game, HistoryEntry { typ: "delete".to_string(), pid: Some(pid), target_pid: Some(owner), round: pick as i64 + 1, label: Some(pending.label.clone()), name: Some(t_entry.name.clone()), anime: Some(t_entry.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
+                    }
+                }
+                TauntTarget::Invoked(j) => {
+                    let inv = game.invoked[owner][j].clone();
+                    let protected = state.protected_ids[owner].contains(&inv.card.id_string());
+                    if protected {
+                        // Protegida: se salva sin efecto.
+                    } else if inv.shield {
+                        game.invoked[owner][j].shield = false;
+                        trigger_shield_burst(data, game, &state.protected_ids, owner, &inv.card, None, rng);
+                    } else {
+                        let stars = invoked_stars_now(data, game, &inv, owner);
+                        if destroy_invoked(data, game, owner, j, Some(stars), rng) {
+                            log_hist2(state, game, HistoryEntry { typ: "delete".to_string(), pid: Some(pid), target_pid: Some(owner), round: game.index as i64 + 1, label: Some(pending.label.clone()), name: Some(inv.card.name.clone()), anime: Some(inv.card.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
+                        }
+                    }
+                }
             }
             Ok(ActivationOutcome::Direct)
         }
@@ -4330,20 +4391,21 @@ fn activate_manual_ability_inner(
             let targets: Vec<usize> = game.results.iter().enumerate().filter(|(i, r)| {
                 r.winner == Some(pid) && !r.destroyed && game.openings.get(*i).map(|o| o.id_string() != "mal-2455" && !state.protected_ids[pid].contains(&o.id_string())).unwrap_or(false)
             }).map(|(i, _)| i).collect();
-            if targets.is_empty() { return Ok(ActivationOutcome::Direct); }
+            if targets.is_empty() { return Err("No tienes cartas propias para transformar.".to_string()); }
             let target = targets[((rng() * targets.len() as f64).floor() as usize).min(targets.len() - 1)];
-            let min_stars = p("minStars", 1);
+            let min_stars = p("minStars", 3);
             let repl = exchange_pool_char(data, game, rng, &|cand: &CardData| {
                 ability_for(data, cand, None).is_some()
-                    && data.characters.iter().position(|c| c.id_string() == cand.id_string()).map(|pos| crate::state::base_stars_for_index(data, pos) >= min_stars).unwrap_or(false)
+                    && catalog_base_stars(data, cand).map(|b| b >= min_stars).unwrap_or(false)
             }, Some(target));
-            if let Some(card) = repl {
-                let t_name = game.openings[target].name.clone();
-                let c_name = card.name.clone();
-                let c_anime = card.anime.clone();
-                game.openings[target] = card;
-                log_hist2(state, game, HistoryEntry { typ: "transform".to_string(), pid: Some(pid), round: target as i64 + 1, label: Some(pending.label.clone()), name: Some(format!("{t_name} → {c_name}")), anime: Some(c_anime), effect: Some(pending.effect.clone()), ..Default::default() });
-            }
+            let Some(card) = repl else {
+                return Err("No hay personajes disponibles para transformar.".to_string());
+            };
+            let t_name = game.openings[target].name.clone();
+            let c_name = card.name.clone();
+            let c_anime = card.anime.clone();
+            transform_own_slot(data, game, state, pid, target, card, rng);
+            log_hist2(state, game, HistoryEntry { typ: "transform".to_string(), pid: Some(pid), round: target as i64 + 1, label: Some(pending.label.clone()), name: Some(format!("{t_name} → {c_name}")), anime: Some(c_anime), effect: Some(pending.effect.clone()), ..Default::default() });
             Ok(ActivationOutcome::Direct)
         }
         "peek-next" => {
@@ -4712,13 +4774,26 @@ fn activate_manual_ability_inner(
             picks: Vec::new(),
         })),
         "expand-team-slot" => {
-            if let Some(si) = source_idx {
-                mark_used_once(&mut game.results[si], "expand-team-slot");
-                game.results[si].bunny_form = true;
-                let mai_entry = game.openings[si].clone();
-                log_hist2(state, game, HistoryEntry { typ: "mai-expand".to_string(), pid: Some(pid), round: si as i64 + 1, label: Some(pending.label.clone()), name: Some(mai_entry.name.clone()), anime: Some(mai_entry.anime.clone()), effect: Some(pending.effect.clone()), amount: Some(p("slots", 1)), ..Default::default() });
+            let Some(src) = find_owned_receiver(game, pid, &pending.id, true) else {
+                return Err("Mai ya no está en tu equipo.".to_string());
+            };
+            recv_mark_used_once(game, src, "expand-team-slot");
+            let slots = p("slots", 1);
+            match src {
+                AutoReceiver::Slot(si) => {
+                    game.results[si].bunny_form = true;
+                    let mai_entry = game.openings[si].clone();
+                    log_hist2(state, game, HistoryEntry { typ: "mai-expand".to_string(), pid: Some(pid), round: si as i64 + 1, label: Some(pending.label.clone()), name: Some(mai_entry.name.clone()), anime: Some(mai_entry.anime.clone()), effect: Some(pending.effect.clone()), amount: Some(slots), ..Default::default() });
+                }
+                AutoReceiver::Invoked(owner, j) => {
+                    if let Some(inv) = game.invoked.get_mut(owner).and_then(|l| l.get_mut(j)) {
+                        inv.flags.insert("bunnyForm".to_string(), 1);
+                    }
+                    let card = game.invoked[owner][j].card.clone();
+                    log_hist2(state, game, HistoryEntry { typ: "mai-expand".to_string(), pid: Some(pid), round: game.index as i64 + 1, label: Some(pending.label.clone()), name: Some(card.name.clone()), anime: Some(card.anime.clone()), effect: Some(pending.effect.clone()), amount: Some(slots), ..Default::default() });
+                }
             }
-            game.team_bonus_slots[pid] += p("slots", 1);
+            game.team_bonus_slots[pid] += slots;
             Ok(ActivationOutcome::Direct)
         }
         "bakugou-dice" if p("aoe", 0) > 0 => {
@@ -6202,32 +6277,58 @@ fn apply_auto_ability_receiver(
             let owner = 1 - pid;
             let restrict = taunt_restriction_active(game, pid, "delete-random-rival");
             let legal = if restrict { taunt_legal_targets(data, game, state, pid, "delete-random-rival", Some(&ability.params), Some(&entry.id_string())) } else { Vec::new() };
-            let pool: Vec<usize> = game
-                .results
-                .iter()
-                .enumerate()
-                .filter(|(_, r)| r.winner == Some(owner) && !r.destroyed)
-                .filter(|(i, r)| {
-                    game.openings.get(*i).map(|o| !is_immortal(data, o, r) && !is_untargetable(data, o, r)).unwrap_or(false)
-                })
-                .filter(|(i, _)| !restrict || legal.iter().any(|t| *t == TauntTarget::Slot(*i)))
-                .map(|(i, _)| i)
-                .collect();
+            let mut pool: Vec<TauntTarget> = Vec::new();
+            for (i, r) in game.results.iter().enumerate() {
+                if r.winner == Some(owner) && !r.destroyed
+                    && game.openings.get(i).map(|o| !is_immortal(data, o, r) && !is_untargetable(data, o, r)).unwrap_or(false)
+                    && (!restrict || legal.iter().any(|t| *t == TauntTarget::Slot(i)))
+                {
+                    pool.push(TauntTarget::Slot(i));
+                }
+            }
+            for (j, inv) in game.invoked[owner].iter().enumerate() {
+                if !inv.destroyed
+                    && !is_immortal(data, &inv.card, &RoundResult::default())
+                    && !is_untargetable(data, &inv.card, &RoundResult::default())
+                    && (!restrict || legal.iter().any(|t| *t == TauntTarget::Invoked(j)))
+                {
+                    pool.push(TauntTarget::Invoked(j));
+                }
+            }
             if pool.is_empty() {
                 return false;
             }
             let pick = pool[((rng() * pool.len() as f64).floor() as usize).min(pool.len() - 1)];
-            let target_id = game.openings[pick].id_string();
-            let is_protected = state.protected_ids[owner].contains(&target_id) || game.results[pick].protected;
-            if is_protected {
-                // Se salva con aviso (sin log en el core).
-            } else if game.results[pick].shield {
-                game.results[pick].shield = false;
-                let pick_entry = game.openings[pick].clone();
-                trigger_shield_burst(data, game, &state.protected_ids, owner, &pick_entry, Some(pick), rng);
-            } else {
-                clear_won_result(data, game, pick, rng);
-                log_hist(state, HistoryEntry { typ: "delete".to_string(), target_pid: Some(owner), name: Some(game.openings[pick].name.clone()), round: pick as i64 + 1, ..base.clone() });
+            match pick {
+                TauntTarget::Slot(pick) => {
+                    let target_id = game.openings[pick].id_string();
+                    let is_protected = state.protected_ids[owner].contains(&target_id) || game.results[pick].protected;
+                    if is_protected {
+                        // Se salva con aviso (sin log en el core).
+                    } else if game.results[pick].shield {
+                        game.results[pick].shield = false;
+                        let pick_entry = game.openings[pick].clone();
+                        trigger_shield_burst(data, game, &state.protected_ids, owner, &pick_entry, Some(pick), rng);
+                    } else {
+                        clear_won_result(data, game, pick, rng);
+                        log_hist(state, HistoryEntry { typ: "delete".to_string(), target_pid: Some(owner), name: Some(game.openings[pick].name.clone()), round: pick as i64 + 1, ..base.clone() });
+                    }
+                }
+                TauntTarget::Invoked(j) => {
+                    let inv = game.invoked[owner][j].clone();
+                    let protected = state.protected_ids[owner].contains(&inv.card.id_string());
+                    if protected {
+                        // Se salva con aviso (sin log en el core).
+                    } else if inv.shield {
+                        game.invoked[owner][j].shield = false;
+                        trigger_shield_burst(data, game, &state.protected_ids, owner, &inv.card, None, rng);
+                    } else {
+                        let stars = invoked_stars_now(data, game, &inv, owner);
+                        if destroy_invoked(data, game, owner, j, Some(stars), rng) {
+                            log_hist(state, HistoryEntry { typ: "delete".to_string(), target_pid: Some(owner), name: Some(inv.card.name.clone()), anime: Some(inv.card.anime.clone()), round: game.index as i64 + 1, ..base.clone() });
+                        }
+                    }
+                }
             }
             true
         }
@@ -6331,20 +6432,23 @@ fn apply_auto_ability_receiver(
         }
         "transform-own" => {
             let index = source_index.unwrap_or(usize::MAX);
-            let targets: Vec<usize> = game.results.iter().enumerate().filter(|(i, r)| *i != index && r.winner == Some(pid) && !r.destroyed && !state.protected_ids[pid].contains(&game.openings[*i].id_string())).map(|(i, _)| i).collect();
+            let targets: Vec<usize> = game.results.iter().enumerate().filter(|(i, r)| {
+                *i != index && r.winner == Some(pid) && !r.destroyed
+                    && game.openings.get(*i).map(|o| o.id_string() != "mal-2455" && !state.protected_ids[pid].contains(&o.id_string())).unwrap_or(false)
+            }).map(|(i, _)| i).collect();
             if targets.is_empty() { return false; }
             let target = targets[((rng() * targets.len() as f64).floor() as usize).min(targets.len() - 1)];
-            let min_stars = param_of(data, &ability, "minStars").unwrap_or(1);
+            let min_stars = param_of(data, &ability, "minStars").unwrap_or(3);
             let repl = exchange_pool_char(data, game, rng, &|cand: &CardData| {
                 ability_for(data, cand, None).is_some()
-                    && data.characters.iter().position(|c| c.id_string() == cand.id_string()).map(|pos| crate::state::base_stars_for_index(data, pos) >= min_stars).unwrap_or(false)
+                    && catalog_base_stars(data, cand).map(|b| b >= min_stars).unwrap_or(false)
             }, Some(target));
             match repl {
                 Some(card) => {
                     let tname = game.openings[target].name.clone();
                     let cname = card.name.clone();
                     let canime = card.anime.clone();
-                    game.openings[target] = card;
+                    transform_own_slot(data, game, state, pid, target, card, rng);
                     log_hist(state, HistoryEntry { typ: "transform".to_string(), name: Some(format!("{tname} → {cname}")), anime: Some(canime), round: target as i64 + 1, ..base.clone() });
                     true
                 }
@@ -6641,7 +6745,8 @@ fn apply_auto_ability_receiver(
                 recv_mark_used_once(game, receiver, "ichigo-mana-drain");
                 let amount = p("amount", 1).max(0);
                 if !state.is_unlimited[1 - pid] {
-                    game.mana[1 - pid] = (game.mana[1 - pid] - amount).max(0);
+                    game.max_mana[1 - pid] = (game.max_mana[1 - pid] - amount).max(0);
+                    game.mana[1 - pid] = (game.mana[1 - pid] - amount).max(0).min(game.max_mana[1 - pid]);
                 }
                 log_hist(state, HistoryEntry { typ: "ichigo-drain".to_string(), target_pid: Some(1 - pid), amount: Some(amount), ..base.clone() });
             }
@@ -6961,25 +7066,56 @@ pub fn random_pool_char(
 
 /// Reemplazos de intercambio (Edward, Cuerpo robado): solo cartas que ya
 /// pasaron la subasta y tienen habilidad, sin repetir ni re-ofrecer futuras.
+fn transform_own_slot(
+    data: &GameData,
+    game: &mut Game,
+    state: &mut AbilityState,
+    pid: usize,
+    target: usize,
+    card: CardData,
+    rng: &mut dyn FnMut() -> f64,
+) {
+    let old_id = game.openings[target].id_string();
+    let previous = game.results[target].clone();
+    game.results[target] = RoundResult {
+        winner: previous.winner,
+        price: previous.price,
+        paid_by: previous.paid_by,
+        bid: previous.bid,
+        unsold: previous.unsold,
+        ..Default::default()
+    };
+    game.openings[target] = card.clone();
+    state.pending[pid].retain(|p| p.id != old_id);
+    if let Some(new_ability) = ability_for(data, &card, None) {
+        if MANUAL_EFFECTS.contains(&new_ability.effect.as_str()) {
+            award_manual_ability(data, state, pid, &card, game.index as i64 + 1);
+        } else {
+            apply_auto_ability_at(data, game, state, pid, target, target, rng);
+        }
+    }
+}
+
 pub fn exchange_pool_char(
     data: &GameData,
     game: &Game,
     rng: &mut dyn FnMut() -> f64,
     predicate: &dyn Fn(&CardData) -> bool,
-    exclude_index: Option<usize>,
+    _exclude_index: Option<usize>,
 ) -> Option<CardData> {
-    let candidates: Vec<CardData> = game
-        .openings
+    let mut seen = std::collections::HashSet::new();
+    let candidates: Vec<CardData> = data
+        .characters
         .iter()
-        .enumerate()
-        .filter(|(i, entry)| {
-            Some(*i) != exclude_index
-                && *i < game.index
-                && predicate(entry)
+        .filter(|entry| {
+            let id = entry.id_string();
+            predicate(entry)
                 && ability_for(data, entry, None).is_some()
-                && !already_summoned_or_owned(game, &entry.id_string())
+                && !already_summoned_or_owned(game, &id)
+                && !game.openings.iter().any(|o| o.id_string() == id)
+                && seen.insert(id)
         })
-        .map(|(_, entry)| entry.clone())
+        .cloned()
         .collect();
     if candidates.is_empty() {
         return None;
@@ -7852,21 +7988,26 @@ fn resolve_target_inner(
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
-            let si = find_source_item(game, pid, &src_id_str, false)
-                .or_else(|| find_source_item(game, pid, "137081", false))
+            let src = find_owned_receiver(game, pid, &src_id_str, false)
+                .or_else(|| find_owned_receiver(game, pid, "137081", false))
                 .ok_or_else(|| "Aki ya no está en tu equipo.".to_string())?;
-            damage_card_stars(data, game, &state.protected_ids, si, 1, false, None, rng);
-            damage_card_stars(data, game, &state.protected_ids, index, 2, false, reflect(Some(si)), rng);
+            match src {
+                AutoReceiver::Slot(si) => { damage_card_stars(data, game, &state.protected_ids, si, 1, false, None, rng); }
+                AutoReceiver::Invoked(o, j) => { damage_invoked_stars(data, game, &state.protected_ids, o, j, 1, rng); }
+            }
+            let reflect_src = if let AutoReceiver::Slot(si) = src { Some(ReflectSource { index: si, reflecting: false }) } else { None };
+            damage_card_stars(data, game, &state.protected_ids, index, 2, false, reflect_src, rng);
             Ok(ResolveOutcome::Done)
         }
         "flame-alchemy" => {
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
-            let si = find_source_item(game, pid, &src_id_str, false)
-                .or_else(|| find_source_item(game, pid, "68", false))
+            let src = find_owned_receiver(game, pid, &src_id_str, false)
+                .or_else(|| find_owned_receiver(game, pid, "68", false))
                 .ok_or_else(|| "Roy ya no está en tu equipo.".to_string())?;
-            let died = damage_card_stars(data, game, &state.protected_ids, index, 2, false, reflect(Some(si)), rng);
+            let reflect_src = if let AutoReceiver::Slot(si) = src { Some(ReflectSource { index: si, reflecting: false }) } else { None };
+            let died = damage_card_stars(data, game, &state.protected_ids, index, 2, false, reflect_src, rng);
             let t_name = game.openings[index].name.clone();
             let t_anime = game.openings[index].anime.clone();
             log_hist2(state, game, HistoryEntry {
@@ -9188,11 +9329,14 @@ fn resolve_invoked_target_inner(
             }
             let default_id = if effect == "demon-hunt" { "137081" } else { "68" };
             let src_key = targeting.source_id.clone().filter(|s| !s.is_empty()).unwrap_or_else(|| default_id.to_string());
-            let si = find_source_item(game, pid, &src_key, false)
-                .or_else(|| find_source_item(game, pid, default_id, false))
+            let src = find_owned_receiver(game, pid, &src_key, false)
+                .or_else(|| find_owned_receiver(game, pid, default_id, false))
                 .ok_or_else(|| "La carta que usa la habilidad ya no está en tu equipo.".to_string())?;
             if effect == "demon-hunt" {
-                damage_card_stars(data, game, &state.protected_ids, si, 1, false, None, rng);
+                match src {
+                    AutoReceiver::Slot(si) => { damage_card_stars(data, game, &state.protected_ids, si, 1, false, None, rng); }
+                    AutoReceiver::Invoked(o, j) => { damage_invoked_stars(data, game, &state.protected_ids, o, j, 1, rng); }
+                }
             }
             let dmg = if effect == "demon-hunt" { 2 } else { 2 };
             let died = stars_now - dmg <= 0;
@@ -9250,6 +9394,21 @@ fn resolve_invoked_target_inner(
             if protected || entry.shield {
                 absorb_invoked_hit(data, game, &state.protected_ids, owner, invoked_index, rng);
                 return Ok(ResolveOutcome::Done);
+            }
+            let moved = game.invoked[owner].remove(invoked_index);
+            game.invoked[pid].push(moved);
+            Ok(ResolveOutcome::Done)
+        }
+        "steal-up-to-3-stars" => {
+            if ochako_blocks_move(data, game, pid, owner) {
+                return Err("Ochako impide que muevas sus cartas.".to_string());
+            }
+            let max_stars = tp("maxStars", 3);
+            if catalog_base_stars(data, &entry.card).map(|b| b > max_stars).unwrap_or(true) {
+                return Err(format!("{} tiene {}★: solo puedes robar cartas de {}★ o menos.", entry.card.name, stars_now, max_stars));
+            }
+            if state.protected_ids[owner].contains(&entry.card.id_string()) || pseudo.protected || is_immortal(data, &entry.card, &pseudo) {
+                return Err(format!("{} está protegida y no se puede robar.", entry.card.name));
             }
             let moved = game.invoked[owner].remove(invoked_index);
             game.invoked[pid].push(moved);
