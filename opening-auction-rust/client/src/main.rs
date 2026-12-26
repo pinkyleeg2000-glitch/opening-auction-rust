@@ -1393,6 +1393,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     // 0 = Jugador 1, 1 = Jugador 2, 2 = aleatorio (como el setup del JS).
     let (starter, set_starter) = create_signal(2usize);
     let (mode, set_mode) = create_signal("spoken".to_string());
+    let (vs_ai, set_vs_ai) = create_signal(false);
     let (game, set_game) = create_signal(Option::<Game>::None);
     let (astate, set_astate) = create_signal(AbilityState::new());
     let (targeting, set_targeting) = create_signal(Option::<Targeting>::None);
@@ -1481,11 +1482,13 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         // Aleatorio: moneda al aire, como Math.random() del setup del JS.
         let starter_pid = oa_core::state::starter_for_choice(starter_pick, &mut rng);
         let m = mode.get_untracked();
+        let ai_on = vs_ai.get_untracked();
         let n0 = name0.get_untracked();
-        let n1 = name1.get_untracked();
+        let n1 = if ai_on { "IA".to_string() } else { name1.get_untracked() };
         let pool = competitive_pool(&d);
         let options = competitive_options(&m, pool.len());
-        if let Ok(g) = create_game(&[n0.as_str(), n1.as_str()], starter_pid, &pool, &mut rng, &options) {
+        if let Ok(mut g) = create_game(&[n0.as_str(), n1.as_str()], starter_pid, &pool, &mut rng, &options) {
+            if ai_on && m != "blind" { oa_core::state::init_auction(&mut g); }
             let mut st0 = AbilityState::new();
             oa_core::engine::log_initial_kenpachi_coin(&g, &mut st0);
             let pool_ids: Vec<String> = pool.iter().map(|c| c.id_string()).collect();
@@ -1737,6 +1740,81 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         set_astate.set(st);
     };
 
+    let vs_ai_human_bid: std::rc::Rc<dyn Fn(i64)> = std::rc::Rc::new(move |raw: i64| {
+        let data = data.get_value();
+        let (Some(mut g), st) = (game.get(), astate.get()) else { return };
+        if g.mode == "blind" || g.results.get(g.index).map(oa_core::state::is_resolved).unwrap_or(true) { return; }
+        let mut rng = rand_with(seed);
+        match oa_core::engine::auction_place_bid(&data, &mut g, &st, 0, raw) {
+            Ok(amount) => {
+                set_log.update(|l| l.push(format!("Pujas {amount} €.")));
+                save_undo();
+                set_game.set(Some(g));
+                set_astate.set(st);
+                set_bid0.set(1);
+                set_bid_inf0.set(false);
+            }
+            Err(e) => set_log.update(|l| l.push(format!("No se puede pujar: {e}"))),
+        }
+    });
+
+    let vs_ai_human_pass: std::rc::Rc<dyn Fn()> = std::rc::Rc::new(move || {
+        let data = data.get_value();
+        let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
+        let Ok((winner, amount)) = oa_core::state::auction_pass(&g, 0) else { return };
+        let idx = g.index;
+        g.bids[idx][winner] = amount;
+        if !oa_core::state::record_winner(&mut g, winner, idx, st.active_infinite[winner]) { return; }
+        let mut rng = rand_with(seed);
+        oa_core::engine::on_round_resolved(&data, &mut g, &mut st, idx, &mut rng);
+        oa_core::engine::end_of_round_with_rng(&data, &mut g, &mut st, &mut rng);
+        oa_core::engine::refresh_manual_pendings(&data, &g, &mut st);
+        if st.auto_targeting.is_none() && auto_pass.get_untracked() {
+            oa_core::engine::auto_pass_phase(&data, &mut g, &mut st, &mut rng);
+        }
+        let human_target = if st.auto_targeting.as_ref().map(|t| t.pid == 0).unwrap_or(false) { st.auto_targeting.take() } else { None };
+        save_undo();
+        set_log.update(|l| l.push(format!("Te plantas: {} gana por {amount} €.", g.players[winner].name)));
+        set_game.set(Some(g));
+        set_astate.set(st);
+        set_targeting.set(human_target);
+        set_bid0.set(1);
+        set_bid_stage.set(0);
+    });
+
+    let vs_ai_blind_resolve: std::rc::Rc<dyn Fn(i64)> = std::rc::Rc::new(move |raw: i64| {
+        let data = data.get_value();
+        let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
+        if g.mode != "blind" || g.results.get(g.index).map(oa_core::state::is_resolved).unwrap_or(true) { return; }
+        let idx = g.index;
+        let (min_bid, _max_bid, _even_bid, can_bid) = bid_limits(&g, &data, &st, 0, idx);
+        let c0 = if can_bid {
+            let un = st.active_infinite[0];
+            if un && raw >= 9999 { 9999 } else {
+                let even = !un && oa_core::engine::rival_even_restricted(&data, &g, 0);
+                let v = if even { oa_core::engine::even_bid_for(&data, &g, 0, raw.max(1), oa_core::state::saldo_before(&g, 0, idx)) } else { raw.max(1) };
+                oa_core::state::clamp_bid(&g, 0, idx, v as f64, min_bid, un)
+            }
+        } else { 0 };
+        let mut rng = rand_with(seed);
+        let c1 = oa_core::ai::blind_bid(&data, &g, &st, 1, &mut rng);
+        g.bids[idx] = [c0, c1];
+        set_repro_actions.update(|v| v.push(ReproAction::ResolveBlind { bids: [c0, c1] }));
+        oa_core::engine::resolve_blind_round(&data, &mut g, &mut st, &mut rng);
+        if st.auto_targeting.is_none() && auto_pass.get_untracked() {
+            oa_core::engine::auto_pass_phase(&data, &mut g, &mut st, &mut rng);
+        }
+        let human_target = if st.auto_targeting.as_ref().map(|t| t.pid == 0).unwrap_or(false) { st.auto_targeting.take() } else { None };
+        save_undo();
+        set_log.update(|l| l.push("Pujas secretas reveladas.".to_string()));
+        set_game.set(Some(g));
+        set_astate.set(st);
+        set_targeting.set(human_target);
+        set_bid0.set(1);
+        set_bid_stage.set(0);
+        set_bid_inf0.set(false);
+    });
+
     let rollback_local = move |_| {
         let (Some(mut g), mut st) = (game.get(), astate.get()) else { return };
         set_repro_actions.update(|v| v.push(ReproAction::Rollback));
@@ -1781,6 +1859,57 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 set_log.update(|l| l.push(format!("Repro copiado ({n_actions} acciones). Guarda el JSON y pasalo a REPRO_PATH para reproducirlo en un test.")));
             }
             Err(e) => set_log.update(|l| l.push(format!("No se pudo crear el repro: {e}"))),
+        }
+    });
+
+    create_effect(move |_| {
+        if !vs_ai.get() { return; }
+        let Some(mut g) = game.get() else { return; };
+        if g.finished { return; }
+        let mut st = astate.get();
+        let data_now = data.get_value();
+        let mut rng = rand_with(seed);
+        let mut changed = false;
+        for _ in 0..24 {
+            let idx = g.index;
+            if g.finished || idx >= g.results.len() { break; }
+            let resolved = oa_core::state::is_resolved(&g.results[idx]);
+            if !resolved {
+                if g.mode == "blind" { break; }
+                if g.auction.is_none() || g.auction.as_ref().map(|a| a.round != idx).unwrap_or(false) {
+                    if oa_core::state::init_auction(&mut g) { changed = true; continue; } else { break; }
+                }
+                if g.auction.as_ref().map(|a| a.turn) == Some(1) {
+                    match oa_core::ai::auction_choice(&data_now, &g, &st, 1, &mut rng) {
+                        oa_core::ai::AiAuctionAction::Bid(amount) => {
+                            if oa_core::engine::auction_place_bid(&data_now, &mut g, &st, 1, amount).is_err() {
+                                let _ = oa_core::ai::apply_auction_pass(&data_now, &mut g, &mut st, 1, &mut rng);
+                            }
+                            changed = true;
+                        }
+                        oa_core::ai::AiAuctionAction::Pass => {
+                            let _ = oa_core::ai::apply_auction_pass(&data_now, &mut g, &mut st, 1, &mut rng);
+                            changed = true;
+                        }
+                    }
+                    continue;
+                }
+                break;
+            }
+            if let Some(t) = &st.auto_targeting {
+                if t.pid == 1 {
+                    if oa_core::ai::resolve_auto_targeting(&data_now, &mut g, &mut st, 1, &mut rng) { changed = true; continue; }
+                }
+                break;
+            }
+            if st.turn_active == 1 && !st.turn_passed[1] {
+                if oa_core::ai::ai_play_phase(&data_now, &mut g, &mut st, 1, &mut rng) { changed = true; continue; }
+            }
+            break;
+        }
+        if changed {
+            set_game.set(Some(g));
+            set_astate.set(st);
         }
     });
 
@@ -1874,6 +2003,15 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                             <span>"Pasar solo si no hay habilidades"</span>
                                         </span>
                                     </label>
+                                    <label class="config-field config-field--check">
+                                        <span class="micro-label">"Rival"</span>
+                                        <span class="config-check">
+                                            <input type="checkbox"
+                                                prop:checked=move || vs_ai.get()
+                                                on:change=move |ev| set_vs_ai.set(event_target_checked(&ev)) />
+                                            <span>"Jugar contra la IA (tú eres Jugador 1)"</span>
+                                        </span>
+                                    </label>
                                 </div>
                                 <p><button class="btn btn--primary btn--xl" on:click=move |_| start_game()>"Empezar partida"</button></p>
                             </div>
@@ -1937,7 +2075,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                 }
                             })}
                             <button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.update(|v| *v = !*v)>"Registro"</button>
-                            {(!final_done && !oa_core::state::is_resolved(&g.results[idx]) && g.mode != "blind").then(|| view! {
+                            {(!final_done && !vs_ai.get() && !oa_core::state::is_resolved(&g.results[idx]) && g.mode != "blind").then(|| view! {
                                 <button class="btn btn--quiet btn--sm" on:click=move |_| close_auction(None)>"Sin vender"</button>
                             })}
                         </p>
@@ -1992,16 +2130,54 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                             let disc = if eff < base_mana { format!(" · Kuroko −{}◆", base_mana - eff) } else { String::new() };
                                             let ab_title = if reason.is_empty() { format!("{}{}", p.desc, disc) } else { format!("{} · {}{}", p.desc, reason, disc) };
                                             view! {
-                                                <button class="ability-btn" title=ab_title disabled=move || { (eff > 0 && g.mana[pid] < eff) || dis_sil || dis_src || dis_phase } on:click=move |_| use_pending(pid, pi)>
+                                                <button class="ability-btn" title=ab_title disabled=move || { (eff > 0 && g.mana[pid] < eff) || dis_sil || dis_src || dis_phase || (vs_ai.get() && pid == 1) } on:click=move |_| use_pending(pid, pi)>
                                                     {ability_icon(ability_kind(&data, &p.effect))} " " {p.label.clone()} <span class="mana-cost">{format!("({}◆)", eff)}</span>
                                                 </button>
                                             }
                                         }).collect_view()}
-                                        {has_nanami.then(|| view! { <button class="ability-btn" title="Te devuelven lo que pagaste por él." disabled=!can_use_now(&g, &st, pid, "discard-nanami") on:click=move |_| discard_local(pid)>"Descartar a Nanami"</button> })}
+                                        {has_nanami.then(|| view! { <button class="ability-btn" title="Te devuelven lo que pagaste por él." disabled=!can_use_now(&g, &st, pid, "discard-nanami") || (vs_ai.get() && pid == 1) on:click=move |_| discard_local(pid)>"Descartar a Nanami"</button> })}
                                     </div>
                                     <div class="bid-block bid-block--blind"><span class="micro-label">"Puja"</span>{let resolved = oa_core::state::is_resolved(&g.results[idx]); if resolved {
                                         view! { <span class="micro-label">{if st.turn_passed[pid] { "Turno pasado ✓".to_string() } else if st.turn_active == pid { format!("Turno de {}", g.players[pid].name) } else { "Espera turno rival".to_string() }}</span> }.into_view()
                                     } else if g.mode != "blind" {
+                                        if vs_ai.get() {
+                                            if pid == 1 {
+                                                let thinking = g.auction.as_ref().map(|a| a.round == idx && a.turn == 1).unwrap_or(false);
+                                                view! { <span class="micro-label">{if thinking { "La IA está pensando..." } else { "La IA espera tu puja." }}</span> }.into_view()
+                                            } else {
+                                                let auction = g.auction.clone();
+                                                let my_turn = auction.as_ref().map(|a| a.round == idx && a.turn == 0).unwrap_or(false);
+                                                let has_bid = auction.as_ref().map(|a| a.leader.is_some()).unwrap_or(false);
+                                                if !my_turn {
+                                                    view! { <span class="micro-label">"La IA está pensando..."</span> }.into_view()
+                                                } else {
+                                                    let current = auction.as_ref().map(|a| a.amount).unwrap_or(0);
+                                                    let (min_bid, max_bid, even_bid, can_bid) = bid_limits(&g, &data, &st, 0, idx);
+                                                    let min_next = next_bid_min(min_bid, current, has_bid, even_bid);
+                                                    let can_raise = can_bid && min_next <= max_bid;
+                                                    let inf_on = st.active_infinite[0] && bid_inf0.get();
+                                                    let step = if even_bid { 2 } else { 1 };
+                                                    let head_bid = vs_ai_human_bid.clone();
+                                                    let click_bid = vs_ai_human_bid.clone();
+                                                    let click_pass = vs_ai_human_pass.clone();
+                                                    let note = if !can_bid { if display_items(&g, 0, idx) >= oa_core::state::max_items_for(&g, 0) { "Máximo de cartas alcanzado." } else { "Sin saldo para pujar." } } else if has_bid { "" } else { "Debes abrir la puja." };
+                                                    view! {
+                                                        <div class="bid-controls">
+                                                            {st.active_infinite[0].then(|| view! { <button class=if bid_inf0.get() { "btn btn--win btn--sm" } else { "btn btn--quiet btn--sm" } on:click=move |_| set_bid_inf0.update(|v| *v = !*v)>"∞ Infinito"</button> })}
+                                                            {if inf_on { view! { <span class="bid-inf">"∞"</span> }.into_view() } else { view! {
+                                                                <button class="step-btn" disabled=(!can_raise || bid0.get().max(min_next) <= min_next) on:click=move |_| set_bid0.set((bid0.get_untracked().max(min_next) - step).max(min_next))>"-"</button>
+                                                                <input class="bid-input" type="number" min=min_next.to_string() max=max_bid.to_string() step=if even_bid { "2" } else { "1" } prop:value=move || clamp_bid_input(bid0.get().max(min_next), min_next, max_bid, even_bid).to_string() on:input=move |ev| set_bid0.set(clamp_bid_input(event_target_value(&ev).parse().unwrap_or(min_next), min_next, max_bid, even_bid)) />
+                                                                <button class="step-btn" disabled=(!can_raise || bid0.get().max(min_next) >= max_bid) on:click=move |_| set_bid0.set((bid0.get_untracked().max(min_next) + step).min(max_bid))>"+"</button>
+                                                            }.into_view() }}
+                                                            <button class="btn btn--primary btn--sm" disabled=!can_raise && !inf_on on:click=move |_| { let amount = if st.active_infinite[0] && bid_inf0.get_untracked() { 9999 } else { clamp_bid_input(bid0.get_untracked().max(min_next), min_next, max_bid, even_bid) }; head_bid(amount); }>"Pujar"</button>
+                                                            {has_bid.then(|| view! { <button class="btn btn--ghost btn--sm" on:click=move |_| click_pass()>"Me planto"</button> })}
+                                                        </div>
+                                                        <span class="micro-label">{if has_bid { format!("Puja actual: {current} € · mín. {min_next} €") } else { format!("Abre la puja · mín. {min_next} €") }}</span>
+                                                        {(!note.is_empty()).then(|| view! { <span class="micro-label">{note}</span> })}
+                                                    }.into_view()
+                                                }
+                                            }
+                                        } else {
                                         // Puja abierta (estándar): cada jugador puja y se lleva la carta, como el JS.
                                         let (min_bid, max_bid, even_bid, can_bid) = bid_limits(&g, &data, &st, pid, idx);
                                         let bid_read = if pid == 0 { bid0 } else { bid1 };
@@ -2013,6 +2189,29 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                             if display_items(&g, pid, idx) >= oa_core::state::max_items_for(&g, pid) { "Máximo de cartas alcanzado." } else { "Sin saldo para pujar." }
                                         } else if even_bid { "Itachi: pujas pares desde 2 €." } else { "" };
                                         view! { <div class="bid-controls">{st.active_infinite[pid].then(|| view! { <button class=if bid_inf.get() { "btn btn--win btn--sm" } else { "btn btn--quiet btn--sm" } on:click=move |_| set_bid_inf.update(|v| *v = !*v)>"∞ Infinito"</button> })}{if inf_on { view! { <span class="bid-inf">"∞"</span> }.into_view() } else { view! { <button class="step-btn" disabled=(!can_bid || bid_read.get() <= min_bid) on:click=move |_| bid_write.set((bid_read.get_untracked() - if even_bid { 2 } else { 1 }).max(min_bid))>"−"</button><input class="bid-input" type="number" min=min_bid.to_string() max=max_bid.to_string() step=if even_bid { "2" } else { "1" } prop:value=move || clamp_bid_input(bid_read.get(), min_bid, max_bid, even_bid).to_string() on:input=move |ev| bid_write.set(clamp_bid_input(event_target_value(&ev).parse().unwrap_or(min_bid), min_bid, max_bid, even_bid)) /><button class="step-btn" disabled=(!can_bid || bid_read.get() >= max_bid) on:click=move |_| bid_write.set((bid_read.get_untracked() + if even_bid { 2 } else { 1 }).min(max_bid))>"+"</button> }.into_view() }}<button class="btn btn--win" disabled=!can_bid && !inf_on on:click=move |_| close_auction(Some(pid))>"Ganó esta puja"</button></div>{(!bid_note.is_empty()).then(|| view! { <span class="micro-label">{bid_note}</span> })} }.into_view()
+                                        }
+                                    } else if vs_ai.get() {
+                                        if pid == 1 {
+                                            view! { <span class="micro-label">"La IA tiene su puja secreta preparada."</span> }.into_view()
+                                        } else {
+                                            let (min_bid, max_bid, even_bid, can_bid) = bid_limits(&g, &data, &st, 0, idx);
+                                            let step = if even_bid { 2 } else { 1 };
+                                            let inf_on = st.active_infinite[0] && bid_inf0.get();
+                                            let resolve_blind = vs_ai_blind_resolve.clone();
+                                            let note = if !can_bid { "Sin saldo o máximo de cartas: no puedes pujar." } else if even_bid { "Itachi: pujas pares desde 2 €." } else { "" };
+                                            view! {
+                                                <div class="bid-controls">
+                                                    {st.active_infinite[0].then(|| view! { <button class=if bid_inf0.get() { "btn btn--win btn--sm" } else { "btn btn--quiet btn--sm" } on:click=move |_| set_bid_inf0.update(|v| *v = !*v)>"∞ Infinito"</button> })}
+                                                    {if inf_on { view! { <span class="bid-inf">"∞"</span> }.into_view() } else { view! {
+                                                        <button class="step-btn" disabled=(!can_bid || bid0.get() <= min_bid) on:click=move |_| set_bid0.set((bid0.get_untracked() - step).max(min_bid))>"-"</button>
+                                                        <input class="bid-input" type="number" min=min_bid.to_string() max=max_bid.to_string() step=if even_bid { "2" } else { "1" } prop:value=move || clamp_bid_input(bid0.get(), min_bid, max_bid, even_bid).to_string() on:input=move |ev| set_bid0.set(clamp_bid_input(event_target_value(&ev).parse().unwrap_or(min_bid), min_bid, max_bid, even_bid)) />
+                                                        <button class="step-btn" disabled=(!can_bid || bid0.get() >= max_bid) on:click=move |_| set_bid0.set((bid0.get_untracked() + step).min(max_bid))>"+"</button>
+                                                    }.into_view() }}
+                                                    <button class="btn btn--primary btn--sm" disabled=!can_bid && !inf_on on:click=move |_| { let amount = if st.active_infinite[0] && bid_inf0.get_untracked() { 9999 } else { clamp_bid_input(bid0.get_untracked(), min_bid, max_bid, even_bid) }; resolve_blind(amount); }>"Confirmar puja"</button>
+                                                </div>
+                                                {(!note.is_empty()).then(|| view! { <span class="micro-label">{note}</span> })}
+                                            }.into_view()
+                                        }
                                     } else if bid_stage.get() < 2 && pid == bidding_now && !bid_limits(&g, &data, &st, pid, idx).3 {
                                         view! { <div class="bid-controls"><span class="micro-label">"Sin saldo o máximo de cartas: no puede pujar."</span><button class="btn btn--quiet btn--sm" on:click=move |_| { if bid_stage.get_untracked() == 0 { set_bid_stage.set(1); } else { resolve_round(()); } }>"Saltar puja"</button></div> }.into_view()
                                     } else if bid_stage.get() < 2 {
@@ -2408,7 +2607,7 @@ fn App() -> impl IntoView {
                                             let new_index = g.index as i64;
                                             let prev = prev_index.get_untracked();
                                             if new_index > prev {
-                                                show_fx(set_fx, format!("?? Puja {}", new_index + 1));
+                                                show_fx(set_fx, format!("Puja {} · nueva ronda", new_index + 1));
                                             }
                                             set_prev_index.set(new_index);
                                             if new_index != prev {

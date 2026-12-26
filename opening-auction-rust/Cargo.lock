@@ -1107,6 +1107,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "oa-sim"
+version = "0.1.0"
+dependencies = [
+ "oa-core",
+ "serde_json",
+]
+
+[[package]]
 name = "oco_ref"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

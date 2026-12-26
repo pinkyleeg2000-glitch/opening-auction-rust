@@ -1,6 +1,6 @@
 [workspace]
 resolver = "1"
-members = ["core", "server", "client"]
+members = ["core", "server", "client", "sim"]
 
 [workspace.package]
 edition = "2021"

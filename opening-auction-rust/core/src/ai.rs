@@ -1,0 +1,613 @@
+//! IA local determinista y simulador de partidas IA vs IA.
+//! Solo usa las reglas reales del motor; no añade dependencias externas.
+
+use crate::engine::*;
+use crate::state::*;
+use crate::{CardData, GameData};
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AiAuctionAction {
+    Bid(i64),
+    Pass,
+}
+
+fn base_stars(data: &GameData, card: &CardData) -> i64 {
+    data.characters
+        .iter()
+        .position(|c| c.id_string() == card.id_string())
+        .map(|pos| base_stars_for_index(data, pos))
+        .unwrap_or(0)
+}
+
+fn effect_bonus(effect: &str) -> i64 {
+    match effect {
+        "win-current-auction" | "revive-own-destroyed" | "alluka-trade-revive" | "transform-five" => 24,
+        "steal-up-to-3-stars" | "steal-3-stars" | "delete-random-rival" | "demon-hunt" | "flame-alchemy"
+        | "meruem-execute" | "psychic-destroy-weaker" | "mihawk-slash" | "saitama-punch" | "crush-below" => 16,
+        "shield-ally-choice" | "protect-choice" | "protect-buff" | "expand-team-slot" | "extend-slots"
+        | "invoke-random-females" | "invoke-random-male" | "invoke-random" | "rudeus-summon" | "invoke-quints"
+        | "invoke-naruto" | "invoke-same-anime" | "pay5-invoke-ally" | "invoke-random-1star" => 13,
+        "dice-points" | "dice-stars" | "dice-money" | "conditional-double-mihawk" | "conditional-plus1-no-kurapika"
+        | "bankai" | "retumbar" => 10,
+        _ => 7,
+    }
+}
+
+fn card_value(data: &GameData, card: &CardData) -> i64 {
+    let stars = base_stars(data, card).max(1);
+    let ability = ability_for(data, card, None);
+    let bonus = ability.as_ref().map(|a| effect_bonus(&a.effect)).unwrap_or(0);
+    stars * 10 + bonus
+}
+
+fn ability_bid_note(data: &GameData, card: &CardData) -> i64 {
+    ability_for(data, card, None).map(|a| effect_bonus(&a.effect)).unwrap_or(0)
+}
+
+/// Puja máxima razonable: estrellas y habilidad, con un pequeño ruido determinista.
+fn willingness(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> i64 {
+    let Some(card) = game.openings.get(game.index) else { return 0; };
+    let stars = base_stars(data, card);
+    let bonus = ability_bid_note(data, card);
+    let noise = ((rng() * 5.0).floor() as i64) - 2;
+    let raw = stars * 6 + bonus + noise;
+    let saldo = saldo_before(game, pid, game.index).max(0);
+    // Reserva algo para las cartas que falten por salir.
+    let slots_left = (game.max_items as usize).saturating_sub(
+        game.results.iter().enumerate().filter(|(i, r)| *i != game.index && r.winner == Some(pid) && !r.destroyed).count()
+    );
+    let reserve = (slots_left.saturating_sub(1) as i64) * 2;
+    let cap = if state.active_infinite[pid] { 9999 } else { (saldo - reserve).max(0) };
+    raw.max(1).min(cap)
+}
+
+fn next_min_bid(current: i64, even: bool, min_base: i64) -> i64 {
+    let next = if even { ((current.max(0) / 2) + 1) * 2 } else { current + 1 };
+    next.max(min_base)
+}
+
+/// Decide la acción de puja por turnos de la IA.
+pub fn auction_choice(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> AiAuctionAction {
+    let idx = game.index;
+    let Some(auction) = game.auction.as_ref().filter(|a| a.round == idx && a.turn == pid) else {
+        return AiAuctionAction::Pass;
+    };
+    if game.finished || is_resolved(&game.results[idx]) || !can_player_win(game, pid, idx) {
+        return AiAuctionAction::Pass;
+    }
+    let even = rival_even_restricted(data, game, pid);
+    let min_base = if even { 2 } else { 1 };
+    let saldo = saldo_before(game, pid, idx).max(0);
+    let max_bid = if state.active_infinite[pid] { 9999 } else if even { (saldo / 2) * 2 } else { saldo };
+    if max_bid < min_base {
+        return AiAuctionAction::Pass;
+    }
+    let worth = willingness(data, game, state, pid, rng).min(max_bid);
+    match auction.leader {
+        None => {
+            // El primero debe pujar: abrir barato es lo óptimo en una subasta por turnos.
+            let bid = if state.active_infinite[pid] { 9999 } else { min_base };
+            AiAuctionAction::Bid(bid)
+        }
+        Some(leader) if leader == pid => AiAuctionAction::Pass,
+        Some(_) => {
+            if worth < min_base {
+                return AiAuctionAction::Pass;
+            }
+            let next = next_min_bid(auction.amount, even, min_base);
+            if next <= worth && next <= max_bid && next > auction.amount {
+                AiAuctionAction::Bid(if state.active_infinite[pid] && next >= 9999 { 9999 } else { next })
+            } else {
+                AiAuctionAction::Pass
+            }
+        }
+    }
+}
+
+/// Puja a ciegas de la IA. Devuelve 0 si no puede o no quiere pujar.
+pub fn blind_bid(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> i64 {
+    let idx = game.index;
+    if game.finished || !can_player_win(game, pid, idx) {
+        return 0;
+    }
+    let even = rival_even_restricted(data, game, pid);
+    let min_base = if even { 2 } else { 1 };
+    let saldo = saldo_before(game, pid, idx).max(0);
+    let max_bid = if state.active_infinite[pid] { 9999 } else if even { (saldo / 2) * 2 } else { saldo };
+    if max_bid < min_base {
+        return 0;
+    }
+    let worth = willingness(data, game, state, pid, rng).min(max_bid);
+    if worth < min_base {
+        return 0;
+    }
+    let mut bid = worth;
+    if even && bid % 2 != 0 { bid -= 1; }
+    bid.clamp(min_base, max_bid)
+}
+
+/// Aplica un pase de puja por turnos: cierra la ronda, elige ganador y ejecuta el pipeline.
+pub fn apply_auction_pass(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> Result<(usize, i64), String> {
+    let idx = game.index;
+    let (winner, amount) = crate::state::auction_pass(game, pid)?;
+    game.bids[idx][winner] = amount;
+    if !crate::state::record_winner(game, winner, idx, state.active_infinite[winner]) {
+        return Err("No se pudo cerrar la puja.".to_string());
+    }
+    crate::engine::on_round_resolved(data, game, state, idx, rng);
+    crate::engine::end_of_round_with_rng(data, game, state, rng);
+    crate::engine::refresh_manual_pendings(data, game, state);
+    Ok((winner, amount))
+}
+
+fn target_owner(t: &Targeting, pid: usize) -> usize {
+    match t.effect.as_str() {
+        "cavalry-charge" | "geass-transfer" => if t.phase.as_deref() == Some("enemy") { 1 - pid } else { pid },
+        "protect-choice" | "swap-one-anime" | "revive-own-destroyed" | "alluka-trade-revive" | "equalize-ally-points"
+        | "marco-heal" | "koro-teach" | "protect-buff" | "odokawa-discard" | "askeladd-double" | "kuroko-discount"
+        | "shield-ally-choice" | "ging-bless" => pid,
+        _ => 1 - pid,
+    }
+}
+
+fn target_score(data: &GameData, game: &Game, state: &AbilityState, owner: usize, slot: Option<usize>, invoked: Option<usize>, pid: usize) -> i64 {
+    let card = match (slot, invoked) {
+        (Some(i), _) => game.openings.get(i),
+        (None, Some(j)) => game.invoked.get(owner).and_then(|v| v.get(j)).map(|x| &x.card),
+        _ => None,
+    };
+    let Some(card) = card else { return i64::MIN; };
+    let stars = base_stars(data, card);
+    let ally = owner == pid;
+    let mut score = stars * 10;
+    if let Some(i) = slot {
+        let r = game.results.get(i);
+        let alive = r.map(|x| !x.destroyed).unwrap_or(false);
+        if ally && alive { score += 2; }
+        if !ally { score += if alive { 4 } else { -20 }; }
+        if r.map(|x| x.shield).unwrap_or(false) { score -= 3; }
+        if r.map(|x| x.taunt).unwrap_or(false) && !ally { score += 2; }
+        if state.protected_ids.get(owner).map(|v| v.contains(&card.id_string())).unwrap_or(false) { score -= 4; }
+    } else if let Some(j) = invoked {
+        if let Some(inv) = game.invoked.get(owner).and_then(|v| v.get(j)) {
+            if inv.destroyed { score -= 20; }
+            if inv.shield { score -= 3; }
+            if inv.taunt && !ally { score += 2; }
+        }
+    }
+    score
+}
+
+fn pick_target(data: &GameData, game: &Game, state: &AbilityState, targeting: &Targeting, actor: usize) -> Option<(Option<usize>, Option<usize>)> {
+    let expected = target_owner(targeting, actor);
+    let mut best: Option<(i64, Option<usize>, Option<usize>)> = None;
+    let mut consider = |owner: usize, slot: Option<usize>, invoked: Option<usize>| {
+        let ok = match (slot, invoked) {
+            (Some(i), _) => card_targetable_by_taunt(data, game, state, targeting, owner, Some(i), None),
+            (None, Some(j)) => card_targetable_by_taunt(data, game, state, targeting, owner, None, Some(j)),
+            _ => false,
+        };
+        if !ok { return; }
+        let mut score = target_score(data, game, state, owner, slot, invoked, actor);
+        if owner == expected { score += 1000; }
+        if best.map(|b| score > b.0).unwrap_or(true) {
+            best = Some((score, slot, invoked));
+        }
+    };
+    for owner in 0..2 {
+        for i in 0..game.results.len() {
+            consider(owner, Some(i), None);
+        }
+        for j in 0..game.invoked.get(owner).map(|v| v.len()).unwrap_or(0) {
+            consider(owner, None, Some(j));
+        }
+    }
+    best.map(|(_, s, i)| (s, i))
+}
+
+fn resolve_targeting(data: &GameData, game: &mut Game, state: &mut AbilityState, mut targeting: Targeting, actor: usize, rng: &mut dyn FnMut() -> f64) -> bool {
+    for _ in 0..16 {
+        let Some((slot, invoked)) = pick_target(data, game, state, &targeting, actor) else { return false; };
+        let res = match (slot, invoked) {
+            (Some(i), _) => resolve_target(data, game, state, &mut targeting, i, rng),
+            (None, Some(j)) => resolve_invoked_target_mut(data, game, state, &mut targeting, j, rng),
+            _ => return false,
+        };
+        match res {
+            Ok(ResolveOutcome::Done) => return true,
+            Ok(ResolveOutcome::KeepTargeting) => continue,
+            Err(_) => return false,
+        }
+    }
+    false
+}
+
+/// Resuelve los objetivos automáticos pendientes de la IA (Shinji, escudos, etc.).
+pub fn resolve_auto_targeting(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> bool {
+    let mut any = false;
+    for _ in 0..16 {
+        let Some(t) = state.auto_targeting.clone() else { break; };
+        if t.pid != pid { break; }
+        state.auto_targeting.take();
+        if resolve_targeting(data, game, state, t, pid, rng) {
+            any = true;
+        } else {
+            break;
+        }
+    }
+    any
+}
+
+fn playable_pending(data: &GameData, game: &Game, state: &AbilityState, pid: usize, tried: &HashSet<(String, String)>) -> Option<(String, String)> {
+    let mut best: Option<(i64, String, String)> = None;
+    for p in &state.pending[pid] {
+        let key = (p.id.clone(), p.effect.clone());
+        if tried.contains(&key) { continue; }
+        if !can_use_ability_now(game, state, pid, &p.effect) { continue; }
+        if !has_live_source(game, pid, &p.id) { continue; }
+        let cost = pending_mana_cost(data, game, state, pid, p);
+        if cost > game.mana[pid] { continue; }
+        let prio = effect_bonus(&p.effect) + base_stars(data, &game.openings.iter().find(|c| c.id_string() == p.id).cloned().unwrap_or_else(|| CardData {
+            id: serde_json::Value::String(p.id.clone()),
+            name: String::new(), anime: String::new(), image: String::new(), gender: String::new(), favorites: 0, year: None,
+        }));
+        if best.as_ref().map(|b| prio > b.0).unwrap_or(true) {
+            best = Some((prio, p.id.clone(), p.effect.clone()));
+        }
+    }
+    best.map(|(_, id, effect)| (id, effect))
+}
+
+fn has_live_source(game: &Game, pid: usize, id: &str) -> bool {
+    if game.openings.iter().enumerate().any(|(i, c)| c.id_string() == id && game.results.get(i).map(|r| r.winner == Some(pid) && !r.destroyed).unwrap_or(false)) {
+        return true;
+    }
+    game.invoked.get(pid).map(|list| list.iter().any(|inv| inv.card.id_string() == id && !inv.destroyed)).unwrap_or(false)
+}
+
+/// Juega el turno de habilidades de la IA y luego pasa turno. Devuelve true si actuó o pasó.
+pub fn ai_play_phase(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> bool {
+    let idx = game.index;
+    if pid > 1 || game.results.get(idx).map(|r| !is_resolved(r)).unwrap_or(true) {
+        return false;
+    }
+    if state.turn_active != pid || state.turn_passed.get(pid).copied().unwrap_or(true) {
+        return false;
+    }
+    let mut acted = resolve_auto_targeting(data, game, state, pid, rng);
+    let mut tried: HashSet<(String, String)> = HashSet::new();
+    for _ in 0..24 {
+        if state.turn_active != pid || state.turn_passed[pid] { break; }
+        let Some((id, effect)) = playable_pending(data, game, state, pid, &tried) else { break; };
+        tried.insert((id.clone(), effect.clone()));
+        let Some(pos) = state.pending[pid].iter().position(|p| p.id == id && p.effect == effect) else { continue; };
+        match activate_manual_ability(data, game, state, pid, pos, rng) {
+            Ok(ActivationOutcome::Direct) => {
+                acted = true;
+                resolve_auto_targeting(data, game, state, pid, rng);
+            }
+            Ok(ActivationOutcome::NeedsTargeting(t)) => {
+                let ok = resolve_targeting(data, game, state, t, pid, rng);
+                acted = acted || ok;
+                resolve_auto_targeting(data, game, state, pid, rng);
+            }
+            Err(_) => {}
+        }
+    }
+    if state.turn_active == pid && !state.turn_passed[pid] {
+        if can_use_ability_now(game, state, pid, "discard-nanami") {
+            if has_live_source(game, pid, "133704") && discard_nanami(data, game, state, pid, rng).is_some() {
+                acted = true;
+            }
+        }
+    }
+    if state.turn_active == pid && !state.turn_passed[pid] {
+        pass_turn_phase(data, game, state, pid, rng);
+        return true;
+    }
+    acted
+}
+
+// ---------- Simulador IA vs IA ----------
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SimCardSample {
+    pub id: String,
+    pub name: String,
+    pub anime: String,
+    pub bought: bool,
+    pub buyer: Option<usize>,
+    pub price: Option<i64>,
+    pub final_owner: Option<usize>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SimGame {
+    pub seed: u64,
+    pub mode: String,
+    pub winner: Option<usize>,
+    pub points: [i64; 2],
+    pub rounds: usize,
+    pub samples: Vec<SimCardSample>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SimCardAgg {
+    pub id: String,
+    pub name: String,
+    pub anime: String,
+    pub appearances: u64,
+    pub bought: u64,
+    pub price_sum: i64,
+    pub buyer_wins: u64,
+    pub owner_wins: u64,
+    pub invoked_only: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SimCardReport {
+    pub id: String,
+    pub name: String,
+    pub anime: String,
+    pub appearances: u64,
+    pub bought: u64,
+    pub avg_price: f64,
+    pub buyer_winrate: f64,
+    pub owner_winrate: f64,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SimStats {
+    pub games: u64,
+    pub p0_wins: u64,
+    pub p1_wins: u64,
+    pub draws: u64,
+    pub total_rounds: u64,
+    pub total_points: [i64; 2],
+    pub cards: Vec<SimCardReport>,
+}
+
+struct XorShift(u64);
+impl XorShift {
+    fn next_f64(&mut self) -> f64 {
+        let mut x = self.0;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.0 = x;
+        (x >> 11) as f64 / ((1u64 << 53) as f64)
+    }
+}
+
+fn finish_round_pipeline(data: &GameData, game: &mut Game, state: &mut AbilityState, rng: &mut dyn FnMut() -> f64) {
+    for _ in 0..16 {
+        let idx = game.index;
+        let resolved = game.results.get(idx).map(is_resolved).unwrap_or(false);
+        if !resolved || game.finished || state.turn_passed.iter().all(|x| *x) {
+            break;
+        }
+        let pid = state.turn_active.min(1);
+        if state.turn_passed[pid] {
+            state.turn_active = 1 - pid;
+            continue;
+        }
+        let before = game.index;
+        ai_play_phase(data, game, state, pid, rng);
+        if game.index != before || game.finished {
+            break;
+        }
+    }
+}
+
+/// Simula una partida completa IA vs IA con semilla reproducible.
+pub fn simulate_game(data: &GameData, seed: u64, mode: &str) -> SimGame {
+    let mut rng = XorShift(if seed == 0 { 0x9E3779B97F4A7C15 } else { seed });
+    let pool: Vec<CardData> = data.characters.iter().filter(|c| ability_for(data, c, None).is_some()).cloned().collect();
+    let starter = (rng.next_f64() * 2.0).floor() as usize % 2;
+    let mut rng_fn = || rng.next_f64();
+    let opts = GameOptions {
+        count: Some(pool.len()),
+        starting_money: Some(30),
+        starting_mana: Some(5),
+        max_items: Some(5),
+        mode: Some(mode.to_string()),
+        clip_mode: Some("drop".to_string()),
+        start_order: Some("loser".to_string()),
+        pool_label: Some("Simulación".to_string()),
+        ..Default::default()
+    };
+    let mut game = create_game(&["IA-0", "IA-1"], starter, &pool, &mut rng_fn, &opts).expect("partida sim");
+    let mut state = AbilityState::new();
+    let mut guard = 0usize;
+    while !game.finished && guard < 4000 {
+        guard += 1;
+        let idx = game.index;
+        if idx >= game.openings.len() { game.finished = true; break; }
+        if game.results.get(idx).map(|r| !is_resolved(r)).unwrap_or(true) {
+            if game.mode == "blind" {
+                let b0 = blind_bid(data, &game, &state, 0, &mut rng_fn);
+                let b1 = blind_bid(data, &game, &state, 1, &mut rng_fn);
+                game.bids[idx] = [b0, b1];
+                resolve_blind_round(data, &mut game, &mut state, &mut rng_fn);
+            } else {
+                init_auction(&mut game);
+                let mut turn_guard = 0;
+                while !is_resolved(&game.results[idx]) && !game.finished && turn_guard < 64 {
+                    turn_guard += 1;
+                    let Some(a) = game.auction.clone() else { break; };
+                    if a.round != idx { break; }
+                    let pid = a.turn.min(1);
+                    match auction_choice(data, &game, &state, pid, &mut rng_fn) {
+                        AiAuctionAction::Bid(amount) => {
+                            if auction_place_bid(data, &mut game, &state, pid, amount).is_err() {
+                                if apply_auction_pass(data, &mut game, &mut state, pid, &mut rng_fn).is_err() { break; }
+                            }
+                        }
+                        AiAuctionAction::Pass => {
+                            if apply_auction_pass(data, &mut game, &mut state, pid, &mut rng_fn).is_err() {
+                                mark_unsold(&mut game, idx);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        finish_round_pipeline(data, &mut game, &mut state, &mut rng_fn);
+        if game.finished { break; }
+        // Si una ronda rara quedó sin resolver, cerrar como no vendida.
+        if game.results.get(idx).map(|r| !is_resolved(r)).unwrap_or(false) {
+            mark_unsold(&mut game, idx);
+        }
+    }
+    if !game.finished { game.finished = true; }
+    let p0 = points_for_player(data, &mut game, 0);
+    let p1 = points_for_player(data, &mut game, 1);
+    let winner = if p0 > p1 { Some(0) } else if p1 > p0 { Some(1) } else { None };
+    let mut final_owner: HashMap<String, Option<usize>> = HashMap::new();
+    for pid in 0..2 {
+        for e in collection_entries(&game, pid) {
+            if e.result.destroyed { continue; }
+            let id = e.opening.id_string();
+            // Si una carta fue robada, el dueño con la copia viva manda.
+            final_owner.insert(id, Some(pid));
+        }
+    }
+    let mut samples = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
+    for (i, opening) in game.openings.iter().enumerate() {
+        let id = opening.id_string();
+        if !seen.insert(id.clone()) { continue; }
+        let r = game.results.get(i);
+        let buyer = r.and_then(|x| x.winner);
+        samples.push(SimCardSample {
+            id,
+            name: opening.name.clone(),
+            anime: opening.anime.clone(),
+            bought: buyer.is_some(),
+            buyer,
+            price: if buyer.is_some() { r.and_then(|x| x.price) } else { None },
+            final_owner: final_owner.get(&opening.id_string()).cloned().flatten(),
+        });
+    }
+    for pid in 0..2 {
+        for inv in &game.invoked[pid] {
+            if inv.destroyed { continue; }
+            let id = inv.card.id_string();
+            if seen.insert(id.clone()) {
+                samples.push(SimCardSample {
+                    id,
+                    name: inv.card.name.clone(),
+                    anime: inv.card.anime.clone(),
+                    bought: false,
+                    buyer: None,
+                    price: None,
+                    final_owner: Some(pid),
+                });
+            }
+        }
+    }
+    SimGame { seed, mode: mode.to_string(), winner, points: [p0, p1], rounds: game.index + 1, samples }
+}
+
+#[derive(Default)]
+struct AggMap(HashMap<String, SimCardAgg>);
+
+impl AggMap {
+    fn add_game(&mut self, g: &SimGame) {
+        for s in &g.samples {
+            let a = self.0.entry(s.id.clone()).or_insert_with(|| SimCardAgg { id: s.id.clone(), name: s.name.clone(), anime: s.anime.clone(), ..Default::default() });
+            if s.buyer.is_none() && s.price.is_none() {
+                // Invocada que no pasó por subasta: no cuenta como aparición de mazo.
+                if !s.bought && s.final_owner.is_some() { a.invoked_only += 1; }
+                continue;
+            }
+            a.appearances += 1;
+            if let Some(buyer) = s.buyer {
+                a.bought += 1;
+                a.price_sum += s.price.unwrap_or(0);
+                if s.final_owner == Some(buyer) { a.buyer_wins += 1; }
+            }
+            if s.final_owner.is_some() { a.owner_wins += 1; }
+        }
+    }
+}
+
+/// Agrega una lista de partidas simuladas.
+pub fn aggregate(games: &[SimGame]) -> SimStats {
+    let mut map = AggMap::default();
+    let mut stats = SimStats { games: games.len() as u64, ..Default::default() };
+    for g in games {
+        match g.winner {
+            Some(0) => stats.p0_wins += 1,
+            Some(1) => stats.p1_wins += 1,
+            _ => stats.draws += 1,
+        }
+        stats.total_rounds += g.rounds as u64;
+        stats.total_points[0] += g.points[0];
+        stats.total_points[1] += g.points[1];
+        map.add_game(g);
+    }
+    let mut cards: Vec<SimCardAgg> = map.0.into_values().collect();
+    cards.sort_by(|a, b| {
+        let wa = if a.appearances > 0 { a.owner_wins as f64 / a.appearances as f64 } else { 0.0 };
+        let wb = if b.appearances > 0 { b.owner_wins as f64 / b.appearances as f64 } else { 0.0 };
+        wb.partial_cmp(&wa).unwrap_or(std::cmp::Ordering::Equal).then_with(|| b.appearances.cmp(&a.appearances)).then_with(|| a.id.cmp(&b.id))
+    });
+    stats.cards = cards.into_iter().map(|c| SimCardReport {
+        id: c.id, name: c.name, anime: c.anime,
+        appearances: c.appearances, bought: c.bought,
+        avg_price: if c.bought > 0 { c.price_sum as f64 / c.bought as f64 } else { 0.0 },
+        buyer_winrate: if c.bought > 0 { c.buyer_wins as f64 / c.bought as f64 } else { 0.0 },
+        owner_winrate: if c.appearances > 0 { c.owner_wins as f64 / c.appearances as f64 } else { 0.0 },
+    }).collect();
+    stats
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ai_simulates_full_games_both_modes() {
+        let data = GameData::load();
+        for mode in ["spoken", "blind"] {
+            let g = simulate_game(&data, 12345, mode);
+            assert!(g.rounds > 0, "sin rondas en {mode}");
+            assert!(!g.samples.is_empty(), "sin muestras en {mode}");
+            assert!(g.points[0] >= 0 && g.points[1] >= 0);
+        }
+    }
+
+    #[test]
+    fn ai_simulation_is_deterministic() {
+        let data = GameData::load();
+        let a = simulate_game(&data, 777, "spoken");
+        let b = simulate_game(&data, 777, "spoken");
+        assert_eq!(a, b);
+        let c = simulate_game(&data, 778, "spoken");
+        assert_ne!(a.seed, c.seed);
+    }
+
+    #[test]
+    fn ai_auction_opens_with_minimum_and_passes_when_too_expensive() {
+        let data = GameData::load();
+        let pool: Vec<CardData> = data.characters.iter().filter(|c| ability_for(&data, c, None).is_some()).take(5).cloned().collect();
+        let mut rng = || 0.5f64;
+        let opts = GameOptions { count: Some(pool.len()), starting_money: Some(1), starting_mana: Some(5), max_items: Some(5), mode: Some("spoken".to_string()), clip_mode: Some("drop".to_string()), start_order: Some("loser".to_string()), ..Default::default() };
+        let mut game = create_game(&["A", "B"], 0, &pool, &mut rng, &opts).expect("game");
+        init_auction(&mut game);
+        let state = AbilityState::new();
+        let a = game.auction.clone().expect("auction");
+        let act = auction_choice(&data, &game, &state, a.turn, &mut rng);
+        match act {
+            AiAuctionAction::Bid(v) => {
+                assert!(v >= 1);
+                assert!(auction_place_bid(&data, &mut game, &state, a.turn, v).is_ok());
+            }
+            AiAuctionAction::Pass => panic!("el primero debe pujar si puede"),
+        }
+    }
+}

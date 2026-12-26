@@ -1,0 +1,9 @@
+[package]
+name = "oa-sim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+oa-core = { path = "../core" }
+serde_json = "1"
