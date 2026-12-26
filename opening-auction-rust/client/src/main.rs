@@ -575,7 +575,7 @@ fn linked_chip(card: CardData, available: bool, on_card: &CardClick) -> impl Int
 fn card_extras_view(data: &GameData, g: &Game, st: &AbilityState, card: &CardData, idx: usize, on_card: &CardClick) -> impl IntoView {
     let statuses = {
         let r = g.results.get(idx).cloned().unwrap_or_default();
-        let owner = r.winner.unwrap_or_else(|| if st.protected_ids[0].contains(&card.id_string()) { 0 } else { 1 });
+        let owner = r.winner.unwrap_or_else(|| if st.protected_ids.first().map(|ids| ids.contains(&card.id_string())).unwrap_or(false) { 0 } else { 1 });
         status_badges(data, g, st, owner, card, &r)
     };
     let states_view = (!statuses.is_empty()).then(|| view! {
