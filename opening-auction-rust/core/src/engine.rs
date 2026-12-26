@@ -130,7 +130,7 @@ pub const BID_EFFECTS: &[&str] = &[
 
 /// Equivale a `canUseAbilityNow` de app.js: qué efectos puede activar `pid` ahora.
 pub fn can_use_ability_now(game: &Game, state: &AbilityState, pid: usize, effect: &str) -> bool {
-    if pid > 1 {
+    if pid > 1 || game.instant_winner.is_some() {
         return false;
     }
     if MANUAL_EFFECTS.contains(&effect) && state.silenced[pid] {
@@ -1553,6 +1553,30 @@ fn find_owned_receiver(game: &Game, pid: usize, id: &str, alive_only: bool) -> O
         .map(|(i, _)| AutoReceiver::Invoked(pid, i)))
 }
 
+// Same search as find_source_item (own then rival slots), also covering invoked cards.
+fn find_source_receiver(game: &Game, pid: usize, id: &str, alive_only: bool) -> Option<AutoReceiver> {
+    if id.is_empty() {
+        return None;
+    }
+    for owner in [pid, 1 - pid] {
+        if let Some(si) = game.results.iter().enumerate()
+            .find(|(i, r)| r.winner == Some(owner) && (!alive_only || !r.destroyed) && game.openings.get(*i).map(|o| o.id_string() == id).unwrap_or(false))
+            .map(|(i, _)| i)
+        {
+            return Some(AutoReceiver::Slot(si));
+        }
+    }
+    for owner in [pid, 1 - pid] {
+        if let Some(idx) = game.invoked.get(owner).and_then(|list| list.iter().enumerate()
+            .find(|(_, inv)| (!alive_only || !inv.destroyed) && inv.card.id_string() == id)
+            .map(|(i, _)| i))
+        {
+            return Some(AutoReceiver::Invoked(owner, idx));
+        }
+    }
+    None
+}
+
 fn entry_of_receiver(game: &Game, receiver: AutoReceiver) -> CardData {
     match receiver {
         AutoReceiver::Slot(i) => game.openings.get(i).cloned().unwrap_or_else(empty_card),
@@ -2228,10 +2252,13 @@ pub fn pending_mana_cost(data: &GameData, game: &Game, state: &AbilityState, pid
         return (*fixed).max(0); // copia de Kise: paga el maná efectivo del rival
     }
     let source = find_owned_receiver(game, pid, &pending.id, false);
-    let source_idx = match source { Some(AutoReceiver::Slot(si)) => Some(si), _ => None };
     let mut cost = pending.mana.map(|v| v.max(0)).unwrap_or(1);
     if pending.effect == "bankai" {
-        let uses = source_idx.map(|si| game.results[si].bankai_uses).unwrap_or(0);
+        let uses = match source {
+            Some(AutoReceiver::Slot(si)) => game.results.get(si).map(|r| r.bankai_uses).unwrap_or(0),
+            Some(AutoReceiver::Invoked(o, i)) => game.invoked.get(o).and_then(|l| l.get(i)).and_then(|inv| inv.flags.get("bankaiUses").copied()).unwrap_or(0),
+            None => 0,
+        };
         let extra = pending.params.get("extraMana").copied().unwrap_or_else(|| param_default(data, "bankai", "extraMana", 1));
         cost += uses * extra;
     }
@@ -2408,19 +2435,19 @@ fn taunt_slot_legal(
     }
     if effect == "karma-sting" {
         if is_marco(data, entry) { return false; }
-        let Some(si) = find_source_item(game, pid, src_key, true) else { return false; };
-        if stars_now(data, game, i, owner) >= stars_now(data, game, si, pid) { return false; }
+        let Some(src) = find_source_receiver(game, pid, src_key, true) else { return false; };
+        if stars_now(data, game, i, owner) >= receiver_stars(data, game, src, pid) { return false; }
     }
     if effect == "netero-sacrifice" {
         if is_marco(data, entry) { return false; }
-        let Some(si) = find_source_item(game, pid, src_key, true) else { return false; };
-        if stars_now(data, game, i, owner) <= stars_now(data, game, si, pid) { return false; }
+        let Some(src) = find_source_receiver(game, pid, src_key, true) else { return false; };
+        if stars_now(data, game, i, owner) <= receiver_stars(data, game, src, pid) { return false; }
     }
     if matches!(effect, "dazai-sacrifice" | "demon-hunt" | "flame-alchemy" | "fire-strike") && is_marco(data, entry) { return false; }
     if effect == "psychic-destroy-weaker" {
         if is_marco(data, entry) || is_protected(state, owner, entry, r) { return false; }
-        let Some(si) = find_source_item(game, pid, src_key, true) else { return false; };
-        if stars_now(data, game, i, owner) >= stars_now(data, game, si, pid) { return false; }
+        let Some(src) = find_source_receiver(game, pid, src_key, true) else { return false; };
+        if stars_now(data, game, i, owner) >= receiver_stars(data, game, src, pid) { return false; }
     }
     if matches!(effect, "demon-hunt" | "flame-alchemy") && is_protected(state, owner, entry, r) { return false; }
     if effect == "bakugou-dice" && (is_marco(data, entry) || is_protected(state, owner, entry, r)) { return false; }
@@ -2450,8 +2477,8 @@ fn taunt_invoked_legal(
     if matches!(effect, "psychic-destroy-weaker" | "demon-hunt" | "flame-alchemy" | "bakugou-dice") && inv.shield { return false; }
     if effect == "psychic-destroy-weaker" {
         let src_key = source_id.filter(|s| !s.is_empty()).unwrap_or_else(|| taunt_source_fallback(effect));
-        let Some(si) = find_source_item(game, pid, src_key, true) else { return false; };
-        if invoked_stars_now(data, game, inv, owner) >= stars_now(data, game, si, pid) { return false; }
+        let Some(src) = find_source_receiver(game, pid, src_key, true) else { return false; };
+        if invoked_stars_now(data, game, inv, owner) >= receiver_stars(data, game, src, pid) { return false; }
     }
     true
 }
@@ -2519,8 +2546,8 @@ pub fn card_targetable_by_taunt(
     };
     let src_id = targeting.source_id.clone().filter(|s| !s.is_empty());
     let src_id_or = |default: &str| -> String { src_id.clone().unwrap_or_else(|| default.to_string()) };
-    let src_slot = |id: &str, alive: bool| -> Option<usize> {
-        find_source_item(game, pid, id, alive).filter(|&si| game.results.get(si).map(|r| r.winner == Some(pid)).unwrap_or(false))
+    let src_recv = |id: &str, alive: bool| -> Option<AutoReceiver> {
+        find_source_receiver(game, pid, id, alive)
     };
     let recv_stars = |recv: AutoReceiver| -> i64 {
         match recv {
@@ -2553,9 +2580,9 @@ pub fn card_targetable_by_taunt(
             return false;
         }
         let id = src_id_or("65643");
-        let Some(si) = src_slot(&id, true) else { return false; };
-        if Some(si) == index { return false; }
-        let koro = stars_now(data, game, si, pid);
+        let Some(src) = src_recv(&id, true) else { return false; };
+        if matches!(src, AutoReceiver::Slot(si) if Some(si) == index) { return false; }
+        let koro = receiver_stars(data, game, src, pid);
         return target_stars() < koro;
     }
     if effect == "geass-transfer" {
@@ -2607,7 +2634,7 @@ pub fn card_targetable_by_taunt(
 
     match effect {
         "chrollo-copy" => {
-            if src_slot(&src_id_or("58"), true).is_none() { return false; }
+            if src_recv(&src_id_or("58"), true).is_none() { return false; }
             if result.flags.contains_key("abilityDisabled") || slot_ability_blocked(game, &result) { return false; }
             let Some(ab) = ability_for(data, &entry, None) else { return false; };
             return MANUAL_EFFECTS.contains(&ab.effect.as_str()) && ab.effect != "chrollo-copy";
@@ -2615,10 +2642,10 @@ pub fn card_targetable_by_taunt(
         "askeladd-double" => {
             if is_invoked || result.moved_from.is_some() || result.stolen_makima || result.invoked { return false; }
             let id = src_id_or("13020");
-            let Some(si) = src_slot(&id, true) else { return false; };
-            if Some(si) == index { return false; }
+            let Some(src) = src_recv(&id, true) else { return false; };
+            if matches!(src, AutoReceiver::Slot(si) if Some(si) == index) { return false; }
             if crate::state::saldo_before(game, pid, game.results.len()) < tparam(data, targeting, "euros", 5) { return false; }
-            return target_stars() < stars_now(data, game, si, pid);
+            return target_stars() < receiver_stars(data, game, src, pid);
         }
         "hancock-stone" => {
             if is_marco(data, &entry) || entry.gender != "Male" { return false; }
@@ -2635,19 +2662,19 @@ pub fn card_targetable_by_taunt(
         }
         "netero-sacrifice" => {
             if is_marco(data, &entry) { return false; }
-            let Some(si) = src_slot(&src_id_or("mal-14489"), true) else { return false; };
-            return target_stars() > stars_now(data, game, si, pid);
+            let Some(src) = src_recv(&src_id_or("mal-14489"), true) else { return false; };
+            return target_stars() > receiver_stars(data, game, src, pid);
         }
         "dazai-sacrifice" => {
             if is_marco(data, &entry) { return false; }
-            return src_slot(&src_id_or("89198"), true).is_some();
+            return src_recv(&src_id_or("89198"), true).is_some();
         }
         "rem-silence" => {
             if is_marco(data, &entry) || result.moved_from.is_some() || result.flags.contains_key("abilityDisabled") || slot_ability_blocked(game, &result) {
                 return false;
             }
             if !ability_for(data, &entry, None).map(|a| MANUAL_EFFECTS.contains(&a.effect.as_str())).unwrap_or(false) { return false; }
-            return src_slot(&src_id_or("88575"), true).is_some();
+            return src_recv(&src_id_or("88575"), true).is_some();
         }
         "marco-heal" => {
             let Some(pos) = data.characters.iter().position(|c| c.id_string() == entry.id_string()) else { return false; };
@@ -2659,8 +2686,8 @@ pub fn card_targetable_by_taunt(
         }
         "odokawa-discard" => {
             if is_invoked || result.moved_from.is_some() || result.stolen_makima || result.invoked { return false; }
-            let Some(si) = src_slot(&src_id_or("mal-191215"), true) else { return false; };
-            if Some(si) == index { return false; }
+            let Some(src) = src_recv(&src_id_or("mal-191215"), true) else { return false; };
+            if matches!(src, AutoReceiver::Slot(si) if Some(si) == index) { return false; }
             return crate::state::saldo_before(game, pid, game.results.len()) >= tparam(data, targeting, "euros", 10);
         }
         "ging-bless" => {
@@ -2671,7 +2698,7 @@ pub fn card_targetable_by_taunt(
         "copy-ability" => {
             let Some(ab) = ability_for(data, &entry, None) else { return false; };
             if !MANUAL_EFFECTS.contains(&ab.effect.as_str()) { return false; }
-            return find_source_item(game, pid, "85", false).is_some();
+            return find_source_receiver(game, pid, "85", false).is_some();
         }
         "move-up-to-3-stars" => {
             if owner == pid || is_invoked { return false; }
@@ -2689,8 +2716,8 @@ pub fn card_targetable_by_taunt(
         "karma-sting" => {
             if is_marco(data, &entry) { return false; }
             let id = src_id_or("71933");
-            let Some(si) = src_slot(&id, false).filter(|&si| Some(si) != index) else { return false; };
-            return target_stars() < stars_now(data, game, si, pid);
+            let Some(src) = src_recv(&id, false).filter(|r| !matches!(r, AutoReceiver::Slot(si) if Some(*si) == index)) else { return false; };
+            return target_stars() < receiver_stars(data, game, src, pid);
         }
         "steal-up-to-3-stars" => {
             if base_stars() > tparam(data, targeting, "maxStars", 3) { return false; }
@@ -2699,8 +2726,8 @@ pub fn card_targetable_by_taunt(
         }
         "equalize-ally-points" => {
             if let Some(id) = src_id.clone() {
-                if let Some(si) = src_slot(&id, false) {
-                    if Some(si) == index { return false; }
+                if let Some(src) = src_recv(&id, false) {
+                    if matches!(src, AutoReceiver::Slot(si) if Some(si) == index) { return false; }
                 } else { return false; }
             }
             return true;
@@ -2708,17 +2735,17 @@ pub fn card_targetable_by_taunt(
         "unprotect" => return is_protected(state, owner, &entry, &result) || result.shield,
         "discard-delete-rival" => return base_stars() <= tparam(data, targeting, "maxStars", 4),
         "kamusari" => {
-            if is_marco(data, &entry) || src_slot(&src_id_or("727"), true).is_none() { return false; }
+            if is_marco(data, &entry) || src_recv(&src_id_or("727"), true).is_none() { return false; }
             return target_stars() > tparam(data, targeting, "targetStars", 1);
         }
         "garou-hunt" => {
-            if is_marco(data, &entry) || src_slot(&src_id_or("89277"), true).is_none() { return false; }
+            if is_marco(data, &entry) || src_recv(&src_id_or("89277"), true).is_none() { return false; }
             return target_stars() <= tparam(data, targeting, "starsLimit", 3);
         }
         "psychic-destroy-weaker" => {
             if is_marco(data, &entry) { return false; }
-            let Some(si) = src_slot(&src_id_or("90107"), true) else { return false; };
-            return target_stars() < stars_now(data, game, si, pid);
+            let Some(src) = src_recv(&src_id_or("90107"), true) else { return false; };
+            return target_stars() < receiver_stars(data, game, src, pid);
         }
         "demon-hunt" | "flame-alchemy" | "final-flash" | "bakugou-dice" => return !is_marco(data, &entry),
         "switch-team-enemy" => {
@@ -2832,46 +2859,52 @@ fn activate_manual_ability_inner(
     if !MANUAL_EFFECTS.contains(&pending.effect.as_str()) {
         return Err("Esa habilidad no es manual.".to_string());
     }
+    if game.instant_winner.is_some() {
+        return Err("La partida ya ha terminado.".to_string());
+    }
     if state.silenced[pid] {
         return Err("Estás silenciado: no puedes usar habilidades.".to_string());
     }
-    let source_idx = find_source_item(game, pid, &pending.id, false);
-    if let Some(si) = source_idx {
-        if slot_ability_blocked(game, &game.results[si]) {
-            return Err("Esta petrificada: no puede usar su habilidad.".to_string());
-        }
-    }
-    if source_flag(game, source_idx, "abilityDisabled") {
-        return Err("Está inutilizada: no puede usar su habilidad.".to_string());
-    }
-    if source_idx.is_none() {
-        if let Some(inv) = game.invoked.get(pid).and_then(|l| l.iter().find(|inv| inv.card.id_string() == pending.id)) {
-            if invoked_ability_blocked(game, inv) {
-                return Err("Esta petrificada: no puede usar su habilidad.".to_string());
+    let source = find_source_receiver(game, pid, &pending.id, false);
+    let source_idx = match source { Some(AutoReceiver::Slot(si)) => Some(si), _ => None };
+    if let Some(src) = source {
+        match src {
+            AutoReceiver::Slot(si) => {
+                if slot_ability_blocked(game, &game.results[si]) {
+                    return Err("Esta petrificada: no puede usar su habilidad.".to_string());
+                }
+                if source_flag(game, Some(si), "abilityDisabled") {
+                    return Err("Está inutilizada: no puede usar su habilidad.".to_string());
+                }
             }
-            if inv.flags.contains_key("abilityDisabled") {
-                return Err("Está inutilizada: no puede usar su habilidad.".to_string());
+            AutoReceiver::Invoked(owner, j) => {
+                if let Some(inv) = game.invoked.get(owner).and_then(|l| l.get(j)) {
+                    if invoked_ability_blocked(game, inv) {
+                        return Err("Esta petrificada: no puede usar su habilidad.".to_string());
+                    }
+                    if inv.flags.contains_key("abilityDisabled") {
+                        return Err("Está inutilizada: no puede usar su habilidad.".to_string());
+                    }
+                }
             }
         }
-    }
-    if let Some(si) = source_idx {
-        let entry_clone = game.openings[si].clone();
-        let result_clone = game.results[si].clone();
+        let entry_clone = entry_of_receiver(game, src);
+        let result_clone = receiver_pseudo(game, src);
         if is_shikamaru_blocked(data, game, &entry_clone, pid, &result_clone) {
             return Err("Está detenida por Shikamaru: no puede usar su habilidad.".to_string());
         }
         // Prechecks por efecto, ANTES de pagar.
         match pending.effect.as_str() {
             "steal-mana" => {
-                if pending.limit == "oncePerGame" && has_used_once(&result_clone, "steal-mana") {
+                if pending.limit == "oncePerGame" && recv_has_used_once(game, src, "steal-mana") {
                     return Err("Manos rápidas: solo 1 vez por partida.".to_string());
                 }
-                if pending.limit == "oncePerRound" && has_used_round(&result_clone, "steal-mana", state.turn_round) {
+                if pending.limit == "oncePerRound" && recv_has_used_round(game, src, "steal-mana", state.turn_round) {
                     return Err("Manos rápidas: solo 1 vez por turno.".to_string());
                 }
             }
             "chrollo-copy" => {
-                if pending.limit == "oncePerGame" && has_used_once(&result_clone, "chrollo-copy") {
+                if pending.limit == "oncePerGame" && recv_has_used_once(game, src, "chrollo-copy") {
                     return Err("Cazador de habilidades: solo 1 vez por partida.".to_string());
                 }
                 let has_target = game.results.iter().enumerate().any(|(i, r)| {
@@ -2933,20 +2966,20 @@ fn activate_manual_ability_inner(
     }
     // Guardas tempranas JS :3072-3122 (lote21): sin objetivo válido no se cobra.
     if pending.effect == "askeladd-double" {
-        let Some(si) = find_source_item(game, pid, &pending.id, false) else {
+        let Some(src) = find_source_receiver(game, pid, &pending.id, false) else {
             return Err("Askeladd ya no está en tu equipo.".to_string());
         };
-        if game.results[si].destroyed {
+        if receiver_destroyed(game, src) {
             return Err("Askeladd ya no está en tu equipo.".to_string());
         }
-        if pending.limit == "oncePerGame" && has_used_once(&game.results[si], "askeladd-double") {
+        if pending.limit == "oncePerGame" && recv_has_used_once(game, src, "askeladd-double") {
             return Err("Guerrero elegido: solo 1 vez por partida.".to_string());
         }
         let cost_euros = pending.params.get("euros").copied().unwrap_or_else(|| param_default(data, "askeladd-double", "euros", 5));
         if crate::state::saldo_before(game, pid, game.results.len()) < cost_euros {
             return Err(format!("Askeladd: necesitas {cost_euros} € para elegir guerrero."));
         }
-        let src_stars = stars_now(data, game, si, pid);
+        let src_stars = receiver_stars(data, game, src, pid);
         let has_ally = game.results.iter().enumerate().any(|(i, r)| {
             r.winner == Some(pid) && !r.destroyed && r.moved_from.is_none() && !r.invoked && !r.stolen_makima
                 && game.openings.get(i).map(|o| o.id_string() != pending.id).unwrap_or(false)
@@ -2991,13 +3024,13 @@ fn activate_manual_ability_inner(
         if !has { return Err("Kuroko: ningún aliado tiene una habilidad manual de 2 o más de maná sin abaratar.".to_string()); }
     }
     if pending.effect == "netero-sacrifice" {
-        let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+        let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
             return Err("Netero ya no está en tu equipo.".to_string());
         };
-        if pending.limit == "oncePerGame" && has_used_once(&game.results[si], "netero-sacrifice") {
+        if pending.limit == "oncePerGame" && recv_has_used_once(game, src, "netero-sacrifice") {
             return Err("Corazón del cazador: solo 1 vez por partida.".to_string());
         }
-        let src_stars = stars_now(data, game, si, pid);
+        let src_stars = receiver_stars(data, game, src, pid);
         let owner = 1 - pid;
         let has = game.results.iter().enumerate().any(|(i, r)| {
             rival_target_ok(data, game, state, owner, i, r) && stars_now(data, game, i, owner) > src_stars
@@ -3005,10 +3038,10 @@ fn activate_manual_ability_inner(
         if !has { return Err("Netero: el rival no tiene cartas vivas con más estrellas que él (sin protección).".to_string()); }
     }
     if pending.effect == "dazai-sacrifice" {
-        let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+        let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
             return Err("Dazai ya no está en tu equipo.".to_string());
         };
-        if pending.limit == "oncePerGame" && has_used_once(&game.results[si], "dazai-sacrifice") {
+        if pending.limit == "oncePerGame" && recv_has_used_once(game, src, "dazai-sacrifice") {
             return Err("Indigno de ser humano: solo 1 vez por partida.".to_string());
         }
         let owner = 1 - pid;
@@ -3038,10 +3071,10 @@ fn activate_manual_ability_inner(
         }
     }
     if pending.effect == "rem-silence" {
-        let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+        let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
             return Err("Rem ya no está en tu equipo.".to_string());
         };
-        if pending.limit == "oncePerGame" && has_used_once(&game.results[si], "rem-silence") {
+        if pending.limit == "oncePerGame" && recv_has_used_once(game, src, "rem-silence") {
             return Err("Silencio: solo 1 vez por partida.".to_string());
         }
         let owner = 1 - pid;
@@ -3067,8 +3100,8 @@ fn activate_manual_ability_inner(
         let rival_any = |pred: &dyn Fn(usize, &RoundResult) -> bool| -> bool {
             game.results.iter().enumerate().any(|(i, r)| r.winner == Some(rival) && pred(i, r))
         };
-        let once_used = |si: usize| -> bool {
-            pending.limit == "oncePerGame" && has_used_once(&game.results[si], eff)
+        let once_used = |recv: AutoReceiver| -> bool {
+            pending.limit == "oncePerGame" && recv_has_used_once(game, recv, eff)
         };
         // Escudo/protección absorben en la resolución; la inmortalidad no excluye.
         let slot_rival_ok = |i: usize, r: &RoundResult| -> bool {
@@ -3082,13 +3115,13 @@ fn activate_manual_ability_inner(
                         && catalog_base_stars(data, &game.openings[i]).map(|b| b <= pp("maxStars", 4)).unwrap_or(false)
                 });
                 if !has_target { return Err("Descarte: el rival no tiene cartas eliminables de 4★ o menos.".to_string()); }
-                if !own_any(&|i, _| game.openings[i].id_string() == "mal-12300") {
+                if find_owned_receiver(game, pid, "mal-12300", true).is_none() {
                     return Err("Neferpitou ya no está en tu equipo.".to_string());
                 }
             }
             "explosion-both" => {
-                if let Some(si) = source_idx {
-                    if once_used(si) { return Err("¡Explosión!: solo 1 vez por partida.".to_string()); }
+                if let Some(src) = source {
+                    if once_used(src) { return Err("¡Explosión!: solo 1 vez por partida.".to_string()); }
                 }
                 let can_hit = pp("canHitUntargetable", 0) > 0;
                 let own_idx = game.results.iter().enumerate()
@@ -3123,10 +3156,10 @@ fn activate_manual_ability_inner(
                 if !has_enemy { return Err("El rival no tiene cartas.".to_string()); }
             }
             "karma-sting" => {
-                let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+                let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                     return Err("Karma ya no está en tu equipo.".to_string());
                 };
-                let src_stars = stars_now(data, game, si, pid);
+                let src_stars = receiver_stars(data, game, src, pid);
                 let has = game.results.iter().enumerate().any(|(i, r)| {
                     rival_target_ok(data, game, state, rival, i, r) && stars_now(data, game, i, rival) < src_stars
                 });
@@ -3149,11 +3182,9 @@ fn activate_manual_ability_inner(
                 if !has_slot && !has_inv { return Err("El rival no tiene cartas de 3★ o menos que robar.".to_string()); }
             }
             "send-last-won" => {
-                let usopp_idx = game.results.iter().enumerate()
-                    .find(|(i, r)| r.winner == Some(pid) && game.openings.get(*i).map(|o| o.id_string() == "724").unwrap_or(false))
-                    .map(|(i, _)| i);
-                let has_gift = match usopp_idx {
-                    Some(ui) => game.results.iter().enumerate().any(|(i, r)| i > ui && r.winner == Some(pid)),
+                let has_gift = match find_owned_receiver(game, pid, "724", true) {
+                    Some(AutoReceiver::Slot(ui)) => game.results.iter().enumerate().any(|(i, r)| i > ui && r.winner == Some(pid)),
+                    Some(AutoReceiver::Invoked(..)) => game.results.iter().any(|r| r.winner == Some(pid)),
                     None => false,
                 };
                 if !has_gift { return Err("Usopp no tiene una carta posterior que regalar.".to_string()); }
@@ -3175,8 +3206,8 @@ fn activate_manual_ability_inner(
                 if !has_sacrifice { return Err("Nanika: no hay otra carta viva para sacrificar.".to_string()); }
             }
             "switch-team-self" => {
-                let Some(si) = source_idx else { return Err("Sasuke ya no está en tu equipo.".to_string()); };
-                if pending.limit == "oncePerGame" && has_used_once(&game.results[si], "switch-team-self") {
+                let Some(src) = source else { return Err("Sasuke ya no está en tu equipo.".to_string()); };
+                if pending.limit == "oncePerGame" && recv_has_used_once(game, src, "switch-team-self") {
                     return Err("Cambio de equipo: solo 1 vez por partida.".to_string());
                 }
             }
@@ -3202,10 +3233,7 @@ fn activate_manual_ability_inner(
                 if ochako_alive(data, game, rival) {
                     return Err("Ochako impide que muevas sus cartas.".to_string());
                 }
-                let shigeo_stars = match src {
-                    AutoReceiver::Slot(si) => stars_now(data, game, si, pid),
-                    AutoReceiver::Invoked(_, _) => 0,
-                };
+                let shigeo_stars = receiver_stars(data, game, src, pid);
                 let has = game.results.iter().enumerate().any(|(i, r)| {
                     r.winner == Some(rival) && !r.destroyed
                         && game.openings.get(i).map(|o| !is_untargetable(data, o, r)).unwrap_or(false)
@@ -3232,15 +3260,15 @@ fn activate_manual_ability_inner(
             }
 
             "invoke-pikachu" => {
-                let Some(si) = source_idx else { return Err("Ash ya no está en tu equipo.".to_string()) };
-                if once_used(si) { return Err("Pikachu: solo 1 vez por partida.".to_string()); }
+                let Some(src) = source else { return Err("Ash ya no está en tu equipo.".to_string()) };
+                if once_used(src) { return Err("Pikachu: solo 1 vez por partida.".to_string()); }
             }
             "purge-invoked" => {
                 if game.invoked[rival].is_empty() { return Err("El rival no tiene invocadas.".to_string()); }
             }
             "bankai" => {
-                let Some(si) = source_idx else { return Err("Ichigo ya no está en tu equipo.".to_string()) };
-                if pending.limit == "oncePerRound" && has_used_round(&game.results[si], "bankai", state.turn_round) {
+                let Some(src) = source else { return Err("Ichigo ya no está en tu equipo.".to_string()) };
+                if pending.limit == "oncePerRound" && recv_has_used_round(game, src, "bankai", state.turn_round) {
                     return Err("Bankai: solo 1 vez por ronda.".to_string());
                 }
             }
@@ -3252,8 +3280,8 @@ fn activate_manual_ability_inner(
                 }
             }
             "invoke-puck" | "invoke-sukuna" => {
-                let Some(si) = source_idx else { return Err("El invocador ya no está en tu equipo.".to_string()) };
-                if once_used(si) { return Err("Solo 1 vez por partida.".to_string()); }
+                let Some(src) = source else { return Err("El invocador ya no está en tu equipo.".to_string()) };
+                if once_used(src) { return Err("Solo 1 vez por partida.".to_string()); }
             }
             "retumbar" => {
                 if !has_own(game, rival) && game.invoked[rival].is_empty() {
@@ -3261,39 +3289,43 @@ fn activate_manual_ability_inner(
                 }
             }
             "steal-3-stars" => {
-                if let Some(si) = find_source_item(game, pid, &pending.id, false) {
-                    if pending.limit == "oncePerRound" && has_used_round(&game.results[si], "steal-3-stars", state.turn_round) {
+                if let Some(src) = find_source_receiver(game, pid, &pending.id, false) {
+                    if pending.limit == "oncePerRound" && recv_has_used_round(game, src, "steal-3-stars", state.turn_round) {
                         return Err("Kaneki: solo 1 vez por turno.".to_string());
                     }
                 }
                 if !has_own(game, rival) { return Err("El rival no tiene cartas.".to_string()); }
             }
             "extend-slots" => {
-                if let Some(si) = source_idx {
-                    if once_used(si) { return Err("Extender huecos: solo 1 vez por partida.".to_string()); }
+                if let Some(src) = source {
+                    if once_used(src) { return Err("Extender huecos: solo 1 vez por partida.".to_string()); }
                 }
             }
             "crush-below" => {
-                let Some(si) = source_idx else { return Err("El origen ya no está en tu equipo.".to_string()) };
+                let Some(src) = source else { return Err("El origen ya no está en tu equipo.".to_string()) };
                 let limit = pp("starsLimit", 0);
-                let holder_stars = stars_now(data, game, si, pid);
+                let holder_stars = receiver_stars(data, game, src, pid);
                 let qualifies = |s: i64| if limit > 0 { s <= limit } else { s < holder_stars };
                 let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r) && qualifies(stars_now(data, game, i, rival)));
                 let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, inv) && qualifies(invoked_stars_now(data, game, inv, rival)));
                 if !has_slot && !has_inv { return Err("Crush: el rival no tiene cartas por debajo del límite.".to_string()); }
             }
             "beerus-hakai" => {
-                let Some(si) = source_idx else { return Err("Beerus ya no está en tu equipo.".to_string()) };
-                if once_used(si) { return Err("Hakai: solo 1 vez por partida.".to_string()); }
+                let Some(src) = source else { return Err("Beerus ya no está en tu equipo.".to_string()) };
+                if once_used(src) { return Err("Hakai: solo 1 vez por partida.".to_string()); }
                 if !has_own(game, rival) { return Err("El rival no tiene cartas.".to_string()); }
             }
             "kuma-vanish" => {
-                if source_idx.is_none() { return Err("Kuma ya no está en tu equipo.".to_string()); }
+                if source.is_none() { return Err("Kuma ya no está en tu equipo.".to_string()); }
                 if !has_own(game, rival) { return Err("El rival no tiene cartas.".to_string()); }
             }
             "buu-cookie" => {
-                let Some(si) = source_idx else { return Err("Buu ya no está en tu equipo.".to_string()) };
-                if game.results[si].destroyed || game.results[si].flags.get("cookie").copied() == Some(1) {
+                let Some(src) = source else { return Err("Buu ya no está en tu equipo.".to_string()) };
+                let buu_dead_or_cookie = match src {
+                    AutoReceiver::Slot(si) => game.results[si].destroyed || game.results[si].flags.get("cookie").copied() == Some(1),
+                    AutoReceiver::Invoked(o, j) => game.invoked[o][j].destroyed || game.invoked[o][j].flags.get("cookie").copied() == Some(1),
+                };
+                if buu_dead_or_cookie {
                     return Err("Buu: ya no puede hacer otra galleta.".to_string());
                 }
                 if !has_own(game, rival) { return Err("El rival no tiene cartas.".to_string()); }
@@ -3310,38 +3342,38 @@ fn activate_manual_ability_inner(
                 }
             }
             "pochita-bite" => {
-                if let Some(si) = source_idx {
-                    if once_used(si) { return Err("Mordida de Pochita: solo 1 vez por partida.".to_string()); }
+                if let Some(src) = source {
+                    if once_used(src) { return Err("Mordida de Pochita: solo 1 vez por partida.".to_string()); }
                 }
                 if !has_own(game, rival) { return Err("El rival no tiene cartas.".to_string()); }
             }
             "transform-five" => {
-                if let Some(si) = source_idx {
-                    if once_used(si) { return Err("Transformación: solo 1 vez por partida.".to_string()); }
+                if let Some(src) = source {
+                    if once_used(src) { return Err("Transformación: solo 1 vez por partida.".to_string()); }
                 }
             }
             "galaxy-impact" => {
-                let Some(si) = source_idx else { return Err("Garp ya no está en tu equipo.".to_string()) };
-                if once_used(si) { return Err("Onda Hamon/Galp: revisa el límite de la carta.".to_string()); }
+                let Some(src) = source else { return Err("Garp ya no está en tu equipo.".to_string()) };
+                if once_used(src) { return Err("Onda Hamon/Galp: revisa el límite de la carta.".to_string()); }
                 let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r));
                 let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, inv));
                 if !has_slot && !has_inv { return Err("El rival no tiene cartas elegibles.".to_string()); }
             }
             "kamusari" => {
-                let Some(si) = source_idx else { return Err("Shanks ya no está en tu equipo.".to_string()) };
-                if once_used(si) { return Err("Kamusari: solo 1 vez por partida.".to_string()); }
+                let Some(src) = source else { return Err("Shanks ya no está en tu equipo.".to_string()) };
+                if once_used(src) { return Err("Kamusari: solo 1 vez por partida.".to_string()); }
                 if !has_own(game, rival) { return Err("El rival no tiene cartas.".to_string()); }
             }
             "nobara-sting" => {
-                let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+                let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                     return Err("Nobara ya no está en tu equipo.".to_string());
                 };
-                if once_used(si) { return Err("Aguijón de resonancia: solo 1 vez por partida.".to_string()); }
+                if once_used(src) { return Err("Aguijón de resonancia: solo 1 vez por partida.".to_string()); }
                 let has = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, inv));
                 if !has { return Err("Nobara: el rival no tiene invocadas elegibles.".to_string()); }
             }
             "bakugou-dice" => {
-                if find_source_item(game, pid, &pending.id, true).is_none() {
+                if find_source_receiver(game, pid, &pending.id, true).is_none() {
                     return Err("La fuente ya no está en tu equipo.".to_string());
                 }
                 let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r));
@@ -3349,7 +3381,7 @@ fn activate_manual_ability_inner(
                 if !has_slot && !has_inv { return Err("El rival no tiene cartas elegibles.".to_string()); }
             }
             "garou-hunt" => {
-                if find_source_item(game, pid, &pending.id, true).is_none() {
+                if find_source_receiver(game, pid, &pending.id, true).is_none() {
                     return Err("Garou ya no está en tu equipo.".to_string());
                 }
                 let limit = pp("starsLimit", 3);
@@ -3357,10 +3389,10 @@ fn activate_manual_ability_inner(
                 if !has { return Err("Garou: el rival no tiene cartas de ese nivel o menos.".to_string()); }
             }
             "psychic-destroy-weaker" => {
-                let Some(si) = find_source_item(game, pid, &pending.id, false) else {
+                let Some(src) = find_source_receiver(game, pid, &pending.id, false) else {
                     return Err("Kusuo ya no está en tu equipo.".to_string());
                 };
-                let holder_stars = stars_now(data, game, si, pid);
+                let holder_stars = receiver_stars(data, game, src, pid);
                 let has_slot = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r) && stars_now(data, game, i, rival) < holder_stars);
                 let has_inv = game.invoked[rival].iter().any(|inv| invoked_slot_ok(data, inv) && invoked_stars_now(data, game, inv, rival) < holder_stars);
                 if !has_slot && !has_inv { return Err("Kusuo: el rival no tiene cartas elegibles con menos estrellas.".to_string()); }
@@ -3374,16 +3406,16 @@ fn activate_manual_ability_inner(
                 if !has_slot && !has_inv { return Err("El rival no tiene cartas elegibles (sin protección).".to_string()); }
             }
             "titan-form" => {
-                let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+                let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                     return Err("Titán ya no está en tu equipo.".to_string());
                 };
-                if once_used(si) { return Err("Forma titán: solo 1 vez por partida.".to_string()); }
+                if once_used(src) { return Err("Forma titán: solo 1 vez por partida.".to_string()); }
             }
             "odokawa-discard" => {
-                let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+                let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                     return Err("Odokawa ya no está en tu equipo.".to_string());
                 };
-                if once_used(si) { return Err("Último viaje: solo 1 vez por partida.".to_string()); }
+                if once_used(src) { return Err("Último viaje: solo 1 vez por partida.".to_string()); }
                 if crate::state::saldo_before(game, pid, game.results.len()) < pp("euros", 10) {
                     return Err("Odokawa: saldo insuficiente.".to_string());
                 }
@@ -3393,29 +3425,29 @@ fn activate_manual_ability_inner(
                 if !has_ally { return Err("Odokawa: no tienes otra carta aliada para llevarte.".to_string()); }
             }
             "final-flash" => {
-                let Some(si) = source_idx else { return Err("Vegeta ya no está en tu equipo.".to_string()) };
-                if once_used(si) { return Err("Destello final: revisa el límite de la carta.".to_string()); }
+                let Some(src) = source else { return Err("Vegeta ya no está en tu equipo.".to_string()) };
+                if once_used(src) { return Err("Destello final: revisa el límite de la carta.".to_string()); }
                 let has = game.results.iter().enumerate().any(|(i, r)| slot_rival_ok(i, r));
                 if !has { return Err("El rival no tiene cartas elegibles.".to_string()); }
             }
             "marco-heal" => {
-                if source_idx.is_none() { return Err("Marco ya no está en tu equipo.".to_string()); }
+                if source.is_none() { return Err("Marco ya no está en tu equipo.".to_string()); }
                 let has = own_any(&|i, r| {
                     catalog_base_stars(data, &game.openings[i]).map(|b| stars_now(data, game, i, pid) < b).unwrap_or(false)
                 });
                 if !has { return Err("Marco: ningún aliado puede curarse.".to_string()); }
             }
             "death-note" => {
-                if source_idx.is_none() { return Err("La fuente ya no está en tu equipo.".to_string()); }
+                if source.is_none() { return Err("La fuente ya no está en tu equipo.".to_string()); }
             }
             "protect-buff" => {
-                let Some(si) = source_idx else { return Err("Rukia ya no está en tu equipo.".to_string()) };
-                if game.results[si].destroyed { return Err("Rukia ya no está en tu equipo.".to_string()); }
+                let Some(src) = source else { return Err("Rukia ya no está en tu equipo.".to_string()) };
+                if receiver_destroyed(game, src) { return Err("Rukia ya no está en tu equipo.".to_string()); }
                 let has_other = own_any(&|i, r| game.openings[i].id_string() != pending.id && !r.destroyed);
                 if !has_other { return Err("Rukia: no tienes otras cartas aliadas que proteger.".to_string()); }
             }
             "newgate-quake" => {
-                if source_idx.is_none() { return Err("Newgate ya no está en tu equipo.".to_string()); }
+                if source.is_none() { return Err("Newgate ya no está en tu equipo.".to_string()); }
                 let has_slot = game.results.iter().enumerate().any(|(i, r)| {
                     r.winner == Some(rival) && !r.destroyed
                         && game.openings.get(i).map(|o| !is_untargetable(data, o, r) && !is_marco(data, o)).unwrap_or(false)
@@ -3426,7 +3458,7 @@ fn activate_manual_ability_inner(
                 if !has_slot && !has_inv { return Err("El rival no tiene cartas a las que golpear.".to_string()); }
             }
             "switch-team-enemy" => {
-                if source_idx.is_none() { return Err("Getou ya no está en tu equipo.".to_string()); }
+                if source.is_none() { return Err("Getou ya no está en tu equipo.".to_string()); }
                 let max_stars = pp("maxStars", 2);
                 let slot_ok = game.results.iter().enumerate().any(|(i, r)| {
                     r.winner == Some(rival) && !r.destroyed
@@ -3438,20 +3470,20 @@ fn activate_manual_ability_inner(
                 if !slot_ok && !inv_ok { return Err("Getou: el rival no tiene cartas de ese nivel o menos que puedas cambiar.".to_string()); }
             }
             "double-stars" => {
-                let Some(si) = source_idx else { return Err("Annie ya no está en tu equipo.".to_string()); };
-                if has_used_once(&game.results[si], "double-stars") {
+                let Some(src) = source else { return Err("Annie ya no está en tu equipo.".to_string()); };
+                if recv_has_used_once(game, src, "double-stars") {
                     return Err("Titán Femenino: solo 1 vez por partida.".to_string());
                 }
             }
             "roll-stars-shield" => {
-                if source_idx.is_none() { return Err("Yuujirou ya no está en tu equipo.".to_string()); }
+                if source.is_none() { return Err("Yuujirou ya no está en tu equipo.".to_string()); }
             }
             "divide-stars" => {
                 if !has_own(game, rival) { return Err("El rival no tiene cartas.".to_string()); }
                 let last_round = state.turn_round == game.results.len() as i64 - 1;
                 if !last_round && pending.limit == "oncePerRound" {
-                    if let Some(si) = find_source_item(game, pid, &pending.id, false) {
-                        if has_used_round(&game.results[si], "divide-stars", state.turn_round) {
+                    if let Some(src) = find_owned_receiver(game, pid, &pending.id, false) {
+                        if recv_has_used_round(game, src, "divide-stars", state.turn_round) {
                             return Err(format!("«{}»: solo 1 vez por ronda (sin límite en la ronda final).", pending.label));
                         }
                     }
@@ -3470,10 +3502,10 @@ fn activate_manual_ability_inner(
                 if !has_ally { return Err(format!("«{}»: no tienes aliados vivos.", pending.label)); }
             }
             "rival-damage" | "destroy-planet" => {
-                let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+                let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                     return Err(format!("«{}»: la carta ya no está en tu equipo.", pending.label));
                 };
-                if once_used(si) { return Err(format!("«{}»: solo 1 vez por partida.", pending.label)); }
+                if once_used(src) { return Err(format!("«{}»: solo 1 vez por partida.", pending.label)); }
                 if eff == "rival-damage" {
                     let has_slot = rival_any(&|i, r| r.winner == Some(rival) && !r.destroyed
                         && game.openings.get(i).map(|o| !is_untargetable(data, o, r)).unwrap_or(false));
@@ -3500,12 +3532,10 @@ fn activate_manual_ability_inner(
         }
     }
     if (pending.effect == "koro-teach") {
-        let Some(si) = source_idx else {
+        let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
             return Err("Koro-sensei ya no está en tu equipo.".to_string())
         };
-        let koro_entry = game.openings[si].clone();
-        let mut koro_r = game.results[si].clone();
-        let koro_stars = card_stars(data, game, &koro_entry, pid, &mut koro_r);
+        let koro_stars = receiver_stars(data, game, src, pid);
         let has_ally = game.results.iter().enumerate().any(|(i, r)| {
             r.winner == Some(pid) && !r.destroyed && r.moved_from.is_none() && !r.invoked && !r.stolen_makima
                 && game.openings.get(i).map(|o| {
@@ -3518,13 +3548,11 @@ fn activate_manual_ability_inner(
         }
     }
     if (pending.effect == "law-swap") {
-        let law_idx = game.results.iter().enumerate()
-            .find(|(i, r)| r.winner == Some(pid) && !r.destroyed && game.openings.get(*i).map(|o| o.id_string() == "13767").unwrap_or(false))
-            .map(|(i, _)| i);
-        let Some(li) = law_idx else {
+        let law_id = if pending.id.is_empty() { "13767" } else { pending.id.as_str() };
+        let Some(law_src) = find_owned_receiver(game, pid, law_id, true) else {
             return Err("Law ya no está en tu equipo.".to_string());
         };
-        if pending.limit == "oncePerGame" && has_used_once(&game.results[li], "law-swap") {
+        if pending.limit == "oncePerGame" && recv_has_used_once(game, law_src, "law-swap") {
             return Err("Intercambio de posición: solo 1 vez por partida.".to_string());
         }
     }
@@ -3601,10 +3629,10 @@ fn activate_manual_ability_inner(
         return Err("La carta fuente está destruida o convertida en galleta.".to_string());
     }
     if pending.effect == "win-current-auction" {
-        let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+        let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
             return Err("Gojou ya no está en tu equipo.".to_string());
         };
-        if pending.limit == "oncePerGame" && has_used_once(&game.results[si], "win-current-auction") {
+        if pending.limit == "oncePerGame" && recv_has_used_once(game, src, "win-current-auction") {
             return Err("Infinito: solo 1 vez por partida.".to_string());
         }
         let current_ok = !game.finished
@@ -3633,10 +3661,10 @@ fn activate_manual_ability_inner(
                 }
             }
             "taunt-burn-random" => {
-                let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+                let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                     return Err("Ace ya no está en tu equipo.".to_string());
                 };
-                if pending.limit == "oncePerGame" && has_used_once(&game.results[si], "taunt-burn-random") {
+                if pending.limit == "oncePerGame" && recv_has_used_once(game, src, "taunt-burn-random") {
                     return Err("Puño de fuego: solo 1 vez por partida.".to_string());
                 }
                 let targets = if taunt_restriction_active(game, pid, "taunt-burn-random") {
@@ -3675,10 +3703,10 @@ fn activate_manual_ability_inner(
                 }
             }
             "clean-destroyed" => {
-                let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+                let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                     return Err(format!("«{}»: la carta ya no está en tu equipo.", pending.label));
                 };
-                if pending.limit == "oncePerGame" && has_used_once(&game.results[si], "clean-destroyed") {
+                if pending.limit == "oncePerGame" && recv_has_used_once(game, src, "clean-destroyed") {
                     return Err(format!("«{}»: solo 1 vez por partida.", pending.label));
                 }
                 let has = game.results.iter().any(|r| r.destroyed)
@@ -3849,11 +3877,14 @@ fn activate_manual_ability_inner(
     };
     match pending.effect.as_str() {
         "self-taunt" => {
-            let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+            let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                 return Err("La carta ya no está en tu equipo.".to_string());
             };
-            game.results[si].taunt = true;
-            let entry_c = game.openings[si].clone();
+            match src {
+                AutoReceiver::Slot(si) => game.results[si].taunt = true,
+                AutoReceiver::Invoked(o, j) => game.invoked[o][j].taunt = true,
+            }
+            let entry_c = entry_of_receiver(game, src);
             log_hist2(state, game, HistoryEntry {
                 typ: "taunt".to_string(), pid: Some(pid), target_pid: Some(pid), round: game.index as i64 + 1,
                 label: Some(pending.label.clone()), name: Some(entry_c.name.clone()), anime: Some(entry_c.anime.clone()),
@@ -3897,24 +3928,27 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "destroy-planet" => {
-            let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+            let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                 return Err(format!("«{}»: la carta ya no está en tu equipo.", pending.label));
             };
-            if pending.limit == "oncePerGame" { mark_used_once(&mut game.results[si], "destroy-planet"); }
+            if pending.limit == "oncePerGame" { recv_mark_used_once(game, src, "destroy-planet"); }
             game.planet_destroyed = true;
-            let e = game.openings[si].clone();
+            let e = entry_of_receiver(game, src);
             log_hist2(state, game, HistoryEntry { typ: "planet-destroyed".to_string(), pid: Some(pid), name: Some(e.name.clone()), anime: Some(e.anime.clone()), round: game.index as i64 + 1, label: Some(pending.label.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
             Ok(ActivationOutcome::Direct)
         }
         "taunt-burn-random" => {
-            let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+            let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                 return Err("Ace ya no está en tu equipo.".to_string());
             };
             if pending.limit == "oncePerGame" {
-                mark_used_once(&mut game.results[si], "taunt-burn-random");
+                recv_mark_used_once(game, src, "taunt-burn-random");
             }
-            game.results[si].taunt = true;
-            let src_entry = game.openings[si].clone();
+            match src {
+                AutoReceiver::Slot(si) => game.results[si].taunt = true,
+                AutoReceiver::Invoked(o, j) => game.invoked[o][j].taunt = true,
+            }
+            let src_entry = entry_of_receiver(game, src);
             log_hist2(state, game, HistoryEntry {
                 typ: "taunt".to_string(), pid: Some(pid), target_pid: Some(pid), round: game.index as i64 + 1,
                 label: Some(pending.label.clone()), name: Some(src_entry.name.clone()), anime: Some(src_entry.anime.clone()),
@@ -4005,11 +4039,11 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "clean-destroyed" => {
-            let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+            let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                 return Err(format!("«{}»: la carta ya no está en tu equipo.", pending.label));
             };
             if pending.limit == "oncePerGame" {
-                mark_used_once(&mut game.results[si], "clean-destroyed");
+                recv_mark_used_once(game, src, "clean-destroyed");
             }
             let mut cleaned = 0i64;
             for i in 0..game.results.len() {
@@ -4030,14 +4064,11 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "steal-mana" => {
-            let Some(si) = source_idx else { return Err("Marin ya no está en tu equipo.".to_string()) };
-            {
-                let r = &mut game.results[si];
-                if pending.limit == "oncePerGame" {
-                    mark_used_once(r, "steal-mana");
-                } else {
-                    mark_used_round(r, "steal-mana", state.turn_round);
-                }
+            let Some(src) = source else { return Err("Marin ya no está en tu equipo.".to_string()) };
+            if pending.limit == "oncePerGame" {
+                recv_mark_used_once(game, src, "steal-mana");
+            } else {
+                recv_mark_used_round(game, src, "steal-mana", state.turn_round);
             }
             let stolen = p("amount", 1).min(game.mana[1 - pid].max(0));
             game.mana[1 - pid] -= stolen;
@@ -4045,33 +4076,44 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "bankai" => {
-            let Some(si) = source_idx else { return Err("Ichigo ya no está en tu equipo.".to_string()) };
-            let entry_clone = game.openings[si].clone();
-            let mut r = game.results[si].clone();
-            r.bankai_uses += 1;
-            mark_used_round(&mut r, "bankai", state.turn_round);
-            let uses = r.bankai_uses;
-            let gain = p("start", 1) + (r.bankai_uses - 1) * p("step", 1);
-            add_card_stars(data, game, &entry_clone, pid, &mut r, gain);
-            game.results[si] = r;
+            let Some(src) = source else { return Err("Ichigo ya no está en tu equipo.".to_string()) };
+            let entry_clone = entry_of_receiver(game, src);
+            let uses;
+            let gain;
+            match src {
+                AutoReceiver::Slot(si) => {
+                    let mut r = game.results[si].clone();
+                    r.bankai_uses += 1;
+                    mark_used_round(&mut r, "bankai", state.turn_round);
+                    uses = r.bankai_uses;
+                    gain = p("start", 1) + (r.bankai_uses - 1) * p("step", 1);
+                    add_card_stars(data, game, &entry_clone, pid, &mut r, gain);
+                    game.results[si] = r;
+                }
+                AutoReceiver::Invoked(o, j) => {
+                    let next_uses = game.invoked[o][j].flags.get("bankaiUses").copied().unwrap_or(0) + 1;
+                    uses = next_uses;
+                    gain = p("start", 1) + (next_uses - 1) * p("step", 1);
+                    game.invoked[o][j].flags.insert("bankaiUses".to_string(), next_uses);
+                    recv_mark_used_round(game, src, "bankai", state.turn_round);
+                    recv_add_stars(data, game, &entry_clone, pid, src, gain);
+                }
+            }
             log_hist2(state, game, HistoryEntry { typ: "bankai".to_string(), pid: Some(pid), round: game.index as i64 + 1, label: Some(pending.label.clone()), name: Some(entry_clone.name.clone()), anime: Some(entry_clone.anime.clone()), effect: Some(pending.effect.clone()), amount: Some(gain), uses: Some(uses), ..Default::default() });
             Ok(ActivationOutcome::Direct)
         }
         "yumeko-roll" => {
-            let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+            let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                 return Err("Yumeko ya no está en tu equipo.".to_string());
             };
             let sides = p("sides", 13).max(2);
             let needed = p("needed", 13).max(1);
             let stars = p("stars", 10).max(0);
             let roll = 1 + (rng() * sides as f64).floor() as i64;
-            let src_entry = game.openings[si].clone();
+            let src_entry = entry_of_receiver(game, src);
             if roll == needed {
-                let entry_clone = src_entry.clone();
-                let mut r = game.results[si].clone();
-                add_card_stars(data, game, &entry_clone, pid, &mut r, stars);
-                r.shield = true;
-                game.results[si] = r;
+                recv_add_stars(data, game, &src_entry, pid, src, stars);
+                recv_set_shield(game, src, true);
             }
             log_hist2(state, game, HistoryEntry { typ: "yumeko-roll".to_string(), pid: Some(pid), target_pid: Some(pid), round: game.index as i64 + 1, label: Some(pending.label.clone()), name: Some(src_entry.name.clone()), anime: Some(src_entry.anime.clone()), effect: Some(pending.effect.clone()), amount: Some(roll), sides: Some(sides), needed: Some(needed), stars: Some(stars), won: roll == needed, ..Default::default() });
             Ok(ActivationOutcome::Direct)
@@ -4102,8 +4144,8 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "extend-slots" => {
-            if let Some(si) = source_idx {
-                mark_used_once(&mut game.results[si], "extend-slots");
+            if let Some(src) = source {
+                recv_mark_used_once(game, src, "extend-slots");
             }
             game.max_items += p("slots", 1);
             log_hist2(state, game, HistoryEntry { typ: "extend".to_string(), pid: Some(pid), round: game.index as i64 + 1, label: Some(pending.label.clone()), effect: Some(pending.effect.clone()), amount: Some(p("slots", 1)), ..Default::default() });
@@ -4122,22 +4164,32 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "protect-all-destroy-self" => {
-            let Some(si) = source_idx else { return Err("Darkness ya no está en tu equipo.".to_string()) };
+            let Some(src) = source else { return Err("Darkness ya no está en tu equipo.".to_string()) };
             let own_ids: Vec<String> = game
                 .results
                 .iter()
                 .enumerate()
                 .filter(|(_, r)| r.winner == Some(pid) && !r.destroyed)
                 .filter_map(|(i, _)| game.openings.get(i).map(|o| o.id_string()))
+                .chain(game.invoked[pid].iter().filter(|inv| !inv.destroyed).map(|inv| inv.card.id_string()))
                 .collect();
             for id in own_ids {
                 if !state.protected_ids[pid].contains(&id) {
                     state.protected_ids[pid].push(id);
                 }
             }
-            let dark_entry = game.openings[si].clone();
-            clear_won_result(data, game, si, rng);
-            log_hist2(state, game, HistoryEntry { typ: "darkness".to_string(), pid: Some(pid), round: si as i64 + 1, label: Some(pending.label.clone()), name: Some(dark_entry.name.clone()), anime: Some(dark_entry.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
+            let dark_entry = entry_of_receiver(game, src);
+            match src {
+                AutoReceiver::Slot(si) => {
+                    clear_won_result(data, game, si, rng);
+                    log_hist2(state, game, HistoryEntry { typ: "darkness".to_string(), pid: Some(pid), round: si as i64 + 1, label: Some(pending.label.clone()), name: Some(dark_entry.name.clone()), anime: Some(dark_entry.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
+                }
+                AutoReceiver::Invoked(o, j) => {
+                    let cur_stars = game.invoked.get(o).and_then(|l| l.get(j)).map(|inv| invoked_stars_now(data, game, inv, pid));
+                    destroy_invoked(data, game, o, j, cur_stars, rng);
+                    log_hist2(state, game, HistoryEntry { typ: "darkness".to_string(), pid: Some(pid), round: game.index as i64 + 1, label: Some(pending.label.clone()), name: Some(dark_entry.name.clone()), anime: Some(dark_entry.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
+                }
+            }
             Ok(ActivationOutcome::Direct)
         }
         "reroll-current" | "ulquiorra-peek" => {
@@ -4164,14 +4216,26 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "switch-team-self" => {
-            let Some(si) = source_idx else { return Err("Sasuke ya no está en tu equipo.".to_string()) };
-            mark_used_once(&mut game.results[si], "switch-team-self");
-            let sw_entry = game.openings[si].clone();
-            let r = &mut game.results[si];
-            r.moved_from = Some(pid);
-            r.slot_freed = true;
-            move_card_result(r, 1 - pid);
-            log_hist2(state, game, HistoryEntry { typ: "sasuke-switch".to_string(), pid: Some(pid), target_pid: Some(1 - pid), round: si as i64 + 1, label: Some(pending.label.clone()), name: Some(sw_entry.name.clone()), anime: Some(sw_entry.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
+            let Some(src) = source else { return Err("Sasuke ya no está en tu equipo.".to_string()) };
+            let sw_entry = entry_of_receiver(game, src);
+            match src {
+                AutoReceiver::Slot(si) => {
+                    mark_used_once(&mut game.results[si], "switch-team-self");
+                    let r = &mut game.results[si];
+                    r.moved_from = Some(pid);
+                    r.slot_freed = true;
+                    move_card_result(r, 1 - pid);
+                    log_hist2(state, game, HistoryEntry { typ: "sasuke-switch".to_string(), pid: Some(pid), target_pid: Some(1 - pid), round: si as i64 + 1, label: Some(pending.label.clone()), name: Some(sw_entry.name.clone()), anime: Some(sw_entry.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
+                }
+                AutoReceiver::Invoked(o, j) => {
+                    recv_mark_used_once(game, src, "switch-team-self");
+                    if j < game.invoked[o].len() {
+                        let moved = game.invoked[o].remove(j);
+                        game.invoked[1 - pid].push(moved);
+                    }
+                    log_hist2(state, game, HistoryEntry { typ: "sasuke-switch".to_string(), pid: Some(pid), target_pid: Some(1 - pid), round: game.index as i64 + 1, label: Some(pending.label.clone()), name: Some(sw_entry.name.clone()), anime: Some(sw_entry.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
+                }
+            }
             Ok(ActivationOutcome::Direct)
         }
         "silence-rival" => {
@@ -4188,31 +4252,29 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "star-platinum" => {
-            if let Some(si) = source_idx { mark_used_once(&mut game.results[si], "star-platinum"); }
+            if let Some(src) = source { recv_mark_used_once(game, src, "star-platinum"); }
             state.silenced[1 - pid] = true;
             state.next_purchase_star_penalty[1 - pid] += 1;
             log_hist2(state, game, HistoryEntry { typ: "star-platinum".to_string(), pid: Some(pid), target_pid: Some(1 - pid), round: game.index as i64 + 1, label: Some(pending.label.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
             Ok(ActivationOutcome::Direct)
         }
         "anti-magic" => {
-            if let Some(si) = source_idx { mark_used_once(&mut game.results[si], "anti-magic"); }
+            if let Some(src) = source { recv_mark_used_once(game, src, "anti-magic"); }
             state.manual_cost_plus[1 - pid] += 1;
             log_hist2(state, game, HistoryEntry { typ: "anti-magic".to_string(), pid: Some(pid), target_pid: Some(1 - pid), round: game.index as i64 + 1, label: Some(pending.label.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
             Ok(ActivationOutcome::Direct)
         }
         "magic-donut" => {
-            let Some(si) = source_idx else { return Err("Shinobu ya no está en tu equipo.".to_string()) };
-            mark_used_once(&mut game.results[si], "magic-donut");
+            let Some(src) = source else { return Err("Shinobu ya no está en tu equipo.".to_string()) };
+            recv_mark_used_once(game, src, "magic-donut");
             game.money_bonus[pid] -= 5;
             let roll = 1 + (rng() * 2.0).floor() as i64;
             if roll == 1 {
                 game.max_mana[pid] += 1;
                 game.mana[pid] += 1;
             } else {
-                let entry_clone = game.openings[si].clone();
-                let mut r = game.results[si].clone();
-                add_card_stars(data, game, &entry_clone, pid, &mut r, 1);
-                game.results[si] = r;
+                let entry_clone = entry_of_receiver(game, src);
+                recv_add_stars(data, game, &entry_clone, pid, src, 1);
             }
             log_hist2(state, game, HistoryEntry { typ: "magic-donut".to_string(), pid: Some(pid), target_pid: Some(pid), round: game.index as i64 + 1, label: Some(pending.label.clone()), effect: Some(pending.effect.clone()), amount: Some(roll), sides: Some(2), ..Default::default() });
             Ok(ActivationOutcome::Direct)
@@ -4346,7 +4408,6 @@ fn activate_manual_ability_inner(
         "explosion-both" => {
             let owner = 1 - pid;
             let can_hit = p("canHitUntargetable", 0) > 0;
-            let source_idx = find_source_item(game, pid, &pending.id, false);
             let mut pool: Vec<usize> = game.results.iter().enumerate().filter(|(i, r)| {
                 r.winner == Some(owner) && !r.destroyed && !r.shield && !state.protected_ids[owner].contains(&game.openings[*i].id_string()) && game.openings.get(*i).map(|o| !is_immortal(data, o, r) && (can_hit || !is_untargetable(data, o, r))).unwrap_or(false)
             }).map(|(i, _)| i).collect();
@@ -4356,8 +4417,8 @@ fn activate_manual_ability_inner(
             if pool.is_empty() { return Err("No hay cartas eliminables.".to_string()); }
             let pick = pool[((rng() * pool.len() as f64).floor() as usize).min(pool.len() - 1)];
             if pending.limit == "oncePerGame" {
-                if let Some(si) = source_idx {
-                    mark_used_once(&mut game.results[si], "explosion-both");
+                if let Some(src) = source {
+                    recv_mark_used_once(game, src, "explosion-both");
                 }
             }
             let pick_entry = game.openings[pick].clone();
@@ -4414,8 +4475,8 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "law-swap" => {
-            let Some(si) = find_source_item(game, pid, &pending.id, true) else { return Err("Law ya no está en tu equipo.".to_string()) };
-            mark_used_once(&mut game.results[si], "law-swap");
+            let Some(src) = find_source_receiver(game, pid, &pending.id, true) else { return Err("Law ya no está en tu equipo.".to_string()) };
+            recv_mark_used_once(game, src, "law-swap");
             Ok(ActivationOutcome::NeedsTargeting(Targeting {
                 pid,
                 effect: "law-swap".to_string(),
@@ -4431,8 +4492,11 @@ fn activate_manual_ability_inner(
             }))
         }
         "send-last-won" => {
-            let Some(usopp_idx) = find_source_item(game, pid, "724", true) else { return Ok(ActivationOutcome::Direct) };
-            let gift = game.results.iter().enumerate().filter(|(i, r)| *i > usopp_idx && r.winner == Some(pid)).map(|(i, _)| i).max();
+            let Some(usopp) = find_owned_receiver(game, pid, "724", true) else { return Ok(ActivationOutcome::Direct) };
+            let gift = match usopp {
+                AutoReceiver::Slot(usopp_idx) => game.results.iter().enumerate().filter(|(i, r)| *i > usopp_idx && r.winner == Some(pid)).map(|(i, _)| i).max(),
+                AutoReceiver::Invoked(..) => game.results.iter().enumerate().filter(|(_, r)| r.winner == Some(pid)).map(|(i, _)| i).max(),
+            };
             if let Some(g) = gift {
                 let g_entry = game.openings[g].clone();
                 game.results[g].moved_from = Some(pid);
@@ -4480,8 +4544,8 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "invoke-pikachu" => {
-            let Some(ash_idx) = find_source_item(game, pid, &pending.id, true) else { return Err("Ash ya no está en tu equipo.".to_string()) };
-            mark_used_once(&mut game.results[ash_idx], "invoke-pikachu");
+            let Some(ash_src) = find_source_receiver(game, pid, &pending.id, true) else { return Err("Ash ya no está en tu equipo.".to_string()) };
+            recv_mark_used_once(game, ash_src, "invoke-pikachu");
             if can_summon_card(game, "mal-3891") {
                 if let Some(pika) = data.characters.iter().find(|c| c.id_string() == "mal-3891").cloned() {
                     grant_ai_on_join(data, game, pid, &pika);
@@ -4493,8 +4557,8 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "invoke-puck" => {
-            let Some(emilia_idx) = find_source_item(game, pid, &pending.id, true) else { return Err("Emilia ya no está en tu equipo.".to_string()) };
-            mark_used_once(&mut game.results[emilia_idx], "invoke-puck");
+            let Some(emilia_src) = find_source_receiver(game, pid, &pending.id, true) else { return Err("Emilia ya no está en tu equipo.".to_string()) };
+            recv_mark_used_once(game, emilia_src, "invoke-puck");
             if can_summon_card(game, "mal-137541") {
                 if let Some(puck) = data.characters.iter().find(|c| c.id_string() == "mal-137541").cloned() {
                     grant_ai_on_join(data, game, pid, &puck);
@@ -4506,8 +4570,8 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "invoke-sukuna" => {
-            let Some(yuuji_idx) = find_source_item(game, pid, &pending.id, true) else { return Err("Yuuji ya no está en tu equipo.".to_string()) };
-            mark_used_once(&mut game.results[yuuji_idx], "invoke-sukuna");
+            let Some(yuuji_src) = find_source_receiver(game, pid, &pending.id, true) else { return Err("Yuuji ya no está en tu equipo.".to_string()) };
+            recv_mark_used_once(game, yuuji_src, "invoke-sukuna");
             if can_summon_card(game, "mal-175198") {
                 if let Some(sukuna) = data.characters.iter().find(|c| c.id_string() == "mal-175198").cloned() {
                     grant_ai_on_join(data, game, pid, &sukuna);
@@ -4519,7 +4583,7 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "newgate-quake" => {
-            let Some(si) = find_source_item(game, pid, &pending.id, true) else { return Err("Newgate ya no está en tu equipo.".to_string()) };
+            let Some(src) = find_source_receiver(game, pid, &pending.id, true) else { return Err("Newgate ya no está en tu equipo.".to_string()) };
             let dmg = p("damage", 3).max(0);
             let count = p("count", 2).max(0) as usize;
             let owner = 1 - pid;
@@ -4534,7 +4598,7 @@ fn activate_manual_ability_inner(
                 if inv.destroyed || is_untargetable(data, &inv.card, &RoundResult::default()) || is_marco(data, &inv.card) { continue; }
                 pool.push(TauntTarget::Invoked(j));
             }
-            let reflect = Some(ReflectSource { index: si, reflecting: false });
+            let reflect = reflect_of_receiver(Some(src));
             let mut hits: i64 = 0;
             let mut destroyed_count: i64 = 0;
             for _ in 0..count {
@@ -4559,16 +4623,22 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "double-stars" => {
-            let Some(si) = find_source_item(game, pid, &pending.id, true) else { return Err("Annie ya no está en tu equipo.".to_string()) };
-            let entry_c = game.openings[si].clone();
-            let mut r = game.results[si].clone();
-            let now = card_stars(data, game, &entry_c, pid, &mut r);
+            let Some(src) = find_source_receiver(game, pid, &pending.id, true) else { return Err("Annie ya no está en tu equipo.".to_string()) };
+            let entry_c = entry_of_receiver(game, src);
+            let now = receiver_stars(data, game, src, pid);
             let mult = p("mult", 2).max(0);
-            add_card_stars(data, game, &entry_c, pid, &mut r, now * (mult - 1).max(0));
-            let prev_mult = if r.star_mult > 0 { r.star_mult } else { 1 };
-            r.star_mult = prev_mult.saturating_mul(mult);
-            mark_used_once(&mut r, "double-stars");
-            game.results[si] = r;
+            recv_add_stars(data, game, &entry_c, pid, src, now * (mult - 1).max(0));
+            match src {
+                AutoReceiver::Slot(si) => {
+                    let prev_mult = if game.results[si].star_mult > 0 { game.results[si].star_mult } else { 1 };
+                    game.results[si].star_mult = prev_mult.saturating_mul(mult);
+                }
+                AutoReceiver::Invoked(o, j) => {
+                    let prev_mult = game.invoked[o][j].flags.get("starMult").copied().unwrap_or(1);
+                    game.invoked[o][j].flags.insert("starMult".to_string(), prev_mult.saturating_mul(mult));
+                }
+            }
+            recv_mark_used_once(game, src, "double-stars");
             log_hist2(state, game, HistoryEntry {
                 typ: "double-stars".to_string(), pid: Some(pid), target_pid: Some(pid), round: game.index as i64 + 1,
                 label: Some(pending.label.clone()), name: Some(entry_c.name.clone()), anime: Some(entry_c.anime.clone()),
@@ -4577,14 +4647,12 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "roll-stars-shield" => {
-            let Some(si) = find_source_item(game, pid, &pending.id, true) else { return Err("Yuujirou ya no está en tu equipo.".to_string()) };
+            let Some(src) = find_source_receiver(game, pid, &pending.id, true) else { return Err("Yuujirou ya no está en tu equipo.".to_string()) };
             let stars = p("stars", 67).max(0);
             let shield_gain = p("shield", 1) > 0;
-            let entry_c = game.openings[si].clone();
-            let mut r = game.results[si].clone();
-            add_card_stars(data, game, &entry_c, pid, &mut r, stars);
-            if shield_gain { r.shield = true; }
-            game.results[si] = r;
+            let entry_c = entry_of_receiver(game, src);
+            recv_add_stars(data, game, &entry_c, pid, src, stars);
+            if shield_gain { recv_set_shield(game, src, true); }
             log_hist2(state, game, HistoryEntry {
                 typ: "stars-shield".to_string(), pid: Some(pid), round: game.index as i64 + 1, label: Some(pending.label.clone()),
                 name: Some(entry_c.name.clone()), anime: Some(entry_c.anime.clone()),
@@ -4593,22 +4661,19 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "titan-form" => {
-            let Some(si) = find_source_item(game, pid, &pending.id, true) else { return Err("El titular ya no está en tu equipo.".to_string()) };
-            mark_used_once(&mut game.results[si], "titan-form");
-            let entry_c = game.openings[si].clone();
-            let mut r = game.results[si].clone();
-            let now = card_stars(data, game, &entry_c, pid, &mut r);
+            let Some(src) = find_source_receiver(game, pid, &pending.id, true) else { return Err("El titular ya no está en tu equipo.".to_string()) };
+            recv_mark_used_once(game, src, "titan-form");
+            let entry_c = entry_of_receiver(game, src);
+            let now = receiver_stars(data, game, src, pid);
             let gain = now * (p("mult", 3) - 1).max(0);
-            add_card_stars(data, game, &entry_c, pid, &mut r, gain);
-            game.results[si] = r;
+            recv_add_stars(data, game, &entry_c, pid, src, gain);
             log_hist2(state, game, HistoryEntry { typ: "titan-form".to_string(), pid: Some(pid), target_pid: Some(pid), round: game.index as i64 + 1, label: Some(pending.label.clone()), name: Some(entry_c.name.clone()), anime: Some(entry_c.anime.clone()), effect: Some(pending.effect.clone()), amount: Some(now), mult: Some(p("mult", 3)), ..Default::default() });
             Ok(ActivationOutcome::Direct)
         }
         "retumbar" => {
-            let source_idx = find_source_item(game, pid, &pending.id, false);
             let dmg = p("damage", 1);
             let owner = 1 - pid;
-            let reflect = source_idx.map(|si| ReflectSource { index: si, reflecting: false });
+            let reflect = reflect_of_receiver(source);
             let won_indices: Vec<usize> = game.results.iter().enumerate().filter(|(_, r)| r.winner == Some(owner) && !r.destroyed).map(|(i, _)| i).collect();
             let mut hits: i64 = won_indices.len() as i64;
             let mut destroyed_count: i64 = 0;
@@ -4634,13 +4699,11 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "crush-below" => {
-            let Some(holder_idx) = find_source_item(game, pid, &pending.id, false) else { return Err("Ya no está en tu equipo.".to_string()) };
+            let Some(holder) = find_source_receiver(game, pid, &pending.id, false) else { return Err("Ya no está en tu equipo.".to_string()) };
             let limit = p("starsLimit", 0);
             let owner = 1 - pid;
-            let holder_entry = game.openings[holder_idx].clone();
-            let mut holder_r = game.results[holder_idx].clone();
-            let holder_stars = card_stars(data, game, &holder_entry, pid, &mut holder_r);
-            let reflect = Some(ReflectSource { index: holder_idx, reflecting: false });
+            let holder_stars = receiver_stars(data, game, holder, pid);
+            let reflect = reflect_of_receiver(Some(holder));
             let won_indices: Vec<usize> = game.results.iter().enumerate().filter(|(i, r)| {
                 r.winner == Some(owner) && !r.destroyed && game.openings.get(*i).map(|o| !is_untargetable(data, o, r) && !is_marco(data, o)).unwrap_or(false)
             }).map(|(i, _)| i).collect();
@@ -4676,13 +4739,12 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "galaxy-impact" => {
-            let source_idx = find_source_item(game, pid, &pending.id, false);
-            if let Some(si) = source_idx {
-                mark_used_once(&mut game.results[si], "galaxy-impact");
+            if let Some(src) = source {
+                recv_mark_used_once(game, src, "galaxy-impact");
             }
             let dmg = p("damage", 3);
             let owner = 1 - pid;
-            let reflect = source_idx.map(|si| ReflectSource { index: si, reflecting: false });
+            let reflect = reflect_of_receiver(source);
             let won_indices: Vec<usize> = game.results.iter().enumerate().filter(|(i, r)| {
                 r.winner == Some(owner) && !r.destroyed && game.openings.get(*i).map(|o| !is_untargetable(data, o, r) && !is_marco(data, o)).unwrap_or(false)
             }).map(|(i, _)| i).collect();
@@ -4743,8 +4805,8 @@ fn activate_manual_ability_inner(
             picks: Vec::new(),
         })),
         "law-swap" => {
-            if let Some(si) = source_idx {
-                mark_used_once(&mut game.results[si], "law-swap");
+            if let Some(src) = source {
+                recv_mark_used_once(game, src, "law-swap");
             }
             Ok(ActivationOutcome::NeedsTargeting(Targeting {
                 pid,
@@ -4798,11 +4860,11 @@ fn activate_manual_ability_inner(
         }
         "bakugou-dice" if p("aoe", 0) > 0 => {
             // Bakugou: daño en área (una tirada para todos los enemigos vivos).
-            let Some(si) = source_idx else { return Err("Bakugou ya no está en tu equipo.".to_string()) };
+            let Some(src) = source else { return Err("Bakugou ya no está en tu equipo.".to_string()) };
             let sides = p("sides", 2).max(2);
             let roll = 1 + (rng() * sides as f64).floor() as i64;
             let owner = 1 - pid;
-            let reflect = Some(ReflectSource { index: si, reflecting: false });
+            let reflect = reflect_of_receiver(Some(src));
             let won_indices: Vec<usize> = game
                 .results
                 .iter()
@@ -5144,7 +5206,7 @@ fn activate_manual_ability_inner(
             Ok(ActivationOutcome::Direct)
         }
         "transform-five" => {
-            let Some(si) = source_idx else { return Err("Gintoki ya no está en tu equipo.".to_string()) };
+            let Some(src) = source else { return Err("Gintoki ya no está en tu equipo.".to_string()) };
             let mut seen: Vec<String> = game.openings.iter().map(|c| c.id_string()).collect();
             for owner in 0..2 {
                 for inv in &game.invoked[owner] {
@@ -5163,33 +5225,62 @@ fn activate_manual_ability_inner(
             }
             let pick_idx = ((rng() * candidates.len() as f64).floor() as usize).min(candidates.len() - 1);
             let picked = candidates[pick_idx].clone();
-            let prev_name = game.openings[si].name.clone();
-            game.openings[si] = picked.clone();
-            let mut r = game.results[si].clone();
-            let cur = card_stars(data, game, &picked, pid, &mut r);
-            if cur < 5 {
-                let mut r2 = game.results[si].clone();
-                add_card_stars(data, game, &picked, pid, &mut r2, 5 - cur);
-                game.results[si] = r2;
-            } else if cur > 5 {
-                let _ = damage_card_stars(data, game, &state.protected_ids, si, cur - 5, false, None, rng);
-            }
-            mark_used_once(&mut game.results[si], "transform-five");
-            log_hist2(state, game, HistoryEntry { typ: "transform-five".to_string(), pid: Some(pid), round: game.index as i64 + 1, label: Some(pending.label.clone()), name: Some(format!("{prev_name} → {}", picked.name.clone())), anime: Some(picked.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
-            if let Some(new_ability) = ability_for(data, &picked, None) {
-                if MANUAL_EFFECTS.contains(&new_ability.effect.as_str()) {
-                    award_manual_ability(data, state, pid, &picked, game.index as i64 + 1);
-                } else {
-                    apply_auto_ability_at(data, game, state, pid, si, si, rng);
+            let round = game.index as i64 + 1;
+            match src {
+                AutoReceiver::Slot(si) => {
+                    let prev_name = game.openings[si].name.clone();
+                    game.openings[si] = picked.clone();
+                    let mut r = game.results[si].clone();
+                    let cur = card_stars(data, game, &picked, pid, &mut r);
+                    if cur < 5 {
+                        let mut r2 = game.results[si].clone();
+                        add_card_stars(data, game, &picked, pid, &mut r2, 5 - cur);
+                        game.results[si] = r2;
+                    } else if cur > 5 {
+                        let _ = damage_card_stars(data, game, &state.protected_ids, si, cur - 5, false, None, rng);
+                    }
+                    mark_used_once(&mut game.results[si], "transform-five");
+                    log_hist2(state, game, HistoryEntry { typ: "transform-five".to_string(), pid: Some(pid), round, label: Some(pending.label.clone()), name: Some(format!("{prev_name} → {}", picked.name.clone())), anime: Some(picked.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
+                    if let Some(new_ability) = ability_for(data, &picked, None) {
+                        if MANUAL_EFFECTS.contains(&new_ability.effect.as_str()) {
+                            award_manual_ability(data, state, pid, &picked, round);
+                        } else {
+                            apply_auto_ability_at(data, game, state, pid, si, si, rng);
+                        }
+                    }
+                }
+                AutoReceiver::Invoked(o, j) => {
+                    let prev_name = game.invoked.get(o).and_then(|l| l.get(j)).map(|inv| inv.card.name.clone()).unwrap_or_default();
+                    if let Some(inv) = game.invoked.get_mut(o).and_then(|l| l.get_mut(j)) {
+                        inv.card = picked.clone();
+                    }
+                    let cur = {
+                        let inv = game.invoked.get(o).and_then(|l| l.get(j)).cloned();
+                        inv.map(|inv| invoked_stars_now(data, game, &inv, pid)).unwrap_or(0)
+                    };
+                    if cur < 5 {
+                        recv_add_stars(data, game, &picked, pid, src, 5 - cur);
+                    } else if cur > 5 {
+                        let _ = damage_invoked_stars(data, game, &state.protected_ids, o, j, cur - 5, rng);
+                    }
+                    recv_mark_used_once(game, src, "transform-five");
+                    log_hist2(state, game, HistoryEntry { typ: "transform-five".to_string(), pid: Some(pid), round, label: Some(pending.label.clone()), name: Some(format!("{prev_name} → {}", picked.name.clone())), anime: Some(picked.anime.clone()), effect: Some(pending.effect.clone()), ..Default::default() });
+                    if let Some(new_ability) = ability_for(data, &picked, None) {
+                        if MANUAL_EFFECTS.contains(&new_ability.effect.as_str()) {
+                            award_manual_ability(data, state, pid, &picked, round);
+                        } else {
+                            apply_auto_ability_receiver(data, game, state, pid, None, src, 0, rng);
+                        }
+                    }
                 }
             }
             Ok(ActivationOutcome::Direct)
         }
         "win-current-auction" => {
-            let Some(si) = find_source_item(game, pid, &pending.id, true) else {
+            let Some(src) = find_source_receiver(game, pid, &pending.id, true) else {
                 return Err("Gojou ya no está en tu equipo.".to_string());
             };
-            mark_used_once(&mut game.results[si], "win-current-auction");
+            recv_mark_used_once(game, src, "win-current-auction");
             let win_index = game.index;
             if game.bids.get(win_index).map(|b| b[pid] < 1).unwrap_or(true) {
                 if let Some(row) = game.bids.get_mut(win_index) {
@@ -5256,7 +5347,7 @@ pub fn refresh_quint_win(game: &mut Game, state: &mut AbilityState) -> Option<us
     game.instant_winner = winner;
     if is_new {
         if let Some(w) = winner {
-            let round = (game.results.len() as i64).max(1);
+            let round = game.index as i64 + 1;
             log_hist2(state, game, HistoryEntry { typ: "quint-win".to_string(), pid: Some(w), round, label: Some("Las cinco quintillizas".to_string()), ..Default::default() });
         }
     }
@@ -5427,6 +5518,9 @@ fn activate_manual_ability_raw(
     pending_index: usize,
     rng: &mut dyn FnMut() -> f64,
 ) -> Result<ActivationOutcome, String> {
+    if game.instant_winner.is_some() {
+        return Err("La partida ya ha terminado.".to_string());
+    }
     // canUseAbilityNow (app.js:2917): cada efecto solo se usa en su fase.
     // Las copias automáticas (Perfect Copy) llaman a inner directamente.
     if let Some(pending) = state.pending.get(pid).and_then(|list| list.get(pending_index)) {
@@ -5482,6 +5576,59 @@ enum AutoReceiver {
 impl AutoReceiver {
     fn is_invoked(self) -> bool {
         matches!(self, AutoReceiver::Invoked(..))
+    }
+}
+
+fn receiver_pseudo(game: &Game, receiver: AutoReceiver) -> RoundResult {
+    match receiver {
+        AutoReceiver::Slot(si) => game.results.get(si).cloned().unwrap_or_default(),
+        AutoReceiver::Invoked(owner, idx) => {
+            let Some(inv) = game.invoked.get(owner).and_then(|l| l.get(idx)) else { return RoundResult::default(); };
+            RoundResult {
+                invoked: true,
+                stars: inv.stars,
+                star_delta: inv.star_delta,
+                bonus_points: inv.bonus_points,
+                shield: inv.shield,
+                destroyed: inv.destroyed,
+                destroyed_owner: if inv.destroyed { Some(owner) } else { None },
+                taunt: inv.taunt,
+                poisoned: inv.poisoned,
+                burn_turns: inv.burn_turns,
+                ..Default::default()
+            }
+        }
+    }
+}
+
+fn receiver_stars(data: &GameData, game: &Game, receiver: AutoReceiver, pid: usize) -> i64 {
+    match receiver {
+        AutoReceiver::Slot(si) => stars_now(data, game, si, pid),
+        AutoReceiver::Invoked(owner, idx) => game
+            .invoked
+            .get(owner)
+            .and_then(|l| l.get(idx))
+            .map(|inv| invoked_stars_now(data, game, inv, pid))
+            .unwrap_or(0),
+    }
+}
+
+fn receiver_destroyed(game: &Game, receiver: AutoReceiver) -> bool {
+    match receiver {
+        AutoReceiver::Slot(si) => game.results.get(si).map(|r| r.destroyed).unwrap_or(true),
+        AutoReceiver::Invoked(owner, idx) => game
+            .invoked
+            .get(owner)
+            .and_then(|l| l.get(idx))
+            .map(|inv| inv.destroyed)
+            .unwrap_or(true),
+    }
+}
+
+fn reflect_of_receiver(receiver: Option<AutoReceiver>) -> Option<ReflectSource> {
+    match receiver {
+        Some(AutoReceiver::Slot(si)) => Some(ReflectSource { index: si, reflecting: false }),
+        _ => None,
     }
 }
 
@@ -7240,17 +7387,12 @@ fn resolve_target_inner(
         let mut r = res.clone();
         card_stars(data, game, entry, owner, &mut r)
     };
-    let find_src = |game: &Game, default_id: &str, alive: bool| -> Option<usize> {
-        find_source_item(game, pid, if src_id_str.is_empty() { default_id } else { &src_id_str }, alive)
-    };
-    let reflect = |si: Option<usize>| si.map(|i| ReflectSource { index: i, reflecting: false });
-
     // ===== Casos tempranos (antes de la guarda genérica) =====
     match effect.as_str() {
         "chrollo-copy" => {
-            let si = find_source_item(game, pid, if src_id_str.is_empty() { "58" } else { &src_id_str }, true);
+            let src = find_source_receiver(game, pid, if src_id_str.is_empty() { "58" } else { &src_id_str }, true);
             let enemy_ability = ability_for(data, &entry, None);
-            let valid = si.is_some()
+            let valid = src.is_some()
                 && enemy_ability.as_ref().map(|a| MANUAL_EFFECTS.contains(&a.effect.as_str()) && a.effect != "chrollo-copy").unwrap_or(false)
                 && result.winner == Some(1 - pid)
                 && !result.destroyed
@@ -7259,9 +7401,9 @@ fn resolve_target_inner(
             if !valid {
                 return Ok(ResolveOutcome::Done);
             }
-            let si = si.unwrap();
-            let first_steal = !has_used_once(&game.results[si], "chrollo-copy");
-            mark_used_once(&mut game.results[si], "chrollo-copy");
+            let src = src.unwrap();
+            let first_steal = !recv_has_used_once(game, src, "chrollo-copy");
+            recv_mark_used_once(game, src, "chrollo-copy");
             let ea = enemy_ability.unwrap();
             state.pending[pid].push(PendingAbility {
                 id: entry.id_string(),
@@ -7290,12 +7432,12 @@ fn resolve_target_inner(
             };
         }
         "askeladd-double" => {
-            let si = find_src(game, "13020", true).ok_or_else(|| "Askeladd ya no está en tu equipo.".to_string())?;
+            let src = find_source_receiver(game, pid, if src_id_str.is_empty() { "13020" } else { &src_id_str }, true)
+                .ok_or_else(|| "Askeladd ya no está en tu equipo.".to_string())?;
             if result.winner != Some(pid) || result.destroyed || result.moved_from.is_some() || result.invoked || result.stolen_makima {
                 return Err("Elige una carta aliada viva que ocupe hueco.".to_string());
             }
-            let src_entry = game.openings[si].clone();
-            let src_stars = stars_of(game, &src_entry, pid, &game.results[si].clone());
+            let src_stars = receiver_stars(data, game, src, pid);
             let tgt_stars = stars_of(game, &entry, pid, &result);
             if tgt_stars >= src_stars {
                 return Err("Elige una carta aliada con menos estrellas que Askeladd.".to_string());
@@ -7305,7 +7447,7 @@ fn resolve_target_inner(
                 return Err("Askeladd: necesitas más euros para el ritual.".to_string());
             }
             let mult = tparam(data, targeting, "mult", 2);
-            mark_used_once(&mut game.results[si], "askeladd-double");
+            recv_mark_used_once(game, src, "askeladd-double");
             let mut r = result.clone();
             add_card_stars(data, game, &entry, pid, &mut r, tgt_stars * (mult - 1));
             game.results[index] = r;
@@ -7338,8 +7480,7 @@ fn resolve_target_inner(
                 absorb_directed_hit(data, game, &state.protected_ids, index, rng);
             } else {
                 let lost = now - 1;
-                let reflect_src = if let AutoReceiver::Slot(si) = src { Some(si) } else { None };
-                damage_card_stars(data, game, &state.protected_ids, index, lost, false, reflect(reflect_src), rng);
+                damage_card_stars(data, game, &state.protected_ids, index, lost, false, reflect_of_receiver(Some(src)), rng);
                 let r = &mut game.results[index];
                 r.petrified_by = Some(hancock_key.clone());
                 r.petrified_lost = lost;
@@ -7377,26 +7518,29 @@ fn resolve_target_inner(
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
-            let si = find_src(game, default_id, true).ok_or_else(|| "La fuente ya no está en tu equipo.".to_string())?;
+            let src = find_source_receiver(game, pid, if src_id_str.is_empty() { default_id } else { &src_id_str }, true)
+                .ok_or_else(|| "La fuente ya no está en tu equipo.".to_string())?;
             if effect == "netero-sacrifice" {
-                let src_entry = game.openings[si].clone();
-                let src_stars = stars_of(game, &src_entry, pid, &game.results[si].clone());
+                let src_stars = receiver_stars(data, game, src, pid);
                 let tgt_stars = stars_of(game, &entry, owner, &result);
                 if tgt_stars <= src_stars {
                     return Err("Solo contra quien tenga más estrellas que Netero.".to_string());
                 }
             }
             let absorbed = absorbs_directed(&state.protected_ids, owner, &entry, &result);
-            mark_used_once(&mut game.results[si], &effect);
+            recv_mark_used_once(game, src, &effect);
             if state.js_target_policy && game.results[index].winner.is_none() && !game.results[index].destroyed {
                 // JS: damageCardStars sin dueño acaba en clearWonResult (marca destruida).
                 clear_won_result(data, game, index, rng);
             } else if absorbed {
                 absorb_directed_hit(data, game, &state.protected_ids, index, rng);
             } else {
-                damage_card_stars(data, game, &state.protected_ids, index, 999, true, reflect(Some(si)), rng);
+                damage_card_stars(data, game, &state.protected_ids, index, 999, true, reflect_of_receiver(Some(src)), rng);
             }
-            damage_card_stars(data, game, &state.protected_ids, si, 999, true, None, rng);
+            match src {
+                AutoReceiver::Slot(si) => { damage_card_stars(data, game, &state.protected_ids, si, 999, true, None, rng); }
+                AutoReceiver::Invoked(o, j) => { damage_invoked_stars(data, game, &state.protected_ids, o, j, 999, rng); }
+            }
             return Ok(ResolveOutcome::Done);
         }
         "rem-silence" => {
@@ -7407,12 +7551,13 @@ fn resolve_target_inner(
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
-            let si = find_src(game, "88575", true).ok_or_else(|| "Rem ya no está en tu equipo.".to_string())?;
+            let src = find_source_receiver(game, pid, if src_id_str.is_empty() { "88575" } else { &src_id_str }, true)
+                .ok_or_else(|| "Rem ya no está en tu equipo.".to_string())?;
             let manual_ok = ability_for(data, &entry, None).map(|a| MANUAL_EFFECTS.contains(&a.effect.as_str())).unwrap_or(false);
             if result.destroyed || result.moved_from.is_some() || !manual_ok || result.flags.contains_key("abilityDisabled") || slot_ability_blocked(game, &result) {
                 return Err("Esa carta no tiene una habilidad manual disponible.".to_string());
             }
-            mark_used_once(&mut game.results[si], "rem-silence");
+            recv_mark_used_once(game, src, "rem-silence");
             if absorb_directed_hit(data, game, &state.protected_ids, index, rng) {
                 return Ok(ResolveOutcome::Done);
             }
@@ -7420,12 +7565,12 @@ fn resolve_target_inner(
             return Ok(ResolveOutcome::Done);
         }
         "koro-teach" => {
-            let si = find_src(game, "65643", true).ok_or_else(|| "Koro-sensei ya no está en tu equipo.".to_string())?;
+            let src = find_source_receiver(game, pid, if src_id_str.is_empty() { "65643" } else { &src_id_str }, true)
+                .ok_or_else(|| "Koro-sensei ya no está en tu equipo.".to_string())?;
             if result.winner != Some(pid) || result.destroyed {
                 return Err("Elige una carta aliada viva.".to_string());
             }
-            let src_entry = game.openings[si].clone();
-            let src_stars = stars_of(game, &src_entry, pid, &game.results[si].clone());
+            let src_stars = receiver_stars(data, game, src, pid);
             let tgt_stars = stars_of(game, &entry, pid, &result);
             if tgt_stars >= src_stars {
                 return Err("Solo aliadas con menos estrellas que Koro-sensei.".to_string());
@@ -7483,8 +7628,8 @@ fn resolve_target_inner(
                 add_card_stars(data, game, &ally_entry, pid, &mut r, tparam(data, targeting, "gain", 1));
                 game.results[ally_idx] = r;
             }
-            let src = find_source_item(game, pid, &src_id_str, false);
-            damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "damage", 1), false, reflect(src), rng);
+            let src = find_source_receiver(game, pid, &src_id_str, false);
+            damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "damage", 1), false, reflect_of_receiver(src), rng);
             return Ok(ResolveOutcome::Done);
         }
         "cavalry-charge" => {
@@ -7511,8 +7656,8 @@ fn resolve_target_inner(
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
-            if let Some(si) = find_src(game, "46496", false) {
-                mark_used_once(&mut game.results[si], "cavalry-charge");
+            if let Some(src) = find_source_receiver(game, pid, if src_id_str.is_empty() { "46496" } else { &src_id_str }, false) {
+                recv_mark_used_once(game, src, "cavalry-charge");
             }
             clear_won_result(data, game, index, rng);
             clear_won_result(data, game, ally_idx, rng);
@@ -7575,8 +7720,8 @@ fn resolve_target_inner(
             && absorb_directed_hit(data, game, &state.protected_ids, index, rng)
         {
             // La habilidad queda absorbida pero se consume como una activación normal.
-            if let Some(si) = find_source_item(game, pid, &src_id_str, false) {
-                mark_used_once(&mut game.results[si], &effect);
+            if let Some(src) = find_source_receiver(game, pid, &src_id_str, false) {
+                recv_mark_used_once(game, src, &effect);
             }
             if effect == "pay5-delete-any" {
                 game.money_bonus[pid] -= tparam(data, targeting, "cost", 5);
@@ -7660,10 +7805,17 @@ fn resolve_target_inner(
             if catalog_idx != usize::MAX && crate::state::base_stars_for_index(data, catalog_idx) > max_stars {
                 return Err("Tiene demasiadas estrellas base.".to_string());
             }
-            let pitou_idx = find_source_item(game, pid, &src_id_str, false).filter(|&si| si != index && game.results[si].winner == Some(pid));
+            let pitou_src = find_source_receiver(game, pid, &src_id_str, false)
+                .filter(|r| !matches!(r, AutoReceiver::Slot(si) if *si == index));
             clear_won_result(data, game, index, rng);
-            if let Some(pi) = pitou_idx {
-                clear_won_result(data, game, pi, rng);
+            if let Some(src) = pitou_src {
+                match src {
+                    AutoReceiver::Slot(si) => { clear_won_result(data, game, si, rng); }
+                    AutoReceiver::Invoked(o, j) => {
+                        let stars = game.invoked.get(o).and_then(|l| l.get(j)).map(|inv| invoked_stars_now(data, game, inv, pid));
+                        destroy_invoked(data, game, o, j, stars, rng);
+                    }
+                }
             }
             Ok(ResolveOutcome::Done)
         }
@@ -7716,7 +7868,7 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "poison-strike" => {
-            let died = damage_card_stars(data, game, &state.protected_ids, index, 1, false, reflect(find_source_item(game, pid, &src_id_str, false)), rng);
+            let died = damage_card_stars(data, game, &state.protected_ids, index, 1, false, reflect_of_receiver(find_source_receiver(game, pid, &src_id_str, false)), rng);
             let t_name = game.openings[index].name.clone();
             let t_anime = game.openings[index].anime.clone();
             let t_owner = game.results[index].winner.or(game.results[index].destroyed_owner).unwrap_or(owner);
@@ -7732,7 +7884,7 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "fire-strike" => {
-            let died = damage_card_stars(data, game, &state.protected_ids, index, 1, false, reflect(find_source_item(game, pid, &src_id_str, false)), rng);
+            let died = damage_card_stars(data, game, &state.protected_ids, index, 1, false, reflect_of_receiver(find_source_receiver(game, pid, &src_id_str, false)), rng);
             let t_name = game.openings[index].name.clone();
             let t_anime = game.openings[index].anime.clone();
             log_hist2(state, game, HistoryEntry {
@@ -7754,8 +7906,8 @@ fn resolve_target_inner(
             if stars_now <= kill_at && !result.shield {
                 clear_won_result(data, game, index, rng);
             } else {
-                let si = find_source_item(game, pid, &src_id_str, false);
-                damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "damage", 1), false, reflect(si), rng);
+                let src = find_source_receiver(game, pid, &src_id_str, false);
+                damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "damage", 1), false, reflect_of_receiver(src), rng);
             }
             Ok(ResolveOutcome::Done)
         }
@@ -7776,14 +7928,11 @@ fn resolve_target_inner(
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
-            let si = find_source_item(game, pid, &src_id_str, false).filter(|&i| i != index)
-                .or_else(|| find_source_item(game, pid, "71933", false))
+            let src = find_source_receiver(game, pid, &src_id_str, false)
+                .filter(|r| !matches!(r, AutoReceiver::Slot(si) if *si == index))
+                .or_else(|| find_source_receiver(game, pid, "71933", false))
                 .ok_or_else(|| "Karma ya no está en tu equipo.".to_string())?;
-            let src_entry = game.openings[si].clone();
-            let src_stars = {
-                let mut r = game.results[si].clone();
-                card_stars(data, game, &src_entry, pid, &mut r)
-            };
+            let src_stars = receiver_stars(data, game, src, pid);
             let tgt_stars = {
                 let mut r = result.clone();
                 card_stars(data, game, &entry, owner, &mut r)
@@ -7791,7 +7940,7 @@ fn resolve_target_inner(
             if tgt_stars >= src_stars {
                 return Err("Solo contra quien tenga menos estrellas que Karma.".to_string());
             }
-            damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "damage", 1), false, reflect(Some(si)), rng);
+            damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "damage", 1), false, reflect_of_receiver(Some(src)), rng);
             Ok(ResolveOutcome::Done)
         }
         "steal-up-to-3-stars" => {
@@ -7830,43 +7979,40 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "equalize-ally-points" => {
-            let si = find_source_item(game, pid, &src_id_str, false).filter(|&i| i != index)
+            let src = find_source_receiver(game, pid, &src_id_str, false)
+                .filter(|r| !matches!(r, AutoReceiver::Slot(si) if *si == index))
                 .ok_or_else(|| "Bentham ya no está en tu equipo.".to_string())?;
-            let src_entry = game.openings[si].clone();
-            let src_stars = {
-                let mut r = game.results[si].clone();
-                card_stars(data, game, &src_entry, pid, &mut r)
-            };
+            let src_entry = entry_of_receiver(game, src);
+            let src_stars = receiver_stars(data, game, src, pid);
             let tgt_stars = {
                 let mut r = result.clone();
                 card_stars(data, game, &entry, owner, &mut r)
             };
             let delta = tgt_stars - src_stars;
             if delta >= 0 {
-                let mut r = game.results[si].clone();
-                add_card_stars(data, game, &src_entry, pid, &mut r, delta);
-                game.results[si] = r;
+                recv_add_stars(data, game, &src_entry, pid, src, delta);
             } else {
-                damage_card_stars(data, game, &state.protected_ids, si, -delta, false, None, rng);
+                match src {
+                    AutoReceiver::Slot(si) => { damage_card_stars(data, game, &state.protected_ids, si, -delta, false, None, rng); }
+                    AutoReceiver::Invoked(o, j) => { damage_invoked_stars(data, game, &state.protected_ids, o, j, -delta, rng); }
+                }
             }
             Ok(ResolveOutcome::Done)
         }
         "minus-two-enemies" => {
-            let si = find_source_item(game, pid, &src_id_str, false);
+            let src = find_source_receiver(game, pid, &src_id_str, false);
             if !targeting.params.contains_key("__doflaGain") {
                 targeting.params.insert("__doflaGain".to_string(), 1);
-                if let Some(s) = si {
+                if let Some(s) = src {
                     let gain = tparam(data, targeting, "gain", 1);
                     if gain != 0 {
-                        let src_entry = game.openings[s].clone();
-                        let mut sr = game.results[s].clone();
-                        add_card_stars(data, game, &src_entry, pid, &mut sr, gain);
-                        game.results[s] = sr;
+                        let src_entry = entry_of_receiver(game, s);
+                        recv_add_stars(data, game, &src_entry, pid, s, gain);
                         log_hist2(state, game, HistoryEntry { typ: "dofla-gain".to_string(), pid: Some(pid), round: game.index as i64 + 1, label: Some(targeting.label.clone()), name: Some(src_entry.name.clone()), anime: Some(src_entry.anime.clone()), effect: Some(effect.clone()), amount: Some(gain), ..Default::default() });
                     }
                 }
             }
-            damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "damage", 1), false, reflect(si), rng);
+            damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "damage", 1), false, reflect_of_receiver(src), rng);
             let remaining = if targeting.remaining > 0 { targeting.remaining } else { tparam(data, targeting, "count", 2) };
             if remaining > 1 {
                 targeting.remaining = remaining - 1;
@@ -7877,9 +8023,9 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "giyuu-water" => {
-            let si = find_source_item(game, pid, &src_id_str, false);
+            let src = find_source_receiver(game, pid, &src_id_str, false);
             let dmg = tparam(data, targeting, "damage", 3).max(0);
-            damage_card_stars(data, game, &state.protected_ids, index, dmg, false, reflect(si), rng);
+            damage_card_stars(data, game, &state.protected_ids, index, dmg, false, reflect_of_receiver(src), rng);
             for r in game.results.iter_mut() { r.burn_turns = 0; }
             for list in game.invoked.iter_mut() {
                 for inv in list.iter_mut() { inv.burn_turns = 0; }
@@ -7887,16 +8033,16 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "rival-damage" => {
-            let si = find_source_item(game, pid, &src_id_str, false).or_else(|| find_source_item(game, pid, "mal-4318", false));
+            let src = find_source_receiver(game, pid, &src_id_str, false).or_else(|| find_source_receiver(game, pid, "mal-4318", false));
             let dmg = tparam(data, targeting, "damage", 2).max(0);
             damage_card_stars(data, game, &state.protected_ids, index, dmg, false, None, rng);
-            if let Some(s) = si {
-                mark_used_once(&mut game.results[s], "rival-damage");
+            if let Some(s) = src {
+                recv_mark_used_once(game, s, "rival-damage");
             }
             Ok(ResolveOutcome::Done)
         }
         "divide-stars" => {
-            let si = find_source_item(game, pid, &src_id_str, false).or_else(|| find_source_item(game, pid, "62", false));
+            let src = find_source_receiver(game, pid, &src_id_str, false).or_else(|| find_source_receiver(game, pid, "62", false));
             let cur = {
                 let mut r = result.clone();
                 card_stars(data, game, &entry, owner, &mut r)
@@ -7904,38 +8050,34 @@ fn resolve_target_inner(
             let divisor = tparam(data, targeting, "divisor", 2).max(1);
             let to_stars = cur / divisor;
             let dmg = if to_stars <= 0 { cur.max(1) } else { cur - to_stars };
-            damage_card_stars(data, game, &state.protected_ids, index, dmg, false, reflect(si), rng);
-            if let Some(s) = si {
-                mark_used_round(&mut game.results[s], "divide-stars", state.turn_round);
+            damage_card_stars(data, game, &state.protected_ids, index, dmg, false, reflect_of_receiver(src), rng);
+            if let Some(s) = src {
+                recv_mark_used_round(game, s, "divide-stars", state.turn_round);
             }
             Ok(ResolveOutcome::Done)
         }
         "renji-roar" => {
-            let si = find_source_item(game, pid, &src_id_str, false).or_else(|| find_source_item(game, pid, "mal-906", false))
+            let src = find_source_receiver(game, pid, &src_id_str, false).or_else(|| find_source_receiver(game, pid, "mal-906", false))
                 .ok_or_else(|| "Renji ya no está en tu equipo.".to_string())?;
-            damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "damage", 1), false, reflect(Some(si)), rng);
-            let src_entry = game.openings[si].clone();
-            let mut r = game.results[si].clone();
-            add_card_stars(data, game, &src_entry, pid, &mut r, tparam(data, targeting, "gain", 1));
-            game.results[si] = r;
+            damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "damage", 1), false, reflect_of_receiver(Some(src)), rng);
+            let src_entry = entry_of_receiver(game, src);
+            recv_add_stars(data, game, &src_entry, pid, src, tparam(data, targeting, "gain", 1));
             Ok(ResolveOutcome::Done)
         }
         "steal-3-stars" => {
-            let si = find_source_item(game, pid, &src_id_str, false).or_else(|| find_source_item(game, pid, "87275", false))
+            let src = find_source_receiver(game, pid, &src_id_str, false).or_else(|| find_source_receiver(game, pid, "87275", false))
                 .ok_or_else(|| "Kaneki ya no está en tu equipo.".to_string())?;
-            mark_used_round(&mut game.results[si], "steal-3-stars", state.turn_round);
+            recv_mark_used_round(game, src, "steal-3-stars", state.turn_round);
             let before = {
                 let mut r = result.clone();
                 card_stars(data, game, &entry, owner, &mut r)
             };
             let amount = tparam(data, targeting, "amount", 3);
-            let died = damage_card_stars(data, game, &state.protected_ids, index, amount, false, reflect(Some(si)), rng);
+            let died = damage_card_stars(data, game, &state.protected_ids, index, amount, false, reflect_of_receiver(Some(src)), rng);
             let after = if died { 0 } else { stars_of(game, &entry, owner, &game.results[index].clone()) };
             let lost = if died { before.min(amount) } else { (before - after).max(0) };
-            let src_entry = game.openings[si].clone();
-            let mut r = game.results[si].clone();
-            add_card_stars(data, game, &src_entry, pid, &mut r, lost);
-            game.results[si] = r;
+            let src_entry = entry_of_receiver(game, src);
+            recv_add_stars(data, game, &src_entry, pid, src, lost);
             Ok(ResolveOutcome::Done)
         }
         "unprotect" => {
@@ -7955,15 +8097,15 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "beerus-hakai" => {
-            let si = find_source_item(game, pid, &src_id_str, false);
-            if let Some(s) = si {
-                mark_used_once(&mut game.results[s], "beerus-hakai");
+            let src = find_source_receiver(game, pid, &src_id_str, false);
+            if let Some(s) = src {
+                recv_mark_used_once(game, s, "beerus-hakai");
             }
-            damage_card_stars(data, game, &state.protected_ids, index, 999, true, reflect(si), rng);
+            damage_card_stars(data, game, &state.protected_ids, index, 999, true, reflect_of_receiver(src), rng);
             Ok(ResolveOutcome::Done)
         }
         "buu-cookie" => {
-            let si = find_source_item(game, pid, &src_id_str, false).or_else(|| find_source_item(game, pid, "1012", false))
+            let src = find_source_receiver(game, pid, &src_id_str, false).or_else(|| find_source_receiver(game, pid, "1012", false))
                 .ok_or_else(|| "Buu ya no está en tu equipo.".to_string())?;
             let target_stars = tparam(data, targeting, "targetStars", 1);
             let before = {
@@ -7974,13 +8116,16 @@ fn resolve_target_inner(
             game.results[index].flags.insert("cookieBy".to_string(), pid as i64);
             game.results[index].flags.insert("cookieStarsLost".to_string(), before - target_stars);
             if before > target_stars {
-                damage_card_stars(data, game, &state.protected_ids, index, before - target_stars, false, reflect(Some(si)), rng);
+                damage_card_stars(data, game, &state.protected_ids, index, before - target_stars, false, reflect_of_receiver(Some(src)), rng);
             } else if before < target_stars {
                 let mut r = game.results[index].clone();
                 add_card_stars(data, game, &entry, owner, &mut r, target_stars - before);
                 game.results[index] = r;
             }
-            damage_card_stars(data, game, &state.protected_ids, si, tparam(data, targeting, "selfDamage", 1), false, None, rng);
+            match src {
+                AutoReceiver::Slot(si) => { damage_card_stars(data, game, &state.protected_ids, si, tparam(data, targeting, "selfDamage", 1), false, None, rng); }
+                AutoReceiver::Invoked(o, j) => { damage_invoked_stars(data, game, &state.protected_ids, o, j, tparam(data, targeting, "selfDamage", 1), rng); }
+            }
             Ok(ResolveOutcome::Done)
         }
         "kamusari" => {
@@ -7992,21 +8137,21 @@ fn resolve_target_inner(
             if now <= target_stars {
                 return Err("Ya está en el mínimo de estrellas.".to_string());
             }
-            let si = find_source_item(game, pid, &src_id_str, false).or_else(|| find_source_item(game, pid, "727", false))
+            let src = find_source_receiver(game, pid, &src_id_str, false).or_else(|| find_source_receiver(game, pid, "727", false))
                 .ok_or_else(|| "Shanks ya no está en tu equipo.".to_string())?;
-            mark_used_once(&mut game.results[si], "kamusari");
-            damage_card_stars(data, game, &state.protected_ids, index, now - target_stars, false, reflect(Some(si)), rng);
+            recv_mark_used_once(game, src, "kamusari");
+            damage_card_stars(data, game, &state.protected_ids, index, now - target_stars, false, reflect_of_receiver(Some(src)), rng);
             Ok(ResolveOutcome::Done)
         }
         "bakugou-dice" => {
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
-            let si = find_source_item(game, pid, &src_id_str, true).or_else(|| find_source_item(game, pid, "88892", true))
+            let src = find_source_receiver(game, pid, &src_id_str, true).or_else(|| find_source_receiver(game, pid, "88892", true))
                 .ok_or_else(|| "Bakugou ya no está en tu equipo.".to_string())?;
             let sides = tparam(data, targeting, "sides", 2).max(2);
             let roll = 1 + (rng() * sides as f64).floor() as i64;
-            damage_card_stars(data, game, &state.protected_ids, index, roll, false, reflect(Some(si)), rng);
+            damage_card_stars(data, game, &state.protected_ids, index, roll, false, reflect_of_receiver(Some(src)), rng);
             log_hist2(state, game, HistoryEntry {
                 typ: "bakugou-dice".to_string(), pid: Some(pid), target_pid: Some(owner), round: game.index as i64 + 1,
                 label: Some(targeting.label.clone()), name: Some(entry.name.clone()), anime: Some(entry.anime.clone()),
@@ -8026,19 +8171,19 @@ fn resolve_target_inner(
             if now > limit {
                 return Err("Solo contra cartas de ese límite de estrellas o menos.".to_string());
             }
-            let si = find_source_item(game, pid, &src_id_str, true).or_else(|| find_source_item(game, pid, "89277", true))
+            let src = find_source_receiver(game, pid, &src_id_str, true).or_else(|| find_source_receiver(game, pid, "89277", true))
                 .ok_or_else(|| "Garou ya no está en tu equipo.".to_string())?;
-            damage_card_stars(data, game, &state.protected_ids, index, 999, false, reflect(Some(si)), rng);
+            damage_card_stars(data, game, &state.protected_ids, index, 999, false, reflect_of_receiver(Some(src)), rng);
             Ok(ResolveOutcome::Done)
         }
         "psychic-destroy-weaker" => {
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
-            let si = find_source_item(game, pid, &src_id_str, false)
-                .or_else(|| find_source_item(game, pid, "90107", false))
+            let src = find_source_receiver(game, pid, &src_id_str, false)
+                .or_else(|| find_source_receiver(game, pid, "90107", false))
                 .ok_or_else(|| "Kusuo ya no está en tu equipo.".to_string())?;
-            let holder_stars = stars_now(data, game, si, pid);
+            let holder_stars = receiver_stars(data, game, src, pid);
             let now = {
                 let mut r = result.clone();
                 card_stars(data, game, &entry, owner, &mut r)
@@ -8046,7 +8191,7 @@ fn resolve_target_inner(
             if now >= holder_stars {
                 return Err("Kusuo solo destruye a quien tenga menos estrellas que él.".to_string());
             }
-            damage_card_stars(data, game, &state.protected_ids, index, 999, false, reflect(Some(si)), rng);
+            damage_card_stars(data, game, &state.protected_ids, index, 999, false, reflect_of_receiver(Some(src)), rng);
             Ok(ResolveOutcome::Done)
         }
         "demon-hunt" => {
@@ -8086,9 +8231,9 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "odokawa-discard" => {
-            let si = find_source_item(game, pid, &src_id_str, true).or_else(|| find_source_item(game, pid, "mal-191215", true))
+            let src = find_source_receiver(game, pid, &src_id_str, true).or_else(|| find_source_receiver(game, pid, "mal-191215", true))
                 .ok_or_else(|| "Odokawa ya no está en tu equipo.".to_string())?;
-            if index == si {
+            if matches!(src, AutoReceiver::Slot(si) if si == index) {
                 return Err("Elige otra carta aliada, no a Odokawa.".to_string());
             }
             if result.winner != Some(pid) || result.destroyed || result.moved_from.is_some() || result.invoked || result.stolen_makima {
@@ -8098,17 +8243,24 @@ fn resolve_target_inner(
             if crate::state::saldo_before(game, pid, game.results.len()) < euros {
                 return Err("Odokawa: necesitas más euros para hacer el viaje.".to_string());
             }
-            mark_used_once(&mut game.results[si], "odokawa-discard");
+            recv_mark_used_once(game, src, "odokawa-discard");
             game.results[index].moved_from = Some(pid);
             game.results[index].slot_freed = true;
             move_card_result(&mut game.results[index], pid);
-            game.results[si].moved_from = Some(pid);
-            game.results[si].slot_freed = true;
-            move_card_result(&mut game.results[si], pid);
             damage_card_stars(data, game, &state.protected_ids, index, 999, true, None, rng);
-            damage_card_stars(data, game, &state.protected_ids, si, 999, true, None, rng);
             game.results[index].invoked = true;
-            game.results[si].invoked = true;
+            match src {
+                AutoReceiver::Slot(si) => {
+                    game.results[si].moved_from = Some(pid);
+                    game.results[si].slot_freed = true;
+                    move_card_result(&mut game.results[si], pid);
+                    damage_card_stars(data, game, &state.protected_ids, si, 999, true, None, rng);
+                    game.results[si].invoked = true;
+                }
+                AutoReceiver::Invoked(o, j) => {
+                    destroy_invoked(data, game, o, j, None, rng);
+                }
+            }
             game.money_bonus[pid] -= euros;
             Ok(ResolveOutcome::Done)
         }
@@ -8116,10 +8268,10 @@ fn resolve_target_inner(
             if is_marco(data, &entry) {
                 return Err("Es Marco: nunca pierde estrellas.".to_string());
             }
-            let si = find_source_item(game, pid, &src_id_str, false).or_else(|| find_source_item(game, pid, "913", false))
+            let src = find_source_receiver(game, pid, &src_id_str, false).or_else(|| find_source_receiver(game, pid, "913", false))
                 .ok_or_else(|| "Vegeta ya no está en tu equipo.".to_string())?;
-            mark_used_once(&mut game.results[si], "final-flash");
-            damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "targetDamage", 2), false, reflect(Some(si)), rng);
+            recv_mark_used_once(game, src, "final-flash");
+            damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "targetDamage", 2), false, reflect_of_receiver(Some(src)), rng);
             let splash_dmg = tparam(data, targeting, "splashDamage", 1);
             let splash_indices: Vec<usize> = game
                 .results
@@ -8134,7 +8286,7 @@ fn resolve_target_inner(
                 .map(|(i, _)| i)
                 .collect();
             for idx in splash_indices {
-                damage_card_stars(data, game, &state.protected_ids, idx, splash_dmg, false, reflect(Some(si)), rng);
+                damage_card_stars(data, game, &state.protected_ids, idx, splash_dmg, false, reflect_of_receiver(Some(src)), rng);
             }
             for idx in 0..game.invoked[owner].len() {
                 let inv = game.invoked[owner][idx].clone();
@@ -8184,16 +8336,16 @@ fn resolve_target_inner(
             Ok(ResolveOutcome::Done)
         }
         "pochita-bite" => {
-            let si = find_source_item(game, pid, &src_id_str, false).or_else(|| find_source_item(game, pid, "170266", false));
-            if let Some(s) = si {
-                mark_used_once(&mut game.results[s], "pochita-bite");
+            let src = find_source_receiver(game, pid, &src_id_str, false).or_else(|| find_source_receiver(game, pid, "170266", false));
+            if let Some(s) = src {
+                recv_mark_used_once(game, s, "pochita-bite");
             }
-            damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "damage", 1), false, reflect(si), rng);
+            damage_card_stars(data, game, &state.protected_ids, index, tparam(data, targeting, "damage", 1), false, reflect_of_receiver(src), rng);
             Ok(ResolveOutcome::Done)
         }
         "copy-ability" => {
             let source_ability = ability_for(data, &entry, None).ok_or_else(|| "Sin habilidad que copiar.".to_string())?;
-            if find_source_item(game, pid, "85", false).is_none() {
+            if find_source_receiver(game, pid, "85", false).is_none() {
                 return Err("Kakashi ya no puede copiar esa habilidad.".to_string());
             }
             // Solo habilidades activables (⚡): las pasivas y las de compra no se copian.
@@ -9270,13 +9422,13 @@ fn resolve_invoked_target_inner(
                 return Err(format!("«{}» está protegida y no se puede dañar.", entry.card.name));
             }
             let src_key = targeting.source_id.clone().filter(|s| !s.is_empty()).unwrap_or_else(|| "133700".to_string());
-            let Some(si) = find_source_item(game, pid, &src_key, false) else {
+            let Some(src) = find_source_receiver(game, pid, &src_key, false) else {
                 return Err("Nobara ya no está en tu equipo.".to_string());
             };
-            if game.results[si].destroyed {
+            if receiver_destroyed(game, src) {
                 return Err("Nobara ya no está en tu equipo.".to_string());
             }
-            mark_used_once(&mut game.results[si], "nobara-sting");
+            recv_mark_used_once(game, src, "nobara-sting");
             let dmg = tp("damage", 2).max(0);
             if entry.shield {
                 game.invoked[owner][invoked_index].shield = false;
@@ -9368,14 +9520,10 @@ fn resolve_invoked_target_inner(
                 return Err("Tiene escudo.".to_string());
             }
             let src_key = targeting.source_id.clone().filter(|s| !s.is_empty()).unwrap_or_else(|| "90107".to_string());
-            let si = find_source_item(game, pid, &src_key, false)
-                .or_else(|| find_source_item(game, pid, "90107", false))
+            let src = find_source_receiver(game, pid, &src_key, false)
+                .or_else(|| find_source_receiver(game, pid, "90107", false))
                 .ok_or_else(|| "Kusuo ya no está en tu equipo.".to_string())?;
-            let holder_stars = {
-                let holder_entry = game.openings[si].clone();
-                let mut holder_r = game.results[si].clone();
-                card_stars(data, game, &holder_entry, pid, &mut holder_r)
-            };
+            let holder_stars = receiver_stars(data, game, src, pid);
             if stars_now >= holder_stars {
                 return Err("Kusuo solo destruye a quien tenga menos estrellas que él.".to_string());
             }
@@ -9430,11 +9578,11 @@ fn resolve_invoked_target_inner(
         }
         "rival-damage" => {
             let src_key = targeting.source_id.clone().unwrap_or_else(|| "mal-4318".to_string());
-            let si = find_source_item(game, pid, &src_key, false).or_else(|| find_source_item(game, pid, "mal-4318", false));
+            let src = find_source_receiver(game, pid, &src_key, false).or_else(|| find_source_receiver(game, pid, "mal-4318", false));
             let dmg = tp("damage", 2).max(0);
             damage_invoked_stars(data, game, &state.protected_ids, owner, invoked_index, dmg, rng);
-            if let Some(s) = si {
-                mark_used_once(&mut game.results[s], "rival-damage");
+            if let Some(s) = src {
+                recv_mark_used_once(game, s, "rival-damage");
             }
             Ok(ResolveOutcome::Done)
         }
@@ -9749,6 +9897,9 @@ fn resolve_invoked_target_inner(
 }
 
 fn resolve_target_raw(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: &mut Targeting, index: usize, rng: &mut dyn FnMut() -> f64) -> Result<ResolveOutcome, String> {
+    if game.instant_winner.is_some() {
+        return Err("La partida ya ha terminado.".to_string());
+    }
     let label = targeting.label.clone();
     let owner_pid = targeting.pid;
     let effect = targeting.effect.clone();
@@ -9766,12 +9917,8 @@ fn resolve_target_raw(data: &GameData, game: &mut Game, state: &mut AbilityState
         }
         _ => None,
     };
-    let source_idx_before = targeting.source_id.as_deref().and_then(|sid| find_source_item(game, owner_pid, sid, false));
-    let source_stars_before = source_idx_before.and_then(|si| {
-        let e = game.openings.get(si)?;
-        let mut rc = game.results.get(si)?.clone();
-        Some(card_stars(data, game, e, owner_pid, &mut rc))
-    });
+    let source_before = targeting.source_id.as_deref().and_then(|sid| find_source_receiver(game, owner_pid, sid, false));
+    let source_stars_before = source_before.map(|src| receiver_stars(data, game, src, owner_pid));
     let first_idx = targeting.first_index;
     let first_entry_before = first_idx.and_then(|fi| game.openings.get(fi).cloned());
     let first_stars_before = first_idx.and_then(|fi| {
@@ -9865,17 +10012,26 @@ fn resolve_target_raw(data: &GameData, game: &mut Game, state: &mut AbilityState
                 "steal-3-stars" => {
                     let mut e = base("steal-3");
                     e.target_pid = winner_before;
-                    e.amount = source_idx_before.and_then(|si| {
-                        let en = game.openings.get(si)?;
-                        let r = game.results.get(si)?;
-                        let mut rc = r.clone();
-                        Some(card_stars(data, game, en, owner_pid, &mut rc) - source_stars_before?)
-                    });
+                    let after_src = source_before.map(|src| receiver_stars(data, game, src, owner_pid));
+                    e.amount = match (after_src, source_stars_before) {
+                        (Some(a), Some(b)) => Some(a - b),
+                        _ => None,
+                    };
                     Some(e)
                 }
                 "karma-sting" => { let mut e = base("karma-sting"); e.target_pid = winner_before; e.amount = Some(stars_before.unwrap_or(0) - stars_after.unwrap_or(0)); e.destroyed = destroyed_after; Some(e) }
                 "renji-roar" => { let mut e = base("renji-roar"); e.target_pid = winner_before; e.gain = Some(tparam(data, targeting, "gain", 1)); e.amount = Some(stars_before.unwrap_or(0) - stars_after.unwrap_or(0)); e.destroyed = destroyed_after; Some(e) }
-                "buu-cookie" => { let mut e = base("buu-cookie"); e.target_pid = winner_before; e.target_amount = stars_after; e.amount = source_idx_before.and_then(|si| { let en = game.openings.get(si)?; let r = game.results.get(si)?; let mut rc = r.clone(); Some(source_stars_before? - card_stars(data, game, en, owner_pid, &mut rc)) }); Some(e) }
+                "buu-cookie" => {
+                    let mut e = base("buu-cookie");
+                    e.target_pid = winner_before;
+                    e.target_amount = stars_after;
+                    let after_src = source_before.map(|src| receiver_stars(data, game, src, owner_pid));
+                    e.amount = match (source_stars_before, after_src) {
+                        (Some(b), Some(a)) => Some(b - a),
+                        _ => None,
+                    };
+                    Some(e)
+                }
                 "pochita-bite" => { let mut e = base("pochita-bite"); e.target_pid = winner_before; e.amount = Some(stars_before.unwrap_or(0) - stars_after.unwrap_or(0)); e.destroyed = destroyed_after; Some(e) }
                 "unprotect" => { let mut e = base("unprotect"); e.target_pid = winner_before; Some(e) }
                 "askeladd-double" => { let mut e = base("askeladd-double"); e.target_pid = Some(owner_pid); e.amount = stars_before; e.mult = Some(tparam(data, targeting, "mult", 2)); e.euros = Some(tparam(data, targeting, "euros", 5)); Some(e) }
@@ -9933,6 +10089,9 @@ fn resolve_target_raw(data: &GameData, game: &mut Game, state: &mut AbilityState
 }
 
 fn resolve_invoked_target_mut_raw(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: &mut Targeting, invoked_index: usize, rng: &mut dyn FnMut() -> f64) -> Result<ResolveOutcome, String> {
+    if game.instant_winner.is_some() {
+        return Err("La partida ya ha terminado.".to_string());
+    }
     let label = targeting.label.clone();
     let owner_pid = targeting.pid;
     let effect = targeting.effect.clone();
@@ -10020,7 +10179,13 @@ pub fn activate_manual_ability(
     let pend = state.pending.get(pid).and_then(|l| l.get(pending_index)).map(|p| format!("{} [{}/{}] coste:{}", p.label, p.id, p.effect, p.mana.unwrap_or(0)));
     let before = trace_snapshot(data, game, state);
     let action = format!("R{} J{} PULSA habilidad {}", game.index + 1, pid + 1, pend.unwrap_or_else(|| format!("#{} (sin pendiente)", pending_index)));
+    let game_before = game.clone();
+    let state_before = state.clone();
     let res = activate_manual_ability_raw(data, game, state, pid, pending_index, rng);
+    if res.is_err() {
+        *game = game_before;
+        *state = state_before;
+    }
     let after = trace_snapshot(data, game, state);
     let result = match &res {
         Ok(ActivationOutcome::Direct) => "OK (directa)".to_string(),
@@ -10246,6 +10411,9 @@ pub fn advance_round_if_both_passed(game: &mut Game, state: &mut AbilityState, r
 // ¿Tiene el jugador alguna habilidad manual utilizable (o descarte de Nanami)?
 // Espejo de hasUsableManualForPid del JS para el auto-pasar.
 pub fn has_usable_manual(data: &GameData, game: &Game, state: &AbilityState, pid: usize) -> bool {
+    if game.instant_winner.is_some() {
+        return false;
+    }
     let has_nanami = game.results.iter().enumerate().any(|(i, r)| {
         r.winner == Some(pid) && !r.destroyed && game.openings.get(i).map(|o| o.id_string() == "133704").unwrap_or(false)
     });

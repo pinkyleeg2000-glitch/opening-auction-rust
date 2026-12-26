@@ -25,8 +25,16 @@ const writeJson = (name, value) => {
   console.log(name, Array.isArray(value) ? value.length : Object.keys(value).length);
 };
 
+const abilities = abilitiesWin.ABILITIES || {};
+try {
+  const previous = JSON.parse(readFileSync(join(rustRoot, "data", "abilities.json"), "utf8"));
+  for (const [id, entry] of Object.entries(abilities)) {
+    if (entry && typeof entry === "object" && previous[id] && previous[id].limit) entry.limit = previous[id].limit;
+  }
+} catch {}
+
 writeJson("characters.json", charactersWin.CHARACTERS || []);
-writeJson("abilities.json", abilitiesWin.ABILITIES || {});
+writeJson("abilities.json", abilities);
 writeJson("effect_info.json", abilitiesWin.EFFECT_INFO || {});
 writeJson("keyword_defaults.json", abilitiesWin.KEYWORD_DEFAULTS || {});
 writeJson("baked_stars.json", editorData.stars || {});

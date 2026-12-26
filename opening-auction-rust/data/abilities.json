@@ -97,13 +97,15 @@
   "effect": "rem-silence",
   "mana": 1,
   "label": "Mil Fleur",
-  "desc": "Cuando quieras: inutiliza para siempre la habilidad manual de una carta enemiga viva. 1 vez por partida."
+  "desc": "Cuando quieras: inutiliza para siempre la habilidad manual de una carta enemiga viva. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "62": {
   "effect": "divide-stars",
   "mana": 1,
   "label": "Santoryu",
-  "desc": "Cuando quieras: una carta rival elegida divide sus ★ entre 2 (hacia abajo); si queda a 0, se destruye. 1 vez por ronda (sin límite en la final)."
+  "desc": "Cuando quieras: una carta rival elegida divide sus ★ entre 2 (hacia abajo); si queda a 0, se destruye. 1 vez por ronda (sin límite en la final).",
+  "limit": "oncePerRound"
  },
  "68": {
   "effect": "flame-alchemy",
@@ -162,7 +164,8 @@
   "effect": "saiyan-bonus",
   "altImage": "https://cdn.myanimelist.net/images/characters/9/46566.jpg",
   "label": "Super Saiyan",
-  "desc": "Pasiva: si destruyen a un compañero de tu equipo, Goku gana +10★. 1 vez por partida."
+  "desc": "Pasiva: si destruyen a un compañero de tu equipo, Goku gana +10★. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "305": {
   "effect": "dynamic-stars-sanji",
@@ -195,7 +198,8 @@
   "effect": "transform-five",
   "mana": 2,
   "label": "Transformación",
-  "desc": "Cuando quieras: transfórmate en un personaje de 5★ que aún no haya salido y gana su habilidad. 1 vez por partida."
+  "desc": "Cuando quieras: transfórmate en un personaje de 5★ que aún no haya salido y gana su habilidad. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "723": {
   "effect": "steal-5-euros",
@@ -206,7 +210,8 @@
   "effect": "send-last-won",
   "mana": 0,
   "label": "Te lo regalo",
-  "desc": "Cuando quieras: regala al rival la última carta que ganaste después de Usopp; va a su franja amarilla sin ocupar hueco y la sigues pagando tú. 1 vez por partida."
+  "desc": "Cuando quieras: regala al rival la última carta que ganaste después de Usopp; va a su franja amarilla sin ocupar hueco y la sigues pagando tú. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "727": {
   "effect": "kamusari",
@@ -215,7 +220,8 @@
    "targetStars": 1
   },
   "label": "Kamusari",
-  "desc": "Al comprarla o invocarla: entra con escudo. Cuando quieras: una carta rival elegida queda a 1★. 1 vez por partida."
+  "desc": "Al comprarla o invocarla: entra con escudo. Cuando quieras: una carta rival elegida queda a 1★. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "909": {
   "effect": "immortal",
@@ -230,7 +236,8 @@
    "splashDamage": 1
   },
   "label": "Final Flash",
-  "desc": "Cuando quieras: una carta rival elegida pierde 2★ y el resto de sus cartas vivas pierde 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida."
+  "desc": "Cuando quieras: una carta rival elegida pierde 2★ y el resto de sus cartas vivas pierde 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "1012": {
   "effect": "buu-cookie",
@@ -373,13 +380,15 @@
    "euros": 5
   },
   "label": "Guerrero elegido",
-  "desc": "Cuando quieras: paga 5 € y un aliado con menos ★ que Askeladd duplica sus estrellas. 1 vez por partida."
+  "desc": "Cuando quieras: paga 5 € y un aliado con menos ★ que Askeladd duplica sus estrellas. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "13767": {
   "effect": "law-swap",
   "mana": 3,
   "label": "Intercambio de posición",
-  "desc": "Cuando quieras: elige dos cartas vivas e intercambia sus equipos; cada una ocupa el hueco que deja la otra. 1 vez por partida."
+  "desc": "Cuando quieras: elige dos cartas vivas e intercambia sus equipos; cada una ocupa el hueco que deja la otra. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "16342": {
   "effect": "hancock-stone",
@@ -389,7 +398,8 @@
    "targetStars": 1
   },
   "label": "Reina pirata",
-  "desc": "Al comprarla o invocarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda petrificado a 1★ (no puede usar su habilidad ni ganar★) hasta que Hancock sea eliminada; entonces recupera las★ perdidas (no Marco; escudo o protección absorben; inmortalidad deja un mínimo de 1★). 1 vez por partida."
+  "desc": "Al comprarla o invocarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda petrificado a 1★ (no puede usar su habilidad ni ganar★) hasta que Hancock sea eliminada; entonces recupera las★ perdidas (no Marco; escudo o protección absorben; inmortalidad deja un mínimo de 1★). 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "22036": {
   "effect": "dice-points",
@@ -483,7 +493,8 @@
    "mult": 3
   },
   "label": "Titán Colosal",
-  "desc": "Cuando quieras: multiplica tus ★ actuales ×3. 1 vez por partida."
+  "desc": "Cuando quieras: multiplica tus ★ actuales ×3. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "46496": {
   "effect": "cavalry-charge",
@@ -611,7 +622,8 @@
   "effect": "steal-3-stars",
   "mana": 2,
   "label": "Hambre",
-  "desc": "Cuando quieras: una carta rival elegida pierde 3★ y Kaneki gana las que pierda. 1 vez por ronda."
+  "desc": "Cuando quieras: una carta rival elegida pierde 3★ y Kaneki gana las que pierda. 1 vez por ronda.",
+  "limit": "oncePerRound"
  },
  "88346": {
   "effect": "sylphiette-gift",
@@ -650,7 +662,8 @@
   "effect": "invoke-puck",
   "mana": 1,
   "label": "Puck",
-  "desc": "Cuando quieras: invoca a Puck en tu equipo sin ocupar hueco. 1 vez por partida."
+  "desc": "Cuando quieras: invoca a Puck en tu equipo sin ocupar hueco. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "88573": {
   "effect": "immortal",
@@ -661,7 +674,8 @@
   "effect": "rem-silence",
   "mana": 2,
   "label": "Corazón de sirvienta",
-  "desc": "Cuando quieras: inutiliza para siempre la habilidad manual de una carta enemiga viva. 1 vez por partida."
+  "desc": "Cuando quieras: inutiliza para siempre la habilidad manual de una carta enemiga viva. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "88892": {
   "effect": "bakugou-dice",
@@ -682,7 +696,8 @@
   "effect": "dazai-sacrifice",
   "mana": 2,
   "label": "Indigno de ser humano",
-  "desc": "Cuando quieras: elimina a Dazai y a una carta enemiga en hueco que elijas (ambos ocupan hueco). 1 vez por partida."
+  "desc": "Cuando quieras: elimina a Dazai y a una carta enemiga en hueco que elijas (ambos ocupan hueco). 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "89220": {
   "effect": "todoroki-coin",
@@ -841,7 +856,8 @@
    "stars": 1
   },
   "label": "¿A quién mato hoy?",
-  "desc": "Al comprarla o invocarla: elimina una carta viva al azar que no seas tú y, si Hiro está vivo en tu equipo, gana 1★. 1 vez por partida."
+  "desc": "Al comprarla o invocarla: elimina una carta viva al azar que no seas tú y, si Hiro está vivo en tu equipo, gana 1★. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "124382": {
   "effect": "ichigo-mana-drain",
@@ -849,7 +865,8 @@
    "amount": 1
   },
   "label": "Interferencia",
-  "desc": "Al comprarla o invocarla: el rival pierde 1 de maná y 1 de maná máximo. 1 vez por partida."
+  "desc": "Al comprarla o invocarla: el rival pierde 1 de maná y 1 de maná máximo. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "125886": {
   "effect": "mana-regen-turn",
@@ -896,7 +913,8 @@
   "effect": "invoke-sukuna",
   "mana": 2,
   "label": "Sukuna, ven",
-  "desc": "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye todas las invocaciones y cartas movidas a invocaciones del rival. 1 vez por partida."
+  "desc": "Cuando quieras: invoca a Sukuna sin ocupar hueco y destruye todas las invocaciones y cartas movidas a invocaciones del rival. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "127222": {
   "effect": "expand-team-slot",
@@ -934,7 +952,8 @@
  "129131": {
   "effect": "zenitsu-bonus",
   "label": "Trueno",
-  "desc": "Pasiva: +5★ si el rival tiene una carta más cara que la que pagaste por Zenitsu. 1 vez por partida."
+  "desc": "Pasiva: +5★ si el rival tiene una carta más cara que la que pagaste por Zenitsu. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "129133": {
   "effect": "burn-all-enemies",
@@ -984,7 +1003,8 @@
    "damage": 2
   },
   "label": "Clavo de paja",
-  "desc": "Cuando quieras: inflige 2 de daño a una invocación rival. 1 vez por partida."
+  "desc": "Cuando quieras: inflige 2 de daño a una invocación rival. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "133704": {
   "effect": "discard-refund",
@@ -1023,7 +1043,8 @@
   "effect": "steal-one-star-men",
   "mana": 3,
   "label": "Control",
-  "desc": "Cuando quieras: roba las cartas del rival de 2★ base o menos. Las que estaban en huecos ocupan hueco en tu equipo (si no tienes hueco libre, no las robas); las de invocaciones o banquillo van contigo sin ocupar hueco. 1 vez por partida."
+  "desc": "Cuando quieras: roba las cartas del rival de 2★ base o menos. Las que estaban en huecos ocupan hueco en tu equipo (si no tienes hueco libre, no las robas); las de invocaciones o banquillo van contigo sin ocupar hueco. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "137081": {
   "effect": "demon-hunt",
@@ -1093,7 +1114,8 @@
   "effect": "pochita-bite",
   "mana": 0,
   "label": "Mordisco",
-  "desc": "Cuando quieras: una carta rival elegida pierde 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida."
+  "desc": "Cuando quieras: una carta rival elegida pierde 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "172759": {
   "effect": "ai-per-incorporation",
@@ -1104,7 +1126,8 @@
   "effect": "extend-slots",
   "mana": 0,
   "label": "Mil años",
-  "desc": "Cuando quieras: la subasta gana 1 hueco para cada jugador. 1 vez por partida."
+  "desc": "Cuando quieras: la subasta gana 1 hueco para cada jugador. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "184313": {
   "effect": "bakugou-dice",
@@ -1123,7 +1146,8 @@
    "mult": 2
   },
   "label": "Turboabuela",
-  "desc": "Cuando quieras: duplica sus estrellas actuales ×2. 1 vez por partida."
+  "desc": "Cuando quieras: duplica sus estrellas actuales ×2. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "222594": {
   "effect": "cost-tax-enemy",
@@ -1178,13 +1202,15 @@
    "damage": 2
   },
   "label": "Barrera de energía",
-  "desc": "Cuando quieras: inflige 2★ de daño a una carta enemiga elegida (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida."
+  "desc": "Cuando quieras: inflige 2★ de daño a una carta enemiga elegida (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "mal-3694": {
   "effect": "destroy-planet",
   "mana": 3,
   "label": "Supernova",
-  "desc": "Cuando quieras: destruye el planeta. Al final de esta ronda y de cada ronda siguiente, un jugador al azar con huecos de equipo disponibles pierde 1 hueco permanente hasta que ambos se queden sin huecos. 1 vez por partida."
+  "desc": "Cuando quieras: destruye el planeta. Al final de esta ronda y de cada ronda siguiente, un jugador al azar con huecos de equipo disponibles pierde 1 hueco permanente hasta que ambos se queden sin huecos. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "mal-22253": {
   "effect": "precision-shot",
@@ -1227,12 +1253,14 @@
   "effect": "netero-sacrifice",
   "mana": 2,
   "label": "Corazón del cazador",
-  "desc": "Cuando quieras: elimina a Netero y a una carta enemiga con más ★ que él (ambos ocupan hueco). 1 vez por partida."
+  "desc": "Cuando quieras: elimina a Netero y a una carta enemiga con más ★ que él (ambos ocupan hueco). 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "mal-155678": {
   "effect": "invoke-zerotwo",
   "label": "¡Zero Two!",
-  "desc": "Al comprarla o invocarla: invoca gratis a Zero Two si no está ya en la partida. 1 vez por partida."
+  "desc": "Al comprarla o invocarla: invoca gratis a Zero Two si no está ya en la partida. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "mal-161470": {
   "effect": "quint-to-invoked",
@@ -1250,7 +1278,8 @@
  "mal-1375": {
   "effect": "exodia-pair",
   "label": "Exodia",
-  "desc": "Al final de ronda: si dos cartas de tu equipo (incluido Yami, en hueco o invocadas) comparten anime, gana 10★. 1 vez por partida."
+  "desc": "Al final de ronda: si dos cartas de tu equipo (incluido Yami, en hueco o invocadas) comparten anime, gana 10★. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "mal-18769": {
   "effect": "kuroko-discount",
@@ -1259,7 +1288,8 @@
    "amount": 1
   },
   "label": "Pase fantasma",
-  "desc": "Cuando quieras: una habilidad aliada de 2 o más maná cuesta 1 menos el resto de la partida. 1 vez por partida."
+  "desc": "Cuando quieras: una habilidad aliada de 2 o más maná cuesta 1 menos el resto de la partida. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "mal-12300": {
   "effect": "discard-delete-rival",
@@ -1310,7 +1340,8 @@
   "effect": "invoke-pikachu",
   "mana": 0,
   "label": "¡Pikachu, yo te elijo!",
-  "desc": "Cuando quieras: invoca a Pikachu (no ocupa hueco). 1 vez por partida."
+  "desc": "Cuando quieras: invoca a Pikachu (no ocupa hueco). 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "mal-3891": {
   "effect": "max-mana-up",
@@ -1345,7 +1376,8 @@
   "effect": "beerus-hakai",
   "mana": 2,
   "label": "Hakai",
-  "desc": "Cuando quieras: elimina una carta enemiga tenga las ★ que tenga (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan). 1 vez por partida."
+  "desc": "Cuando quieras: elimina una carta enemiga tenga las ★ que tenga (el escudo o la protección absorben; la inmortalidad y la intocabilidad lo frenan). 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "mal-137541": {
   "effect": "mana-regen-turn",
@@ -1418,7 +1450,8 @@
    "damage": 3
   },
   "label": "Galaxy Impact",
-  "desc": "Cuando quieras: todas las cartas vivas del rival pierden 3★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida."
+  "desc": "Cuando quieras: todas las cartas vivas del rival pierden 3★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "mal-9323": {
   "effect": "marco-heal",
@@ -1465,7 +1498,8 @@
    "euros": 10
   },
   "label": "Último viaje",
-  "desc": "Cuando quieras: paga 10 €; Odokawa y otra aliada elegida van a tus invocaciones y se eliminan allí. 1 vez por partida."
+  "desc": "Cuando quieras: paga 10 €; Odokawa y otra aliada elegida van a tus invocaciones y se eliminan allí. 1 vez por partida.",
+  "limit": "oncePerGame"
  },
  "mal-141729": {
   "effect": "immortal",

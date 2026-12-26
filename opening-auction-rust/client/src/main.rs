@@ -675,6 +675,7 @@ struct ReproHeader {
     options: GameOptions,
     pool_ids: Vec<String>,
     auto_pass: bool,
+    vs_ai: bool,
 }
 
 fn stars_label(stars: i64) -> String {
@@ -1500,6 +1501,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 options,
                 pool_ids,
                 auto_pass: auto_pass.get_untracked(),
+                vs_ai: ai_on,
             }));
             set_repro_actions.set(Vec::new());
             set_game.set(Some(g));
@@ -1544,7 +1546,8 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let c0 = if can0 { oa_core::state::clamp_bid(&g, 0, idx, v0 as f64, 1, un0) } else { 0 };
         let c1 = if can1 { oa_core::state::clamp_bid(&g, 1, idx, v1 as f64, 1, un1) } else { 0 };
         g.bids[idx] = [c0, c1];
-        set_repro_actions.update(|v| v.push(ReproAction::ResolveBlind { bids: [c0, c1] }));
+        let rng_state = seed.get_value().get();
+        set_repro_actions.update(|v| v.push(ReproAction::ResolveBlind { bids: [c0, c1], rng_state: Some(rng_state) }));
         let mut rng = rand_with(seed);
         oa_core::engine::resolve_blind_round(&data, &mut g, &mut st, &mut rng);
         if st.auto_targeting.is_none() { run_auto_pass(&mut g, &mut st); }
@@ -1748,6 +1751,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let mut rng = rand_with(seed);
         match oa_core::engine::auction_place_bid(&data, &mut g, &st, 0, raw) {
             Ok(amount) => {
+                set_repro_actions.update(|v| v.push(ReproAction::AuctionBid { pid: 0, requested: raw }));
                 set_log.update(|l| l.push(format!("Pujas {amount} €.")));
                 save_undo();
                 set_game.set(Some(g));
@@ -1766,6 +1770,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let idx = g.index;
         g.bids[idx][winner] = amount;
         if !oa_core::state::record_winner(&mut g, winner, idx, st.active_infinite[winner]) { return; }
+        set_repro_actions.update(|v| v.push(ReproAction::AuctionPass { pid: 0 }));
         let mut rng = rand_with(seed);
         oa_core::engine::on_round_resolved(&data, &mut g, &mut st, idx, &mut rng);
         oa_core::engine::end_of_round_with_rng(&data, &mut g, &mut st, &mut rng);
@@ -1799,8 +1804,9 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         } else { 0 };
         let mut rng = rand_with(seed);
         let c1 = oa_core::ai::blind_bid_level(&data, &g, &st, 1, &mut rng, ai_level.get_untracked());
+        let rng_state = seed.get_value().get();
         g.bids[idx] = [c0, c1];
-        set_repro_actions.update(|v| v.push(ReproAction::ResolveBlind { bids: [c0, c1] }));
+        set_repro_actions.update(|v| v.push(ReproAction::ResolveBlind { bids: [c0, c1], rng_state: Some(rng_state) }));
         oa_core::engine::resolve_blind_round(&data, &mut g, &mut st, &mut rng);
         if st.auto_targeting.is_none() && auto_pass.get_untracked() {
             oa_core::engine::auto_pass_phase(&data, &mut g, &mut st, &mut rng);
@@ -1850,6 +1856,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             options: h.options,
             pool_ids: h.pool_ids,
             auto_pass: h.auto_pass,
+            vs_ai: h.vs_ai,
             actions,
             trace,
             snapshot: Some(snapshot),
@@ -1870,6 +1877,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let mut st = astate.get();
         let data_now = data.get_value();
         let ai_lvl = ai_level.get_untracked();
+        let seed_before = seed.get_value().get();
         let mut rng = rand_with(seed);
         let mut changed = false;
         for _ in 0..24 {
@@ -1908,6 +1916,15 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 if oa_core::ai::ai_play_phase_level(&data_now, &mut g, &mut st, 1, &mut rng, ai_lvl) { changed = true; continue; }
             }
             break;
+        }
+        let seed_after = seed.get_value().get();
+        if changed || seed_after != seed_before {
+            set_repro_actions.update(|v| v.push(ReproAction::AiSnapshot {
+                game: g.clone(),
+                state: st.clone(),
+                targeting: targeting.get_untracked(),
+                seed: seed_after,
+            }));
         }
         if changed {
             set_game.set(Some(g));

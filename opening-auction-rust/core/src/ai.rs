@@ -51,6 +51,18 @@ fn effect_bonus(effect: &str) -> i64 {
     }
 }
 
+fn ai_effect_forbidden(effect: &str) -> bool {
+    matches!(effect, "send-last-won" | "switch-team-self" | "split-money" | "odokawa-discard")
+}
+
+fn ai_effect_heuristic_risky(effect: &str) -> bool {
+    matches!(effect,
+        "alluka-trade-revive" | "explosion-both" | "transform-own" | "netero-sacrifice"
+        | "dazai-sacrifice" | "cavalry-charge" | "pay5-mana-up" | "coin-steal-money"
+        | "self-taunt"
+    )
+}
+
 fn card_value(data: &GameData, card: &CardData) -> i64 {
     let stars = base_stars(data, card).max(1);
     let ability = ability_for(data, card, None);
@@ -415,6 +427,7 @@ fn playable_pending(data: &GameData, game: &Game, state: &AbilityState, pid: usi
     for p in &state.pending[pid] {
         let key = (p.id.clone(), p.effect.clone());
         if tried.contains(&key) { continue; }
+        if ai_effect_forbidden(&p.effect) || ai_effect_heuristic_risky(&p.effect) { continue; }
         if !can_use_ability_now(game, state, pid, &p.effect) { continue; }
         if !has_live_source(game, pid, &p.id) { continue; }
         let cost = pending_mana_cost(data, game, state, pid, p);
@@ -522,6 +535,7 @@ fn search_best_action(
         let p = state.pending[pid][pos].clone();
         let key = (p.id.clone(), p.effect.clone());
         if tried.contains(&key) { continue; }
+        if ai_effect_forbidden(&p.effect) { continue; }
         if !can_use_ability_now(game, state, pid, &p.effect) { continue; }
         if !has_live_source(game, pid, &p.id) { continue; }
         if pending_mana_cost(data, game, state, pid, &p) > game.mana[pid] { continue; }
@@ -1070,6 +1084,30 @@ mod ai_level_tests {
         assert_eq!(a, b);
         assert!(a.rounds > 0);
     }
+    #[test]
+    fn ai_never_picks_self_harmful_effects_from_heuristic() {
+        assert!(ai_effect_forbidden("send-last-won"));
+        assert!(ai_effect_forbidden("switch-team-self"));
+        assert!(ai_effect_forbidden("split-money"));
+        assert!(ai_effect_forbidden("odokawa-discard"));
+        assert!(ai_effect_heuristic_risky("alluka-trade-revive"));
+        assert!(ai_effect_heuristic_risky("explosion-both"));
+        assert!(ai_effect_heuristic_risky("transform-own"));
+        assert!(!ai_effect_heuristic_risky("protect-buff"));
+        assert!(!ai_effect_forbidden("invoke-random-females"));
+    }
+    #[test]
+    fn data_marks_described_limits() {
+        let data = GameData::load();
+        for id in ["61","246","672","724","727","913","13020","13767","16342","46494","88572","88575","89198","124381","124382","127212","129131","133700","137080","170266","176754","222593","mal-4318","mal-3694","mal-14489","mal-155678","mal-1375","mal-18769","mal-2473","mal-76348","mal-8064","mal-191215"] {
+            assert_eq!(data.abilities.get(id).and_then(|a| a.limit.as_deref()), Some("oncePerGame"), "limit oncePerGame de {id}");
+        }
+        for id in ["62","87275"] {
+            assert_eq!(data.abilities.get(id).and_then(|a| a.limit.as_deref()), Some("oncePerRound"), "limit oncePerRound de {id}");
+        }
+    }
+
 }
+
 
 
