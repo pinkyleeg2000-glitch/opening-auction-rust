@@ -13036,3 +13036,34 @@ mod regresion_8_fixes_tests {
         assert_eq!(game.team_bonus_slots[0], 1);
     }
 }
+
+
+#[cfg(test)]
+mod linked_pool_tests {
+    use super::*;
+
+    #[test]
+    fn rudeus_linked_pool_lists_mushoku_women_with_abilities() {
+        let data = GameData::load();
+        let rudeus = data.characters.iter().find(|c| c.id_string() == "88348").expect("Rudeus");
+        let ids: std::collections::HashSet<String> = linked_pool_candidates(&data, rudeus).iter().map(|c| c.id_string()).collect();
+        for expected in ["88350", "88349", "88346"] {
+            assert!(ids.contains(expected), "falta {expected} en {ids:?}");
+        }
+        assert_eq!(ids.len(), 3, "Rudeus solo enlaza mujeres de Mushoku con habilidad: {ids:?}");
+        assert!(!ids.contains("88348"));
+    }
+
+    #[test]
+    fn linked_pool_for_quints_and_naruto() {
+        let data = GameData::load();
+        let quints_pool: Vec<String> = data.characters.iter().find(|c| ability_for(&data, c, None).map(|a| a.effect == "invoke-quints").unwrap_or(false)).map(|c| linked_pool_candidates(&data, c).iter().map(|x| x.id_string()).collect()).unwrap_or_default();
+        for id in ["mal-161470", "126372", "126373", "126374", "126375"] {
+            assert!(quints_pool.contains(&id.to_string()), "falta {id} en {quints_pool:?}");
+        }
+        let naruto_card = data.characters.iter().find(|c| ability_for(&data, c, None).map(|a| a.effect == "invoke-naruto").unwrap_or(false)).expect("carta invoke-naruto");
+        let pool = linked_pool_candidates(&data, naruto_card);
+        assert!(!pool.is_empty());
+        assert!(pool.iter().all(|c| (c.anime == "Naruto" || c.anime == "Naruto: Shippuden") && ability_for(&data, c, None).is_some()));
+    }
+}

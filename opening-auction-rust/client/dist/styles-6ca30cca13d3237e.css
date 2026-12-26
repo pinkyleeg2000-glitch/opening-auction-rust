@@ -4763,3 +4763,27 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
 .stage-final__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px; }
 .stage-final__actions .btn { width: auto; flex: 0 1 auto; }
 @media (max-width: 1000px) { .stage-final__title { font-size: clamp(2.5rem, 9vw, 4rem); } }
+
+/* ===== Personajes vinculados y estados activos de la carta subastada ===== */
+.stage-cover .title-reveal { pointer-events: auto; }
+.stage-cover .opening-ability-desc { flex-shrink: 0; max-height: 42vh; overflow-y: auto; scrollbar-width: thin; }
+.stage-card-extra { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+.stage-states { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.stage-state { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 5px 8px; border: 1px solid rgba(126, 226, 168, .24); border-radius: 8px; background: rgba(8, 14, 18, .55); font-size: .7rem; line-height: 1.35; color: #d9f7e4; }
+.stage-state strong { flex: 0 0 auto; color: #a7f3d0; font-weight: 700; white-space: nowrap; }
+.stage-state span { color: #c9c2df; }
+.stage-linked { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+.stage-linked__label { color: #b9b2d4; font-size: .64rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.stage-linked__list { display: flex; flex-wrap: wrap; gap: 5px; }
+.stage-linked--more summary { cursor: pointer; color: #b9f2ff; font-size: .68rem; font-weight: 700; }
+.stage-linked--more[open] summary { margin-bottom: 5px; }
+.linked-person { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 8px 3px 3px; border: 1px solid rgba(124, 200, 255, .35); border-radius: 999px; background: rgba(16, 26, 44, .8); color: #e6f3ff; font: inherit; font-size: .68rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: border-color .15s ease, background .15s ease, opacity .15s ease; }
+.linked-person:hover, .linked-person:focus-visible { border-color: #9fd8ff; background: rgba(30, 52, 82, .9); }
+.linked-person__img { width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%; object-fit: cover; object-position: top center; background: #151226; }
+.linked-person span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linked-person.is-unavailable { opacity: .36; filter: grayscale(1); border-style: dashed; }
+.linked-person.is-unavailable:hover, .linked-person.is-unavailable:focus-visible { opacity: .65; }
+@media (max-width: 1000px) {
+  .stage-cover .title-reveal { padding: 12px 12px 10px; }
+  .stage-cover .opening-ability-desc { max-height: 40vh; }
+}

@@ -525,6 +525,89 @@ fn desc_view(data: &GameData, text: &str, on_card: &CardClick) -> impl IntoView 
     }).collect_view()
 }
 
+// Personajes mencionados en la descripción + opciones del pool de invocación.
+// La disponibilidad se calcula con el mismo criterio que el motor.
+fn linked_people(data: &GameData, g: &Game, card: &CardData) -> Vec<(CardData, bool)> {
+    let mut seen = std::collections::HashSet::new();
+    let mut out = Vec::new();
+    let own_id = card.id_string();
+    if let Some(ab) = ability_for(data, card, None) {
+        let desc = if ab.desc.is_empty() { ab.label.clone().unwrap_or_else(|| ab.effect.clone()) } else { ab.desc.clone() };
+        for tok in desc_tokens(data, &desc) {
+            if let DescToken::Card(_, idx) = tok {
+                if let Some(c) = data.characters.get(idx).cloned() {
+                    let id = c.id_string();
+                    if id != own_id && seen.insert(id.clone()) {
+                        let available = oa_core::engine::can_summon_card(g, &id);
+                        out.push((c, available));
+                    }
+                }
+            }
+        }
+    }
+    for c in oa_core::engine::linked_pool_candidates(data, card) {
+        let id = c.id_string();
+        if id != own_id && seen.insert(id.clone()) {
+            let available = oa_core::engine::can_summon_card(g, &id);
+            out.push((c, available));
+        }
+    }
+    out
+}
+
+fn linked_chip(card: CardData, available: bool, on_card: &CardClick) -> impl IntoView {
+    let cb = on_card.clone();
+    let c = card.clone();
+    let name = card.name.clone();
+    let image = card.image.clone();
+    let title = if available { format!("Ver ficha de {name}") } else { format!("{name} ya está en la partida · ver ficha") };
+    view! {
+        <button type="button" class=format!("linked-person{}", if available { "" } else { " is-unavailable" }) title=title on:click=move |ev| {
+            ev.stop_propagation();
+            cb(c.clone());
+        }>
+            {(!image.is_empty()).then(|| view! { <img class="linked-person__img" src=image.clone() alt="" loading="lazy" /> })}
+            <span>{name.clone()}</span>
+        </button>
+    }
+}
+
+fn card_extras_view(data: &GameData, g: &Game, st: &AbilityState, card: &CardData, idx: usize, on_card: &CardClick) -> impl IntoView {
+    let statuses = {
+        let r = g.results.get(idx).cloned().unwrap_or_default();
+        let owner = r.winner.unwrap_or_else(|| if st.protected_ids[0].contains(&card.id_string()) { 0 } else { 1 });
+        status_badges(data, g, st, owner, card, &r)
+    };
+    let states_view = (!statuses.is_empty()).then(|| view! {
+        <ul class="stage-states">
+            {statuses.into_iter().map(|(_cls, text, tip)| view! {
+                <li class="stage-state"><strong>{text}</strong><span>{tip}</span></li>
+            }).collect_view()}
+        </ul>
+    });
+    let linked = linked_people(data, g, card);
+    let count = linked.len();
+    let chips = linked.into_iter().map(|(c, available)| linked_chip(c, available, on_card)).collect_view();
+    let linked_view = if count == 0 {
+        view! { <span></span> }.into_view()
+    } else if count > 6 {
+        view! {
+            <details class="stage-linked stage-linked--more">
+                <summary>{format!("Personajes vinculados · {} opciones", count)}</summary>
+                <div class="stage-linked__list">{chips}</div>
+            </details>
+        }.into_view()
+    } else {
+        view! {
+            <div class="stage-linked">
+                <span class="stage-linked__label">"Personajes vinculados"</span>
+                <div class="stage-linked__list">{chips}</div>
+            </div>
+        }.into_view()
+    };
+    view! { <div class="stage-card-extra">{states_view}{linked_view}</div> }
+}
+
 fn rand_with(seed: StoredValue<Cell<u64>>) -> impl FnMut() -> f64 {
     move || {
         // Ojo: get_value() clona la Cell; hay que mutar dentro de with_value.
@@ -1829,13 +1912,14 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                     let stars = stars_label(base);
                                     let ab = card_ability(&data, &card);
                                     let star_text = match &ab { Some((kind, label, _)) => view! { {stars} " · " {ability_icon(*kind)} " " {label.clone()} }.into_view(), None => view! { {stars} }.into_view() };
+                                    let on_card: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
                                     let desc_view = ab.map(|(_kind, _label, desc)| {
-                                        let oc: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
-                                        view! { <span class="opening-ability-desc"><span class="opening-ability-text">{mana_desc(&data, &desc, &oc)}</span></span> }
+                                        view! { <span class="opening-ability-text">{mana_desc(&data, &desc, &on_card)}</span> }
                                     });
+                                    let extras = card_extras_view(&data, &g, &st, &card, idx, &on_card);
                                     view! { <div class="stage-cover">
                                         <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
-                                        <div class="stage-info"><div class="title-reveal is-visible"><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
+                                        <div class="stage-info"><div class="title-reveal is-visible"><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span><span class="opening-ability-desc">{desc_view}{extras}</span></div></div>
                                     </div> }
                                 })}
                                     {show_next.then(|| { let n = next.clone().unwrap(); view! { <span class="opening-peek">"Siguiente: " {n.name.clone()}</span> } })}
@@ -3219,13 +3303,14 @@ set_snap_targetings.set(snap.targetings.clone());
                                             let stars = stars_label(base);
                                             let ab = card_ability(&data_clone, &card);
                                             let star_text = match &ab { Some((kind, label, _)) => view! { {stars} " · " {ability_icon(*kind)} " " {label.clone()} }.into_view(), None => view! { {stars} }.into_view() };
+                                            let on_card: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
                                             let desc_view = ab.map(|(_kind, _label, desc)| {
-                                                let oc: CardClick = std::rc::Rc::new(move |c: CardData| set_preview_card.set(Some(c)));
-                                                view! { <span class="opening-ability-desc"><span class="opening-ability-text">{mana_desc(&data_clone, &desc, &oc)}</span></span> }
+                                                view! { <span class="opening-ability-text">{mana_desc(&data_clone, &desc, &on_card)}</span> }
                                             });
+                                            let extras = card_extras_view(&data_clone, &g, &st, &card, idx, &on_card);
                                             view! { <div class="stage-cover">
                                                 <div class="video-shell is-character">{(!card.image.is_empty()).then(|| view! { <img src=card.image.clone() alt="" class="character-image" /> })}</div>
-                                                <div class="stage-info"><div class="title-reveal is-visible"><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span>{desc_view}</div></div>
+                                                <div class="stage-info"><div class="title-reveal is-visible"><strong>{card.name.clone()}</strong><span class="title-reveal__subtitle">{card.anime.clone()}</span><span class="opening-stars">{star_text}</span><span class="opening-ability-desc">{desc_view}{extras}</span></div></div>
                                             </div> }
                                         })}
                                         {show_next.then(|| { let n = next.clone().unwrap(); view! { <span class="opening-peek">"Siguiente: " {n.name.clone()}</span> } })}

@@ -7018,6 +7018,71 @@ pub fn summonable_catalog(data: &GameData, game: &Game, entry: &CardData) -> boo
         && can_summon_card(game, &entry.id_string())
 }
 
+fn add_linked_candidate(out: &mut Vec<CardData>, seen: &mut HashSet<String>, own_id: &str, c: &CardData) {
+    let id = c.id_string();
+    if id != own_id && seen.insert(id) {
+        out.push(c.clone());
+    }
+}
+
+/// Candidatos de grupo que un efecto de invocación puede sacar del catálogo.
+/// Incluye cartas ya presentes en la partida (la UI las muestra oscurecidas).
+pub fn linked_pool_candidates(data: &GameData, card: &CardData) -> Vec<CardData> {
+    let Some(ability) = ability_for(data, card, None) else { return Vec::new(); };
+    let effect = ability.effect.as_str();
+    let own_id = card.id_string();
+    let mut out = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
+    let has_ability = |c: &CardData| ability_for(data, c, None).is_some();
+    let base_stars = |c: &CardData| catalog_base_stars(data, c).unwrap_or(0);
+    let mut add = |c: &CardData| add_linked_candidate(&mut out, &mut seen, &own_id, c);
+    match effect {
+        "rudeus-summon" => {
+            for c in &data.characters {
+                if c.anime == "Mushoku Tensei: Jobless Reincarnation" && c.gender == "Female" && has_ability(c) {
+                    add(c);
+                }
+            }
+        }
+        "invoke-random-females" => {
+            for c in &data.characters { if c.gender == "Female" && has_ability(c) { add(c); } }
+        }
+        "invoke-random-male" => {
+            for c in &data.characters { if c.gender == "Male" && has_ability(c) { add(c); } }
+        }
+        "invoke-random" => {
+            for c in &data.characters { if has_ability(c) { add(c); } }
+        }
+        "invoke-random-1star" => {
+            for c in &data.characters { if base_stars(c) == 1 && has_ability(c) { add(c); } }
+        }
+        "invoke-same-anime" | "mana-invoke-same-anime" => {
+            let anime_lower = card.anime.to_lowercase();
+            for c in &data.characters {
+                if c.anime.to_lowercase() == anime_lower && has_ability(c) { add(c); }
+            }
+        }
+        "invoke-naruto" => {
+            for c in &data.characters {
+                if (c.anime == "Naruto" || c.anime == "Naruto: Shippuden") && has_ability(c) { add(c); }
+            }
+        }
+        "pay5-invoke-ally" => {
+            let max_stars = param_of(data, &ability, "maxStars").unwrap_or(2);
+            for c in &data.characters { if base_stars(c) <= max_stars && has_ability(c) { add(c); } }
+        }
+        "invoke-quints" => {
+            for id in ["mal-161470", "126372", "126373", "126374", "126375"] {
+                if let Some(c) = data.characters.iter().find(|c| c.id_string() == id) {
+                    add(c);
+                }
+            }
+        }
+        _ => {}
+    }
+    out
+}
+
 fn replace_future_opening_for_summon(data: &GameData, game: &mut Game, id: &str) -> Option<usize> {
     let mut j = game.index.saturating_add(1);
     while j < game.openings.len() {
