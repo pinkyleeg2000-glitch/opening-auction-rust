@@ -328,6 +328,138 @@ fn has_live_source(game: &Game, pid: usize, id: &str) -> bool {
     game.invoked.get(pid).map(|list| list.iter().any(|inv| inv.card.id_string() == id && !inv.destroyed)).unwrap_or(false)
 }
 
+fn position_score(data: &GameData, game: &Game, state: &AbilityState, pid: usize) -> i64 {
+    let mine = raw_points(data, game, pid);
+    let rival = raw_points(data, game, 1 - pid);
+    let mut score = mine * 10 - rival * 9;
+    score += game.mana[pid] * 3 + game.max_mana[pid] * 2;
+    score += saldo_before(game, pid, game.results.len()) / 2;
+    for (i, r) in game.results.iter().enumerate() {
+        if r.winner == Some(pid) && !r.destroyed {
+            if r.shield { score += 2; }
+            if state.protected_ids.get(pid).map(|v| v.contains(&game.openings[i].id_string())).unwrap_or(false) { score += 2; }
+        }
+    }
+    if state.active_infinite[pid] { score += 8; }
+    if state.active_double[pid] { score += 6; }
+    if game.finished {
+        score += if mine > rival { 10000 } else if mine < rival { -10000 } else { 0 };
+    }
+    score
+}
+
+fn search_seed(game: &Game, state: &AbilityState, pid: usize) -> u64 {
+    let mut h = 0x9E3779B97F4A7C15u64
+        ^ (game.index as u64).wrapping_mul(0xBF58476D1CE4E5B9)
+        ^ (pid as u64).wrapping_mul(0x94D049BB133111EB);
+    h ^= state.history.len() as u64;
+    h ^= game.mana[pid].wrapping_mul(31) as u64;
+    h
+}
+
+fn legal_target_candidates(data: &GameData, game: &Game, state: &AbilityState, targeting: &Targeting, actor: usize) -> Vec<(Option<usize>, Option<usize>)> {
+    let expected = target_owner(targeting, actor);
+    let mut out: Vec<(i64, Option<usize>, Option<usize>)> = Vec::new();
+    let mut consider = |owner: usize, slot: Option<usize>, invoked: Option<usize>| {
+        let ok = match (slot, invoked) {
+            (Some(i), _) => card_targetable_by_taunt(data, game, state, targeting, owner, Some(i), None),
+            (None, Some(j)) => card_targetable_by_taunt(data, game, state, targeting, owner, None, Some(j)),
+            _ => false,
+        };
+        if !ok { return; }
+        let mut sc = target_score(data, game, state, owner, slot, invoked, actor);
+        if owner == expected { sc += 10000; }
+        out.push((sc, slot, invoked));
+    };
+    for owner in 0..2 {
+        for i in 0..game.results.len() { consider(owner, Some(i), None); }
+        for j in 0..game.invoked.get(owner).map(|v| v.len()).unwrap_or(0) { consider(owner, None, Some(j)); }
+    }
+    out.sort_by(|a, b| b.0.cmp(&a.0));
+    out.into_iter().take(4).map(|(_, s, i)| (s, i)).collect()
+}
+
+fn resolve_chosen_target(data: &GameData, game: &mut Game, state: &mut AbilityState, targeting: Targeting, slot: Option<usize>, invoked: Option<usize>, pid: usize, rng: &mut dyn FnMut() -> f64) -> bool {
+    let mut t = targeting;
+    let res = match (slot, invoked) {
+        (Some(i), _) => resolve_target(data, game, state, &mut t, i, rng),
+        (None, Some(j)) => resolve_invoked_target_mut(data, game, state, &mut t, j, rng),
+        _ => return resolve_targeting(data, game, state, t, pid, rng),
+    };
+    match res {
+        Ok(ResolveOutcome::Done) => true,
+        Ok(ResolveOutcome::KeepTargeting) => resolve_targeting(data, game, state, t, pid, rng),
+        Err(_) => resolve_targeting(data, game, state, t, pid, rng),
+    }
+}
+
+fn search_best_action(
+    data: &GameData,
+    game: &Game,
+    state: &AbilityState,
+    pid: usize,
+    tried: &HashSet<(String, String)>,
+    depth: usize,
+    seed: u64,
+) -> (i64, Option<(usize, Option<(Option<usize>, Option<usize>)>)>) {
+    let base = position_score(data, game, state, pid);
+    if depth == 0 { return (base, None); }
+    let mut best_score = base;
+    let mut best_action: Option<(usize, Option<(Option<usize>, Option<usize>)>)> = None;
+    let count = state.pending[pid].len();
+    for pos in 0..count {
+        let p = state.pending[pid][pos].clone();
+        let key = (p.id.clone(), p.effect.clone());
+        if tried.contains(&key) { continue; }
+        if !can_use_ability_now(game, state, pid, &p.effect) { continue; }
+        if !has_live_source(game, pid, &p.id) { continue; }
+        if pending_mana_cost(data, game, state, pid, &p) > game.mana[pid] { continue; }
+        let mut g0 = game.clone();
+        let mut st0 = state.clone();
+        let mut local_tried = tried.clone();
+        local_tried.insert(key);
+        let mut x = XorShift(seed ^ (pos as u64 + 1).wrapping_mul(0x9E3779B97F4A7C15));
+        let mut sim_rng = || x.next_f64();
+        match activate_manual_ability(data, &mut g0, &mut st0, pid, pos, &mut sim_rng) {
+            Err(_) => continue,
+            Ok(ActivationOutcome::Direct) => {
+                resolve_auto_targeting(data, &mut g0, &mut st0, pid, &mut sim_rng);
+                let (sc, _) = if depth > 1 {
+                    search_best_action(data, &g0, &st0, pid, &local_tried, depth - 1, seed.wrapping_add(pos as u64 * 97 + 13))
+                } else {
+                    (position_score(data, &g0, &st0, pid), None)
+                };
+                if sc > best_score { best_score = sc; best_action = Some((pos, None)); }
+            }
+            Ok(ActivationOutcome::NeedsTargeting(t)) => {
+                let candidates = legal_target_candidates(data, &g0, &st0, &t, pid);
+                if candidates.is_empty() { continue; }
+                let mut best_choice: Option<(i64, (Option<usize>, Option<usize>))> = None;
+                for (ci, (slot, invoked)) in candidates.into_iter().enumerate() {
+                    let mut g2 = g0.clone();
+                    let mut st2 = st0.clone();
+                    let mut x2 = XorShift(seed ^ (pos as u64 + 11).wrapping_mul(0x9E3779B97F4A7C15) ^ (ci as u64 + 1));
+                    let mut rng2 = || x2.next_f64();
+                    if !resolve_chosen_target(data, &mut g2, &mut st2, t.clone(), slot, invoked, pid, &mut rng2) { continue; }
+                    resolve_auto_targeting(data, &mut g2, &mut st2, pid, &mut rng2);
+                    let sc = if depth > 1 {
+                        search_best_action(data, &g2, &st2, pid, &local_tried, depth - 1, seed.wrapping_add((pos * 100 + ci) as u64 * 131 + 7)).0
+                    } else {
+                        position_score(data, &g2, &st2, pid)
+                    };
+                    if best_choice.as_ref().map(|b| sc > b.0).unwrap_or(true) {
+                        best_choice = Some((sc, (slot, invoked)));
+                    }
+                }
+                if let Some((sc, choice)) = best_choice {
+                    if sc > best_score { best_score = sc; best_action = Some((pos, Some(choice))); }
+                }
+            }
+        }
+    }
+    (best_score, best_action)
+}
+
 /// Juega el turno de habilidades de la IA y luego pasa turno. Devuelve true si actuó o pasó.
 pub fn ai_play_phase(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> bool {
     ai_play_phase_level(data, game, state, pid, rng, AiDifficulty::Normal)
@@ -343,8 +475,35 @@ pub fn ai_play_phase_level(data: &GameData, game: &mut Game, state: &mut Ability
     }
     let mut acted = resolve_auto_targeting(data, game, state, pid, rng);
     let mut tried: HashSet<(String, String)> = HashSet::new();
+    let mut deep_searches = 0usize;
     for _ in 0..24 {
         if state.turn_active != pid || state.turn_passed[pid] { break; }
+        if level == AiDifficulty::Hard && deep_searches < 2 {
+            let seed = search_seed(game, state, pid);
+            let (_, best) = search_best_action(data, game, state, pid, &tried, 2, seed);
+            if let Some((pos, chosen)) = best {
+                if let Some(p) = state.pending[pid].get(pos).cloned() {
+                    tried.insert((p.id.clone(), p.effect.clone()));
+                }
+                deep_searches += 1;
+                match activate_manual_ability(data, game, state, pid, pos, rng) {
+                    Ok(ActivationOutcome::Direct) => {
+                        acted = true;
+                        resolve_auto_targeting(data, game, state, pid, rng);
+                    }
+                    Ok(ActivationOutcome::NeedsTargeting(t)) => {
+                        let ok = match chosen {
+                            Some((slot, invoked)) => resolve_chosen_target(data, game, state, t, slot, invoked, pid, rng),
+                            None => resolve_targeting(data, game, state, t, pid, rng),
+                        };
+                        acted = acted || ok;
+                        resolve_auto_targeting(data, game, state, pid, rng);
+                    }
+                    Err(_) => {}
+                }
+                continue;
+            }
+        }
         let Some((id, effect)) = playable_pending(data, game, state, pid, &tried) else { break; };
         if level == AiDifficulty::Easy && effect_bonus(&effect) < 13 && game.mana[pid] < 5 { tried.insert((id.clone(), effect.clone())); continue; }
         tried.insert((id.clone(), effect.clone()));
