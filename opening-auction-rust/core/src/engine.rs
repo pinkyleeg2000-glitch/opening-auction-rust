@@ -1692,6 +1692,8 @@ pub struct HistoryEntry {
     pub sides: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dice: Option<i64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rolls: Vec<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub price: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -5917,11 +5919,14 @@ fn apply_auto_ability_receiver(
             let sides = p("sides", 6).max(2);
             let dice = p("dice", 1).clamp(1, 3);
             let mut roll = 0i64;
+            let mut rolls = Vec::new();
             for _ in 0..dice {
-                roll += 1 + (rng() * sides as f64).floor() as i64;
+                let one = 1 + (rng() * sides as f64).floor() as i64;
+                rolls.push(one);
+                roll += one;
             }
             recv_add_stars(data, game, &entry, pid, receiver, roll);
-            log_hist(state, HistoryEntry { typ: "dice".to_string(), roll: Some(roll), sides: Some(sides), dice: Some(dice), ..base.clone() });
+            log_hist(state, HistoryEntry { typ: "dice".to_string(), roll: Some(roll), sides: Some(sides), dice: Some(dice), rolls, ..base.clone() });
             let self_burn = p("selfBurn", 0).max(0);
             if self_burn > 0 {
                 match receiver {

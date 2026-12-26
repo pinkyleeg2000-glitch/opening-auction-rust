@@ -12784,3 +12784,46 @@ mod auction_place_tests {
         assert!(can_use_ability_now(&g, &st, 1, "peek-next"));
     }
 }
+
+
+#[cfg(test)]
+mod roll_faces_tests {
+    use super::*;
+    use crate::state::{create_game, GameOptions};
+
+    #[test]
+    fn naruto_rolls_keep_both_dice_faces() {
+        let data = GameData::load();
+        let naruto = data.characters.iter().find(|c| c.id_string() == "17").expect("Naruto").clone();
+        let filler = data.characters.iter().find(|c| c.id_string() == "94").expect("filler").clone();
+        let mut seed = 7u64;
+        let mut rng = || {
+            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223) & 0xFFFF_FFFF;
+            seed as f64 / 4294967296.0
+        };
+        let cards = vec![naruto.clone(), filler.clone()];
+        let mut game = create_game(&["Ana", "Beto"], 0, &cards, &mut rng, &GameOptions { count: Some(2), ..Default::default() }).unwrap();
+        game.openings = cards;
+        game.results[0].winner = Some(0);
+        game.results[0].stars = Some(2);
+        game.mana = [3, 3];
+        game.max_mana = [3, 3];
+        let mut state = AbilityState::new();
+        let mut seq = [0.1f64, 0.6f64];
+        let mut pos = 0usize;
+        let mut roll_rng = || { let v = seq[pos.min(1)]; pos += 1; v };
+        assert!(apply_auto_ability(&data, &mut game, &mut state, 0, 0, &mut roll_rng));
+        let h = state.history.iter().rev().find(|e| e.typ == "dice").expect("historial de dado");
+        assert_eq!(h.rolls, vec![1, 4], "guarda las dos caras individuales");
+        assert_eq!(h.roll, Some(5));
+        assert_eq!(h.sides, Some(6));
+        assert_eq!(points_for_player(&data, &mut game, 0), 7, "2 + 1 + 4");
+    }
+
+    #[test]
+    fn old_history_without_rolls_still_deserializes() {
+        let json = r#"{"type":"dice","round":1,"roll":5,"sides":6,"dice":1}"#;
+        let h: HistoryEntry = serde_json::from_str(json).expect("compatibilidad");
+        assert!(h.rolls.is_empty());
+    }
+}

@@ -13,75 +13,190 @@ use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 use web_sys::{MessageEvent, WebSocket};
 
-// Efecto visual: tirada animada (dado/moneda) o toast de texto.
+// Efecto visual: tirada animada (dados/moneda) o toast de texto.
 #[derive(Clone, PartialEq)]
 struct FxAnim {
     kind: &'static str, // "dice" | "coin" | "toast"
-    face: String,
+    sides: i64,
+    values: Vec<i64>,
+    result: String,
     text: String,
 }
 
-// Generación del efecto actual: las animaciones viejas no pisan a las nuevas.
+// Generacion del efecto actual: las animaciones viejas no pisan a las nuevas.
 thread_local! { static FX_GEN: Cell<u64> = Cell::new(0); }
 
 fn next_fx_gen() -> u64 {
     FX_GEN.with(|c| { let v = c.get() + 1; c.set(v); v })
 }
 
-// Cara de dado: glifos de d6 (como DICE_FACES del JS) o el número en otros dados.
-fn dice_face(roll: i64, sides: i64) -> String {
-    const D6: [&str; 6] = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
-    if sides == 6 && (1..=6).contains(&roll) { D6[(roll - 1) as usize].to_string() } else { roll.to_string() }
-}
-
-// Cara intermedia de la animación (determinista: no consume el RNG del juego).
-fn cycle_face(kind: &str, sides: i64, step: i32) -> String {
-    if kind == "coin" {
-        return if step % 2 == 0 { "cara".to_string() } else { "cruz".to_string() };
+// Tirada ya resuelta que se puede animar leyendo el historial del motor.
+// No vuelve a tirar nada: las caras vienen de entry.rolls (o del total antiguo).
+fn roll_fx(entry: &HistoryEntry) -> Option<FxAnim> {
+    let is_coin = entry.coin.is_some()
+        || matches!(entry.typ.as_str(), "izuku-coin" | "todoroki-coin" | "allmight-coin");
+    if is_coin {
+        let heads = match &entry.coin {
+            Some(c) => c.eq_ignore_ascii_case("cara"),
+            None => entry.heads,
+        };
+        return Some(FxAnim {
+            kind: "coin",
+            sides: 2,
+            values: vec![if heads { 1 } else { 0 }],
+            result: if heads { "CARA" } else { "CRUZ" }.to_string(),
+            text: String::new(),
+        });
     }
-    let sides = sides.max(2);
-    dice_face(((step as i64) * 7 + 3).rem_euclid(sides) + 1, sides)
+    let sides = entry.sides?;
+    let roll = entry.roll.or(entry.amount)?;
+    let mut values = entry.rolls.clone();
+    if values.is_empty() { values.push(roll); }
+    Some(FxAnim { kind: "dice", sides, values, result: roll.to_string(), text: String::new() })
 }
 
-// Un paso de la animación: pinta una cara y programa el siguiente; al llegar a
-// 0 pinta la cara final, la deja ~1,1 s y la oculta.
-fn fx_tick(gen: u64, set_fx: WriteSignal<Option<FxAnim>>, kind: &'static str, sides: i64, final_face: String, text: String, left: i32) {
-    if FX_GEN.with(|c| c.get()) != gen { return; }
-    let face = if left == 0 { final_face.clone() } else { cycle_face(kind, sides, left) };
-    set_fx.set(Some(FxAnim { kind, face, text: text.clone() }));
-    let Some(window) = web_sys::window() else { return; };
-    let cb = Closure::once_into_js(move || {
-        if left == 0 { set_fx.set(None); } else { fx_tick(gen, set_fx, kind, sides, final_face.clone(), text.clone(), left - 1); }
-    });
-    let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(cb.unchecked_ref(), if left == 0 { 1100 } else { 70 });
-}
-
-fn show_roll_fx(set_fx: WriteSignal<Option<FxAnim>>, kind: &'static str, sides: i64, final_face: String, text: String) {
-    fx_tick(next_fx_gen(), set_fx, kind, sides, final_face, text, 10);
+fn show_roll_fx(set_fx: WriteSignal<Option<FxAnim>>, mut anim: FxAnim, text: String) {
+    let gen = next_fx_gen();
+    anim.text = text;
+    let n = anim.values.len().max(1) as u32;
+    // La animacion termina antes del timeout; se deja ~1 s para leer el resultado.
+    let total_ms = if anim.kind == "coin" { 2400 } else if anim.sides == 6 { 720 + n * 240 + 1350 } else { 720 + n * 180 + 1350 };
+    set_fx.set(Some(anim));
+    if let Some(window) = web_sys::window() {
+        let timeout = Closure::once_into_js(move || if FX_GEN.with(|c| c.get()) == gen { set_fx.set(None); });
+        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(timeout.unchecked_ref(), total_ms as i32);
+    }
 }
 
 fn show_fx(set_fx: WriteSignal<Option<FxAnim>>, text: String) {
     // Como el JS: el toast de texto se queda ~2,8 s.
     let gen = next_fx_gen();
-    set_fx.set(Some(FxAnim { kind: "toast", face: String::new(), text }));
+    set_fx.set(Some(FxAnim { kind: "toast", sides: 0, values: Vec::new(), result: String::new(), text }));
     if let Some(window) = web_sys::window() {
         let timeout = Closure::once_into_js(move || if FX_GEN.with(|c| c.get()) == gen { set_fx.set(None); });
         let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(timeout.unchecked_ref(), 2800);
     }
 }
 
-// Tirada ya resuelta que se puede animar leyendo el historial del motor:
-// (tipo, caras, cara final). No vuelve a tirar nada.
-fn roll_fx(entry: &HistoryEntry) -> Option<(&'static str, i64, String)> {
-    if entry.typ == "izuku-coin" || entry.typ == "todoroki-coin" || entry.typ == "allmight-coin" {
-        return Some(("coin", 2, if entry.heads { "cara" } else { "cruz" }.to_string()));
+fn roll_pips(n: i64) -> impl IntoView {
+    const PIPS: [&[(u8, u8)]; 7] = [
+        &[],
+        &[(2, 2)],
+        &[(1, 1), (3, 3)],
+        &[(1, 1), (2, 2), (3, 3)],
+        &[(1, 1), (1, 3), (3, 1), (3, 3)],
+        &[(1, 1), (1, 3), (2, 2), (3, 1), (3, 3)],
+        &[(1, 1), (1, 3), (2, 1), (2, 3), (3, 1), (3, 3)],
+    ];
+    PIPS[n.clamp(1, 6) as usize].iter().map(|&(r, c)| view! {
+        <i class="roll-pip" style=format!("grid-row:{r};grid-column:{c}")></i>
+    }).collect_view()
+}
+
+fn roll_die(value: i64, delay_ms: i32) -> impl IntoView {
+    let (rx, ry) = match value {
+        1 => (0, 0),
+        2 => (-90, 0),
+        3 => (0, -90),
+        4 => (0, 90),
+        5 => (90, 0),
+        _ => (0, 180),
+    };
+    view! {
+        <div class="roll-die" style=format!("--delay:{}s", delay_ms as f64 / 1000.0)>
+            <div class="roll-die__toss">
+                <div class="roll-cube" style=format!("--rx:{rx}deg;--ry:{ry}deg")>
+                    <div class="roll-cube__face roll-face--1">{roll_pips(1)}</div>
+                    <div class="roll-cube__face roll-face--2">{roll_pips(2)}</div>
+                    <div class="roll-cube__face roll-face--3">{roll_pips(3)}</div>
+                    <div class="roll-cube__face roll-face--4">{roll_pips(4)}</div>
+                    <div class="roll-cube__face roll-face--5">{roll_pips(5)}</div>
+                    <div class="roll-cube__face roll-face--6">{roll_pips(6)}</div>
+                </div>
+            </div>
+        </div>
     }
-    if let Some(coin) = &entry.coin {
-        return Some(("coin", 2, coin.clone()));
+}
+
+fn roll_reel(value: i64, sides: i64, delay_ms: i32) -> impl IntoView {
+    let sides = sides.max(2);
+    let cycles = if sides >= 30 { 2 } else { 3 };
+    let mut nums: Vec<i64> = Vec::new();
+    for _ in 0..cycles {
+        for n in 1..=sides { nums.push(n); }
     }
-    let sides = entry.sides?;
-    let roll = entry.roll.or(entry.amount)?;
-    Some(("dice", sides, dice_face(roll, sides)))
+    nums.push(value);
+    let steps = (nums.len() - 1) as i64;
+    let items = nums.into_iter().map(|n| view! { <div class="roll-reel__item">{n}</div> }).collect_view();
+    view! {
+        <div class="roll-reel" style=format!("--end:-{}px;--delay:{}s", steps * 132, delay_ms as f64 / 1000.0)>
+            <div class="roll-reel__strip">{items}</div>
+        </div>
+    }
+}
+
+fn roll_fx_view(a: FxAnim) -> impl IntoView {
+    let n = a.values.len().max(1);
+    let result_delay = if a.kind == "coin" {
+        1.02
+    } else if a.sides == 6 {
+        (n - 1) as f64 * 0.24 + 0.95
+    } else {
+        (n - 1) as f64 * 0.18 + 1.05
+    };
+    let label = if a.kind == "coin" {
+        "MONEDA".to_string()
+    } else if a.sides == 6 {
+        if n > 1 { format!("{} DADOS d6", n) } else { "DADO d6".to_string() }
+    } else if n > 1 {
+        format!("{} DADOS d{}", n, a.sides)
+    } else {
+        format!("DADO d{}", a.sides)
+    };
+    let total: i64 = a.values.iter().sum();
+    let result_line = if a.kind == "coin" {
+        a.result.clone()
+    } else if n > 1 {
+        let joined = a.values.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(" + ");
+        if a.sides == 6 { format!("{joined} = {total} ★") } else { format!("{joined} = {total}") }
+    } else if a.sides == 6 {
+        format!("{total} ★")
+    } else {
+        total.to_string()
+    };
+    let doubles = a.kind == "dice" && a.sides == 6 && n > 1 && a.values.iter().all(|v| *v == a.values[0]);
+    let stage = if a.kind == "coin" {
+        let back = a.result == "CRUZ";
+        let end = if back { "180" } else { "0" };
+        view! {
+            <div class="roll-coin">
+                <div class="roll-coin__bounce">
+                    <div class="roll-coin__disc" style=format!("--end:{end}deg")>
+                        <div class="roll-coin__face roll-coin__front"><span>"★"</span><b>"CARA"</b></div>
+                        <div class="roll-coin__face roll-coin__back"><span>"✦"</span><b>"CRUZ"</b></div>
+                    </div>
+                </div>
+            </div>
+        }.into_view()
+    } else if a.sides == 6 {
+        let dice = a.values.iter().enumerate().map(|(i, v)| roll_die(*v, i as i32 * 240)).collect_view();
+        view! { <div class="roll-dice">{dice}</div> }.into_view()
+    } else {
+        let reels = a.values.iter().enumerate().map(|(i, v)| roll_reel(*v, a.sides, i as i32 * 180)).collect_view();
+        view! { <div class="roll-dice roll-dice--reels">{reels}</div> }.into_view()
+    };
+    let text = a.text.clone();
+    view! {
+        <div class=format!("roll-fx is-{}", a.kind)>
+            <div class="roll-fx__card">
+                <span class="roll-fx__label">{label}</span>
+                <div class="roll-fx__stage">{stage}</div>
+                {doubles.then(|| view! { <span class="roll-fx__doubles">"¡DOBLES!"</span> })}
+                <div class="roll-fx__result" style=format!("animation-delay:{result_delay:.2}s")>{result_line}</div>
+                {(!text.is_empty()).then(|| view! { <p class="roll-fx__text">{text}</p> })}
+            </div>
+        </div>
+    }
 }
 
 fn ws_url() -> String {
@@ -1223,10 +1338,9 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             let lines: Vec<String> = fresh.iter().map(|e| history_text(e, &names)).collect();
             set_log.update(|l| l.extend(lines));
             // Anima la última tirada nueva de dado/moneda con su valor ya calculado.
-            if let Some(entry) = fresh.iter().rev().find(|e| roll_fx(e).is_some()) {
-                if let Some((kind, sides, face)) = roll_fx(entry) {
-                    show_roll_fx(set_fx, kind, sides, face, history_text(entry, &names));
-                }
+            if let Some((entry, anim)) = fresh.iter().rev().find_map(|e| roll_fx(e).map(|a| (e, a))) {
+                let text = history_text(entry, &names);
+                show_roll_fx(set_fx, anim, text);
             }
         }
         set_prev_history_len.set(st.history.len());
@@ -1721,7 +1835,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                             if a.kind == "toast" {
                                 view! { <div class="toast is-visible">{a.text}</div> }.into_view()
                             } else {
-                                view! { <div class=format!("ability-anim is-{}", a.kind)><div class="ability-anim__face">{a.face}</div><div class="ability-anim__text">{a.text}</div></div> }.into_view()
+                                roll_fx_view(a).into_view()
                             }
                         })}
                         {target_hint.map(|h| view! { <p class="game-target-hint">{h}</p> })}
@@ -2245,10 +2359,9 @@ fn App() -> impl IntoView {
                                     let fresh_h = &st2.history[prev_hl..];
                                     let new_lines: Vec<String> = fresh_h.iter().map(|e| history_text(e, &players_h)).collect();
                                     set_history.update(|h| h.extend(new_lines));
-                                    if let Some(entry_h) = fresh_h.iter().rev().find(|e| roll_fx(e).is_some()) {
-                                        if let Some((kind_h, sides_h, face_h)) = roll_fx(entry_h) {
-                                            show_roll_fx(set_fx, kind_h, sides_h, face_h, history_text(entry_h, &players_h));
-                                        }
+                                    if let Some((entry_h, anim_h)) = fresh_h.iter().rev().find_map(|e| roll_fx(e).map(|a| (e, a))) {
+                                        let text_h = history_text(entry_h, &players_h);
+                                        show_roll_fx(set_fx, anim_h, text_h);
                                     }
                                 }
                                 set_prev_history_len.set(st2.history.len());
@@ -2942,7 +3055,7 @@ set_snap_targetings.set(snap.targetings.clone());
     if a.kind == "toast" {
         view! { <div class="toast is-visible">{a.text}</div> }.into_view()
     } else {
-        view! { <div class=format!("ability-anim is-{}", a.kind)><div class="ability-anim__face">{a.face}</div><div class="ability-anim__text">{a.text}</div></div> }.into_view()
+        roll_fx_view(a).into_view()
     }
 })}
                         {move || {

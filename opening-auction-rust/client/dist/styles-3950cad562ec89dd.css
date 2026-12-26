@@ -3307,15 +3307,102 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
 .opening-ability-desc { display: flex; flex-direction: column; gap: 0.15rem; margin-top: 0.3rem; color: #7ee2a8; font-size: 0.85rem; line-height: 1.45; }
 .opening-ability-head { font-weight: 700; }
 .opening-ability-text { display: block; text-align: justify; text-justify: inter-word; }
-/* Coin/dice animations (Saitama coin-toss, Naruto/Gon 1d6). */
-.ability-anim { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; background: rgba(10, 8, 20, 0.55); z-index: 120; pointer-events: none; }
-.ability-anim[hidden] { display: none; }
-.ability-anim__face { font-size: 6rem; line-height: 1; }
-.ability-anim.is-coin .ability-anim__face { animation: coinflip 1s ease; }
-.ability-anim.is-dice .ability-anim__face { animation: diceroll 0.8s ease; }
-.ability-anim__text { font-size: 1.4rem; font-weight: 800; color: #ffd166; }
-@keyframes coinflip { from { transform: rotateX(0); } to { transform: rotateX(720deg); } }
-@keyframes diceroll { 0% { transform: rotate(0deg) scale(0.6); } 50% { transform: rotate(200deg) scale(1.25); } 100% { transform: rotate(360deg) scale(1); } }
+/* Tiradas pro: moneda 3D, cubos d6 y carrete numerico. */
+.roll-fx { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; padding: 18px; background: radial-gradient(circle at 50% 45%, rgba(37, 24, 72, .5), rgba(6, 4, 14, .78)); backdrop-filter: blur(4px); pointer-events: none; animation: roll-fx-in .2s ease both; }
+.roll-fx__card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(92vw, 480px); padding: 22px 20px 20px; border-radius: 22px; border: 1px solid rgba(255, 209, 102, .36); background: radial-gradient(circle at 50% 0%, rgba(143, 107, 255, .26), transparent 58%), linear-gradient(160deg, #1c1534, #0d0a18); box-shadow: 0 24px 70px rgba(0, 0, 0, .58), inset 0 0 0 1px rgba(255, 255, 255, .05); animation: roll-card-in .28s cubic-bezier(.2, .8, .3, 1) both; }
+.roll-fx__label { padding: 4px 11px; border: 1px solid rgba(255, 209, 102, .35); border-radius: 999px; background: rgba(255, 209, 102, .08); color: var(--gold); font-size: .62rem; font-weight: 800; letter-spacing: .16em; }
+.roll-fx__stage { display: flex; align-items: center; justify-content: center; min-height: 172px; width: 100%; padding: 4px 0; }
+.roll-fx__result { font-family: var(--display); font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1; letter-spacing: .03em; text-align: center; color: #fff2c2; text-shadow: 0 0 22px rgba(255, 209, 102, .55); animation: roll-result-pop .34s cubic-bezier(.2, .8, .3, 1.2) both; }
+.roll-fx__doubles { position: absolute; top: 42px; right: 16px; padding: 4px 9px; border-radius: 8px; background: linear-gradient(135deg, #ffe6a1, #ffd166 55%, #e8a93a); color: #241604; font-size: .62rem; font-weight: 800; letter-spacing: .1em; transform: rotate(5deg); box-shadow: 0 4px 16px rgba(255, 209, 102, .4); animation: roll-doubles-in .32s cubic-bezier(.2, .8, .3, 1.3) 1.15s both; }
+.roll-fx__text { margin: 0; max-width: 40ch; text-align: center; font-size: .78rem; line-height: 1.4; color: #d9d1ea; }
+.roll-dice { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 22px; min-height: 170px; perspective: 760px; }
+.roll-dice--reels { gap: 14px; }
+.roll-die { position: relative; width: 92px; height: 92px; perspective: 760px; }
+.roll-die::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -20px; height: 16px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, .72), transparent 70%); animation: roll-shadow .95s cubic-bezier(.2, .75, .25, 1) var(--delay, 0s) both; }
+.roll-die__toss { width: 100%; height: 100%; transform-style: preserve-3d; animation: roll-die-toss .95s cubic-bezier(.2, .75, .25, 1) var(--delay, 0s) both; will-change: transform; }
+.roll-cube { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.roll-cube__face { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 11px; border: 1px solid rgba(255, 255, 255, .85); border-radius: 15px; background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .95), transparent 42%), linear-gradient(145deg, #fbf5e6 0%, #e9dfca 58%, #d3c4a8 100%); box-shadow: inset 0 0 18px rgba(92, 66, 24, .2); backface-visibility: hidden; }
+.roll-pip { width: 15px; height: 15px; align-self: center; justify-self: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5e4776 0%, #231733 48%, #120d1b 100%); box-shadow: inset 0 2px 2px rgba(0, 0, 0, .45), 0 1px 1px rgba(255, 255, 255, .45); }
+.roll-face--1 { transform: translateZ(46px); }
+.roll-face--6 { transform: rotateY(180deg) translateZ(46px); }
+.roll-face--3 { transform: rotateY(90deg) translateZ(46px); }
+.roll-face--4 { transform: rotateY(-90deg) translateZ(46px); }
+.roll-face--2 { transform: rotateX(90deg) translateZ(46px); }
+.roll-face--5 { transform: rotateX(-90deg) translateZ(46px); }
+.roll-coin { display: grid; place-items: center; width: 132px; height: 132px; perspective: 800px; }
+.roll-coin__bounce { width: 124px; height: 124px; transform-style: preserve-3d; animation: roll-coin-bounce 1.05s cubic-bezier(.2, .75, .25, 1) both; }
+.roll-coin__disc { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: roll-coin-flip 1.05s cubic-bezier(.2, .7, .22, 1) both; }
+.roll-coin__face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 6px solid #9d6c1f; border-radius: 50%; background: radial-gradient(circle at 34% 27%, #fff4c4 0%, #ffd166 32%, #d4942b 70%, #8e5b16 100%); box-shadow: inset 0 0 0 3px rgba(255, 246, 210, .42), inset 0 -8px 16px rgba(86, 45, 5, .38), 0 20px 28px rgba(0, 0, 0, .35); backface-visibility: hidden; }
+.roll-coin__face span { font-size: 2.3rem; line-height: 1; color: #5e3a0b; text-shadow: 0 1px 0 rgba(255, 250, 220, .7); }
+.roll-coin__face b { font-family: var(--display); font-size: 1.05rem; font-weight: 400; letter-spacing: .12em; color: #4b2c06; }
+.roll-coin__front { transform: translateZ(5px); }
+.roll-coin__back { transform: rotateY(180deg) translateZ(5px); }
+.roll-reel { position: relative; width: 92px; height: 132px; overflow: hidden; border: 1px solid rgba(255, 209, 102, .42); border-radius: 16px; background: linear-gradient(180deg, rgba(6, 5, 13, .9), rgba(31, 22, 56, .92) 50%, rgba(6, 5, 13, .9)); box-shadow: inset 0 14px 22px rgba(0, 0, 0, .55), inset 0 -14px 22px rgba(0, 0, 0, .55), 0 0 26px rgba(255, 209, 102, .14); }
+.roll-reel::before, .roll-reel::after { content: ""; position: absolute; left: 0; right: 0; z-index: 2; height: 28px; pointer-events: none; }
+.roll-reel::before { top: 0; background: linear-gradient(180deg, rgba(8, 7, 15, .82), transparent); }
+.roll-reel::after { bottom: 0; background: linear-gradient(0deg, rgba(8, 7, 15, .82), transparent); }
+.roll-reel__strip { animation: roll-reel-spin 1.05s cubic-bezier(.12, .72, .12, 1) var(--delay, 0s) both; will-change: transform; }
+.roll-reel__item { display: grid; place-items: center; height: 132px; font-family: var(--display); font-size: 5.4rem; line-height: 1; color: #fff7df; text-shadow: 0 0 24px rgba(255, 209, 102, .28); }
+@keyframes roll-fx-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes roll-card-in { from { opacity: 0; transform: translateY(16px) scale(.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes roll-result-pop { 0% { opacity: 0; transform: translateY(10px) scale(.82); } 60% { opacity: 1; transform: translateY(-2px) scale(1.05); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes roll-doubles-in { 0% { opacity: 0; transform: rotate(5deg) scale(.5); } 100% { opacity: 1; transform: rotate(5deg) scale(1); } }
+@keyframes roll-die-toss {
+    0% { opacity: 0; transform: translateY(-125px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(.55); }
+    12% { opacity: 1; }
+    58% { transform: translateY(0) rotateX(430deg) rotateY(650deg) rotateZ(210deg) scale(1.08); }
+    72% { transform: translateY(-24px) rotateX(580deg) rotateY(850deg) rotateZ(300deg) scale(.98); }
+    86% { transform: translateY(0) rotateX(690deg) rotateY(1020deg) rotateZ(355deg) scale(1.03); }
+    94% { transform: translateY(-6px) rotateX(720deg) rotateY(1080deg) rotateZ(360deg) scale(1); }
+    100% { opacity: 1; transform: translateY(0) rotateX(720deg) rotateY(1080deg) rotateZ(360deg) scale(1); }
+}
+@keyframes roll-shadow {
+    0% { opacity: 0; transform: scale(.4); }
+    14% { opacity: .15; }
+    58% { opacity: .95; transform: scale(1.08); }
+    72% { opacity: .4; transform: scale(.72); }
+    86% { opacity: 1; transform: scale(1); }
+    100% { opacity: .95; transform: scale(.95); }
+}
+@keyframes roll-coin-flip {
+    0% { transform: rotateY(0deg) rotateX(0deg); }
+    55% { transform: rotateY(calc(var(--end, 0deg) + 820deg)) rotateX(22deg); }
+    100% { transform: rotateY(calc(var(--end, 0deg) + 1080deg)) rotateX(0deg); }
+}
+@keyframes roll-coin-bounce {
+    0% { opacity: 0; transform: translateY(-130px) scale(.55); }
+    14% { opacity: 1; }
+    58% { transform: translateY(0) scale(1.06); }
+    72% { transform: translateY(-24px) scale(.98); }
+    86% { transform: translateY(0) scale(1.02); }
+    94% { transform: translateY(-6px) scale(1); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes roll-reel-spin {
+    0% { transform: translateY(0); filter: blur(1.1px); }
+    80% { filter: blur(.45px); }
+    100% { transform: translateY(var(--end, 0px)); filter: blur(0); }
+}
+@media (max-width: 520px) {
+    .roll-fx__card { padding: 18px 14px 16px; }
+    .roll-dice { gap: 14px; }
+    .roll-die { width: 78px; height: 78px; }
+    .roll-cube__face { padding: 9px; border-radius: 13px; }
+    .roll-pip { width: 12px; height: 12px; }
+    .roll-face--1 { transform: translateZ(39px); }
+    .roll-face--6 { transform: rotateY(180deg) translateZ(39px); }
+    .roll-face--3 { transform: rotateY(90deg) translateZ(39px); }
+    .roll-face--4 { transform: rotateY(-90deg) translateZ(39px); }
+    .roll-face--2 { transform: rotateX(90deg) translateZ(39px); }
+    .roll-face--5 { transform: rotateX(-90deg) translateZ(39px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .roll-fx, .roll-fx__card, .roll-fx__result, .roll-fx__doubles { animation: none !important; opacity: 1; transform: none; }
+    .roll-die__toss, .roll-die::after, .roll-coin__bounce, .roll-reel__strip { animation: none !important; }
+    .roll-die__toss, .roll-coin__bounce { opacity: 1; transform: none; }
+    .roll-coin__disc { animation: none !important; transform: rotateY(var(--end, 0deg)); }
+    .roll-reel__strip { transform: translateY(var(--end, 0px)); }
+}
 .result-card__stars { color: #ffd166; font-weight: 700; font-size: 0.85rem; }
 .gallery-only-abilities { display: inline-flex; align-items: center; gap: 0.4rem; }
 .screen--editor { flex-direction: column; }
