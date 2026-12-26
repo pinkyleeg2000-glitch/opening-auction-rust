@@ -7806,6 +7806,11 @@ fn resolve_target_inner(
             let sides = tparam(data, targeting, "sides", 2).max(2);
             let roll = 1 + (rng() * sides as f64).floor() as i64;
             damage_card_stars(data, game, &state.protected_ids, index, roll, false, reflect(Some(si)), rng);
+            log_hist2(state, game, HistoryEntry {
+                typ: "bakugou-dice".to_string(), pid: Some(pid), target_pid: Some(owner), round: game.index as i64 + 1,
+                label: Some(targeting.label.clone()), name: Some(entry.name.clone()), anime: Some(entry.anime.clone()),
+                effect: Some(effect.clone()), amount: Some(roll), sides: Some(sides), ..Default::default()
+            });
             Ok(ResolveOutcome::Done)
         }
         "garou-hunt" => {
@@ -9094,6 +9099,11 @@ fn resolve_invoked_target_inner(
                 let base = pseudo.stars.unwrap_or_else(|| win_stars_value(data, Some(game), &entry.card, owner, Some(&pseudo)));
                 game.invoked[owner][invoked_index].stars = Some(base - roll);
             }
+            log_hist2(state, game, HistoryEntry {
+                typ: "bakugou-dice".to_string(), pid: Some(pid), target_pid: Some(owner), round: game.index as i64 + 1,
+                label: Some(targeting.label.clone()), name: Some(entry.card.name.clone()), anime: Some(entry.card.anime.clone()),
+                effect: Some(effect.to_string()), amount: Some(roll), sides: Some(sides), ..Default::default()
+            });
             Ok(ResolveOutcome::Done)
         }
         "burn-one" | "poison-one" | "poison-strike" | "fire-strike" => {
