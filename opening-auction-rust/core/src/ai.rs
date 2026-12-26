@@ -623,6 +623,8 @@ pub struct SimCardSample {
     pub buyer: Option<usize>,
     pub price: Option<i64>,
     pub final_owner: Option<usize>,
+    #[serde(default)]
+    pub teammates: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -647,6 +649,8 @@ pub struct SimCardAgg {
     pub owner_wins: u64,
     pub owned: u64,
     pub invoked_only: u64,
+    pub team_winrate_sum: f64,
+    pub team_links: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -660,6 +664,7 @@ pub struct SimCardReport {
     pub buyer_winrate: f64,
     pub owned: u64,
     pub owner_winrate: f64,
+    pub team_avg_winrate: f64,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -775,14 +780,24 @@ pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiD
     let p1 = points_for_player(data, &mut game, 1);
     let winner = if p0 > p1 { Some(0) } else if p1 > p0 { Some(1) } else { None };
     let mut final_owner: HashMap<String, Option<usize>> = HashMap::new();
+    let mut team_ids: [Vec<String>; 2] = [Vec::new(), Vec::new()];
     for pid in 0..2 {
         for e in collection_entries(&game, pid) {
             if e.result.destroyed { continue; }
             let id = e.opening.id_string();
+            if !team_ids[pid].iter().any(|x| x == &id) {
+                team_ids[pid].push(id.clone());
+            }
             // Si una carta fue robada, el dueño con la copia viva manda.
             final_owner.insert(id, Some(pid));
         }
     }
+    let mates_for = |owner: Option<usize>, own_id: &str| -> Vec<String> {
+        match owner {
+            Some(pid) => team_ids[pid].iter().filter(|id| id.as_str() != own_id).cloned().collect(),
+            None => Vec::new(),
+        }
+    };
     let mut samples = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
     for (i, opening) in game.openings.iter().enumerate().take(game.index.saturating_add(1)) {
@@ -790,6 +805,8 @@ pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiD
         if !seen.insert(id.clone()) { continue; }
         let r = game.results.get(i);
         let buyer = r.and_then(|x| x.winner);
+        let owner = final_owner.get(&id).cloned().flatten();
+        let teammates = mates_for(owner, &id);
         samples.push(SimCardSample {
             id,
             name: opening.name.clone(),
@@ -798,7 +815,8 @@ pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiD
             bought: buyer.is_some(),
             buyer,
             price: if buyer.is_some() { r.and_then(|x| x.price) } else { None },
-            final_owner: final_owner.get(&opening.id_string()).cloned().flatten(),
+            final_owner: owner,
+            teammates,
         });
     }
     for pid in 0..2 {
@@ -806,6 +824,7 @@ pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiD
             if inv.destroyed { continue; }
             let id = inv.card.id_string();
             if seen.insert(id.clone()) {
+                let teammates = mates_for(Some(pid), &id);
                 samples.push(SimCardSample {
                     id,
                     name: inv.card.name.clone(),
@@ -815,6 +834,7 @@ pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiD
                     buyer: None,
                     price: None,
                     final_owner: Some(pid),
+                    teammates,
                 });
             }
         }
@@ -860,6 +880,25 @@ pub fn aggregate(games: &[SimGame]) -> SimStats {
         stats.total_points[1] += g.points[1];
         map.add_game(g);
     }
+    let mut rates_by_id: HashMap<String, f64> = HashMap::new();
+    for c in map.0.values() {
+        if c.owned > 0 {
+            rates_by_id.insert(c.id.clone(), c.owner_wins as f64 / c.owned as f64);
+        }
+    }
+    for g in games {
+        for s in &g.samples {
+            if s.final_owner.is_none() { continue; }
+            if let Some(a) = map.0.get_mut(&s.id) {
+                for mate in &s.teammates {
+                    if let Some(rate) = rates_by_id.get(mate) {
+                        a.team_winrate_sum += *rate;
+                        a.team_links += 1;
+                    }
+                }
+            }
+        }
+    }
     let mut cards: Vec<SimCardAgg> = map.0.into_values().collect();
     cards.sort_by(|a, b| {
         let wa = if a.owned > 0 { a.owner_wins as f64 / a.owned as f64 } else { 0.0 };
@@ -873,6 +912,7 @@ pub fn aggregate(games: &[SimGame]) -> SimStats {
         buyer_winrate: if c.bought > 0 { c.buyer_wins as f64 / c.bought as f64 } else { 0.0 },
         owned: c.owned,
         owner_winrate: if c.owned > 0 { c.owner_wins as f64 / c.owned as f64 } else { 0.0 },
+        team_avg_winrate: if c.team_links > 0 { c.team_winrate_sum / c.team_links as f64 } else { 0.0 },
     }).collect();
     stats
 }
@@ -952,6 +992,7 @@ mod ai_level_tests {
         let mk = |winner: Option<usize>, final_owner: Option<usize>, bought: bool| SimCardSample {
             id: "x".to_string(), name: "X".to_string(), anime: "A".to_string(), offered: true,
             bought, buyer: if bought { Some(0) } else { None }, price: if bought { Some(5) } else { None }, final_owner,
+            teammates: Vec::new(),
         };
         let g1 = SimGame { seed: 1, mode: "spoken".into(), winner: Some(0), points: [1, 0], rounds: 1, samples: vec![mk(Some(0), Some(0), true), mk(Some(0), None, false)] };
         let g2 = SimGame { seed: 2, mode: "spoken".into(), winner: Some(1), points: [0, 1], rounds: 1, samples: vec![mk(Some(1), Some(1), true), mk(Some(1), None, false)] };
@@ -962,4 +1003,24 @@ mod ai_level_tests {
         assert!((c.buyer_winrate - 0.5).abs() < 1e-9);
         assert!((c.owner_winrate - 1.0).abs() < 1e-9);
     }
+    #[test]
+    fn aggregate_computes_average_owner_winrate_of_teammates() {
+        let smp = |id: &str, winner: Option<usize>, owner: Option<usize>, mates: Vec<&str>| SimCardSample {
+            id: id.to_string(), name: id.to_uppercase(), anime: "A".into(), offered: true,
+            bought: false, buyer: None, price: None, final_owner: owner,
+            teammates: mates.into_iter().map(|s| s.to_string()).collect(),
+        };
+        let g1 = SimGame { seed: 1, mode: "spoken".into(), winner: Some(0), points: [1, 0], rounds: 1,
+            samples: vec![smp("a", Some(0), Some(0), vec!["b"]), smp("b", Some(0), Some(0), vec!["a"])] };
+        let g2 = SimGame { seed: 2, mode: "spoken".into(), winner: Some(0), points: [1, 0], rounds: 1,
+            samples: vec![smp("b", Some(0), Some(1), vec![])] };
+        let st = aggregate(&[g1, g2]);
+        let a = st.cards.iter().find(|c| c.id == "a").unwrap();
+        let b = st.cards.iter().find(|c| c.id == "b").unwrap();
+        assert!((a.owner_winrate - 1.0).abs() < 1e-9);
+        assert!((b.owner_winrate - 0.5).abs() < 1e-9);
+        assert!((a.team_avg_winrate - 0.5).abs() < 1e-9, "media de companera b");
+        assert!((b.team_avg_winrate - 1.0).abs() < 1e-9, "media de companera a");
+    }
 }
+

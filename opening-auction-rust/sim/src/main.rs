@@ -77,23 +77,23 @@ fn main() {
         fs::write(path, serde_json::to_string_pretty(&stats).unwrap()).expect("escribir json");
     }
     if let Some(path) = &csv_path {
-        let mut out = String::from("id,name,anime,appearances,bought,owned,avg_price,buyer_winrate,owner_winrate\n");
+        let mut out = String::from("id,name,anime,appearances,bought,owned,avg_price,buyer_winrate,owner_winrate,team_avg_winrate\n");
         for c in &stats.cards {
-            out.push_str(&format!("{},{},{},{},{},{},{:.3},{:.4},{:.4}\n",
+            out.push_str(&format!("{},{},{},{},{},{},{:.3},{:.4},{:.4},{:.4}\n",
                 csv_field(&c.id), csv_field(&c.name), csv_field(&c.anime), c.appearances, c.bought, c.owned,
-                c.avg_price, c.buyer_winrate, c.owner_winrate));
+                c.avg_price, c.buyer_winrate, c.owner_winrate, c.team_avg_winrate));
         }
         fs::write(path, out).expect("escribir csv");
     }
     println!("Partidas: {} (semilla {}..{}, modo {}, P0 {}, P1 {})", stats.games, seed, seed + games - 1, mode, levels[0].as_str(), levels[1].as_str());
     println!("Gana P0: {} | Gana P1: {} | Empates: {}", stats.p0_wins, stats.p1_wins, stats.draws);
     println!("Rondas totales: {} | Puntos totales: {} - {}", stats.total_rounds, stats.total_points[0], stats.total_points[1]);
-    println!("{:>6}  {:<28} {:<30} {:>6} {:>6} {:>6} {:>7}",
-        "ID", "PERSONAJE", "ANIME", "APAR", "COMPR", "PRECIO", "WIN%");
-    for c in stats.cards.iter().take(25) {
-        println!("{:>6}  {:<28} {:<30} {:>6} {:>6} {:>6.1} {:>6.1}%",
+    println!("{:>6}  {:<28} {:<30} {:>6} {:>6} {:>6} {:>7} {:>7}",
+        "ID", "PERSONAJE", "ANIME", "APAR", "COMPR", "PRECIO", "DUE%", "EQ%");
+    for c in stats.cards.iter().take(50) {
+        println!("{:>6}  {:<28} {:<30} {:>6} {:>6} {:>6.1} {:>6.1}% {:>6.1}%",
             c.id, c.name.chars().take(28).collect::<String>(), c.anime.chars().take(30).collect::<String>(),
-            c.appearances, c.bought, c.avg_price, c.owner_winrate * 100.0);
+            c.appearances, c.bought, c.avg_price, c.owner_winrate * 100.0, c.team_avg_winrate * 100.0);
     }
     if let Some(p) = &json_path { println!("JSON: {p}"); }
     if let Some(p) = &csv_path { println!("CSV: {p}"); }
