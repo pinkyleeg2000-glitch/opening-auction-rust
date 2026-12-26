@@ -617,6 +617,8 @@ pub struct SimCardSample {
     pub id: String,
     pub name: String,
     pub anime: String,
+    #[serde(default)]
+    pub offered: bool,
     pub bought: bool,
     pub buyer: Option<usize>,
     pub price: Option<i64>,
@@ -643,6 +645,7 @@ pub struct SimCardAgg {
     pub price_sum: i64,
     pub buyer_wins: u64,
     pub owner_wins: u64,
+    pub owned: u64,
     pub invoked_only: u64,
 }
 
@@ -655,6 +658,7 @@ pub struct SimCardReport {
     pub bought: u64,
     pub avg_price: f64,
     pub buyer_winrate: f64,
+    pub owned: u64,
     pub owner_winrate: f64,
 }
 
@@ -781,7 +785,7 @@ pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiD
     }
     let mut samples = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
-    for (i, opening) in game.openings.iter().enumerate() {
+    for (i, opening) in game.openings.iter().enumerate().take(game.index.saturating_add(1)) {
         let id = opening.id_string();
         if !seen.insert(id.clone()) { continue; }
         let r = game.results.get(i);
@@ -790,6 +794,7 @@ pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiD
             id,
             name: opening.name.clone(),
             anime: opening.anime.clone(),
+            offered: true,
             bought: buyer.is_some(),
             buyer,
             price: if buyer.is_some() { r.and_then(|x| x.price) } else { None },
@@ -805,6 +810,7 @@ pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiD
                     id,
                     name: inv.card.name.clone(),
                     anime: inv.card.anime.clone(),
+                    offered: false,
                     bought: false,
                     buyer: None,
                     price: None,
@@ -823,18 +829,18 @@ impl AggMap {
     fn add_game(&mut self, g: &SimGame) {
         for s in &g.samples {
             let a = self.0.entry(s.id.clone()).or_insert_with(|| SimCardAgg { id: s.id.clone(), name: s.name.clone(), anime: s.anime.clone(), ..Default::default() });
-            if s.buyer.is_none() && s.price.is_none() {
-                // Invocada que no pasó por subasta: no cuenta como aparición de mazo.
-                if !s.bought && s.final_owner.is_some() { a.invoked_only += 1; }
-                continue;
-            }
+            // Aparición = carta puesta en subasta o invocada viva en una partida.
             a.appearances += 1;
+            if !s.offered && s.final_owner.is_some() { a.invoked_only += 1; }
             if let Some(buyer) = s.buyer {
                 a.bought += 1;
                 a.price_sum += s.price.unwrap_or(0);
-                if s.final_owner == Some(buyer) { a.buyer_wins += 1; }
+                if g.winner == Some(buyer) { a.buyer_wins += 1; }
             }
-            if s.final_owner.is_some() { a.owner_wins += 1; }
+            if let Some(owner) = s.final_owner {
+                a.owned += 1;
+                if g.winner == Some(owner) { a.owner_wins += 1; }
+            }
         }
     }
 }
@@ -856,8 +862,8 @@ pub fn aggregate(games: &[SimGame]) -> SimStats {
     }
     let mut cards: Vec<SimCardAgg> = map.0.into_values().collect();
     cards.sort_by(|a, b| {
-        let wa = if a.appearances > 0 { a.owner_wins as f64 / a.appearances as f64 } else { 0.0 };
-        let wb = if b.appearances > 0 { b.owner_wins as f64 / b.appearances as f64 } else { 0.0 };
+        let wa = if a.owned > 0 { a.owner_wins as f64 / a.owned as f64 } else { 0.0 };
+        let wb = if b.owned > 0 { b.owner_wins as f64 / b.owned as f64 } else { 0.0 };
         wb.partial_cmp(&wa).unwrap_or(std::cmp::Ordering::Equal).then_with(|| b.appearances.cmp(&a.appearances)).then_with(|| a.id.cmp(&b.id))
     });
     stats.cards = cards.into_iter().map(|c| SimCardReport {
@@ -865,7 +871,8 @@ pub fn aggregate(games: &[SimGame]) -> SimStats {
         appearances: c.appearances, bought: c.bought,
         avg_price: if c.bought > 0 { c.price_sum as f64 / c.bought as f64 } else { 0.0 },
         buyer_winrate: if c.bought > 0 { c.buyer_wins as f64 / c.bought as f64 } else { 0.0 },
-        owner_winrate: if c.appearances > 0 { c.owner_wins as f64 / c.appearances as f64 } else { 0.0 },
+        owned: c.owned,
+        owner_winrate: if c.owned > 0 { c.owner_wins as f64 / c.owned as f64 } else { 0.0 },
     }).collect();
     stats
 }
@@ -938,5 +945,21 @@ mod ai_level_tests {
         assert_eq!(a, b);
         let ai = simulate_game_levels(&data, 31, "blind", [AiDifficulty::Hard, AiDifficulty::Hard]);
         assert!(ai.rounds > 0);
+    }
+
+    #[test]
+    fn aggregate_uses_game_winners_for_rates_and_counts_unsold_appearances() {
+        let mk = |winner: Option<usize>, final_owner: Option<usize>, bought: bool| SimCardSample {
+            id: "x".to_string(), name: "X".to_string(), anime: "A".to_string(), offered: true,
+            bought, buyer: if bought { Some(0) } else { None }, price: if bought { Some(5) } else { None }, final_owner,
+        };
+        let g1 = SimGame { seed: 1, mode: "spoken".into(), winner: Some(0), points: [1, 0], rounds: 1, samples: vec![mk(Some(0), Some(0), true), mk(Some(0), None, false)] };
+        let g2 = SimGame { seed: 2, mode: "spoken".into(), winner: Some(1), points: [0, 1], rounds: 1, samples: vec![mk(Some(1), Some(1), true), mk(Some(1), None, false)] };
+        let st = aggregate(&[g1, g2]);
+        let c = &st.cards[0];
+        assert_eq!(c.appearances, 4);
+        assert_eq!(c.owned, 2);
+        assert!((c.buyer_winrate - 0.5).abs() < 1e-9);
+        assert!((c.owner_winrate - 1.0).abs() < 1e-9);
     }
 }

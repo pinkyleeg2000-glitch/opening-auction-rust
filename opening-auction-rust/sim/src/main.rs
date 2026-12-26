@@ -77,10 +77,10 @@ fn main() {
         fs::write(path, serde_json::to_string_pretty(&stats).unwrap()).expect("escribir json");
     }
     if let Some(path) = &csv_path {
-        let mut out = String::from("id,name,anime,appearances,bought,avg_price,buyer_winrate,owner_winrate\n");
+        let mut out = String::from("id,name,anime,appearances,bought,owned,avg_price,buyer_winrate,owner_winrate\n");
         for c in &stats.cards {
-            out.push_str(&format!("{},{},{},{},{},{:.3},{:.4},{:.4}\n",
-                csv_field(&c.id), csv_field(&c.name), csv_field(&c.anime), c.appearances, c.bought,
+            out.push_str(&format!("{},{},{},{},{},{},{:.3},{:.4},{:.4}\n",
+                csv_field(&c.id), csv_field(&c.name), csv_field(&c.anime), c.appearances, c.bought, c.owned,
                 c.avg_price, c.buyer_winrate, c.owner_winrate));
         }
         fs::write(path, out).expect("escribir csv");
