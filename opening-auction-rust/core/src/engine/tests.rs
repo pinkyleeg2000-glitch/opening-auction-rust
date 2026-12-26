@@ -9344,7 +9344,7 @@ mod lote68_part2_tests {
         end_of_round_states(&data, &mut game, &mut state, &mut rng);
         assert!(game.results[0].destroyed);
         assert_eq!(game.results[0].destroyed_owner, Some(0));
-        assert!(game.results[0].slot_freed);
+        assert!(!game.results[0].slot_freed);
         assert_eq!(game.results[0].winner, None);
         assert_eq!(stars_of(&data, &game, 1), 4, "Mikey +2★ por la baja");
         assert!(state.history.iter().any(|h| h.typ == "burn-tick" && h.destroyed));

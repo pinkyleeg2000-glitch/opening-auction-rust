@@ -128,7 +128,7 @@
    "targetRoll": 13
   },
   "label": "Libreta de la muerte",
-  "desc": "Cuando quieras: tira 1d50. Si sale 13, elimina a un enemigo al azar sin respetar nada (ni intocable, escudo, protección, inmortalidad ni Marco). 1 vez por ronda."
+  "desc": "Cuando quieras: tira 1d50. Si sale 13, elimina a un enemigo al azar sin respetar nada (ni intocable, escudo, protección, inmortalidad). 1 vez por ronda."
  },
  "80": {
   "effect": "death-note",
@@ -236,7 +236,7 @@
    "splashDamage": 1
   },
   "label": "Final Flash",
-  "desc": "Cuando quieras: una carta rival elegida pierde 2★ y el resto de sus cartas vivas pierde 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida.",
+  "desc": "Cuando quieras: una carta rival elegida pierde 2★ y el resto de sus cartas vivas pierde 1★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
   "limit": "oncePerGame"
  },
  "1012": {
@@ -398,7 +398,7 @@
    "targetStars": 1
   },
   "label": "Reina pirata",
-  "desc": "Al comprarla o invocarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda petrificado a 1★ (no puede usar su habilidad ni ganar★) hasta que Hancock sea eliminada; entonces recupera las★ perdidas (no Marco; escudo o protección absorben; inmortalidad deja un mínimo de 1★). 1 vez por partida.",
+  "desc": "Al comprarla o invocarla: los hombres del rival pierden 1★. Cuando quieras: un hombre rival queda petrificado a 1★ (no puede usar su habilidad ni ganar★) hasta que Hancock sea eliminada; entonces recupera las★ perdidas (escudo o protección absorben; inmortalidad deja un mínimo de 1★). 1 vez por partida.",
   "limit": "oncePerGame"
  },
  "22036": {
@@ -1455,7 +1455,7 @@
  },
  "mal-9323": {
   "effect": "marco-heal",
-  "mana": 3,
+  "mana": 2,
   "label": "Llamarada curativa",
   "desc": "Pasiva: Marco nunca pierde estrellas (pero puede ser eliminado). Cuando quieras: una carta de tu equipo vuelve a sus ★ base."
  },

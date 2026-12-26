@@ -8918,7 +8918,6 @@ pub fn end_of_round_states(data: &GameData, game: &mut Game, state: &mut Ability
             if !is_marco(data, &entry) {
                 if stars_now_v <= 1 {
                     destroyed = clear_won_result(data, game, i, rng);
-                    if destroyed { game.results[i].slot_freed = true; }
                 } else {
                     let mut r = game.results[i].clone();
                     add_card_stars(data, game, &entry, owner, &mut r, -1);

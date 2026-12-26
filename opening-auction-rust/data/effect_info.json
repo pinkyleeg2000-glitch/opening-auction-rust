@@ -104,7 +104,7 @@
  },
  "hancock-stone": {
   "explain": "Al comprarla o invocarla, los hombres rivales pierden estrellas. Cuando quieras (1 vez por partida): un hombre rival queda petrificado a 1★, sin poder usar su habilidad ni ganar★, hasta que Hancock sea eliminada; al eliminarla recupera las estrellas perdidas.",
-  "desc": "Al comprarla o invocarla: los hombres del rival pierden {points}★. Cuando quieras: un hombre rival queda petrificado a 1★ (no puede usar su habilidad ni ganar★) hasta que Hancock sea eliminada; entonces recupera las★ perdidas (no Marco; el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
+  "desc": "Al comprarla o invocarla: los hombres del rival pierden {points}★. Cuando quieras: un hombre rival queda petrificado a 1★ (no puede usar su habilidad ni ganar★) hasta que Hancock sea eliminada; entonces recupera las★ perdidas (el escudo o la protección absorben y la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
   "params": [
    [
     "points",
@@ -1281,7 +1281,7 @@
   "category": "defense"
  },
  "rival-damage": {
-  "explain": "Daño dirigido a una carta enemiga (hueco o invocada): pierde estrellas y se destruye si llega a 0 (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde).",
+  "explain": "Daño dirigido a una carta enemiga (hueco o invocada): pierde estrellas y se destruye si llega a 0 (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).",
   "desc": "Cuando quieras: inflige {damage}★ de daño a una carta enemiga elegida (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
   "params": [
    [
@@ -1413,7 +1413,7 @@
   "category": "summon"
  },
  "giyuu-water": {
-  "explain": "Daño dirigido a una carta enemiga (hueco o invocada): pierde estrellas y se destruye si llega a 0 (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). Además cura el quemado de todas las cartas de ambos equipos, en hueco e invocadas.",
+  "explain": "Daño dirigido a una carta enemiga (hueco o invocada): pierde estrellas y se destruye si llega a 0 (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). Además cura el quemado de todas las cartas de ambos equipos, en hueco e invocadas.",
   "desc": "Cuando quieras: inflige {damage}★ de daño a una carta enemiga elegida y cura el quemado de todas las cartas de la partida.",
   "params": [
    [
@@ -1433,8 +1433,8 @@
   "category": "special"
  },
  "final-flash": {
-  "explain": "Daño dirigido con salpicadura: una carta rival pierde más estrellas y el resto del equipo rival pierde menos (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida.",
-  "desc": "Cuando quieras: una carta rival elegida pierde {targetDamage}★ y el resto de sus cartas vivas pierde {splashDamage}★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; Marco no pierde). 1 vez por partida.",
+  "explain": "Daño dirigido con salpicadura: una carta rival pierde más estrellas y el resto del equipo rival pierde menos (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
+  "desc": "Cuando quieras: una carta rival elegida pierde {targetDamage}★ y el resto de sus cartas vivas pierde {splashDamage}★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★). 1 vez por partida.",
   "params": [
    [
     "targetDamage",
@@ -2132,7 +2132,7 @@
   "category": "control"
  },
  "newgate-quake": {
-  "explain": "Daño aleatorio sin repetición: elige al azar tantas cartas enemigas vivas (hueco o invocadas) como el número indicado y cada una pierde el daño en estrellas (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no elige intocables ni Marco).",
+  "explain": "Daño aleatorio sin repetición: elige al azar tantas cartas enemigas vivas (hueco o invocadas) como el número indicado y cada una pierde el daño en estrellas (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★; no elige intocables).",
   "desc": "Cuando quieras: {count} cartas enemigas vivas al azar (sin repetir) pierden {damage}★ (el escudo o la protección absorben; la inmortalidad deja un mínimo de 1★).",
   "params": [
    [
@@ -2495,7 +2495,7 @@
  },
  "ryuk-dice": {
   "explain": "Tira 1d50; si sale el número indicado elimina a un enemigo al azar ignorando cualquier protección.",
-  "desc": "Cuando quieras: tira 1d{sides}. Si sale {targetRoll}, elimina a un enemigo al azar sin respetar nada (ni intocable, escudo, protección, inmortalidad ni Marco). 1 vez por ronda.",
+  "desc": "Cuando quieras: tira 1d{sides}. Si sale {targetRoll}, elimina a un enemigo al azar sin respetar nada (ni intocable, escudo, protección, inmortalidad). 1 vez por ronda.",
   "params": [
    [
     "sides",
