@@ -7225,6 +7225,12 @@ pub fn linked_pool_candidates(data: &GameData, card: &CardData) -> Vec<CardData>
                 }
             }
         }
+        "summon-miyuki" => {
+            if let Some(c) = data.characters.iter().find(|c| c.id_string() == "121101") { add(c); }
+        }
+        "kaguya-five-stars" => {
+            if let Some(c) = data.characters.iter().find(|c| c.id_string() == "120649") { add(c); }
+        }
         _ => {}
     }
     out

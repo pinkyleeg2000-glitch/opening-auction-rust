@@ -442,10 +442,29 @@ fn keyword_class(word: &str) -> Option<&'static str> {
 
 fn desc_tokens(data: &GameData, text: &str) -> Vec<DescToken> {
     let chars: Vec<char> = text.chars().collect();
-    let mut names: Vec<(&str, usize, usize)> = data.characters.iter().enumerate()
+    let mut names: Vec<(String, usize, usize)> = data.characters.iter().enumerate()
         .filter(|(_, c)| c.name.chars().count() >= 3)
-        .map(|(i, c)| (c.name.as_str(), i, c.name.chars().count()))
+        .map(|(i, c)| (c.name.clone(), i, c.name.chars().count()))
         .collect();
+    // Alias inequívocos: primera palabra de nombres compuestos única en el catálogo.
+    let mut first_counts: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    for c in &data.characters {
+        if let Some(first) = c.name.split_whitespace().next() {
+            if first.chars().count() >= 3 {
+                *first_counts.entry(first.to_lowercase()).or_insert(0) += 1;
+            }
+        }
+    }
+    let existing: std::collections::HashSet<String> = names.iter().map(|(n, _, _)| n.to_lowercase()).collect();
+    for (i, c) in data.characters.iter().enumerate() {
+        let Some(first) = c.name.split_whitespace().next() else { continue; };
+        let len = first.chars().count();
+        if len < 3 { continue; }
+        let key = first.to_lowercase();
+        if first_counts.get(&key).copied().unwrap_or(0) == 1 && !existing.contains(&key) {
+            names.push((first.to_string(), i, len));
+        }
+    }
     names.sort_by(|a, b| b.2.cmp(&a.2));
     let mut out: Vec<DescToken> = Vec::new();
     let mut buf = String::new();
@@ -458,10 +477,10 @@ fn desc_tokens(data: &GameData, text: &str) -> Vec<DescToken> {
         let boundary = i == 0 || !is_word_char(chars[i - 1]);
         if boundary {
             let hit = names.iter().find(|entry| {
-                starts_with_ci(&chars, i, entry.0)
+                starts_with_ci(&chars, i, &entry.0)
                     .map(|end| end == chars.len() || !is_word_char(chars[end]))
                     .unwrap_or(false)
-            }).copied();
+            }).cloned();
             if let Some((_, idx, len)) = hit {
                 flush(&mut buf, &mut out);
                 out.push(DescToken::Card(chars[i..i + len].iter().collect(), idx));
@@ -3920,4 +3939,22 @@ mod gallery_tests {
         assert!(!mandatory_targeting("delete-random-rival"));
     }
 
+}
+
+#[cfg(test)]
+mod kaguya_alias_tests {
+    use super::*;
+
+    #[test]
+    fn desc_tokens_links_short_names_kaguya_and_miyuki() {
+        let data = GameData::load();
+        let tokens = desc_tokens(&data, "Miyuki se une a tu equipo; Kaguya está en juego. Shirogane es ambiguo.");
+        let cards: Vec<(String, usize)> = tokens.into_iter().filter_map(|t| match t {
+            DescToken::Card(name, idx) => Some((name, idx)),
+            _ => None,
+        }).collect();
+        assert!(cards.iter().any(|(n, i)| n == "Miyuki" && data.characters[*i].id_string() == "121101"), "Miyuki linkeada: {cards:?}");
+        assert!(cards.iter().any(|(n, i)| n == "Kaguya" && data.characters[*i].id_string() == "120649"), "Kaguya linkeada: {cards:?}");
+        assert!(!cards.iter().any(|(n, _)| n.eq_ignore_ascii_case("Shirogane")), "Shirogane ambiguo no debe linkear: {cards:?}");
+    }
 }

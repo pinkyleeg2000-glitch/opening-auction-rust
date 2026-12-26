@@ -13519,3 +13519,19 @@ mod invoked_manual_tests {
         assert!(!game.invoked[1][0].destroyed);
     }
 }
+
+#[cfg(test)]
+mod kaguya_link_tests {
+    use super::*;
+
+    #[test]
+    fn kaguya_and_miyuki_link_each_other() {
+        let data = GameData::load();
+        let kaguya = data.characters.iter().find(|c| c.id_string() == "120649").expect("Kaguya");
+        let miyuki = data.characters.iter().find(|c| c.id_string() == "121101").expect("Miyuki");
+        let k: Vec<String> = linked_pool_candidates(&data, kaguya).iter().map(|c| c.id_string()).collect();
+        let m: Vec<String> = linked_pool_candidates(&data, miyuki).iter().map(|c| c.id_string()).collect();
+        assert_eq!(k, vec!["121101".to_string()]);
+        assert_eq!(m, vec!["120649".to_string()]);
+    }
+}
