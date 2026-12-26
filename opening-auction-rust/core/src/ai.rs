@@ -85,7 +85,13 @@ fn hard_denial_bonus(data: &GameData, game: &Game, card: &CardData, pid: usize) 
 }
 
 fn money_value(data: &GameData, game: &Game, card: &CardData, pid: usize) -> i64 {
-    base_stars(data, card).max(0) * 6 + ability_bid_note(data, card) + hard_denial_bonus(data, game, card, pid)
+    let mut v = base_stars(data, card).max(0) * 6 + ability_bid_note(data, card) + hard_denial_bonus(data, game, card, pid);
+    if own_animes(game, pid).contains(&card.anime.to_lowercase()) { v += 5; }
+    let owned = game.results.iter().enumerate().filter(|(i, r)| *i != game.index && r.winner == Some(pid) && !r.destroyed).count();
+    let slots_left = (game.max_items as usize).saturating_sub(owned);
+    let effect = ability_for(data, card, None).map(|a| a.effect).unwrap_or_default();
+    if slots_left > 1 && (effect.starts_with("invoke-") || effect == "rudeus-summon" || effect == "revive-own-destroyed") { v += 4; }
+    v
 }
 
 fn willingness(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> i64 {
@@ -157,18 +163,22 @@ pub fn auction_choice_level(data: &GameData, game: &Game, state: &AbilityState, 
         }
         Some(leader) if leader == pid => AiAuctionAction::Pass,
         Some(_) => {
+            if state.active_infinite[pid] && worth >= min_base {
+                return AiAuctionAction::Bid(9999);
+            }
             if worth < min_base {
                 return AiAuctionAction::Pass;
             }
             let next = next_min_bid(auction.amount, even, min_base);
-            if next <= worth && next <= max_bid && next > auction.amount {
-                AiAuctionAction::Bid(if state.active_infinite[pid] && next >= 9999 { 9999 } else { next })
-            } else {
-                AiAuctionAction::Pass
+            if next > worth || next > max_bid || next <= auction.amount {
+                return AiAuctionAction::Pass;
             }
+            let _ = level;
+            AiAuctionAction::Bid(next)
         }
     }
 }
+
 
 /// Puja a ciegas de la IA. Devuelve 0 si no puede o no quiere pujar.
 pub fn blind_bid(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> i64 {
@@ -203,8 +213,10 @@ pub fn blind_bid_level(data: &GameData, game: &Game, state: &AbilityState, pid: 
     // modelo Normal y elegimos la puja que maximiza la utilidad esperada.
     let samples = 12usize;
     let mut opp_bids = Vec::with_capacity(samples);
+    let mut model_rng = XorShift(search_seed(game, state, 1 - pid) ^ 0xB5297A4D);
+    let mut sample_rng = || model_rng.next_f64();
     for _ in 0..samples {
-        let o = blind_bid_level(data, game, state, 1 - pid, rng, AiDifficulty::Normal);
+        let o = blind_bid_level(data, game, state, 1 - pid, &mut sample_rng, AiDifficulty::Normal);
         opp_bids.push(o.max(0));
     }
     let card = game.openings.get(game.index);
@@ -458,19 +470,22 @@ fn search_best_action(
     tried: &HashSet<(String, String)>,
     depth: usize,
     seed: u64,
+    nodes: &mut usize,
 ) -> (i64, Option<(usize, Option<(Option<usize>, Option<usize>)>)>) {
     let base = position_score(data, game, state, pid);
-    if depth == 0 { return (base, None); }
+    if depth == 0 || *nodes == 0 { return (base, None); }
     let mut best_score = base;
     let mut best_action: Option<(usize, Option<(Option<usize>, Option<usize>)>)> = None;
     let count = state.pending[pid].len();
-    for pos in 0..count {
+    'pending: for pos in 0..count {
+        if *nodes == 0 { break; }
         let p = state.pending[pid][pos].clone();
         let key = (p.id.clone(), p.effect.clone());
         if tried.contains(&key) { continue; }
         if !can_use_ability_now(game, state, pid, &p.effect) { continue; }
         if !has_live_source(game, pid, &p.id) { continue; }
         if pending_mana_cost(data, game, state, pid, &p) > game.mana[pid] { continue; }
+        *nodes = nodes.saturating_sub(1);
         let mut g0 = game.clone();
         let mut st0 = state.clone();
         let mut local_tried = tried.clone();
@@ -482,7 +497,7 @@ fn search_best_action(
             Ok(ActivationOutcome::Direct) => {
                 resolve_auto_targeting(data, &mut g0, &mut st0, pid, &mut sim_rng);
                 let (sc, _) = if depth > 1 {
-                    search_best_action(data, &g0, &st0, pid, &local_tried, depth - 1, seed.wrapping_add(pos as u64 * 97 + 13))
+                    search_best_action(data, &g0, &st0, pid, &local_tried, depth - 1, seed.wrapping_add(pos as u64 * 97 + 13), nodes)
                 } else {
                     (position_score(data, &g0, &st0, pid), None)
                 };
@@ -493,6 +508,8 @@ fn search_best_action(
                 if candidates.is_empty() { continue; }
                 let mut best_choice: Option<(i64, (Option<usize>, Option<usize>))> = None;
                 for (ci, (slot, invoked)) in candidates.into_iter().enumerate() {
+                    if *nodes == 0 { break 'pending; }
+                    *nodes = nodes.saturating_sub(1);
                     let mut g2 = g0.clone();
                     let mut st2 = st0.clone();
                     let mut x2 = XorShift(seed ^ (pos as u64 + 11).wrapping_mul(0x9E3779B97F4A7C15) ^ (ci as u64 + 1));
@@ -500,7 +517,7 @@ fn search_best_action(
                     if !resolve_chosen_target(data, &mut g2, &mut st2, t.clone(), slot, invoked, pid, &mut rng2) { continue; }
                     resolve_auto_targeting(data, &mut g2, &mut st2, pid, &mut rng2);
                     let sc = if depth > 1 {
-                        search_best_action(data, &g2, &st2, pid, &local_tried, depth - 1, seed.wrapping_add((pos * 100 + ci) as u64 * 131 + 7)).0
+                        search_best_action(data, &g2, &st2, pid, &local_tried, depth - 1, seed.wrapping_add((pos * 100 + ci) as u64 * 131 + 7), nodes).0
                     } else {
                         position_score(data, &g2, &st2, pid)
                     };
@@ -537,7 +554,8 @@ pub fn ai_play_phase_level(data: &GameData, game: &mut Game, state: &mut Ability
         if state.turn_active != pid || state.turn_passed[pid] { break; }
         if level == AiDifficulty::Hard && deep_searches < 2 {
             let seed = search_seed(game, state, pid);
-            let (_, best) = search_best_action(data, game, state, pid, &tried, 2, seed);
+            let mut nodes = 120usize;
+            let (_, best) = search_best_action(data, game, state, pid, &tried, 3, seed, &mut nodes);
             if let Some((pos, chosen)) = best {
                 if let Some(p) = state.pending[pid].get(pos).cloned() {
                     tried.insert((p.id.clone(), p.effect.clone()));
