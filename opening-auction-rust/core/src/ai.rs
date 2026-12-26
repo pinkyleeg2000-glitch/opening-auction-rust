@@ -139,6 +139,43 @@ pub fn auction_choice(data: &GameData, game: &Game, state: &AbilityState, pid: u
     auction_choice_level(data, game, state, pid, rng, AiDifficulty::Normal)
 }
 
+thread_local! {
+    static HARD_QUALITY_CUTOFF: std::cell::RefCell<Option<i64>> = std::cell::RefCell::new(None);
+}
+
+fn hard_card_quality(data: &GameData, card: &CardData) -> i64 {
+    base_stars(data, card) * 6 + ability_bid_note(data, card)
+}
+
+fn hard_quality_cutoff(data: &GameData) -> i64 {
+    HARD_QUALITY_CUTOFF.with(|cell| {
+        if let Some(v) = *cell.borrow() { return v; }
+        let mut vals: Vec<i64> = data.characters.iter()
+            .filter(|c| ability_for(data, c, None).is_some())
+            .map(|c| hard_card_quality(data, c))
+            .collect();
+        vals.sort_unstable();
+        let cut = if vals.is_empty() { i64::MIN } else {
+            let idx = ((vals.len() * 70) / 100).min(vals.len().saturating_sub(1));
+            vals[idx]
+        };
+        *cell.borrow_mut() = Some(cut);
+        cut
+    })
+}
+
+fn hard_should_reserve_slot(data: &GameData, game: &Game, pid: usize, worth: i64) -> bool {
+    // Coste de oportunidad del hueco: con el rival llenando sus 5 huecos con
+    // cartas flojas, no gastar los nuestros en cartas por debajo del corte.
+    let Some(card) = game.openings.get(game.index) else { return false; };
+    let owned = game.results.iter().enumerate().filter(|(i, r)| *i != game.index && r.winner == Some(pid) && !r.destroyed).count();
+    if owned >= game.max_items as usize { return false; }
+    let own_q = hard_card_quality(data, card);
+    let cut = hard_quality_cutoff(data);
+    let _ = worth;
+    own_q < cut
+}
+
 pub fn auction_choice_level(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> AiAuctionAction {
     let idx = game.index;
     let Some(auction) = game.auction.as_ref().filter(|a| a.round == idx && a.turn == pid) else {
@@ -154,7 +191,10 @@ pub fn auction_choice_level(data: &GameData, game: &Game, state: &AbilityState, 
     if max_bid < min_base {
         return AiAuctionAction::Pass;
     }
-    let worth = willingness(data, game, state, pid, rng, level).min(max_bid);
+    let mut worth = willingness(data, game, state, pid, rng, level).min(max_bid);
+    if level == AiDifficulty::Hard && hard_should_reserve_slot(data, game, pid, worth) {
+        worth = min_base;
+    }
     match auction.leader {
         None => {
             // El primero debe pujar: abrir barato es lo óptimo en una subasta por turnos.
@@ -1022,5 +1062,14 @@ mod ai_level_tests {
         assert!((a.team_avg_winrate - 0.5).abs() < 1e-9, "media de companera b");
         assert!((b.team_avg_winrate - 1.0).abs() < 1e-9, "media de companera a");
     }
+    #[test]
+    fn hard_reservation_threshold_is_deterministic() {
+        let data = GameData::load();
+        let a = simulate_game_levels(&data, 51, "spoken", [AiDifficulty::Hard, AiDifficulty::Normal]);
+        let b = simulate_game_levels(&data, 51, "spoken", [AiDifficulty::Hard, AiDifficulty::Normal]);
+        assert_eq!(a, b);
+        assert!(a.rounds > 0);
+    }
 }
+
 
