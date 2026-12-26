@@ -74,6 +74,20 @@ fn own_animes(game: &Game, pid: usize) -> HashSet<String> {
     out
 }
 
+fn hard_denial_bonus(data: &GameData, game: &Game, card: &CardData, pid: usize) -> i64 {
+    let rival = 1 - pid;
+    let mut bonus = 0;
+    if own_animes(game, rival).contains(&card.anime.to_lowercase()) { bonus += 4; }
+    let rival_owned = game.results.iter().enumerate().filter(|(i, r)| *i != game.index && r.winner == Some(rival) && !r.destroyed).count();
+    if (rival_owned as i64) < game.max_items { bonus += 2; }
+    if raw_points(data, game, rival) + 2 >= raw_points(data, game, pid) { bonus += 2; }
+    bonus.min(8)
+}
+
+fn money_value(data: &GameData, game: &Game, card: &CardData, pid: usize) -> i64 {
+    base_stars(data, card).max(0) * 6 + ability_bid_note(data, card) + hard_denial_bonus(data, game, card, pid)
+}
+
 fn willingness(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> i64 {
     let Some(card) = game.openings.get(game.index) else { return 0; };
     let stars = base_stars(data, card).max(0);
@@ -94,7 +108,8 @@ fn willingness(data: &GameData, game: &Game, state: &AbilityState, pid: usize, r
         AiDifficulty::Hard => ((rng() * 3.0).floor() as i64) - 1,
     };
     let value_bias = match level { AiDifficulty::Easy => -3, AiDifficulty::Normal => 0, AiDifficulty::Hard => 2 };
-    let raw = stars * 6 + bonus + synergy + behind + noise + value_bias;
+    let denial = if level == AiDifficulty::Hard { hard_denial_bonus(data, game, card, pid) } else { 0 };
+    let raw = stars * 6 + bonus + synergy + behind + denial + noise + value_bias;
     let saldo = saldo_before(game, pid, game.index).max(0);
     if state.active_infinite[pid] { return raw.max(1).min(9999); }
     let slots_need = slots_left.max(1) as i64;
@@ -176,9 +191,51 @@ pub fn blind_bid_level(data: &GameData, game: &Game, state: &AbilityState, pid: 
     if worth < min_base {
         return 0;
     }
-    let mut bid = worth;
-    if even && bid % 2 != 0 { bid -= 1; }
-    bid.clamp(min_base, max_bid)
+    if state.active_infinite[pid] {
+        return 9999;
+    }
+    if level != AiDifficulty::Hard {
+        let mut bid = worth;
+        if even && bid % 2 != 0 { bid -= 1; }
+        return bid.clamp(min_base, max_bid);
+    }
+    // Difícil: modelo de la puja rival (PIMC). Muestreamos pujas rivales con el
+    // modelo Normal y elegimos la puja que maximiza la utilidad esperada.
+    let samples = 12usize;
+    let mut opp_bids = Vec::with_capacity(samples);
+    for _ in 0..samples {
+        let o = blind_bid_level(data, game, state, 1 - pid, rng, AiDifficulty::Normal);
+        opp_bids.push(o.max(0));
+    }
+    let card = game.openings.get(game.index);
+    let true_value = card.map(|c| money_value(data, game, c, pid)).unwrap_or(worth);
+    let mut candidates = vec![min_base, if even { (worth / 2) * 2 } else { worth }];
+    for &o in &opp_bids {
+        let beat = if even { ((o.max(0) / 2) + 1) * 2 } else { o.max(0) + 1 };
+        if beat >= min_base && beat <= worth { candidates.push(beat); }
+        let just_below = if even { ((o.max(0) / 2)) * 2 } else { o.max(0) - 1 };
+        if just_below >= min_base && just_below <= worth { candidates.push(just_below); }
+    }
+    candidates.sort_unstable();
+    candidates.dedup();
+    let mut best_bid = 0i64;
+    let mut best_ev = f64::NEG_INFINITY;
+    for b in candidates {
+        if b < min_base || b > max_bid || b > worth || (even && b % 2 != 0) { continue; }
+        let mut ev = 0.0f64;
+        for &o in &opp_bids {
+            if b > o {
+                ev += (true_value - b) as f64;
+            } else if b < o {
+                ev -= 0.5; // el rival se lleva una carta que podía interesarnos
+            }
+        }
+        if ev > best_ev + 1e-9 || ((ev - best_ev).abs() <= 1e-9 && b < best_bid) {
+            best_ev = ev;
+            best_bid = b;
+        }
+    }
+    if best_ev > 0.0 && best_bid >= min_base { best_bid.clamp(min_base, max_bid) } else { 0 }
 }
 
 /// Aplica un pase de puja por turnos: cierra la ronda, elige ganador y ejecuta el pipeline.
@@ -853,5 +910,15 @@ mod ai_level_tests {
         let a = simulate_game_levels(&data, 11, "spoken", [AiDifficulty::Hard, AiDifficulty::Easy]);
         let b = simulate_game_levels(&data, 11, "spoken", [AiDifficulty::Hard, AiDifficulty::Easy]);
         assert_eq!(a, b);
+    }
+
+    #[test]
+    fn hard_blind_pimc_is_legal_and_deterministic() {
+        let data = GameData::load();
+        let a = simulate_game_levels(&data, 31, "blind", [AiDifficulty::Hard, AiDifficulty::Normal]);
+        let b = simulate_game_levels(&data, 31, "blind", [AiDifficulty::Hard, AiDifficulty::Normal]);
+        assert_eq!(a, b);
+        let ai = simulate_game_levels(&data, 31, "blind", [AiDifficulty::Hard, AiDifficulty::Hard]);
+        assert!(ai.rounds > 0);
     }
 }
