@@ -1,6 +1,6 @@
 //! Simulador nativo IA vs IA: genera estadisticas por carta en JSON/CSV.
 
-use oa_core::ai::{aggregate, simulate_game, SimGame};
+use oa_core::ai::{aggregate, simulate_game_levels, AiDifficulty, SimGame};
 use oa_core::GameData;
 use std::env;
 use std::fs;
@@ -19,6 +19,7 @@ fn main() {
     let mut seed: u64 = 1;
     let mut mode = "spoken".to_string();
     let mut threads: usize = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
+    let mut levels = [AiDifficulty::Normal, AiDifficulty::Normal];
     let mut json_path: Option<String> = None;
     let mut csv_path: Option<String> = None;
     let args: Vec<String> = env::args().skip(1).collect();
@@ -29,11 +30,14 @@ fn main() {
             "--games" | "-n" => { games = next().parse().unwrap_or(games); i += 2; }
             "--seed" => { seed = next().parse().unwrap_or(seed); i += 2; }
             "--mode" | "-m" => { mode = next().to_lowercase(); i += 2; }
+            "--level" | "-l" => { let l = AiDifficulty::parse(&next()); levels = [l, l]; i += 2; }
+            "--p0" => { levels[0] = AiDifficulty::parse(&next()); i += 2; }
+            "--p1" => { levels[1] = AiDifficulty::parse(&next()); i += 2; }
             "--threads" | "-t" => { threads = next().parse().unwrap_or(threads).max(1); i += 2; }
             "--json" => { json_path = Some(next()); i += 2; }
             "--csv" => { csv_path = Some(next()); i += 2; }
             "--help" | "-h" => {
-                println!("Uso: oa-sim [--games N] [--seed S] [--mode spoken|blind|both] [--threads T] [--json ruta] [--csv ruta]");
+                println!("Uso: oa-sim [--games N] [--seed S] [--mode spoken|blind|both] [--level easy|normal|hard] [--p0 nivel] [--p1 nivel] [--threads T] [--json ruta] [--csv ruta]");
                 return;
             }
             other => { eprintln!("Opcion desconocida: {other}"); std::process::exit(2); }
@@ -46,6 +50,7 @@ fn main() {
     let data = Arc::new(GameData::load());
     let seeds: Vec<u64> = (0..games).map(|k| seed.wrapping_add(k)).collect();
     let mode_ref = &mode;
+    let levels_ref = levels;
     let data_ref = &data;
     let chunk = (seeds.len() + threads - 1) / threads;
     let mut all: Vec<SimGame> = Vec::with_capacity(seeds.len() as usize);
@@ -54,10 +59,11 @@ fn main() {
         for part in seeds.chunks(chunk.max(1)) {
             let d = Arc::clone(data_ref);
             let m = mode_ref.clone();
+            let lv = levels_ref;
             handles.push(scope.spawn(move || {
                 part.iter().map(|&s| {
                     let gm = if m == "both" { if s % 2 == 0 { "spoken" } else { "blind" } } else { m.as_str() };
-                    simulate_game(&d, s, gm)
+                    simulate_game_levels(&d, s, gm, lv)
                 }).collect::<Vec<_>>()
             }));
         }
@@ -79,7 +85,7 @@ fn main() {
         }
         fs::write(path, out).expect("escribir csv");
     }
-    println!("Partidas: {} (semilla {}..{}, modo {})", stats.games, seed, seed + games - 1, mode);
+    println!("Partidas: {} (semilla {}..{}, modo {}, P0 {}, P1 {})", stats.games, seed, seed + games - 1, mode, levels[0].as_str(), levels[1].as_str());
     println!("Gana P0: {} | Gana P1: {} | Empates: {}", stats.p0_wins, stats.p1_wins, stats.draws);
     println!("Rondas totales: {} | Puntos totales: {} - {}", stats.total_rounds, stats.total_points[0], stats.total_points[1]);
     println!("{:>6}  {:<28} {:<30} {:>6} {:>6} {:>6} {:>7}",

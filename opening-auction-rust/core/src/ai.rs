@@ -13,6 +13,22 @@ pub enum AiAuctionAction {
     Pass,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AiDifficulty { Easy, Normal, Hard }
+impl Default for AiDifficulty { fn default() -> Self { AiDifficulty::Normal } }
+impl AiDifficulty {
+    pub fn parse(s: &str) -> Self {
+        match s.trim().to_lowercase().as_str() {
+            "easy" | "facil" => AiDifficulty::Easy,
+            "hard" | "dificil" => AiDifficulty::Hard,
+            _ => AiDifficulty::Normal,
+        }
+    }
+    pub fn as_str(&self) -> &'static str {
+        match self { AiDifficulty::Easy => "easy", AiDifficulty::Normal => "normal", AiDifficulty::Hard => "hard" }
+    }
+}
+
 fn base_stars(data: &GameData, card: &CardData) -> i64 {
     data.characters
         .iter()
@@ -47,20 +63,49 @@ fn ability_bid_note(data: &GameData, card: &CardData) -> i64 {
 }
 
 /// Puja máxima razonable: estrellas y habilidad, con un pequeño ruido determinista.
-fn willingness(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> i64 {
+fn own_animes(game: &Game, pid: usize) -> HashSet<String> {
+    let mut out: HashSet<String> = HashSet::new();
+    for (i, r) in game.results.iter().enumerate() {
+        if r.winner == Some(pid) && !r.destroyed { if let Some(o) = game.openings.get(i) { out.insert(o.anime.to_lowercase()); } }
+    }
+    for inv in game.invoked.get(pid).map(|v| v.as_slice()).unwrap_or(&[]) {
+        if !inv.destroyed { out.insert(inv.card.anime.to_lowercase()); }
+    }
+    out
+}
+
+fn willingness(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> i64 {
     let Some(card) = game.openings.get(game.index) else { return 0; };
-    let stars = base_stars(data, card);
+    let stars = base_stars(data, card).max(0);
     let bonus = ability_bid_note(data, card);
-    let noise = ((rng() * 5.0).floor() as i64) - 2;
-    let raw = stars * 6 + bonus + noise;
+    let animes = own_animes(game, pid);
+    let mut synergy = 0i64;
+    if animes.contains(&card.anime.to_lowercase()) { synergy += 5; }
+    let owned = game.results.iter().enumerate().filter(|(i, r)| *i != game.index && r.winner == Some(pid) && !r.destroyed).count();
+    let slots_left = (game.max_items as usize).saturating_sub(owned);
+    let effect = ability_for(data, card, None).map(|a| a.effect).unwrap_or_default();
+    if slots_left > 1 && (effect.starts_with("invoke-") || effect == "rudeus-summon" || effect == "revive-own-destroyed") { synergy += 4; }
+    let mine = raw_points(data, game, pid);
+    let rival = raw_points(data, game, 1 - pid);
+    let behind = if mine < rival { ((rival - mine) / 2).clamp(0, 6) } else { 0 };
+    let noise = match level {
+        AiDifficulty::Easy => ((rng() * 9.0).floor() as i64) - 4,
+        AiDifficulty::Normal => ((rng() * 5.0).floor() as i64) - 2,
+        AiDifficulty::Hard => ((rng() * 3.0).floor() as i64) - 1,
+    };
+    let value_bias = match level { AiDifficulty::Easy => -3, AiDifficulty::Normal => 0, AiDifficulty::Hard => 2 };
+    let raw = stars * 6 + bonus + synergy + behind + noise + value_bias;
     let saldo = saldo_before(game, pid, game.index).max(0);
-    // Reserva algo para las cartas que falten por salir.
-    let slots_left = (game.max_items as usize).saturating_sub(
-        game.results.iter().enumerate().filter(|(i, r)| *i != game.index && r.winner == Some(pid) && !r.destroyed).count()
-    );
-    let reserve = (slots_left.saturating_sub(1) as i64) * 2;
-    let cap = if state.active_infinite[pid] { 9999 } else { (saldo - reserve).max(0) };
-    raw.max(1).min(cap)
+    if state.active_infinite[pid] { return raw.max(1).min(9999); }
+    let slots_need = slots_left.max(1) as i64;
+    let reserve = (slots_need - 1) * 2;
+    let fair = (saldo / slots_need).max(1);
+    let cap = match level {
+        AiDifficulty::Easy => saldo.max(1),
+        AiDifficulty::Normal => (saldo - reserve).max(1).min(fair * 3),
+        AiDifficulty::Hard => (saldo - reserve).max(1).min(if stars >= 4 { fair * 2 } else { (fair * 3) / 2 }),
+    };
+    raw.max(1).min(cap.max(1))
 }
 
 fn next_min_bid(current: i64, even: bool, min_base: i64) -> i64 {
@@ -70,6 +115,10 @@ fn next_min_bid(current: i64, even: bool, min_base: i64) -> i64 {
 
 /// Decide la acción de puja por turnos de la IA.
 pub fn auction_choice(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> AiAuctionAction {
+    auction_choice_level(data, game, state, pid, rng, AiDifficulty::Normal)
+}
+
+pub fn auction_choice_level(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> AiAuctionAction {
     let idx = game.index;
     let Some(auction) = game.auction.as_ref().filter(|a| a.round == idx && a.turn == pid) else {
         return AiAuctionAction::Pass;
@@ -84,7 +133,7 @@ pub fn auction_choice(data: &GameData, game: &Game, state: &AbilityState, pid: u
     if max_bid < min_base {
         return AiAuctionAction::Pass;
     }
-    let worth = willingness(data, game, state, pid, rng).min(max_bid);
+    let worth = willingness(data, game, state, pid, rng, level).min(max_bid);
     match auction.leader {
         None => {
             // El primero debe pujar: abrir barato es lo óptimo en una subasta por turnos.
@@ -108,6 +157,10 @@ pub fn auction_choice(data: &GameData, game: &Game, state: &AbilityState, pid: u
 
 /// Puja a ciegas de la IA. Devuelve 0 si no puede o no quiere pujar.
 pub fn blind_bid(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> i64 {
+    blind_bid_level(data, game, state, pid, rng, AiDifficulty::Normal)
+}
+
+pub fn blind_bid_level(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> i64 {
     let idx = game.index;
     if game.finished || !can_player_win(game, pid, idx) {
         return 0;
@@ -119,7 +172,7 @@ pub fn blind_bid(data: &GameData, game: &Game, state: &AbilityState, pid: usize,
     if max_bid < min_base {
         return 0;
     }
-    let worth = willingness(data, game, state, pid, rng).min(max_bid);
+    let worth = willingness(data, game, state, pid, rng, level).min(max_bid);
     if worth < min_base {
         return 0;
     }
@@ -159,9 +212,17 @@ fn target_score(data: &GameData, game: &Game, state: &AbilityState, owner: usize
         _ => None,
     };
     let Some(card) = card else { return i64::MIN; };
-    let stars = base_stars(data, card);
     let ally = owner == pid;
-    let mut score = stars * 10;
+    let threat_bonus = ability_for(data, card, None).map(|a| effect_bonus(&a.effect)).unwrap_or(0);
+    let (stars, bonus) = if let Some(i) = slot {
+        let mut rr = game.results.get(i).cloned().unwrap_or_default();
+        (card_stars(data, game, card, owner, &mut rr), threat_bonus)
+    } else if let Some(j) = invoked {
+        let base = base_stars(data, card);
+        let actual = game.invoked.get(owner).and_then(|v| v.get(j)).map(|inv| inv.stars.unwrap_or(base) + inv.star_delta + inv.bonus_points).unwrap_or(base);
+        (actual, threat_bonus)
+    } else { (base_stars(data, card), threat_bonus) };
+    let mut score = stars * 10 + bonus;
     if let Some(i) = slot {
         let r = game.results.get(i);
         let alive = r.map(|x| !x.destroyed).unwrap_or(false);
@@ -269,6 +330,10 @@ fn has_live_source(game: &Game, pid: usize, id: &str) -> bool {
 
 /// Juega el turno de habilidades de la IA y luego pasa turno. Devuelve true si actuó o pasó.
 pub fn ai_play_phase(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> bool {
+    ai_play_phase_level(data, game, state, pid, rng, AiDifficulty::Normal)
+}
+
+pub fn ai_play_phase_level(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> bool {
     let idx = game.index;
     if pid > 1 || game.results.get(idx).map(|r| !is_resolved(r)).unwrap_or(true) {
         return false;
@@ -281,6 +346,7 @@ pub fn ai_play_phase(data: &GameData, game: &mut Game, state: &mut AbilityState,
     for _ in 0..24 {
         if state.turn_active != pid || state.turn_passed[pid] { break; }
         let Some((id, effect)) = playable_pending(data, game, state, pid, &tried) else { break; };
+        if level == AiDifficulty::Easy && effect_bonus(&effect) < 13 && game.mana[pid] < 5 { tried.insert((id.clone(), effect.clone())); continue; }
         tried.insert((id.clone(), effect.clone()));
         let Some(pos) = state.pending[pid].iter().position(|p| p.id == id && p.effect == effect) else { continue; };
         match activate_manual_ability(data, game, state, pid, pos, rng) {
@@ -381,7 +447,7 @@ impl XorShift {
     }
 }
 
-fn finish_round_pipeline(data: &GameData, game: &mut Game, state: &mut AbilityState, rng: &mut dyn FnMut() -> f64) {
+fn finish_round_pipeline(data: &GameData, game: &mut Game, state: &mut AbilityState, rng: &mut dyn FnMut() -> f64, levels: [AiDifficulty; 2]) {
     for _ in 0..16 {
         let idx = game.index;
         let resolved = game.results.get(idx).map(is_resolved).unwrap_or(false);
@@ -394,7 +460,7 @@ fn finish_round_pipeline(data: &GameData, game: &mut Game, state: &mut AbilitySt
             continue;
         }
         let before = game.index;
-        ai_play_phase(data, game, state, pid, rng);
+        ai_play_phase_level(data, game, state, pid, rng, levels[pid]);
         if game.index != before || game.finished {
             break;
         }
@@ -403,6 +469,10 @@ fn finish_round_pipeline(data: &GameData, game: &mut Game, state: &mut AbilitySt
 
 /// Simula una partida completa IA vs IA con semilla reproducible.
 pub fn simulate_game(data: &GameData, seed: u64, mode: &str) -> SimGame {
+    simulate_game_levels(data, seed, mode, [AiDifficulty::Normal, AiDifficulty::Normal])
+}
+
+pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiDifficulty; 2]) -> SimGame {
     let mut rng = XorShift(if seed == 0 { 0x9E3779B97F4A7C15 } else { seed });
     let pool: Vec<CardData> = data.characters.iter().filter(|c| ability_for(data, c, None).is_some()).cloned().collect();
     let starter = (rng.next_f64() * 2.0).floor() as usize % 2;
@@ -427,8 +497,8 @@ pub fn simulate_game(data: &GameData, seed: u64, mode: &str) -> SimGame {
         if idx >= game.openings.len() { game.finished = true; break; }
         if game.results.get(idx).map(|r| !is_resolved(r)).unwrap_or(true) {
             if game.mode == "blind" {
-                let b0 = blind_bid(data, &game, &state, 0, &mut rng_fn);
-                let b1 = blind_bid(data, &game, &state, 1, &mut rng_fn);
+                let b0 = blind_bid_level(data, &game, &state, 0, &mut rng_fn, levels[0]);
+                let b1 = blind_bid_level(data, &game, &state, 1, &mut rng_fn, levels[1]);
                 game.bids[idx] = [b0, b1];
                 resolve_blind_round(data, &mut game, &mut state, &mut rng_fn);
             } else {
@@ -439,7 +509,7 @@ pub fn simulate_game(data: &GameData, seed: u64, mode: &str) -> SimGame {
                     let Some(a) = game.auction.clone() else { break; };
                     if a.round != idx { break; }
                     let pid = a.turn.min(1);
-                    match auction_choice(data, &game, &state, pid, &mut rng_fn) {
+                    match auction_choice_level(data, &game, &state, pid, &mut rng_fn, levels[pid]) {
                         AiAuctionAction::Bid(amount) => {
                             if auction_place_bid(data, &mut game, &state, pid, amount).is_err() {
                                 if apply_auction_pass(data, &mut game, &mut state, pid, &mut rng_fn).is_err() { break; }
@@ -455,7 +525,7 @@ pub fn simulate_game(data: &GameData, seed: u64, mode: &str) -> SimGame {
                 }
             }
         }
-        finish_round_pipeline(data, &mut game, &mut state, &mut rng_fn);
+        finish_round_pipeline(data, &mut game, &mut state, &mut rng_fn, levels);
         if game.finished { break; }
         // Si una ronda rara quedó sin resolver, cerrar como no vendida.
         if game.results.get(idx).map(|r| !is_resolved(r)).unwrap_or(false) {
@@ -609,5 +679,20 @@ mod tests {
             }
             AiAuctionAction::Pass => panic!("el primero debe pujar si puede"),
         }
+    }
+}
+
+#[cfg(test)]
+mod ai_level_tests {
+    use super::*;
+    #[test]
+    fn difficulty_parse_and_leveled_simulation_deterministic() {
+        assert_eq!(AiDifficulty::parse("facil"), AiDifficulty::Easy);
+        assert_eq!(AiDifficulty::parse("HARD"), AiDifficulty::Hard);
+        assert_eq!(AiDifficulty::default(), AiDifficulty::Normal);
+        let data = GameData::load();
+        let a = simulate_game_levels(&data, 11, "spoken", [AiDifficulty::Hard, AiDifficulty::Easy]);
+        let b = simulate_game_levels(&data, 11, "spoken", [AiDifficulty::Hard, AiDifficulty::Easy]);
+        assert_eq!(a, b);
     }
 }

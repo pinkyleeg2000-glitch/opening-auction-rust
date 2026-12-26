@@ -1394,6 +1394,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let (starter, set_starter) = create_signal(2usize);
     let (mode, set_mode) = create_signal("spoken".to_string());
     let (vs_ai, set_vs_ai) = create_signal(false);
+    let (ai_level, set_ai_level) = create_signal(oa_core::ai::AiDifficulty::Normal);
     let (game, set_game) = create_signal(Option::<Game>::None);
     let (astate, set_astate) = create_signal(AbilityState::new());
     let (targeting, set_targeting) = create_signal(Option::<Targeting>::None);
@@ -1797,7 +1798,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             }
         } else { 0 };
         let mut rng = rand_with(seed);
-        let c1 = oa_core::ai::blind_bid(&data, &g, &st, 1, &mut rng);
+        let c1 = oa_core::ai::blind_bid_level(&data, &g, &st, 1, &mut rng, ai_level.get_untracked());
         g.bids[idx] = [c0, c1];
         set_repro_actions.update(|v| v.push(ReproAction::ResolveBlind { bids: [c0, c1] }));
         oa_core::engine::resolve_blind_round(&data, &mut g, &mut st, &mut rng);
@@ -1868,6 +1869,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         if g.finished { return; }
         let mut st = astate.get();
         let data_now = data.get_value();
+        let ai_lvl = ai_level.get_untracked();
         let mut rng = rand_with(seed);
         let mut changed = false;
         for _ in 0..24 {
@@ -1880,7 +1882,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                     if oa_core::state::init_auction(&mut g) { changed = true; continue; } else { break; }
                 }
                 if g.auction.as_ref().map(|a| a.turn) == Some(1) {
-                    match oa_core::ai::auction_choice(&data_now, &g, &st, 1, &mut rng) {
+                    match oa_core::ai::auction_choice_level(&data_now, &g, &st, 1, &mut rng, ai_lvl) {
                         oa_core::ai::AiAuctionAction::Bid(amount) => {
                             if oa_core::engine::auction_place_bid(&data_now, &mut g, &st, 1, amount).is_err() {
                                 let _ = oa_core::ai::apply_auction_pass(&data_now, &mut g, &mut st, 1, &mut rng);
@@ -1903,7 +1905,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 break;
             }
             if st.turn_active == 1 && !st.turn_passed[1] {
-                if oa_core::ai::ai_play_phase(&data_now, &mut g, &mut st, 1, &mut rng) { changed = true; continue; }
+                if oa_core::ai::ai_play_phase_level(&data_now, &mut g, &mut st, 1, &mut rng, ai_lvl) { changed = true; continue; }
             }
             break;
         }
@@ -1988,6 +1990,14 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                         <select prop:value=move || mode.get() on:change=move |ev| set_mode.set(event_target_value(&ev))>
                                             <option value="spoken">"Estándar"</option>
                                             <option value="blind">"A ciegas"</option>
+                                        </select>
+                                    </label>
+                                    <label class="config-field">
+                                        <span class="micro-label">"Dificultad IA"</span>
+                                        <select prop:value=move || ai_level.get().as_str().to_string() on:change=move |ev| set_ai_level.set(oa_core::ai::AiDifficulty::parse(&event_target_value(&ev)))>
+                                            <option value="normal">"Normal"</option>
+                                            <option value="easy">"Fácil"</option>
+                                            <option value="hard">"Difícil"</option>
                                         </select>
                                     </label>
                                     <label class="config-field config-field--check">
