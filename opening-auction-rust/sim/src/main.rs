@@ -1,6 +1,6 @@
 //! Simulador nativo IA vs IA: genera estadisticas por carta en JSON/CSV.
 
-use oa_core::ai::{aggregate, simulate_game_levels, AiDifficulty, SimGame};
+use oa_core::ai::{aggregate, simulate_game_policies, AiConfig, AiDifficulty, AiPolicy, SimGame};
 use oa_core::GameData;
 use std::env;
 use std::fs;
@@ -14,12 +14,27 @@ fn csv_field(s: &str) -> String {
     }
 }
 
+fn parse_policy(arg: &str) -> AiPolicy {
+    let cleaned = arg.trim();
+    match cleaned.to_lowercase().as_str() {
+        "easy" | "facil" => AiPolicy::new(AiDifficulty::Easy),
+        "normal" => AiPolicy::new(AiDifficulty::Normal),
+        "hard" | "dificil" => AiPolicy::new(AiDifficulty::Hard),
+        "hard-v1" => AiPolicy::hard_v1(),
+        _ => {
+            let text = fs::read_to_string(cleaned).unwrap_or_else(|e| panic!("no se pudo leer policy {cleaned}: {e}"));
+            let cfg: AiConfig = serde_json::from_str(&text).unwrap_or_else(|e| panic!("JSON de policy inválido {cleaned}: {e}"));
+            AiPolicy::with_config(AiDifficulty::Hard, cfg, cleaned.to_string())
+        }
+    }
+}
+
 fn main() {
     let mut games: u64 = 100;
     let mut seed: u64 = 1;
     let mut mode = "spoken".to_string();
     let mut threads: usize = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
-    let mut levels = [AiDifficulty::Normal, AiDifficulty::Normal];
+    let mut policies = [AiPolicy::new(AiDifficulty::Normal), AiPolicy::new(AiDifficulty::Normal)];
     let mut json_path: Option<String> = None;
     let mut csv_path: Option<String> = None;
     let args: Vec<String> = env::args().skip(1).collect();
@@ -30,14 +45,16 @@ fn main() {
             "--games" | "-n" => { games = next().parse().unwrap_or(games); i += 2; }
             "--seed" => { seed = next().parse().unwrap_or(seed); i += 2; }
             "--mode" | "-m" => { mode = next().to_lowercase(); i += 2; }
-            "--level" | "-l" => { let l = AiDifficulty::parse(&next()); levels = [l, l]; i += 2; }
-            "--p0" => { levels[0] = AiDifficulty::parse(&next()); i += 2; }
-            "--p1" => { levels[1] = AiDifficulty::parse(&next()); i += 2; }
+            "--level" | "-l" => { let l = AiDifficulty::parse(&next()); policies = [AiPolicy::new(l), AiPolicy::new(l)]; i += 2; }
+            "--p0" => { policies[0] = AiPolicy::new(AiDifficulty::parse(&next())); i += 2; }
+            "--p1" => { policies[1] = AiPolicy::new(AiDifficulty::parse(&next())); i += 2; }
+            "--p0-policy" => { policies[0] = parse_policy(&next()); i += 2; }
+            "--p1-policy" => { policies[1] = parse_policy(&next()); i += 2; }
             "--threads" | "-t" => { threads = next().parse().unwrap_or(threads).max(1); i += 2; }
             "--json" => { json_path = Some(next()); i += 2; }
             "--csv" => { csv_path = Some(next()); i += 2; }
             "--help" | "-h" => {
-                println!("Uso: oa-sim [--games N] [--seed S] [--mode spoken|blind|both] [--level easy|normal|hard] [--p0 nivel] [--p1 nivel] [--threads T] [--json ruta] [--csv ruta]");
+                println!("Uso: oa-sim [--games N] [--seed S] [--mode spoken|blind|both] [--level easy|normal|hard] [--p0 nivel] [--p1 nivel] [--p0-policy preset|json] [--p1-policy preset|json] [--threads T] [--json ruta] [--csv ruta]");
                 return;
             }
             other => { eprintln!("Opcion desconocida: {other}"); std::process::exit(2); }
@@ -50,7 +67,7 @@ fn main() {
     let data = Arc::new(GameData::load());
     let seeds: Vec<u64> = (0..games).map(|k| seed.wrapping_add(k)).collect();
     let mode_ref = &mode;
-    let levels_ref = levels;
+    let policies_ref = &policies;
     let data_ref = &data;
     let chunk = (seeds.len() + threads - 1) / threads;
     let mut all: Vec<SimGame> = Vec::with_capacity(seeds.len() as usize);
@@ -59,11 +76,11 @@ fn main() {
         for part in seeds.chunks(chunk.max(1)) {
             let d = Arc::clone(data_ref);
             let m = mode_ref.clone();
-            let lv = levels_ref;
+            let lv = policies_ref.clone();
             handles.push(scope.spawn(move || {
                 part.iter().map(|&s| {
                     let gm = if m == "both" { if s % 2 == 0 { "spoken" } else { "blind" } } else { m.as_str() };
-                    simulate_game_levels(&d, s, gm, lv)
+                    simulate_game_policies(&d, s, gm, lv.clone())
                 }).collect::<Vec<_>>()
             }));
         }
@@ -85,7 +102,7 @@ fn main() {
         }
         fs::write(path, out).expect("escribir csv");
     }
-    println!("Partidas: {} (semilla {}..{}, modo {}, P0 {}, P1 {})", stats.games, seed, seed + games - 1, mode, levels[0].as_str(), levels[1].as_str());
+    println!("Partidas: {} (semilla {}..{}, modo {}, P0 {}, P1 {})", stats.games, seed, seed + games - 1, mode, policies[0].label, policies[1].label);
     println!("Gana P0: {} | Gana P1: {} | Empates: {}", stats.p0_wins, stats.p1_wins, stats.draws);
     println!("Rondas totales: {} | Puntos totales: {} - {}", stats.total_rounds, stats.total_points[0], stats.total_points[1]);
     println!("{:>6}  {:<28} {:<30} {:>6} {:>6} {:>6} {:>7} {:>7}",

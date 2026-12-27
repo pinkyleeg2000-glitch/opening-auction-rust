@@ -1,0 +1,990 @@
+{
+ "candidates": [
+  {
+   "name": "c01",
+   "patch": {
+    "hard_value_bias": 4,
+    "hard_noise_span": 1
+   },
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c01.json"
+  },
+  {
+   "name": "c02",
+   "patch": {
+    "hard_cap_star4_num": 5,
+    "hard_cap_star4_den": 2,
+    "hard_cap_other_num": 2,
+    "hard_cap_other_den": 1
+   },
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c02.json"
+  },
+  {
+   "name": "c03",
+   "patch": {
+    "hard_star_value": 7
+   },
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c03.json"
+  },
+  {
+   "name": "c04",
+   "patch": {
+    "hard_star_value": 5,
+    "hard_synergy_same_anime": 8,
+    "hard_synergy_slots": 6
+   },
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c04.json"
+  },
+  {
+   "name": "c05",
+   "patch": {
+    "reserve_percentile": 80
+   },
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c05.json"
+  },
+  {
+   "name": "c06",
+   "patch": {
+    "reserve_percentile": 60
+   },
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c06.json"
+  },
+  {
+   "name": "c07",
+   "patch": {
+    "reserve_cutoff_offset": 4
+   },
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c07.json"
+  },
+  {
+   "name": "c08",
+   "patch": {
+    "reserve_cutoff_offset": -4
+   },
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c08.json"
+  },
+  {
+   "name": "c09",
+   "patch": {
+    "search_depth": 4,
+    "search_nodes": 200
+   },
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c09.json"
+  },
+  {
+   "name": "c10",
+   "patch": {
+    "search_depth": 2,
+    "search_nodes": 80
+   },
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c10.json"
+  },
+  {
+   "name": "c11",
+   "patch": {
+    "hard_value_bias": 0,
+    "hard_noise_span": 5,
+    "hard_noise_offset": -2
+   },
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c11.json"
+  },
+  {
+   "name": "c12",
+   "patch": {
+    "hard_denial_same_anime": 6,
+    "hard_denial_slot": 4,
+    "hard_denial_behind": 4,
+    "hard_denial_max": 12,
+    "hard_synergy_same_anime": 7
+   },
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c12.json"
+  }
+ ],
+ "screened": [
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c08.json",
+   "normal": {
+    "wins": 28,
+    "losses": 10,
+    "draws": 2,
+    "games": 40,
+    "ptsFor": 867,
+    "ptsAgainst": 670,
+    "winrate": 0.725,
+    "pointDiff": 197
+   },
+   "h2h": {
+    "wins": 23,
+    "losses": 24,
+    "draws": 3,
+    "games": 50,
+    "ptsFor": 942,
+    "ptsAgainst": 939,
+    "winrate": 0.49,
+    "pointDiff": 3
+   },
+   "score": 0.584,
+   "name": "c08",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c08.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c01.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 941,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.575,
+   "name": "c01",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c01.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c03.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 941,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.575,
+   "name": "c03",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c03.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c04.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 941,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.575,
+   "name": "c04",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c04.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c06.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 941,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.575,
+   "name": "c06",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c06.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c11.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 941,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.575,
+   "name": "c11",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c11.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c12.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 941,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.575,
+   "name": "c12",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c12.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c10.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 940,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": -1
+   },
+   "score": 0.575,
+   "name": "c10",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c10.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c09.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 927,
+    "ptsAgainst": 943,
+    "winrate": 0.5,
+    "pointDiff": -16
+   },
+   "score": 0.575,
+   "name": "c09",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c09.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c02.json",
+   "normal": {
+    "wins": 23,
+    "losses": 17,
+    "draws": 0,
+    "games": 40,
+    "ptsFor": 823,
+    "ptsAgainst": 687,
+    "winrate": 0.575,
+    "pointDiff": 136
+   },
+   "h2h": {
+    "wins": 23,
+    "losses": 26,
+    "draws": 1,
+    "games": 50,
+    "ptsFor": 906,
+    "ptsAgainst": 1003,
+    "winrate": 0.47,
+    "pointDiff": -97
+   },
+   "score": 0.512,
+   "name": "c02",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c02.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c05.json",
+   "normal": {
+    "wins": 18,
+    "losses": 19,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 758,
+    "ptsAgainst": 754,
+    "winrate": 0.4875,
+    "pointDiff": 4
+   },
+   "h2h": {
+    "wins": 19,
+    "losses": 29,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 833,
+    "ptsAgainst": 1000,
+    "winrate": 0.4,
+    "pointDiff": -167
+   },
+   "score": 0.435,
+   "name": "c05",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c05.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c07.json",
+   "normal": {
+    "wins": 18,
+    "losses": 19,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 758,
+    "ptsAgainst": 754,
+    "winrate": 0.4875,
+    "pointDiff": 4
+   },
+   "h2h": {
+    "wins": 19,
+    "losses": 29,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 833,
+    "ptsAgainst": 1000,
+    "winrate": 0.4,
+    "pointDiff": -167
+   },
+   "score": 0.435,
+   "name": "c07",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c07.json"
+  }
+ ],
+ "finalists": [
+  "c08",
+  "c01",
+  "c03",
+  "c04"
+ ],
+ "validated": [
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c01.json",
+   "normal": {
+    "wins": 36,
+    "losses": 21,
+    "draws": 3,
+    "games": 60,
+    "ptsFor": 1259,
+    "ptsAgainst": 1090,
+    "winrate": 0.625,
+    "pointDiff": 169
+   },
+   "h2h": {
+    "wins": 35,
+    "losses": 35,
+    "draws": 10,
+    "games": 80,
+    "ptsFor": 1533,
+    "ptsAgainst": 1533,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.55,
+   "name": "c01",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c01.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c03.json",
+   "normal": {
+    "wins": 36,
+    "losses": 21,
+    "draws": 3,
+    "games": 60,
+    "ptsFor": 1259,
+    "ptsAgainst": 1090,
+    "winrate": 0.625,
+    "pointDiff": 169
+   },
+   "h2h": {
+    "wins": 35,
+    "losses": 35,
+    "draws": 10,
+    "games": 80,
+    "ptsFor": 1533,
+    "ptsAgainst": 1533,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.55,
+   "name": "c03",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c03.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c04.json",
+   "normal": {
+    "wins": 36,
+    "losses": 21,
+    "draws": 3,
+    "games": 60,
+    "ptsFor": 1259,
+    "ptsAgainst": 1090,
+    "winrate": 0.625,
+    "pointDiff": 169
+   },
+   "h2h": {
+    "wins": 35,
+    "losses": 35,
+    "draws": 10,
+    "games": 80,
+    "ptsFor": 1533,
+    "ptsAgainst": 1533,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.55,
+   "name": "c04",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c04.json"
+  },
+  {
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c08.json",
+   "normal": {
+    "wins": 35,
+    "losses": 21,
+    "draws": 4,
+    "games": 60,
+    "ptsFor": 1254,
+    "ptsAgainst": 1109,
+    "winrate": 0.6166666666666667,
+    "pointDiff": 145
+   },
+   "h2h": {
+    "wins": 34,
+    "losses": 35,
+    "draws": 11,
+    "games": 80,
+    "ptsFor": 1517,
+    "ptsAgainst": 1547,
+    "winrate": 0.49375,
+    "pointDiff": -30
+   },
+   "score": 0.5429166666666667,
+   "name": "c08",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c08.json"
+  }
+ ],
+ "champion": "c01",
+ "acceptable": false,
+ "finalEval": null,
+ "log": [
+  {
+   "tag": "c01",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c01.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 941,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.575,
+   "name": "c01",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c01.json"
+  },
+  {
+   "tag": "c02",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c02.json",
+   "normal": {
+    "wins": 23,
+    "losses": 17,
+    "draws": 0,
+    "games": 40,
+    "ptsFor": 823,
+    "ptsAgainst": 687,
+    "winrate": 0.575,
+    "pointDiff": 136
+   },
+   "h2h": {
+    "wins": 23,
+    "losses": 26,
+    "draws": 1,
+    "games": 50,
+    "ptsFor": 906,
+    "ptsAgainst": 1003,
+    "winrate": 0.47,
+    "pointDiff": -97
+   },
+   "score": 0.512,
+   "name": "c02",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c02.json"
+  },
+  {
+   "tag": "c03",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c03.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 941,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.575,
+   "name": "c03",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c03.json"
+  },
+  {
+   "tag": "c04",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c04.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 941,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.575,
+   "name": "c04",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c04.json"
+  },
+  {
+   "tag": "c05",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c05.json",
+   "normal": {
+    "wins": 18,
+    "losses": 19,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 758,
+    "ptsAgainst": 754,
+    "winrate": 0.4875,
+    "pointDiff": 4
+   },
+   "h2h": {
+    "wins": 19,
+    "losses": 29,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 833,
+    "ptsAgainst": 1000,
+    "winrate": 0.4,
+    "pointDiff": -167
+   },
+   "score": 0.435,
+   "name": "c05",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c05.json"
+  },
+  {
+   "tag": "c06",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c06.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 941,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.575,
+   "name": "c06",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c06.json"
+  },
+  {
+   "tag": "c07",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c07.json",
+   "normal": {
+    "wins": 18,
+    "losses": 19,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 758,
+    "ptsAgainst": 754,
+    "winrate": 0.4875,
+    "pointDiff": 4
+   },
+   "h2h": {
+    "wins": 19,
+    "losses": 29,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 833,
+    "ptsAgainst": 1000,
+    "winrate": 0.4,
+    "pointDiff": -167
+   },
+   "score": 0.435,
+   "name": "c07",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c07.json"
+  },
+  {
+   "tag": "c08",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c08.json",
+   "normal": {
+    "wins": 28,
+    "losses": 10,
+    "draws": 2,
+    "games": 40,
+    "ptsFor": 867,
+    "ptsAgainst": 670,
+    "winrate": 0.725,
+    "pointDiff": 197
+   },
+   "h2h": {
+    "wins": 23,
+    "losses": 24,
+    "draws": 3,
+    "games": 50,
+    "ptsFor": 942,
+    "ptsAgainst": 939,
+    "winrate": 0.49,
+    "pointDiff": 3
+   },
+   "score": 0.584,
+   "name": "c08",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c08.json"
+  },
+  {
+   "tag": "c09",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c09.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 927,
+    "ptsAgainst": 943,
+    "winrate": 0.5,
+    "pointDiff": -16
+   },
+   "score": 0.575,
+   "name": "c09",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c09.json"
+  },
+  {
+   "tag": "c10",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c10.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 940,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": -1
+   },
+   "score": 0.575,
+   "name": "c10",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c10.json"
+  },
+  {
+   "tag": "c11",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c11.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 941,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.575,
+   "name": "c11",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c11.json"
+  },
+  {
+   "tag": "c12",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c12.json",
+   "normal": {
+    "wins": 26,
+    "losses": 11,
+    "draws": 3,
+    "games": 40,
+    "ptsFor": 864,
+    "ptsAgainst": 704,
+    "winrate": 0.6875,
+    "pointDiff": 160
+   },
+   "h2h": {
+    "wins": 24,
+    "losses": 24,
+    "draws": 2,
+    "games": 50,
+    "ptsFor": 941,
+    "ptsAgainst": 941,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.575,
+   "name": "c12",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c12.json"
+  },
+  {
+   "tag": "base",
+   "policy": "hard-v1",
+   "normal": {
+    "wins": 36,
+    "losses": 21,
+    "draws": 3,
+    "games": 60,
+    "ptsFor": 1259,
+    "ptsAgainst": 1090,
+    "winrate": 0.625,
+    "pointDiff": 169
+   },
+   "h2h": {
+    "wins": 35,
+    "losses": 35,
+    "draws": 10,
+    "games": 80,
+    "ptsFor": 1533,
+    "ptsAgainst": 1533,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.55
+  },
+  {
+   "tag": "c08",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c08.json",
+   "normal": {
+    "wins": 35,
+    "losses": 21,
+    "draws": 4,
+    "games": 60,
+    "ptsFor": 1254,
+    "ptsAgainst": 1109,
+    "winrate": 0.6166666666666667,
+    "pointDiff": 145
+   },
+   "h2h": {
+    "wins": 34,
+    "losses": 35,
+    "draws": 11,
+    "games": 80,
+    "ptsFor": 1517,
+    "ptsAgainst": 1547,
+    "winrate": 0.49375,
+    "pointDiff": -30
+   },
+   "score": 0.5429166666666667,
+   "name": "c08",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c08.json"
+  },
+  {
+   "tag": "c01",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c01.json",
+   "normal": {
+    "wins": 36,
+    "losses": 21,
+    "draws": 3,
+    "games": 60,
+    "ptsFor": 1259,
+    "ptsAgainst": 1090,
+    "winrate": 0.625,
+    "pointDiff": 169
+   },
+   "h2h": {
+    "wins": 35,
+    "losses": 35,
+    "draws": 10,
+    "games": 80,
+    "ptsFor": 1533,
+    "ptsAgainst": 1533,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.55,
+   "name": "c01",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c01.json"
+  },
+  {
+   "tag": "c03",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c03.json",
+   "normal": {
+    "wins": 36,
+    "losses": 21,
+    "draws": 3,
+    "games": 60,
+    "ptsFor": 1259,
+    "ptsAgainst": 1090,
+    "winrate": 0.625,
+    "pointDiff": 169
+   },
+   "h2h": {
+    "wins": 35,
+    "losses": 35,
+    "draws": 10,
+    "games": 80,
+    "ptsFor": 1533,
+    "ptsAgainst": 1533,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.55,
+   "name": "c03",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c03.json"
+  },
+  {
+   "tag": "c04",
+   "policy": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c04.json",
+   "normal": {
+    "wins": 36,
+    "losses": 21,
+    "draws": 3,
+    "games": 60,
+    "ptsFor": 1259,
+    "ptsAgainst": 1090,
+    "winrate": 0.625,
+    "pointDiff": 169
+   },
+   "h2h": {
+    "wins": 35,
+    "losses": 35,
+    "draws": 10,
+    "games": 80,
+    "ptsFor": 1533,
+    "ptsAgainst": 1533,
+    "winrate": 0.5,
+    "pointDiff": 0
+   },
+   "score": 0.55,
+   "name": "c04",
+   "path": "C:\\Users\\lluis\\AppData\\Local\\Temp\\opencode\\league\\c04.json"
+  }
+ ]
+}

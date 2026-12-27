@@ -29,6 +29,87 @@ impl AiDifficulty {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AiConfig {
+    pub hard_star_value: i64,
+    pub hard_bonus_scale: i64,
+    pub hard_synergy_same_anime: i64,
+    pub hard_synergy_slots: i64,
+    pub hard_behind_divisor: i64,
+    pub hard_behind_max: i64,
+    pub hard_noise_span: i64,
+    pub hard_noise_offset: i64,
+    pub hard_value_bias: i64,
+    pub hard_reserve_per_slot: i64,
+    pub hard_cap_star4_num: i64,
+    pub hard_cap_star4_den: i64,
+    pub hard_cap_other_num: i64,
+    pub hard_cap_other_den: i64,
+    pub hard_denial_same_anime: i64,
+    pub hard_denial_slot: i64,
+    pub hard_denial_behind: i64,
+    pub hard_denial_max: i64,
+    pub reserve_enabled: bool,
+    pub reserve_percentile: usize,
+    pub reserve_star_value: i64,
+    pub reserve_cutoff_offset: i64,
+    pub search_depth: usize,
+    pub search_nodes: usize,
+    pub deep_searches: usize,
+    pub pimc_samples: usize,
+}
+impl Default for AiConfig { fn default() -> Self { Self::hard_v1() } }
+impl AiConfig {
+    pub fn hard_v1() -> Self {
+        Self {
+            hard_star_value: 6,
+            hard_bonus_scale: 1,
+            hard_synergy_same_anime: 5,
+            hard_synergy_slots: 4,
+            hard_behind_divisor: 2,
+            hard_behind_max: 6,
+            hard_noise_span: 3,
+            hard_noise_offset: -1,
+            hard_value_bias: 2,
+            hard_reserve_per_slot: 2,
+            hard_cap_star4_num: 2,
+            hard_cap_star4_den: 1,
+            hard_cap_other_num: 3,
+            hard_cap_other_den: 2,
+            hard_denial_same_anime: 4,
+            hard_denial_slot: 2,
+            hard_denial_behind: 2,
+            hard_denial_max: 8,
+            reserve_enabled: true,
+            reserve_percentile: 70,
+            reserve_star_value: 6,
+            reserve_cutoff_offset: 0,
+            search_depth: 3,
+            search_nodes: 120,
+            deep_searches: 2,
+            pimc_samples: 12,
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct AiPolicy {
+    pub difficulty: AiDifficulty,
+    pub config: AiConfig,
+    pub label: String,
+}
+impl AiPolicy {
+    pub fn new(difficulty: AiDifficulty) -> Self {
+        Self { difficulty, config: AiConfig::default(), label: difficulty.as_str().to_string() }
+    }
+    pub fn hard_v1() -> Self {
+        Self { difficulty: AiDifficulty::Hard, config: AiConfig::hard_v1(), label: "hard-v1".to_string() }
+    }
+    pub fn with_config(difficulty: AiDifficulty, config: AiConfig, label: String) -> Self {
+        Self { difficulty, config, label }
+    }
+}
+
 fn base_stars(data: &GameData, card: &CardData) -> i64 {
     data.characters
         .iter()
@@ -86,59 +167,86 @@ fn own_animes(game: &Game, pid: usize) -> HashSet<String> {
     out
 }
 
-fn hard_denial_bonus(data: &GameData, game: &Game, card: &CardData, pid: usize) -> i64 {
+fn hard_denial_bonus_with(data: &GameData, game: &Game, card: &CardData, pid: usize, cfg: &AiConfig) -> i64 {
     let rival = 1 - pid;
     let mut bonus = 0;
-    if own_animes(game, rival).contains(&card.anime.to_lowercase()) { bonus += 4; }
+    if own_animes(game, rival).contains(&card.anime.to_lowercase()) { bonus += cfg.hard_denial_same_anime; }
     let rival_owned = game.results.iter().enumerate().filter(|(i, r)| *i != game.index && r.winner == Some(rival) && !r.destroyed).count();
-    if (rival_owned as i64) < game.max_items { bonus += 2; }
-    if raw_points(data, game, rival) + 2 >= raw_points(data, game, pid) { bonus += 2; }
-    bonus.min(8)
+    if rival_owned < game.max_items as usize { bonus += cfg.hard_denial_slot; }
+    if raw_points(data, game, rival) + 2 >= raw_points(data, game, pid) { bonus += cfg.hard_denial_behind; }
+    bonus.clamp(0, cfg.hard_denial_max.max(0))
 }
 
-fn money_value(data: &GameData, game: &Game, card: &CardData, pid: usize) -> i64 {
-    let mut v = base_stars(data, card).max(0) * 6 + ability_bid_note(data, card) + hard_denial_bonus(data, game, card, pid);
-    if own_animes(game, pid).contains(&card.anime.to_lowercase()) { v += 5; }
-    let owned = game.results.iter().enumerate().filter(|(i, r)| *i != game.index && r.winner == Some(pid) && !r.destroyed).count();
-    let slots_left = (game.max_items as usize).saturating_sub(owned);
-    let effect = ability_for(data, card, None).map(|a| a.effect).unwrap_or_default();
-    if slots_left > 1 && (effect.starts_with("invoke-") || effect == "rudeus-summon" || effect == "revive-own-destroyed") { v += 4; }
-    v
+fn hard_denial_bonus(data: &GameData, game: &Game, card: &CardData, pid: usize) -> i64 {
+    hard_denial_bonus_with(data, game, card, pid, &AiConfig::default())
 }
 
-fn willingness(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> i64 {
-    let Some(card) = game.openings.get(game.index) else { return 0; };
+fn money_value_with(data: &GameData, game: &Game, card: &CardData, pid: usize, cfg: &AiConfig) -> i64 {
     let stars = base_stars(data, card).max(0);
     let bonus = ability_bid_note(data, card);
     let animes = own_animes(game, pid);
-    let mut synergy = 0i64;
-    if animes.contains(&card.anime.to_lowercase()) { synergy += 5; }
     let owned = game.results.iter().enumerate().filter(|(i, r)| *i != game.index && r.winner == Some(pid) && !r.destroyed).count();
     let slots_left = (game.max_items as usize).saturating_sub(owned);
     let effect = ability_for(data, card, None).map(|a| a.effect).unwrap_or_default();
-    if slots_left > 1 && (effect.starts_with("invoke-") || effect == "rudeus-summon" || effect == "revive-own-destroyed") { synergy += 4; }
+    let mut val = stars.saturating_mul(cfg.hard_star_value) + bonus.saturating_mul(cfg.hard_bonus_scale) + hard_denial_bonus_with(data, game, card, pid, cfg);
+    if animes.contains(&card.anime.to_lowercase()) { val += cfg.hard_synergy_same_anime; }
+    if slots_left > 1 && (effect.starts_with("invoke-") || effect == "rudeus-summon" || effect == "revive-own-destroyed") { val += cfg.hard_synergy_slots; }
+    val
+}
+
+fn money_value(data: &GameData, game: &Game, card: &CardData, pid: usize) -> i64 {
+    money_value_with(data, game, card, pid, &AiConfig::default())
+}
+
+fn willingness_with(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty, cfg: &AiConfig) -> i64 {
+    let Some(card) = game.openings.get(game.index) else { return 0; };
+    let hard = level == AiDifficulty::Hard;
+    let star_value = if hard { cfg.hard_star_value } else { 6 };
+    let stars = base_stars(data, card).max(0);
+    let bonus = ability_bid_note(data, card).saturating_mul(if hard { cfg.hard_bonus_scale } else { 1 });
+    let animes = own_animes(game, pid);
+    let same_anime = if hard { cfg.hard_synergy_same_anime } else { 5 };
+    let slots_synergy = if hard { cfg.hard_synergy_slots } else { 4 };
+    let mut synergy = 0i64;
+    if animes.contains(&card.anime.to_lowercase()) { synergy += same_anime; }
+    let owned = game.results.iter().enumerate().filter(|(i, r)| *i != game.index && r.winner == Some(pid) && !r.destroyed).count();
+    let slots_left = (game.max_items as usize).saturating_sub(owned);
+    let effect = ability_for(data, card, None).map(|a| a.effect).unwrap_or_default();
+    if slots_left > 1 && (effect.starts_with("invoke-") || effect == "rudeus-summon" || effect == "revive-own-destroyed") { synergy += slots_synergy; }
     let mine = raw_points(data, game, pid);
     let rival = raw_points(data, game, 1 - pid);
-    let behind = if mine < rival { ((rival - mine) / 2).clamp(0, 6) } else { 0 };
+    let behind_div = if hard { cfg.hard_behind_divisor.max(1) } else { 2 };
+    let behind_max = if hard { cfg.hard_behind_max.max(0) } else { 6 };
+    let behind = if mine < rival { ((rival - mine) / behind_div).clamp(0, behind_max) } else { 0 };
     let noise = match level {
         AiDifficulty::Easy => ((rng() * 9.0).floor() as i64) - 4,
         AiDifficulty::Normal => ((rng() * 5.0).floor() as i64) - 2,
-        AiDifficulty::Hard => ((rng() * 3.0).floor() as i64) - 1,
+        AiDifficulty::Hard => {
+            if cfg.hard_noise_span <= 0 { 0 } else { ((rng() * cfg.hard_noise_span as f64).floor() as i64) + cfg.hard_noise_offset }
+        }
     };
-    let value_bias = match level { AiDifficulty::Easy => -3, AiDifficulty::Normal => 0, AiDifficulty::Hard => 2 };
-    let denial = if level == AiDifficulty::Hard { hard_denial_bonus(data, game, card, pid) } else { 0 };
-    let raw = stars * 6 + bonus + synergy + behind + denial + noise + value_bias;
+    let value_bias = match level { AiDifficulty::Easy => -3, AiDifficulty::Normal => 0, AiDifficulty::Hard => cfg.hard_value_bias };
+    let denial = if hard { hard_denial_bonus_with(data, game, card, pid, cfg) } else { 0 };
+    let raw = stars.saturating_mul(star_value) + bonus + synergy + behind + denial + noise + value_bias;
     let saldo = saldo_before(game, pid, game.index).max(0);
     if state.active_infinite[pid] { return raw.max(1).min(9999); }
     let slots_need = slots_left.max(1) as i64;
-    let reserve = (slots_need - 1) * 2;
+    let reserve = (slots_need - 1) * if hard { cfg.hard_reserve_per_slot } else { 2 };
     let fair = (saldo / slots_need).max(1);
+    let ratio = |num: i64, den: i64| -> i64 { if den <= 0 { 0 } else { (fair.saturating_mul(num)) / den } };
     let cap = match level {
         AiDifficulty::Easy => saldo.max(1),
         AiDifficulty::Normal => (saldo - reserve).max(1).min(fair * 3),
-        AiDifficulty::Hard => (saldo - reserve).max(1).min(if stars >= 4 { fair * 2 } else { (fair * 3) / 2 }),
+        AiDifficulty::Hard => {
+            let mult = if stars >= 4 { ratio(cfg.hard_cap_star4_num, cfg.hard_cap_star4_den) } else { ratio(cfg.hard_cap_other_num, cfg.hard_cap_other_den) };
+            (saldo - reserve).max(1).min(mult.max(0))
+        }
     };
     raw.max(1).min(cap.max(1))
+}
+
+fn willingness(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> i64 {
+    willingness_with(data, game, state, pid, rng, level, &AiConfig::default())
 }
 
 fn next_min_bid(current: i64, even: bool, min_base: i64) -> i64 {
@@ -148,47 +256,61 @@ fn next_min_bid(current: i64, even: bool, min_base: i64) -> i64 {
 
 /// Decide la acción de puja por turnos de la IA.
 pub fn auction_choice(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> AiAuctionAction {
-    auction_choice_level(data, game, state, pid, rng, AiDifficulty::Normal)
+    auction_choice_policy(data, game, state, pid, rng, AiDifficulty::Normal, &AiConfig::default())
 }
 
-thread_local! {
-    static HARD_QUALITY_CUTOFF: std::cell::RefCell<Option<i64>> = std::cell::RefCell::new(None);
+fn hard_card_quality_with(data: &GameData, card: &CardData, cfg: &AiConfig) -> i64 {
+    base_stars(data, card).saturating_mul(cfg.reserve_star_value) + ability_bid_note(data, card)
 }
 
 fn hard_card_quality(data: &GameData, card: &CardData) -> i64 {
-    base_stars(data, card) * 6 + ability_bid_note(data, card)
+    hard_card_quality_with(data, card, &AiConfig::default())
 }
 
-fn hard_quality_cutoff(data: &GameData) -> i64 {
-    HARD_QUALITY_CUTOFF.with(|cell| {
-        if let Some(v) = *cell.borrow() { return v; }
+thread_local! {
+    static HARD_QUALITY_CACHE: std::cell::RefCell<Option<((usize, i64, i64), i64)>> = std::cell::RefCell::new(None);
+}
+
+fn hard_quality_cutoff_with(data: &GameData, cfg: &AiConfig) -> i64 {
+    let pct = cfg.reserve_percentile.min(100);
+    let key = (pct, cfg.reserve_star_value, cfg.reserve_cutoff_offset);
+    HARD_QUALITY_CACHE.with(|cell| {
+        if let Some((k, v)) = *cell.borrow() { if k == key { return v; } }
         let mut vals: Vec<i64> = data.characters.iter()
             .filter(|c| ability_for(data, c, None).is_some())
-            .map(|c| hard_card_quality(data, c))
+            .map(|c| hard_card_quality_with(data, c, cfg))
             .collect();
         vals.sort_unstable();
         let cut = if vals.is_empty() { i64::MIN } else {
-            let idx = ((vals.len() * 70) / 100).min(vals.len().saturating_sub(1));
-            vals[idx]
+            let idx = ((vals.len() * pct) / 100).min(vals.len().saturating_sub(1));
+            vals[idx].saturating_add(cfg.reserve_cutoff_offset)
         };
-        *cell.borrow_mut() = Some(cut);
+        *cell.borrow_mut() = Some((key, cut));
         cut
     })
 }
 
-fn hard_should_reserve_slot(data: &GameData, game: &Game, pid: usize, worth: i64) -> bool {
-    // Coste de oportunidad del hueco: con el rival llenando sus 5 huecos con
-    // cartas flojas, no gastar los nuestros en cartas por debajo del corte.
+fn hard_quality_cutoff(data: &GameData) -> i64 {
+    hard_quality_cutoff_with(data, &AiConfig::default())
+}
+
+fn hard_should_reserve_slot_with(data: &GameData, game: &Game, pid: usize, _worth: i64, cfg: &AiConfig) -> bool {
+    if !cfg.reserve_enabled { return false; }
     let Some(card) = game.openings.get(game.index) else { return false; };
     let owned = game.results.iter().enumerate().filter(|(i, r)| *i != game.index && r.winner == Some(pid) && !r.destroyed).count();
     if owned >= game.max_items as usize { return false; }
-    let own_q = hard_card_quality(data, card);
-    let cut = hard_quality_cutoff(data);
-    let _ = worth;
-    own_q < cut
+    hard_card_quality_with(data, card, cfg) < hard_quality_cutoff_with(data, cfg)
+}
+
+fn hard_should_reserve_slot(data: &GameData, game: &Game, pid: usize, worth: i64) -> bool {
+    hard_should_reserve_slot_with(data, game, pid, worth, &AiConfig::default())
 }
 
 pub fn auction_choice_level(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> AiAuctionAction {
+    auction_choice_policy(data, game, state, pid, rng, level, &AiConfig::default())
+}
+
+pub fn auction_choice_policy(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty, cfg: &AiConfig) -> AiAuctionAction {
     let idx = game.index;
     let Some(auction) = game.auction.as_ref().filter(|a| a.round == idx && a.turn == pid) else {
         return AiAuctionAction::Pass;
@@ -200,32 +322,22 @@ pub fn auction_choice_level(data: &GameData, game: &Game, state: &AbilityState, 
     let min_base = if even { 2 } else { 1 };
     let saldo = saldo_before(game, pid, idx).max(0);
     let max_bid = if state.active_infinite[pid] { 9999 } else if even { (saldo / 2) * 2 } else { saldo };
-    if max_bid < min_base {
-        return AiAuctionAction::Pass;
-    }
-    let mut worth = willingness(data, game, state, pid, rng, level).min(max_bid);
-    if level == AiDifficulty::Hard && hard_should_reserve_slot(data, game, pid, worth) {
+    if max_bid < min_base { return AiAuctionAction::Pass; }
+    let mut worth = willingness_with(data, game, state, pid, rng, level, cfg).min(max_bid);
+    if level == AiDifficulty::Hard && hard_should_reserve_slot_with(data, game, pid, worth, cfg) {
         worth = min_base;
     }
     match auction.leader {
         None => {
-            // El primero debe pujar: abrir barato es lo óptimo en una subasta por turnos.
             let bid = if state.active_infinite[pid] { 9999 } else { min_base };
             AiAuctionAction::Bid(bid)
         }
         Some(leader) if leader == pid => AiAuctionAction::Pass,
         Some(_) => {
-            if state.active_infinite[pid] && worth >= min_base {
-                return AiAuctionAction::Bid(9999);
-            }
-            if worth < min_base {
-                return AiAuctionAction::Pass;
-            }
+            if state.active_infinite[pid] && worth >= min_base { return AiAuctionAction::Bid(9999); }
+            if worth < min_base { return AiAuctionAction::Pass; }
             let next = next_min_bid(auction.amount, even, min_base);
-            if next > worth || next > max_bid || next <= auction.amount {
-                return AiAuctionAction::Pass;
-            }
-            let _ = level;
+            if next > worth || next > max_bid || next <= auction.amount { return AiAuctionAction::Pass; }
             AiAuctionAction::Bid(next)
         }
     }
@@ -234,36 +346,30 @@ pub fn auction_choice_level(data: &GameData, game: &Game, state: &AbilityState, 
 
 /// Puja a ciegas de la IA. Devuelve 0 si no puede o no quiere pujar.
 pub fn blind_bid(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64) -> i64 {
-    blind_bid_level(data, game, state, pid, rng, AiDifficulty::Normal)
+    blind_bid_policy(data, game, state, pid, rng, AiDifficulty::Normal, &AiConfig::default())
 }
 
 pub fn blind_bid_level(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> i64 {
+    blind_bid_policy(data, game, state, pid, rng, level, &AiConfig::default())
+}
+
+pub fn blind_bid_policy(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty, cfg: &AiConfig) -> i64 {
     let idx = game.index;
-    if game.finished || !can_player_win(game, pid, idx) {
-        return 0;
-    }
+    if game.finished || !can_player_win(game, pid, idx) { return 0; }
     let even = rival_even_restricted(data, game, pid);
     let min_base = if even { 2 } else { 1 };
     let saldo = saldo_before(game, pid, idx).max(0);
     let max_bid = if state.active_infinite[pid] { 9999 } else if even { (saldo / 2) * 2 } else { saldo };
-    if max_bid < min_base {
-        return 0;
-    }
-    let worth = willingness(data, game, state, pid, rng, level).min(max_bid);
-    if worth < min_base {
-        return 0;
-    }
-    if state.active_infinite[pid] {
-        return 9999;
-    }
+    if max_bid < min_base { return 0; }
+    let worth = willingness_with(data, game, state, pid, rng, level, cfg).min(max_bid);
+    if worth < min_base { return 0; }
+    if state.active_infinite[pid] { return 9999; }
     if level != AiDifficulty::Hard {
         let mut bid = worth;
         if even && bid % 2 != 0 { bid -= 1; }
         return bid.clamp(min_base, max_bid);
     }
-    // Difícil: modelo de la puja rival (PIMC). Muestreamos pujas rivales con el
-    // modelo Normal y elegimos la puja que maximiza la utilidad esperada.
-    let samples = 12usize;
+    let samples = cfg.pimc_samples.max(1);
     let mut opp_bids = Vec::with_capacity(samples);
     let mut model_rng = XorShift(search_seed(game, state, 1 - pid) ^ 0xB5297A4D);
     let mut sample_rng = || model_rng.next_f64();
@@ -272,12 +378,12 @@ pub fn blind_bid_level(data: &GameData, game: &Game, state: &AbilityState, pid: 
         opp_bids.push(o.max(0));
     }
     let card = game.openings.get(game.index);
-    let true_value = card.map(|c| money_value(data, game, c, pid)).unwrap_or(worth);
+    let true_value = card.map(|c| money_value_with(data, game, c, pid, cfg)).unwrap_or(worth);
     let mut candidates = vec![min_base, if even { (worth / 2) * 2 } else { worth }];
     for &o in &opp_bids {
         let beat = if even { ((o.max(0) / 2) + 1) * 2 } else { o.max(0) + 1 };
         if beat >= min_base && beat <= worth { candidates.push(beat); }
-        let just_below = if even { ((o.max(0) / 2)) * 2 } else { o.max(0) - 1 };
+        let just_below = if even { (o.max(0) / 2) * 2 } else { o.max(0) - 1 };
         if just_below >= min_base && just_below <= worth { candidates.push(just_below); }
     }
     candidates.sort_unstable();
@@ -288,15 +394,11 @@ pub fn blind_bid_level(data: &GameData, game: &Game, state: &AbilityState, pid: 
         if b < min_base || b > max_bid || b > worth || (even && b % 2 != 0) { continue; }
         let mut ev = 0.0f64;
         for &o in &opp_bids {
-            if b > o {
-                ev += (true_value - b) as f64;
-            } else if b < o {
-                ev -= 0.5; // el rival se lleva una carta que podía interesarnos
-            }
+            if b > o { ev += (true_value - b) as f64; }
+            else if b < o { ev -= 0.5; }
         }
         if ev > best_ev + 1e-9 || ((ev - best_ev).abs() <= 1e-9 && b < best_bid) {
-            best_ev = ev;
-            best_bid = b;
+            best_ev = ev; best_bid = b;
         }
     }
     if best_ev > 0.0 && best_bid >= min_base { best_bid.clamp(min_base, max_bid) } else { 0 }
@@ -594,6 +696,10 @@ pub fn ai_play_phase(data: &GameData, game: &mut Game, state: &mut AbilityState,
 }
 
 pub fn ai_play_phase_level(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> bool {
+    ai_play_phase_policy(data, game, state, pid, rng, level, &AiConfig::default())
+}
+
+pub fn ai_play_phase_policy(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty, cfg: &AiConfig) -> bool {
     let idx = game.index;
     if pid > 1 || game.results.get(idx).map(|r| !is_resolved(r)).unwrap_or(true) {
         return false;
@@ -606,10 +712,10 @@ pub fn ai_play_phase_level(data: &GameData, game: &mut Game, state: &mut Ability
     let mut deep_searches = 0usize;
     for _ in 0..24 {
         if state.turn_active != pid || state.turn_passed[pid] { break; }
-        if level == AiDifficulty::Hard && deep_searches < 2 {
+        if level == AiDifficulty::Hard && deep_searches < cfg.deep_searches {
             let seed = search_seed(game, state, pid);
-            let mut nodes = 120usize;
-            let (_, best) = search_best_action(data, game, state, pid, &tried, 3, seed, &mut nodes);
+            let mut nodes = cfg.search_nodes;
+            let (_, best) = search_best_action(data, game, state, pid, &tried, cfg.search_depth, seed, &mut nodes);
             if let Some((pos, chosen)) = best {
                 if let Some(p) = state.pending[pid].get(pos).cloned() {
                     tried.insert((p.id.clone(), p.effect.clone()));
@@ -744,7 +850,7 @@ impl XorShift {
     }
 }
 
-fn finish_round_pipeline(data: &GameData, game: &mut Game, state: &mut AbilityState, rng: &mut dyn FnMut() -> f64, levels: [AiDifficulty; 2]) {
+fn finish_round_pipeline(data: &GameData, game: &mut Game, state: &mut AbilityState, rng: &mut dyn FnMut() -> f64, policies: &[AiPolicy; 2]) {
     for _ in 0..16 {
         let idx = game.index;
         let resolved = game.results.get(idx).map(is_resolved).unwrap_or(false);
@@ -757,7 +863,7 @@ fn finish_round_pipeline(data: &GameData, game: &mut Game, state: &mut AbilitySt
             continue;
         }
         let before = game.index;
-        ai_play_phase_level(data, game, state, pid, rng, levels[pid]);
+        ai_play_phase_policy(data, game, state, pid, rng, policies[pid].difficulty, &policies[pid].config);
         if game.index != before || game.finished {
             break;
         }
@@ -770,6 +876,10 @@ pub fn simulate_game(data: &GameData, seed: u64, mode: &str) -> SimGame {
 }
 
 pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiDifficulty; 2]) -> SimGame {
+    simulate_game_policies(data, seed, mode, [AiPolicy::new(levels[0]), AiPolicy::new(levels[1])])
+}
+
+pub fn simulate_game_policies(data: &GameData, seed: u64, mode: &str, policies: [AiPolicy; 2]) -> SimGame {
     let mut rng = XorShift(if seed == 0 { 0x9E3779B97F4A7C15 } else { seed });
     let pool: Vec<CardData> = data.characters.iter().filter(|c| ability_for(data, c, None).is_some()).cloned().collect();
     let starter = (rng.next_f64() * 2.0).floor() as usize % 2;
@@ -794,8 +904,8 @@ pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiD
         if idx >= game.openings.len() { game.finished = true; break; }
         if game.results.get(idx).map(|r| !is_resolved(r)).unwrap_or(true) {
             if game.mode == "blind" {
-                let b0 = blind_bid_level(data, &game, &state, 0, &mut rng_fn, levels[0]);
-                let b1 = blind_bid_level(data, &game, &state, 1, &mut rng_fn, levels[1]);
+                let b0 = blind_bid_policy(data, &game, &state, 0, &mut rng_fn, policies[0].difficulty, &policies[0].config);
+                let b1 = blind_bid_policy(data, &game, &state, 1, &mut rng_fn, policies[1].difficulty, &policies[1].config);
                 game.bids[idx] = [b0, b1];
                 resolve_blind_round(data, &mut game, &mut state, &mut rng_fn);
             } else {
@@ -806,7 +916,7 @@ pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiD
                     let Some(a) = game.auction.clone() else { break; };
                     if a.round != idx { break; }
                     let pid = a.turn.min(1);
-                    match auction_choice_level(data, &game, &state, pid, &mut rng_fn, levels[pid]) {
+                    match auction_choice_policy(data, &game, &state, pid, &mut rng_fn, policies[pid].difficulty, &policies[pid].config) {
                         AiAuctionAction::Bid(amount) => {
                             if auction_place_bid(data, &mut game, &state, pid, amount).is_err() {
                                 if apply_auction_pass(data, &mut game, &mut state, pid, &mut rng_fn).is_err() { break; }
@@ -822,7 +932,7 @@ pub fn simulate_game_levels(data: &GameData, seed: u64, mode: &str, levels: [AiD
                 }
             }
         }
-        finish_round_pipeline(data, &mut game, &mut state, &mut rng_fn, levels);
+        finish_round_pipeline(data, &mut game, &mut state, &mut rng_fn, &policies);
         if game.finished { break; }
         // Si una ronda rara quedó sin resolver, cerrar como no vendida.
         if game.results.get(idx).map(|r| !is_resolved(r)).unwrap_or(false) {
@@ -1111,3 +1221,20 @@ mod ai_level_tests {
 
 
 
+
+#[cfg(test)]
+mod policy_config_tests {
+    use super::*;
+    #[test]
+    fn hard_v1_config_is_the_frozen_default_snapshot() {
+        let cfg = AiConfig::hard_v1();
+        assert_eq!(AiConfig::default(), cfg);
+        assert_eq!(cfg.hard_star_value, 6);
+        assert_eq!(cfg.reserve_percentile, 70);
+        assert_eq!(cfg.search_depth, 3);
+        assert_eq!(cfg.search_nodes, 120);
+        assert_eq!(cfg.pimc_samples, 12);
+        assert_eq!(AiPolicy::hard_v1().label, "hard-v1");
+        assert_eq!(AiPolicy::new(AiDifficulty::Normal).difficulty, AiDifficulty::Normal);
+    }
+}
