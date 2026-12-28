@@ -295,6 +295,59 @@ fn copy_to_clipboard(text: String) {
     });
 }
 
+// Run the Clipboard API directly from a click, not from a later async task:
+// mobile browsers require transient user activation.
+fn copy_repro_text(text: &str, status: WriteSignal<String>) {
+    let Some(win) = web_sys::window() else {
+        status.set("Portapapeles no disponible. Descarga el archivo.".into());
+        return;
+    };
+    let nav = win.navigator();
+    let result = (|| -> Result<js_sys::Promise, wasm_bindgen::JsValue> {
+        let clipboard = js_sys::Reflect::get(nav.as_ref(), &wasm_bindgen::JsValue::from_str("clipboard"))?;
+        let write = js_sys::Reflect::get(&clipboard, &wasm_bindgen::JsValue::from_str("writeText"))?
+            .dyn_into::<js_sys::Function>()?;
+        write.call1(&clipboard, &wasm_bindgen::JsValue::from_str(text))?.dyn_into::<js_sys::Promise>()
+    })();
+    let Ok(promise) = result else {
+        status.set("Portapapeles no disponible. Descarga el archivo.".into());
+        return;
+    };
+    status.set("Copiando…".into());
+    wasm_bindgen_futures::spawn_local(async move {
+        let message = if wasm_bindgen_futures::JsFuture::from(promise).await.is_ok() {
+            "Repro copiado al portapapeles."
+        } else {
+            "El navegador no permitió copiar. Descarga el archivo o selecciona el texto."
+        };
+        status.set(message.into());
+    });
+}
+
+fn download_repro(text: &str) -> Result<(), wasm_bindgen::JsValue> {
+    let win = web_sys::window().ok_or_else(|| wasm_bindgen::JsValue::from_str("Sin ventana"))?;
+    let doc = win.document().ok_or_else(|| wasm_bindgen::JsValue::from_str("Sin documento"))?;
+    let body = doc.body().ok_or_else(|| wasm_bindgen::JsValue::from_str("Sin documento activo"))?;
+    let parts = js_sys::Array::of1(&wasm_bindgen::JsValue::from_str(text));
+    let options = web_sys::BlobPropertyBag::new();
+    options.set_type("application/json");
+    let blob = web_sys::Blob::new_with_str_sequence_and_options(&parts, &options)?;
+    let anchor = doc.create_element("a")?.dyn_into::<web_sys::HtmlAnchorElement>()?;
+    let url = web_sys::Url::create_object_url_with_blob(&blob)?;
+    anchor.set_href(&url);
+    anchor.set_download("repro.json");
+    if let Err(e) = body.append_child(&anchor) {
+        let _ = web_sys::Url::revoke_object_url(&url);
+        return Err(e);
+    }
+    anchor.click();
+    anchor.remove();
+    // Safari can consume the blob asynchronously after the click.
+    let cb = Closure::once_into_js(move || { let _ = web_sys::Url::revoke_object_url(&url); });
+    let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(cb.unchecked_ref(), 60_000);
+    Ok(())
+}
+
 fn badge_title(data: &oa_core::GameData, effect: &str) -> String {
     data.abilities.values().find(|a| a.effect == effect).and_then(|a| a.desc.clone().or_else(|| a.label.clone())).unwrap_or_default()
 }
@@ -1427,6 +1480,8 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
     let (fx, set_fx) = create_signal(Option::<FxAnim>::None);
     let (show_collection, set_show_collection) = create_signal(false);
     let (show_log, set_show_log) = create_signal(false);
+    let (repro_export, set_repro_export) = create_signal(Option::<String>::None);
+    let (repro_status, set_repro_status) = create_signal(String::new());
     let (preview_card, set_preview_card) = create_signal(Option::<CardData>::None);
     let (hover_slot, set_hover_slot) = create_signal(Option::<HoverSlot>::None);
     let (auto_target_local_key, set_auto_target_local_key) = create_signal(Option::<String>::None);
@@ -1533,6 +1588,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             set_log.set(vec![format!("Partida local: 5 huecos por jugador (los extra suman), 30 €, maná 5, puja {}.", if m == "blind" { "a ciegas" } else { "estándar" })]);
             set_show_collection.set(false);
             set_show_log.set(false);
+            set_repro_export.set(None);
             set_preview_card.set(None);
             set_hover_slot.set(None);
             set_fx.set(None);
@@ -1857,7 +1913,8 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
 
     let copy_repro_fn = std::rc::Rc::new(move || {
         let Some(h) = repro_header.get_untracked() else {
-            set_log.update(|l| l.push("No hay repro disponible: reinicia la partida para capturar una nueva.".to_string()));
+            set_repro_status.set("No hay repro disponible en esta partida. Inicia una nueva para poder registrarla.".into());
+            set_repro_export.set(Some(String::new()));
             return;
         };
         let Some(g) = game.get_untracked() else { return; };
@@ -1865,7 +1922,6 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let trace_start = st.trace.len().saturating_sub(200);
         let trace = st.trace[trace_start..].to_vec();
         let actions = repro_actions.get_untracked();
-        let n_actions = actions.len();
         let snapshot = ReproSnapshot { game: g, state: st, targeting: targeting.get_untracked() };
         let repro = Repro {
             version: 1,
@@ -1882,10 +1938,13 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         };
         match serde_json::to_string(&repro) {
             Ok(text) => {
-                copy_to_clipboard(text);
-                set_log.update(|l| l.push(format!("Repro copiado ({n_actions} acciones). Guarda el JSON y pasalo a REPRO_PATH para reproducirlo en un test.")));
+                set_repro_export.set(Some(text.clone()));
+                copy_repro_text(&text, set_repro_status);
             }
-            Err(e) => set_log.update(|l| l.push(format!("No se pudo crear el repro: {e}"))),
+            Err(e) => {
+                set_repro_status.set(format!("No se pudo crear el repro: {e}"));
+                set_repro_export.set(Some(String::new()));
+            },
         }
     });
 
@@ -1966,7 +2025,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                     if el.get_attribute("contenteditable").is_some() { return; }
                 }
             }
-            if show_collection.get_untracked() || show_log.get_untracked() || preview_card.get_untracked().is_some() || targeting.get_untracked().is_some() { return; }
+            if show_collection.get_untracked() || show_log.get_untracked() || repro_export.get_untracked().is_some() || preview_card.get_untracked().is_some() || targeting.get_untracked().is_some() { return; }
             let Some(g) = game.get_untracked() else { return; };
             let st = astate.get_untracked();
             if is_finished(&g, &st) { return; }
@@ -2088,7 +2147,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                         <div class="stage-final__actions">
                                             <button class="btn btn--primary" on:click=move |_| start_game()>"Volver a jugar"</button>
                                             <button class="btn btn--ghost" on:click=move |_| { if let Some(win) = web_sys::window() { let _ = win.location().reload(); } }>"Volver al inicio"</button>
-                                            <button class="btn btn--quiet btn--sm" on:click=move |_| copy_finished()>"Copiar repro"</button>
+                                            <button class="btn btn--quiet btn--sm" on:click=move |_| copy_finished()>"Guardar repro"</button>
                                         </div>
                                     })
                                 })}
@@ -2117,12 +2176,14 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                         <p class="game-utilities">
                             <button class="btn btn--ghost btn--sm" on:click=move |_| set_show_collection.set(true)>"Ver colección"</button>
                             {(!finished).then(|| {
-                                let copy_footer = copy_repro_fn.clone();
                                 view! {
                                     <button class="btn btn--quiet btn--sm" on:click=rollback_local>"Borrar resultado"</button>
                                     <button class="btn btn--quiet btn--sm" disabled=move || undo_snap.get().is_none() on:click=undo_local>"Deshacer"</button>
-                                    <button class="btn btn--quiet btn--sm" on:click=move |_| copy_footer()>"Copiar repro"</button>
                                 }
+                            })}
+                            {(!final_done).then(|| {
+                                let copy_footer = copy_repro_fn.clone();
+                                view! { <button class="btn btn--quiet btn--sm" on:click=move |_| copy_footer()>"Guardar repro"</button> }
                             })}
                             <button class="btn btn--quiet btn--sm" on:click=move |_| set_show_log.update(|v| *v = !*v)>"Registro"</button>
                             {(!final_done && !vs_ai.get() && !oa_core::state::is_resolved(&g.results[idx]) && g.mode != "blind").then(|| view! {
@@ -2338,6 +2399,39 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                     </div>
                 }.into_view()
             } else { view! { <span></span> }.into_view() }}
+            {move || repro_export.get().map(|text| {
+                let ready = !text.is_empty();
+                let for_copy = text.clone();
+                let for_download = text.clone();
+                view! {
+                    <div class="history-modal" role="dialog" aria-modal="true" aria-label="Guardar repro">
+                        <div class="history-panel">
+                            <div class="history-panel__head">
+                                <h2>"Guardar repro"</h2>
+                                <button class="btn btn--quiet btn--sm" on:click=move |_| set_repro_export.set(None)>"Cerrar"</button>
+                            </div>
+                            <p role="status">{move || repro_status.get()}</p>
+                            {ready.then(|| view! {
+                                <div>
+                                    <p>"Descarga el archivo JSON y adjúntalo al mensaje. También puedes copiarlo o seleccionar el texto."</p>
+                                    <div class="game-utilities">
+                                        <button class="btn btn--sm" on:click=move |_| {
+                                            match download_repro(&for_download) {
+                                                Ok(()) => set_repro_status.set("Descarga solicitada. Revisa tus archivos.".into()),
+                                                Err(_) => set_repro_status.set("No se pudo descargar. Selecciona y copia el texto.".into()),
+                                            }
+                                        }>"Descargar repro.json"</button>
+                                        <button class="btn btn--quiet btn--sm" on:click=move |_| copy_repro_text(&for_copy, set_repro_status)>"Copiar JSON"</button>
+                                    </div>
+                                    <textarea aria-label="JSON del repro" readonly=true rows="5"
+                                        style="width:100%;box-sizing:border-box;font-size:16px;user-select:text;white-space:pre;"
+                                        prop:value=text></textarea>
+                                </div>
+                            })}
+                        </div>
+                    </div>
+                }
+            })}
             {move || show_log.get().then(|| view! {
                 <div class="history-modal" on:click=move |_| set_show_log.set(false)>
                     <div class="history-panel" on:click=move |ev| ev.stop_propagation()>
