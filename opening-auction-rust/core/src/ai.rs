@@ -7,6 +7,9 @@ use crate::{CardData, GameData};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
+#[path = "ai_strategic.rs"]
+mod strategic;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AiAuctionAction {
     Bid(i64),
@@ -20,7 +23,7 @@ impl AiDifficulty {
     pub fn parse(s: &str) -> Self {
         match s.trim().to_lowercase().as_str() {
             "easy" | "facil" => AiDifficulty::Easy,
-            "hard" | "dificil" => AiDifficulty::Hard,
+            "hard" | "hard-v2" | "inhuman" | "dificil" => AiDifficulty::Hard,
             _ => AiDifficulty::Normal,
         }
     }
@@ -32,6 +35,8 @@ impl AiDifficulty {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AiConfig {
+    /// Enables the new win-oriented policy. Missing in older JSON => v1.
+    pub strategic: bool,
     pub hard_star_value: i64,
     pub hard_bonus_scale: i64,
     pub hard_synergy_same_anime: i64,
@@ -61,8 +66,24 @@ pub struct AiConfig {
 }
 impl Default for AiConfig { fn default() -> Self { Self::hard_v1() } }
 impl AiConfig {
+    pub fn hard_v2() -> Self {
+        Self {
+            strategic: true,
+            search_depth: 2,
+            search_nodes: 36,
+            deep_searches: 6,
+            pimc_samples: 8,
+            ..Self::hard_v1()
+        }
+    }
+
+    pub fn for_level(level: AiDifficulty) -> Self {
+        if level == AiDifficulty::Hard { Self::hard_v2() } else { Self::hard_v1() }
+    }
+
     pub fn hard_v1() -> Self {
         Self {
+            strategic: false,
             hard_star_value: 6,
             hard_bonus_scale: 1,
             hard_synergy_same_anime: 5,
@@ -100,10 +121,14 @@ pub struct AiPolicy {
 }
 impl AiPolicy {
     pub fn new(difficulty: AiDifficulty) -> Self {
-        Self { difficulty, config: AiConfig::default(), label: difficulty.as_str().to_string() }
+        let label = if difficulty == AiDifficulty::Hard { "hard-v2" } else { difficulty.as_str() };
+        Self { difficulty, config: AiConfig::for_level(difficulty), label: label.to_string() }
     }
     pub fn hard_v1() -> Self {
         Self { difficulty: AiDifficulty::Hard, config: AiConfig::hard_v1(), label: "hard-v1".to_string() }
+    }
+    pub fn hard_v2() -> Self {
+        Self::new(AiDifficulty::Hard)
     }
     pub fn with_config(difficulty: AiDifficulty, config: AiConfig, label: String) -> Self {
         Self { difficulty, config, label }
@@ -307,10 +332,14 @@ fn hard_should_reserve_slot(data: &GameData, game: &Game, pid: usize, worth: i64
 }
 
 pub fn auction_choice_level(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> AiAuctionAction {
-    auction_choice_policy(data, game, state, pid, rng, level, &AiConfig::default())
+    auction_choice_policy(data, game, state, pid, rng, level, &AiConfig::for_level(level))
 }
 
 pub fn auction_choice_policy(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty, cfg: &AiConfig) -> AiAuctionAction {
+    if pid > 1 { return AiAuctionAction::Pass; }
+    if level == AiDifficulty::Hard && cfg.strategic {
+        return strategic::spoken(data, game, state, pid, cfg);
+    }
     let idx = game.index;
     let Some(auction) = game.auction.as_ref().filter(|a| a.round == idx && a.turn == pid) else {
         return AiAuctionAction::Pass;
@@ -350,10 +379,14 @@ pub fn blind_bid(data: &GameData, game: &Game, state: &AbilityState, pid: usize,
 }
 
 pub fn blind_bid_level(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> i64 {
-    blind_bid_policy(data, game, state, pid, rng, level, &AiConfig::default())
+    blind_bid_policy(data, game, state, pid, rng, level, &AiConfig::for_level(level))
 }
 
 pub fn blind_bid_policy(data: &GameData, game: &Game, state: &AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty, cfg: &AiConfig) -> i64 {
+    if pid > 1 { return 0; }
+    if level == AiDifficulty::Hard && cfg.strategic {
+        return strategic::blind(data, game, state, pid, cfg);
+    }
     let idx = game.index;
     if game.finished || !can_player_win(game, pid, idx) { return 0; }
     let even = rival_even_restricted(data, game, pid);
@@ -696,7 +729,7 @@ pub fn ai_play_phase(data: &GameData, game: &mut Game, state: &mut AbilityState,
 }
 
 pub fn ai_play_phase_level(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> bool {
-    ai_play_phase_policy(data, game, state, pid, rng, level, &AiConfig::default())
+    ai_play_phase_policy(data, game, state, pid, rng, level, &AiConfig::for_level(level))
 }
 
 pub fn ai_play_phase_policy(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty, cfg: &AiConfig) -> bool {
@@ -706,6 +739,9 @@ pub fn ai_play_phase_policy(data: &GameData, game: &mut Game, state: &mut Abilit
     }
     if state.turn_active != pid || state.turn_passed.get(pid).copied().unwrap_or(true) {
         return false;
+    }
+    if level == AiDifficulty::Hard && cfg.strategic {
+        return strategic::play_phase(data, game, state, pid, rng, cfg);
     }
     let mut acted = resolve_auto_targeting(data, game, state, pid, rng);
     let mut tried: HashSet<(String, String)> = HashSet::new();
@@ -768,6 +804,18 @@ pub fn ai_play_phase_policy(data: &GameData, game: &mut Game, state: &mut Abilit
         return true;
     }
     acted
+}
+
+/// Strategic automatic targeting for the client; other levels remain unchanged.
+pub fn resolve_auto_targeting_level(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> bool {
+    if pid > 1 { return false; }
+    if level == AiDifficulty::Hard { strategic::auto_targets(data, game, state, pid, rng) }
+    else { resolve_auto_targeting(data, game, state, pid, rng) }
+}
+
+/// During an open spoken auction, the hard policy can also activate abilities.
+pub fn ai_play_bid_abilities_level(data: &GameData, game: &mut Game, state: &mut AbilityState, pid: usize, rng: &mut dyn FnMut() -> f64, level: AiDifficulty) -> bool {
+    level == AiDifficulty::Hard && strategic::play_bid_ability(data, game, state, pid, rng, &AiConfig::hard_v2())
 }
 
 // ---------- Simulador IA vs IA ----------
@@ -916,6 +964,11 @@ pub fn simulate_game_policies(data: &GameData, seed: u64, mode: &str, policies: 
                     let Some(a) = game.auction.clone() else { break; };
                     if a.round != idx { break; }
                     let pid = a.turn.min(1);
+                    if policies[pid].difficulty == AiDifficulty::Hard && policies[pid].config.strategic
+                        && strategic::play_bid_ability(data, &mut game, &mut state, pid, &mut rng_fn, &policies[pid].config) {
+                        if !is_resolved(&game.results[idx]) { init_auction(&mut game); }
+                        continue;
+                    }
                     match auction_choice_policy(data, &game, &state, pid, &mut rng_fn, policies[pid].difficulty, &policies[pid].config) {
                         AiAuctionAction::Bid(amount) => {
                             if auction_place_bid(data, &mut game, &state, pid, amount).is_err() {
@@ -942,7 +995,7 @@ pub fn simulate_game_policies(data: &GameData, seed: u64, mode: &str, policies: 
     if !game.finished { game.finished = true; }
     let p0 = points_for_player(data, &mut game, 0);
     let p1 = points_for_player(data, &mut game, 1);
-    let winner = if p0 > p1 { Some(0) } else if p1 > p0 { Some(1) } else { None };
+    let winner = game.instant_winner.or_else(|| if p0 > p1 { Some(0) } else if p1 > p0 { Some(1) } else { None });
     let mut final_owner: HashMap<String, Option<usize>> = HashMap::new();
     let mut team_ids: [Vec<String>; 2] = [Vec::new(), Vec::new()];
     for pid in 0..2 {
@@ -1236,5 +1289,9 @@ mod policy_config_tests {
         assert_eq!(cfg.pimc_samples, 12);
         assert_eq!(AiPolicy::hard_v1().label, "hard-v1");
         assert_eq!(AiPolicy::new(AiDifficulty::Normal).difficulty, AiDifficulty::Normal);
+        assert!(!AiPolicy::hard_v1().config.strategic);
+        assert!(AiPolicy::new(AiDifficulty::Hard).config.strategic);
+        assert_eq!(AiPolicy::hard_v2().label, "hard-v2");
+        assert!(!serde_json::from_str::<AiConfig>("{}").unwrap().strategic);
     }
 }

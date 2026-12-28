@@ -1,0 +1,21 @@
+name: Rust AI verification
+on:
+  pull_request:
+    paths:
+      - 'opening-auction-rust/**'
+      - '.github/workflows/rust-ai.yml'
+  workflow_dispatch:
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: opening-auction-rust
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo test --release -p oa-core
+      - run: cargo check -p oa-sim -p oa-server
+      - run: cargo check --target wasm32-unknown-unknown -p oa-client
+      - name: Paired smoke benchmark
+        run: cargo run --release -p oa-sim -- --games 2 --paired --mode both --p0-policy hard-v2 --p1-policy hard-v1 --seed 9101
