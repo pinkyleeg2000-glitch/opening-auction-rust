@@ -1899,6 +1899,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
         let seed_before = seed.get_value().get();
         let mut rng = rand_with(seed);
         let mut changed = false;
+        let mut handed_to_human = false;
         for _ in 0..24 {
             let idx = g.index;
             if g.finished || idx >= g.results.len() { break; }
@@ -1936,7 +1937,24 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                 break;
             }
             if st.turn_active == 1 && !st.turn_passed[1] {
-                if oa_core::ai::ai_play_phase_level(&data_now, &mut g, &mut st, 1, &mut rng, ai_lvl) { changed = true; continue; }
+                if oa_core::ai::ai_play_phase_level(&data_now, &mut g, &mut st, 1, &mut rng, ai_lvl) {
+                    handed_to_human = st.turn_active == 0 && !st.turn_passed[0] && st.turn_passed[1];
+                    changed = true;
+                    continue;
+                }
+            }
+            // A full AI roster prevents bidding, not the human's ability phase.
+            // Reconcile missing legal human abilities at the handoff itself.
+            // Refresh respects negation and once-per-game/round flags.
+            if handed_to_human && st.turn_active == 0 && !st.turn_passed[0] && st.turn_passed[1]
+                && targeting.get_untracked().is_none() {
+                let pending_before = st.pending[0].len();
+                let mut refreshed = st.clone();
+                oa_core::engine::refresh_manual_pendings(&data_now, &g, &mut refreshed);
+                if refreshed.pending[0].len() > pending_before {
+                    st.pending[0] = std::mem::take(&mut refreshed.pending[0]);
+                    changed = true;
+                }
             }
             break;
         }
