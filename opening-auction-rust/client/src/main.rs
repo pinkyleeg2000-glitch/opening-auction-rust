@@ -2036,8 +2036,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                                         <span class="micro-label">"Dificultad IA"</span>
                                         <select prop:value=move || ai_level.get().as_str().to_string() on:change=move |ev| set_ai_level.set(oa_core::ai::AiDifficulty::parse(&event_target_value(&ev)))>
                                             <option value="normal">"Normal"</option>
-                                            <option value="easy">"Fácil"</option>
-                                            <option value="hard">"Difícil"</option>
+                                            <option value="hard">"Difícil (v2)"</option>
                                         </select>
                                     </label>
                                     <label class="config-field config-field--check">
