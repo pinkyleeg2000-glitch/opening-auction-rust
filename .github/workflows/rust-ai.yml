@@ -19,3 +19,16 @@ jobs:
       - run: cargo check --target wasm32-unknown-unknown -p oa-client
       - name: Paired smoke benchmark
         run: cargo run --release -p oa-sim -- --games 2 --paired --mode both --p0-policy hard-v2 --p1-policy hard-v1 --seed 9101
+  benchmark:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: opening-auction-rust
+    steps:
+      - uses: actions/checkout@v4
+      - name: Paired evaluation on held-out seeds (100 matches)
+        run: cargo run --release -p oa-sim -- --games 50 --paired --mode both --p0-policy hard-v2 --p1-policy hard-v1 --seed 19201 --json ai-v2-vs-v1.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-v2-vs-v1
+          path: opening-auction-rust/ai-v2-vs-v1.json
