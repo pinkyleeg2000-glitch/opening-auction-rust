@@ -1909,6 +1909,10 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
                     if oa_core::state::init_auction(&mut g) { changed = true; continue; } else { break; }
                 }
                 if g.auction.as_ref().map(|a| a.turn) == Some(1) {
+                    if oa_core::ai::ai_play_bid_abilities_level(&data_now, &mut g, &mut st, 1, &mut rng, ai_lvl) {
+                        changed = true;
+                        continue;
+                    }
                     match oa_core::ai::auction_choice_level(&data_now, &g, &st, 1, &mut rng, ai_lvl) {
                         oa_core::ai::AiAuctionAction::Bid(amount) => {
                             if oa_core::engine::auction_place_bid(&data_now, &mut g, &st, 1, amount).is_err() {
@@ -1927,7 +1931,7 @@ fn LocalGame(data: StoredValue<GameData>) -> impl IntoView {
             }
             if let Some(t) = &st.auto_targeting {
                 if t.pid == 1 {
-                    if oa_core::ai::resolve_auto_targeting(&data_now, &mut g, &mut st, 1, &mut rng) { changed = true; continue; }
+                    if oa_core::ai::resolve_auto_targeting_level(&data_now, &mut g, &mut st, 1, &mut rng, ai_lvl) { changed = true; continue; }
                 }
                 break;
             }

@@ -44,6 +44,42 @@ Requisitos: Rust con target `wasm32-unknown-unknown`, `trunk`, Node/npx para Wra
    `npx wrangler pages deploy client/dist --project-name subasta-anime --branch main`.
 6. Worker de salas: en `cloudflare/`, `npx wrangler deploy`.
 
+
+## IA difícil v2 (Win Optimized)
+
+La opción **Difícil** usa ahora `hard-v2`. `hard-v1` permanece como política de
+referencia reproducible en el simulador, y los JSON antiguos sin el campo
+`strategic` siguen seleccionando la lógica v1.
+
+- Evalúa ambos equipos: puntos, huecos según las reglas reales (incluyendo
+  ampliaciones, pérdidas y cartas que no ocupan hueco), saldo, maná efectivo,
+  amenazas, escudos, habilidades pendientes, efectos recurrentes y final de partida.
+- En ambas subastas, estima la respuesta del rival mediante varios perfiles,
+  simula compras a precios concretos con el pipeline real y compara la utilidad
+  esperada de ganar, ceder, presionar o empatar (el empate ciego queda sin vender).
+- Simula habilidades y objetivos con semillas independientes, compara contra
+  **pasar**, prueba una continuación propia y una respuesta rival. También
+  considera habilidades de puja hablada y descarte cuando tienen valor.
+- La búsqueda tiene límites explícitos para el navegador. No lee la oferta
+  secreta ni el orden futuro del mazo; baraja el conjunto restante oculto para
+  simular efectos aleatorios. No es un solucionador exhaustivo ni una probabilidad
+  calibrada: el evaluador y los modelos del rival son aproximaciones.
+- La fase de puja ciega no activa habilidades nuevas después de introducir la
+  puja humana; hacerlo permitiría cambiar la carta bajo una oferta ya enviada.
+
+Comparación emparejada (cada semilla se juega con ambas posiciones, manteniendo
+el resultado atribuido a la política):
+
+```sh
+cargo test -p oa-core --release
+cargo run --release -p oa-sim -- --games 100 --paired --mode both --p0-policy hard-v2 --p1-policy hard-v1 --seed 1000 --json ai-v2-vs-v1.json
+```
+
+Repítase con semillas independientes y rivales `normal` y `easy`. La tasa de
+victorias debe medirse, no inferirse de la complejidad de la búsqueda. Los
+parámetros de v2 (`strategic: true`, `search_depth`, `search_nodes`,
+`deep_searches`, `pimc_samples`) se pueden configurar por JSON.
+
 ## Fases del port
 
 1. Datos (hecha): conversión JS → JSON.

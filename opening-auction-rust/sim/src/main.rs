@@ -19,7 +19,7 @@ fn parse_policy(arg: &str) -> AiPolicy {
     match cleaned.to_lowercase().as_str() {
         "easy" | "facil" => AiPolicy::new(AiDifficulty::Easy),
         "normal" => AiPolicy::new(AiDifficulty::Normal),
-        "hard" | "dificil" => AiPolicy::new(AiDifficulty::Hard),
+        "hard" | "hard-v2" | "dificil" => AiPolicy::hard_v2(),
         "hard-v1" => AiPolicy::hard_v1(),
         _ => {
             let text = fs::read_to_string(cleaned).unwrap_or_else(|e| panic!("no se pudo leer policy {cleaned}: {e}"));
@@ -31,6 +31,7 @@ fn parse_policy(arg: &str) -> AiPolicy {
 
 fn main() {
     let mut games: u64 = 100;
+    let mut paired = false;
     let mut seed: u64 = 1;
     let mut mode = "spoken".to_string();
     let mut threads: usize = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
@@ -42,6 +43,7 @@ fn main() {
     while i < args.len() {
         let next = || args.get(i + 1).cloned().unwrap_or_default();
         match args[i].as_str() {
+            "--paired" => { paired = true; i += 1; }
             "--games" | "-n" => { games = next().parse().unwrap_or(games); i += 2; }
             "--seed" => { seed = next().parse().unwrap_or(seed); i += 2; }
             "--mode" | "-m" => { mode = next().to_lowercase(); i += 2; }
@@ -54,7 +56,7 @@ fn main() {
             "--json" => { json_path = Some(next()); i += 2; }
             "--csv" => { csv_path = Some(next()); i += 2; }
             "--help" | "-h" => {
-                println!("Uso: oa-sim [--games N] [--seed S] [--mode spoken|blind|both] [--level easy|normal|hard] [--p0 nivel] [--p1 nivel] [--p0-policy preset|json] [--p1-policy preset|json] [--threads T] [--json ruta] [--csv ruta]");
+                println!("Uso: oa-sim [--games N] [--paired] [--seed S] [--mode spoken|blind|both] [--level easy|normal|hard] [--p0 nivel] [--p1 nivel] [--p0-policy preset|json] [--p1-policy preset|json] [--threads T] [--json ruta] [--csv ruta]");
                 return;
             }
             other => { eprintln!("Opcion desconocida: {other}"); std::process::exit(2); }
@@ -78,10 +80,23 @@ fn main() {
             let m = mode_ref.clone();
             let lv = policies_ref.clone();
             handles.push(scope.spawn(move || {
-                part.iter().map(|&s| {
+                let mut games = Vec::new();
+                for &s in part {
                     let gm = if m == "both" { if s % 2 == 0 { "spoken" } else { "blind" } } else { m.as_str() };
-                    simulate_game_policies(&d, s, gm, lv.clone())
-                }).collect::<Vec<_>>()
+                    games.push(simulate_game_policies(&d, s, gm, lv.clone()));
+                    if paired {
+                        let mut g = simulate_game_policies(&d, s, gm, [lv[1].clone(), lv[0].clone()]);
+                        // Relabel by policy, not physical seat, for fair aggregation.
+                        g.winner = g.winner.map(|p| 1 - p);
+                        g.points.swap(0, 1);
+                        for card in &mut g.samples {
+                            card.buyer = card.buyer.map(|p| 1 - p);
+                            card.final_owner = card.final_owner.map(|p| 1 - p);
+                        }
+                        games.push(g);
+                    }
+                }
+                games
             }));
         }
         for h in handles {
