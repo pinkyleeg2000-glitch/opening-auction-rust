@@ -7,14 +7,30 @@ use oa_core::state::*;
 
 #[test]
 fn full_ai_team_does_not_hide_rengoku_or_shinobu() {
+    check_full_handoff("burn-all-enemies", "poison-one", true);
+}
+
+#[test]
+fn full_ai_team_does_not_hide_nanika_or_ultimo_viaje() {
+    check_full_handoff("alluka-trade-revive", "odokawa-discard", false);
+}
+
+fn check_full_handoff(first_effect: &str, second_effect: &str, activate_both: bool) {
     let data = GameData::load();
-    let card = |id: &str| data.characters.iter().find(|c| c.id_string() == id).unwrap().clone();
+    let card = |effect: &str| data.characters.iter().find(|c| ability_for(&data, c, None).map(|a| a.effect == effect).unwrap_or(false)).unwrap().clone();
     let mut pool: Vec<CardData> = data.characters.iter()
         .enumerate().filter(|(i, c)| ability_for(&data, c, None).is_none() && base_stars_for_index(&data, *i) >= 2)
         .take(2).map(|(_, c)| c.clone()).collect();
     assert_eq!(pool.len(), 2);
-    pool.push(card("129133"));
-    pool.push(card("136070"));
+    if activate_both {
+        pool.push(data.characters.iter().find(|c| c.id_string() == "129133").unwrap().clone());
+        pool.push(data.characters.iter().find(|c| c.id_string() == "136070").unwrap().clone());
+    } else {
+        pool.push(card(first_effect));
+        pool.push(card(second_effect));
+    }
+    let first_id = pool[2].id_string();
+    let second_id = pool[3].id_string();
 
     for mode in ["spoken", "blind"] {
         for level in [AiDifficulty::Easy, AiDifficulty::Normal, AiDifficulty::Hard] {
@@ -38,7 +54,7 @@ fn full_ai_team_does_not_hide_rengoku_or_shinobu() {
             }
 
             // The AI cannot bid but must still finish its ability turn.
-            for (idx, id) in [(2, "129133"), (3, "136070")] {
+            for (idx, id) in [(2, first_id.as_str()), (3, second_id.as_str())] {
                 assert_eq!(game.index, idx);
                 assert!(!can_player_win(&game, 1, idx));
                 assert!(can_player_win(&game, 0, idx));
@@ -67,10 +83,17 @@ fn full_ai_team_does_not_hide_rengoku_or_shinobu() {
             }
 
             // Both are still available at the final handoff.
-            let rengoku = state.pending[0].iter().position(|p| p.id == "129133").unwrap();
+            assert!(state.pending[0].iter().any(|p| p.id == first_id));
+            assert!(state.pending[0].iter().any(|p| p.id == second_id));
+            if !activate_both {
+                assert!(pass_turn_phase(&data, &mut game, &mut state, 0, &mut rng));
+                assert!(game.finished);
+                continue;
+            }
+            let rengoku = state.pending[0].iter().position(|p| p.id == first_id).unwrap();
             assert!(can_use_ability_now(&game, &state, 0, "burn-all-enemies"));
             assert!(matches!(activate_manual_ability(&data, &mut game, &mut state, 0, rengoku, &mut rng).unwrap(), ActivationOutcome::Direct));
-            let shinobu = state.pending[0].iter().position(|p| p.id == "136070").unwrap();
+            let shinobu = state.pending[0].iter().position(|p| p.id == second_id).unwrap();
             assert!(can_use_ability_now(&game, &state, 0, "poison-one"));
             let ActivationOutcome::NeedsTargeting(mut target) = activate_manual_ability(&data, &mut game, &mut state, 0, shinobu, &mut rng).unwrap() else { panic!("Shinobu must request a target"); };
             assert!(matches!(resolve_target(&data, &mut game, &mut state, &mut target, 0, &mut rng).unwrap(), ResolveOutcome::Done));

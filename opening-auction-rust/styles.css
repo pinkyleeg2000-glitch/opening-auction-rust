@@ -4787,3 +4787,14 @@ img.is-shielded { outline: 2px solid #7dd3fc; outline-offset: -2px; }
   .stage-cover .title-reveal { padding: 12px 12px 10px; }
   .stage-cover .opening-ability-desc { max-height: 40vh; }
 }
+
+/* Keep every ability reachable, including long rosters and mobile. */
+.game-layout .player-panel > .abilities-block { justify-content: flex-start; }
+.game-layout .player-panel > .abilities-block > .ability-btn,
+.game-layout .player-panel > .abilities-block > .ability-badge { flex: 0 0 auto; min-width: 0; max-width: 100%; }
+.ability-button-text { min-width: 0; overflow-wrap: anywhere; }
+.ability-block-reason { display: block; font-size: .75em; margin-top: 3px; white-space: normal; }
+@media (max-width: 1000px) {
+  .game-layout .player-panel > .abilities-block { flex: 0 0 auto; height: auto; max-height: none; overflow: visible; }
+  .game-layout .player-panel > .abilities-block .ability-btn { min-height: 44px; font-size: .85rem; padding: 8px 10px; white-space: normal; }
+}
